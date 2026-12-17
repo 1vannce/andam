@@ -1,0 +1,63 @@
+import { test as base, expect, type Page } from "@playwright/test";
+import { guideKey, welcomeKey } from "../src/lib/device-store";
+import { AUTH_URL, FIRST_NAME } from "./settings";
+
+export type Student = { id: string; email: string };
+
+type Fixtures = {
+  pageErrors: Error[];
+  // Gives a person with starter data who has never signed in.
+  nextStudent: () => Promise<Student>;
+  // A page that is signed in as a new person and on Home, with the welcome message and
+  // the guide closed.
+  home: Page;
+};
+
+// Playwright calls the second argument `use`. ESLint takes that name for a React Hook.
+export const test = base.extend<Fixtures>({
+  // A script error on the page fails the test.
+  pageErrors: [
+    async ({ page }, provide) => {
+      const errors: Error[] = [];
+      page.on("pageerror", (error) => errors.push(error));
+      await provide(errors);
+      expect(errors, "errors in the page").toEqual([]);
+    },
+    { auto: true },
+  ],
+  nextStudent: async ({ request }, provide) => {
+    await provide(async () => {
+      const response = await request.post(`${AUTH_URL}/next-student`);
+      expect(response.ok(), await response.text()).toBe(true);
+      return response.json();
+    });
+  },
+  home: async ({ page, nextStudent }, provide) => {
+    const { id, email } = await nextStudent();
+    await page.addInitScript((keys) => {
+      for (const key of keys) localStorage.setItem(key, "1");
+    }, [welcomeKey(id), guideKey(id)]);
+    await signIn(page, email);
+    await expect(greeting(page)).toBeVisible();
+    await provide(page);
+  },
+});
+
+export { expect };
+
+export const greeting = (page: Page) =>
+  page.getByRole("heading", { level: 1, name: `Kumusta, ${FIRST_NAME}!` });
+
+// Goes through the app's own sign-in. Only Google's page is replaced, so a run that
+// would use the real Supabase stops here.
+export async function signIn(page: Page, email: string) {
+  await page.goto("/sign-in");
+  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await page.waitForURL(`${AUTH_URL}/**`);
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Choose" }).click();
+}
+
+// The menu: at the bottom of a phone, on the side of a laptop.
+export const menu = (page: Page, name: string) =>
+  page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true });

@@ -27,7 +27,8 @@ Report at most five Nits per review.
 
 ## Do not report
 
-- Anything CI already enforces: `npm run lint`, `npm run test:run`, `npm run build`
+- Anything CI already enforces: `npm run lint`, `npm run test:run`, `npm run build`,
+  `npm run test:e2e`
 - Style in generated files: `package-lock.json`, `drizzle/meta/` and generated
   `drizzle/*.sql`. Still flag destructive SQL (see Always check)
 - Style in shadcn components under `src/components/ui/`

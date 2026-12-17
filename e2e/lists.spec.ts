@@ -1,0 +1,61 @@
+import { expect, menu, test } from "./fixtures";
+
+test("a Space can be added, renamed, archived and restored", async ({ home: page }) => {
+  await menu(page, "Spaces").click();
+  await page.getByLabel("Name of the new Space").fill("Thesis group");
+  await page.getByRole("button", { name: "Add Space" }).click();
+  await expect(page.getByRole("link", { name: "Thesis group" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Rename Thesis group" }).click();
+  await page.getByLabel("New name for Thesis group").fill("Research");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("link", { name: "Research" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Archive Research" }).click();
+  await page.getByText("Archived (1)").click();
+  await page.getByRole("button", { name: "Restore Research" }).click();
+  await expect(page.getByRole("button", { name: "Archive Research" })).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole("link", { name: "Research" })).toBeVisible();
+});
+
+test("a task can be added, finished and deleted", async ({ home: page }) => {
+  await menu(page, "Tasks").click();
+  await page.getByRole("button", { name: "Add task" }).click();
+  await page.getByLabel("Task", { exact: true }).fill("Finish the worksheet");
+  await page.getByLabel("Due date (optional)").fill("2020-01-15");
+  await page.getByLabel("Space (optional)").selectOption("Sample Physics");
+  // On a laptop, the button that opened the form is still there.
+  await page.locator("form").getByRole("button", { name: "Add task" }).click();
+  await expect(page.getByText("Finish the worksheet")).toBeVisible();
+  await expect(page.getByText(/^Overdue: /)).toBeVisible();
+
+  await page.getByLabel("Status of Finish the worksheet").selectOption("Done");
+  await expect(page.getByText("Everything is done.")).toBeVisible();
+  await page.getByText("Done (1)").click();
+
+  await page.getByRole("button", { name: "Edit Finish the worksheet" }).click();
+  await page.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("button", { name: "Yes, delete it" }).click();
+  await expect(page.getByText("No tasks yet")).toBeVisible();
+});
+
+test("a new look is saved to the account", async ({ home: page }) => {
+  await menu(page, "Settings").click();
+  const look = page.locator("html");
+  await expect(look).toHaveAttribute("data-theme", "pink");
+
+  const saved = () =>
+    page.waitForResponse((response) => response.request().method() === "POST" && response.ok());
+  await Promise.all([saved(), page.getByText("Green", { exact: true }).click()]);
+  await Promise.all([saved(), page.getByText("Dark", { exact: true }).click()]);
+  await expect(look).toHaveAttribute("data-theme", "green");
+  await expect(look).toHaveClass(/\bdark\b/);
+
+  // As on another device, which does not have the look yet.
+  await page.context().clearCookies({ name: "andam-look" });
+  await page.reload();
+  await expect(look).toHaveAttribute("data-theme", "green");
+  await expect(look).toHaveClass(/\bdark\b/);
+});

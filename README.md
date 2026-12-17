@@ -78,6 +78,9 @@ It saves every row to `andam-exports` in your home folder, in a new file named w
 npm run lint
 npm run test:run
 npm run build
+npm run test:e2e
 ```
+
+The last one opens the app in a real browser, with made-up people. See [e2e/README.md](e2e/README.md).
 
 The database tests run on a throwaway in-memory database, never on the hosted one.
