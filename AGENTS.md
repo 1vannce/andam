@@ -21,7 +21,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Project
 
 - Purpose: Andam is a private study and work app. You save the format rules of a task once as a template, fill it in, and copy one ready prompt into an AI chat.
-- Stack: Next.js 16 (App Router), TypeScript, React 19, Tailwind CSS 4, shadcn on Base UI with lucide icons, Supabase (Postgres, Auth), Drizzle with `postgres`, Zod, `marked`, `docx`, `pdf-lib` with `@pdf-lib/fontkit`, Vitest with PGlite. Planned, not installed yet: GSAP. Install it in the PR that first uses it.
+- Stack: Next.js 16 (App Router), TypeScript, React 19, Tailwind CSS 4, shadcn on Base UI with lucide icons, Supabase (Postgres, Auth), Drizzle with `postgres`, Zod, `marked`, `docx`, `pdf-lib` with `@pdf-lib/fontkit`, Vitest with PGlite, Playwright. Planned, not installed yet: GSAP. Install it in the PR that first uses it.
 - Environment: Node 24 in CI. Env var names are in `.env.example`.
 
 ## Commands
@@ -30,6 +30,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Develop: `npm run dev` (http://localhost:3000)
 - Single test: `npx vitest run src/proxy.test.ts`
 - Verify: `npm run lint`, `npm run test:run`, `npm run build`
+- Browser tests: `npm run test:e2e`. It builds the app and starts its own test servers, never the hosted ones. Run `npx playwright install chromium` once first. How to write one: `e2e/README.md`
 - Make a migration after a change to `src/db/schema.ts`: `npm run db:generate` (does not connect to a database)
 - `npm run db:migrate`, `npm run db:seed` and `npm run db:export` use the hosted database. Ask the owner before running them.
 - Add a UI component: `npx shadcn@latest add <name>` (writes to `src/components/ui/`)
@@ -65,7 +66,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Verification
 
 - Before handing off: `npm run lint && npm run test:run && npm run build`
-- CI (`.github/workflows/ci.yml`) runs the same three on every PR and on pushes to `main`.
+- After a change to a screen, sign-in or saving: `npm run test:e2e` too.
+- CI (`.github/workflows/ci.yml`) runs all four on every PR and on pushes to `main`.
 - Review rules (what to flag, how serious it is, what to skip): `REVIEW.md`
 
 ## References

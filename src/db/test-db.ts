@@ -54,7 +54,7 @@ export async function createTestDb() {
   await client.exec(SUPABASE_SETUP);
   const db = drizzle(client, { schema });
   await migrate(db, { migrationsFolder: "drizzle" });
-  return { db: db as Db, close: () => client.close() };
+  return { db: db as Db, client, close: () => client.close() };
 }
 
 export async function addUser(db: Db, email: string) {
