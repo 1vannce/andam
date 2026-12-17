@@ -36,6 +36,7 @@ const SUPABASE_SETUP = `
     id uuid primary key default gen_random_uuid(),
     bucket_id text references storage.buckets (id),
     name text,
+    created_at timestamptz default now(),
     unique (bucket_id, name)
   );
   alter table storage.buckets enable row level security;
