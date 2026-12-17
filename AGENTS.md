@@ -21,8 +21,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Project
 
 - Purpose: Andam is a private study and work app. You save the format rules of a task once as a template, fill it in, and copy one ready prompt into an AI chat.
-- Stack: Next.js 16 (App Router), TypeScript, React 19, Tailwind CSS 4, shadcn on Base UI with lucide icons, Vitest. Planned, not installed yet: Supabase (Postgres, Auth, Storage), Drizzle, Zod, GSAP, `docx` and `pdf-lib`. Install each one in the PR that first uses it.
-- Environment: Node 24 in CI. Env var names are in `.env.example`. Nothing reads them yet.
+- Stack: Next.js 16 (App Router), TypeScript, React 19, Tailwind CSS 4, shadcn on Base UI with lucide icons, Supabase (Postgres, Auth), Drizzle with `postgres`, Zod, Vitest with PGlite. Planned, not installed yet: Supabase Storage, GSAP, `docx` and `pdf-lib`. Install each one in the PR that first uses it.
+- Environment: Node 24 in CI. Env var names are in `.env.example`.
 
 ## Commands
 
@@ -30,12 +30,18 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Develop: `npm run dev` (http://localhost:3000)
 - Single test: `npx vitest run src/app/page.test.tsx`
 - Verify: `npm run lint`, `npm run test:run`, `npm run build`
+- Make a migration after a change to `src/db/schema.ts`: `npm run db:generate` (does not connect to a database)
+- `npm run db:migrate`, `npm run db:seed` and `npm run db:export` use the hosted database. Ask the owner before running them.
 - Add a UI component: `npx shadcn@latest add <name>` (writes to `src/components/ui/`)
 
 ## Architecture and conventions
 
 - The core never assumes it is a school app. A Space is a subject now and can be a class or a client later.
 - Nothing about a real user is written into the code. Names, subjects and messages are data, loaded from `seed/private.json`, which git ignores. A committed `seed/example.json` may hold only made-up data.
+- User rows: read and change them only with `queryAsUser` from `@/db`. It takes the user from the session and turns row level security on. The plain connection is the database owner, which skips it.
+- New tables need an `owner_id`, the `ownerPolicies` in `src/db/schema.ts`, and a migration that revokes all privileges, then grants only what is needed, as in `drizzle/0001_grants.sql`. Add them to `src/db/as-user.test.ts`.
+- Access: `checkAccess` in `src/lib/access.ts` is the only place that decides who gets in. `src/proxy.ts` runs it on every request except its public paths. Protected pages and actions also call `requireUser`.
+- Never log a database error directly, since it can hold private values. Use `describeError`.
 - The app never makes up lab data or observations. It marks blanks for the user to fill.
 - Phone first. Every screen must also work at 768, 1024 and 1440 px wide, and every effect needs a reduced-motion version.
 - Keep TypeScript on 5.x until `typescript-eslint` supports 7 (it needs TypeScript below 6.1).
