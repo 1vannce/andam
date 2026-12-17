@@ -66,14 +66,68 @@ test("the templates match docs/formats.md", () => {
   expect(templates.map((t) => t.kind)).toEqual([
     "lab-worksheet",
     "physics-solution",
+    "lesson-plan",
+    "module",
   ]);
   for (const template of templates) {
     for (const rule of template.rules) expect(formats).toContain(plain(rule));
     for (const { title } of template.sections) {
-      expect(formats).toContain(`${plain(title)}:`);
+      // These two formats label their parts with a colon.
+      const hasColon = ["lab-worksheet", "physics-solution"].includes(template.kind);
+      const label = hasColon ? `${title}:` : title;
+      expect(formats).toContain(plain(label));
     }
   }
   const dataTables = templates[0].sections.find((s) => s.title === "Data tables");
   expect(dataTables?.leaveBlank).toBe(true);
   expect(formats).toContain(plain(dataTables!.instructions));
+
+  // The other way around: every line of the format reaches the template.
+  const headings = { "lesson-plan": "## 3. Lesson plan", module: "## 4. Module" };
+  for (const [kind, heading] of Object.entries(headings)) {
+    const { sections, rules } = templates.find((t) => t.kind === kind)!;
+    const all = plain(
+      [...sections.map((s) => s.instructions), ...rules].join(" "),
+    );
+    const bullets = readFileSync("docs/formats.md", "utf8")
+      .split(heading)[1]
+      .split("\n## ")[0]
+      .split(/\r?\n/)
+      .filter((line) => line.startsWith("- ") && !line.includes("in order:"));
+    expect(bullets.length).toBeGreaterThan(4);
+    for (const bullet of bullets) {
+      // "**Objectives:** exactly one" is the instruction of that part, with no label.
+      const text = plain(bullet.slice(2));
+      const withoutLabel = plain(bullet.replace(/^- (\*\*.+?\*\* )?/, ""));
+      expect(all.includes(text) || all.includes(withoutLabel), text).toBe(true);
+    }
+  }
+});
+
+test("the lesson plan and the module keep their parts in order", () => {
+  const { templates } = readSeedFiles(folder);
+  const [plan, module_] = ["lesson-plan", "module"].map(
+    (kind) => templates.find((t) => t.kind === kind)!,
+  );
+  expect(plan.sections.map((s) => s.title)).toEqual([
+    "Letterhead and footer",
+    "Objectives",
+    "Subject Matter",
+    "Procedure",
+    "Evaluation",
+    "Assignment",
+    "Prepared by",
+  ]);
+  expect(module_.sections.map((s) => s.title)).toEqual([
+    "Unit title",
+    "Lesson title",
+    "Learning Objectives",
+    "Pre-test / Introductory activity",
+    "Lesson Proper",
+    "Post-test",
+    "Answer Keys",
+  ]);
+  // Only the user can supply these.
+  const blanks = [...plan.sections, ...module_.sections].filter((s) => s.leaveBlank);
+  expect(blanks.map((s) => s.title)).toEqual(["Letterhead and footer", "Prepared by"]);
 });

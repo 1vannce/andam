@@ -104,5 +104,99 @@
       "When asked, add one short line on image traits or sign meaning (real or virtual, upright or inverted, larger or smaller).",
       "It is copied by hand on short bond paper in black pen, so keep the layout easy to copy."
     ]
+  },
+  {
+    "name": "Semi-detailed lesson plan",
+    "kind": "lesson-plan",
+    "sections": [
+      {
+        "title": "Letterhead and footer",
+        "instructions": "Use the letterhead and footer of the user's college. The user supplies them. If they are missing, leave a marked placeholder.",
+        "leaveBlank": true
+      },
+      {
+        "title": "Objectives",
+        "instructions": "Use the heading \"I. Objectives\".",
+        "leaveBlank": false
+      },
+      {
+        "title": "Subject Matter",
+        "instructions": "Use the heading \"II. Subject Matter\". Give the topic, references and materials.",
+        "leaveBlank": false
+      },
+      {
+        "title": "Procedure",
+        "instructions": "Use the heading \"III. Procedure\", with these four parts in order: A. Preparation (prayer, review, motivation), B. Presentation (lesson proper), C. Application, D. Generalization.",
+        "leaveBlank": false
+      },
+      {
+        "title": "Evaluation",
+        "instructions": "Use the heading \"IV. Evaluation\". Write a 10-item quiz, then its answer key.",
+        "leaveBlank": false
+      },
+      {
+        "title": "Assignment",
+        "instructions": "Use the heading \"V. Assignment\".",
+        "leaveBlank": false
+      },
+      {
+        "title": "Prepared by",
+        "instructions": "End with \"Prepared by:\", the group number and the members.",
+        "leaveBlank": true
+      }
+    ],
+    "rules": [
+      "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+      "Write each step as \"The teacher will...\" in short paragraphs, not a two-column table.",
+      "Semi-detailed means it lists what the teacher does, with no word-for-word script.",
+      "Activities are face-to-face unless told otherwise."
+    ]
+  },
+  {
+    "name": "Module",
+    "kind": "module",
+    "sections": [
+      {
+        "title": "Unit title",
+        "instructions": "Write the title of the unit.",
+        "leaveBlank": false
+      },
+      {
+        "title": "Lesson title",
+        "instructions": "Write the title of this lesson.",
+        "leaveBlank": false
+      },
+      {
+        "title": "Learning Objectives",
+        "instructions": "Exactly one each for Head (cognitive), Heart (affective) and Hands (psychomotor).",
+        "leaveBlank": false
+      },
+      {
+        "title": "Pre-test / Introductory activity",
+        "instructions": "Write 15 items.",
+        "leaveBlank": false
+      },
+      {
+        "title": "Lesson Proper",
+        "instructions": "Paragraph style. Avoid bullets and tables where possible. Bold the key terms.",
+        "leaveBlank": false
+      },
+      {
+        "title": "Post-test",
+        "instructions": "Write 15 items.",
+        "leaveBlank": false
+      },
+      {
+        "title": "Answer Keys",
+        "instructions": "Give the answers to the pre-test and the post-test. May use tables.",
+        "leaveBlank": false
+      }
+    ],
+    "rules": [
+      "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+      "Pre-test and post-test: 15 items each, module style, with a blank space after each item number.",
+      "Assessment (optional): at the end of the Lesson Proper, before the post-test.",
+      "References: none per lesson. All go at the end of the whole compilation."
+    ]
   }
 ]

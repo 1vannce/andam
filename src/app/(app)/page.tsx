@@ -7,7 +7,7 @@ import { Loading, PageTitle } from "@/components/page-title";
 import { SignOutButton } from "@/components/sign-out-button";
 import { queryAsUser } from "@/db";
 import { templates } from "@/db/schema";
-import { getProfile } from "@/lib/profile";
+import { firstName, getProfile } from "@/lib/profile";
 import { requireUser } from "@/lib/session";
 import { Welcome } from "./welcome";
 
@@ -35,8 +35,8 @@ export default function HomePage() {
 }
 
 async function Name() {
-  const profile = await getProfile();
-  return profile?.name ? `, ${profile.name}` : null;
+  const name = firstName((await getProfile())?.name);
+  return name ? `, ${name}` : null;
 }
 
 async function WelcomeMessage() {
