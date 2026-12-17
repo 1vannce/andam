@@ -5,7 +5,9 @@ CREATE TABLE "profiles" (
 	"mode" text DEFAULT 'system' NOT NULL,
 	"welcome_message" text,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "profiles_theme_allowed" CHECK ("profiles"."theme" in ('pink', 'black-and-white', 'lavender', 'green')),
+	CONSTRAINT "profiles_mode_allowed" CHECK ("profiles"."mode" in ('light', 'dark', 'system'))
 );
 --> statement-breakpoint
 ALTER TABLE "profiles" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
@@ -40,7 +42,8 @@ CREATE TABLE "tasks" (
 	"due_date" date,
 	"status" text DEFAULT 'todo' NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "tasks_status_allowed" CHECK ("tasks"."status" in ('todo', 'doing', 'done'))
 );
 --> statement-breakpoint
 ALTER TABLE "tasks" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint

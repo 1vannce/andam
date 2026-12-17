@@ -58,6 +58,10 @@ const ownerPolicies = (table: string, owner: AnyPgColumn) => {
   ];
 };
 
+// The `enum` option on a text column only exists in TypeScript. This makes the database check it too.
+const oneOf = (name: string, column: AnyPgColumn, values: readonly string[]) =>
+  check(name, sql`${column} in (${sql.raw(values.map((v) => `'${v}'`).join(", "))})`);
+
 export const profiles = pgTable(
   "profiles",
   {
@@ -68,7 +72,11 @@ export const profiles = pgTable(
     welcomeMessage: text("welcome_message"),
     ...timestamps,
   },
-  (t) => ownerPolicies("profiles", t.ownerId),
+  (t) => [
+    oneOf("profiles_theme_allowed", t.theme, THEMES),
+    oneOf("profiles_mode_allowed", t.mode, MODES),
+    ...ownerPolicies("profiles", t.ownerId),
+  ],
 );
 
 export const spaces = pgTable(
@@ -121,6 +129,7 @@ export const tasks = pgTable(
   (t) => [
     index("tasks_owner_id_idx").on(t.ownerId),
     index("tasks_space_id_idx").on(t.spaceId),
+    oneOf("tasks_status_allowed", t.status, TASK_STATUSES),
     // Foreign keys skip row level security, so the owner is part of the key:
     // a task can never point at another user's space.
     foreignKey({

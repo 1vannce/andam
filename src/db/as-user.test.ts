@@ -37,6 +37,7 @@ const failsWith = (code: string) =>
   expect.objectContaining({ cause: expect.objectContaining({ code }) });
 const RLS_OR_GRANT_DENIED = "42501";
 const FOREIGN_KEY_FAILED = "23503";
+const CHECK_FAILED = "23514";
 
 describe.each([
   ["profiles", 0],
@@ -106,6 +107,16 @@ test("a task cannot point at another user's space", async () => {
       tx.insert(tasks).values({ ownerId: ana.id, spaceId: bens.id, title: "x" }),
     ),
   ).rejects.toEqual(failsWith(FOREIGN_KEY_FAILED));
+});
+
+test.each([
+  ["theme", sql`update profiles set theme = 'x'`],
+  ["mode", sql`update profiles set mode = 'x'`],
+  ["status", sql`update tasks set status = 'x'`],
+])("the database refuses an unknown %s", async (_name, query) => {
+  await expect(
+    asUser(db, ben.id, (tx) => tx.execute(query)),
+  ).rejects.toEqual(failsWith(CHECK_FAILED));
 });
 
 test("users cannot touch starter data", async () => {

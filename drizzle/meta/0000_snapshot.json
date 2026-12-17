@@ -1,5 +1,5 @@
 {
-  "id": "110a19f6-3c8c-4460-9a71-77e00c22e004",
+  "id": "01b99508-0501-4cde-af3e-22a6ef2f1f9b",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -113,7 +113,16 @@
           "using": "\"profiles\".\"owner_id\" = (select auth.uid())"
         }
       },
-      "checkConstraints": {},
+      "checkConstraints": {
+        "profiles_theme_allowed": {
+          "name": "profiles_theme_allowed",
+          "value": "\"profiles\".\"theme\" in ('pink', 'black-and-white', 'lavender', 'green')"
+        },
+        "profiles_mode_allowed": {
+          "name": "profiles_mode_allowed",
+          "value": "\"profiles\".\"mode\" in ('light', 'dark', 'system')"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.spaces": {
@@ -485,7 +494,12 @@
           "using": "\"tasks\".\"owner_id\" = (select auth.uid())"
         }
       },
-      "checkConstraints": {},
+      "checkConstraints": {
+        "tasks_status_allowed": {
+          "name": "tasks_status_allowed",
+          "value": "\"tasks\".\"status\" in ('todo', 'doing', 'done')"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.templates": {
