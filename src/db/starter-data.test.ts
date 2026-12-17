@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { asUser, type Db } from "./as-user";
 import { readAllRows } from "./export-rows";
@@ -54,6 +54,8 @@ test("the right email claims the data as its own rows", async () => {
   expect(rows.templates.map((t) => t.kind)).toEqual([
     "lab-worksheet",
     "physics-solution",
+    "lesson-plan",
+    "module",
   ]);
   expect(rows.templates[0].sections).toEqual(starterTemplates[0].sections);
   expect(rows.templates[0].rules).toEqual(starterTemplates[0].rules);
@@ -88,7 +90,7 @@ test("data is claimed once: later and repeated sign-ins change nothing", async (
 
   const rows = await ownRows(user.id);
   expect(rows.spaces).toHaveLength(2);
-  expect(rows.templates).toHaveLength(2);
+  expect(rows.templates).toHaveLength(4);
   expect(rows.profiles[0].name).toBe("My own name");
 
   // A second account with the same email does not get a copy.
@@ -142,6 +144,7 @@ test("running the seed twice makes no duplicates and keeps claimed data", async 
   expect(await saveStarterData(db, people, starterTemplates)).toEqual({
     saved: 2,
     alreadyClaimed: 0,
+    templatesAdded: 0,
   });
   const user = await addUser(db, "twice-a@example.com");
   await setUpAccount(db, user);
@@ -150,6 +153,7 @@ test("running the seed twice makes no duplicates and keeps claimed data", async 
   expect(await saveStarterData(db, edited, starterTemplates)).toEqual({
     saved: 1,
     alreadyClaimed: 1,
+    templatesAdded: 0,
   });
   expect(await db.$count(starterData)).toBe(before + 2);
 
@@ -157,13 +161,101 @@ test("running the seed twice makes no duplicates and keeps claimed data", async 
   await setUpAccount(db, user);
   const rows = await ownRows(user.id);
   expect(rows.spaces).toHaveLength(2);
-  expect(rows.templates).toHaveLength(2);
+  expect(rows.templates).toHaveLength(4);
   expect(rows.profiles[0].name).toBe("Sample");
 
   // The unclaimed person gets the newer data.
   const later = await addUser(db, "twice-b@example.com");
   await setUpAccount(db, later);
   expect((await ownRows(later.id)).profiles[0].name).toBe("Edited");
+});
+
+test("a claimed account gets only the kinds of template it does not have", async () => {
+  const firstTwo = starterTemplates.slice(0, 2);
+  const people = [person("grown@example.com")];
+  await saveStarterData(db, people, firstTwo);
+  const user = await addUser(db, "grown@example.com");
+  await setUpAccount(db, user);
+  await asUser(db, user.id, (tx) =>
+    tx
+      .update(templates)
+      .set({ name: "My own worksheet", rules: ["My own rule"] })
+      .where(eq(templates.kind, "lab-worksheet")),
+  );
+  // Someone else who has all four must not count as this user having them.
+  await saveStarterData(db, [person("full@example.com")], starterTemplates);
+  const full = await addUser(db, "full@example.com");
+  await setUpAccount(db, full);
+
+  const before = await ownRows(user.id);
+  const fullBefore = await ownRows(full.id);
+  const [claimBefore] = await db
+    .select()
+    .from(starterData)
+    .where(eq(starterData.email, "grown@example.com"));
+  expect(before.templates).toHaveLength(2);
+
+  const edited = [{ ...people[0], name: "Edited", spaces: [{ name: "New" }] }];
+  expect(await saveStarterData(db, edited, starterTemplates)).toEqual({
+    saved: 0,
+    alreadyClaimed: 1,
+    templatesAdded: 2,
+  });
+  const after = await ownRows(user.id);
+  expect(after.profiles).toEqual(before.profiles);
+  expect(after.spaces).toEqual(before.spaces);
+  // The rows that were there are the same in every column.
+  expect(after.templates).toHaveLength(4);
+  expect(after.templates).toEqual(expect.arrayContaining(before.templates));
+  const added = after.templates.filter(
+    ({ id }) => !before.templates.some((template) => template.id === id),
+  );
+  expect(added).toEqual(
+    expect.arrayContaining(
+      starterTemplates.slice(2).map((template) => expect.objectContaining(template)),
+    ),
+  );
+  expect(await ownRows(full.id)).toEqual(fullBefore);
+
+  // Running it again adds nothing, and neither does the next sign-in.
+  expect(await saveStarterData(db, edited, starterTemplates)).toMatchObject({
+    templatesAdded: 0,
+  });
+  await setUpAccount(db, user);
+  expect(await ownRows(user.id)).toEqual(after);
+  const [claimAfter] = await db
+    .select()
+    .from(starterData)
+    .where(eq(starterData.email, "grown@example.com"));
+  expect(claimAfter).toEqual(claimBefore);
+});
+
+test("an account that is not claimed yet gets the new templates at first sign-in", async () => {
+  const people = [person("later@example.com")];
+  await saveStarterData(db, people, starterTemplates.slice(0, 2));
+  expect(await saveStarterData(db, people, starterTemplates)).toEqual({
+    saved: 1,
+    alreadyClaimed: 0,
+    templatesAdded: 0,
+  });
+  const user = await addUser(db, "later@example.com");
+  await setUpAccount(db, user);
+  expect((await ownRows(user.id)).templates.map((t) => t.kind)).toEqual(
+    starterTemplates.map((t) => t.kind),
+  );
+});
+
+test("the seed still runs when a claimed account was deleted", async () => {
+  const people = [person("gone@example.com")];
+  await saveStarterData(db, people, starterTemplates.slice(0, 2));
+  const user = await addUser(db, "gone@example.com");
+  await setUpAccount(db, user);
+  await db.execute(sql`delete from auth.users where id = ${user.id}`);
+  expect(await saveStarterData(db, people, starterTemplates)).toEqual({
+    saved: 0,
+    alreadyClaimed: 1,
+    templatesAdded: 0,
+  });
 });
 
 test("the export has every table and every user's rows", async () => {

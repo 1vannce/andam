@@ -1,7 +1,7 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { normalizeEmail } from "../lib/allowlist";
-import { switchToUser, type Db } from "./as-user";
+import { switchToUser, type Db, type Tx } from "./as-user";
 import {
   MODES,
   THEMES,
@@ -56,14 +56,16 @@ const storedSchema = personSchema
   .extend({ templates: templatesFileSchema });
 
 // Stores each person's data until they sign in. Safe to run again: it updates
-// data nobody has claimed yet and leaves claimed data alone.
+// data nobody has claimed yet. An account that already claimed its data only gets
+// the templates of a kind it does not have. Nothing it has is changed.
 export async function saveStarterData(
   db: Db,
   people: z.infer<typeof peopleFileSchema>["people"],
   starterTemplates: z.infer<typeof templatesFileSchema>,
-): Promise<{ saved: number; alreadyClaimed: number }> {
+): Promise<{ saved: number; alreadyClaimed: number; templatesAdded: number }> {
   return db.transaction(async (tx) => {
     let saved = 0;
+    let templatesAdded = 0;
     for (const { email, ...person } of people) {
       const data = storedSchema.parse({
         ...person,
@@ -79,9 +81,43 @@ export async function saveStarterData(
         })
         .returning({ email: starterData.email });
       saved += rows.length;
+      // The statement above locks the row even when it changes nothing, so a
+      // second seed or a first sign-in at the same time cannot add duplicates.
+      if (rows.length === 0) {
+        templatesAdded += await addMissingTemplates(tx, email, starterTemplates);
+      }
     }
-    return { saved, alreadyClaimed: people.length - saved };
+    return { saved, alreadyClaimed: people.length - saved, templatesAdded };
   });
+}
+
+async function addMissingTemplates(
+  tx: Tx,
+  email: string,
+  starterTemplates: z.infer<typeof templatesFileSchema>,
+): Promise<number> {
+  const [claim] = await tx
+    .select({ ownerId: starterData.claimedBy })
+    .from(starterData)
+    .where(eq(starterData.email, email));
+  const ownerId = claim?.ownerId;
+  // Empty when the account was deleted after the claim.
+  if (!ownerId) return 0;
+
+  // This runs as the database owner, who sees every user's rows, so name the user.
+  const owned = await tx
+    .select({ kind: templates.kind })
+    .from(templates)
+    .where(eq(templates.ownerId, ownerId));
+  const missing = starterTemplates.filter(
+    ({ kind }) => !owned.some((template) => template.kind === kind),
+  );
+  if (missing.length > 0) {
+    await tx
+      .insert(templates)
+      .values(missing.map((template) => ({ ownerId, ...template })));
+  }
+  return missing.length;
 }
 
 // Runs at every sign-in. `email` must be the verified one from the session.
