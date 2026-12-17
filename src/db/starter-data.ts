@@ -104,8 +104,8 @@ export async function setUpAccount(
       )
       .returning({ data: starterData.data });
 
-    await switchToUser(tx, user.id);
-
+    // A profile is the database's proof that the app let this user in: the Storage
+    // rules ask for one. So users may not add their own, and this runs as the owner.
     if (!claimed) {
       await tx
         .insert(profiles)
@@ -130,6 +130,8 @@ export async function setUpAccount(
         // Keep a profile the user has already filled in.
         setWhere: isNull(profiles.name),
       });
+
+    await switchToUser(tx, user.id);
     if (data.spaces.length > 0) {
       await tx
         .insert(spaces)

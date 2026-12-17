@@ -18,6 +18,8 @@ import { authUid, authUsers, authenticatedRole } from "drizzle-orm/supabase";
 export const THEMES = ["pink", "black-and-white", "lavender", "green"] as const;
 export const MODES = ["light", "dark", "system"] as const;
 export const TASK_STATUSES = ["todo", "doing", "done"] as const;
+// "work" is finished text the user saved. "file" is an upload in Storage.
+export const ITEM_KINDS = ["work", "file"] as const;
 
 // One part of a template. `leaveBlank` marks a part that only the user may fill.
 export type TemplateSection = {
@@ -138,6 +140,43 @@ export const tasks = pgTable(
       foreignColumns: [spaces.id, spaces.ownerId],
     }).onDelete("cascade"),
     ...ownerPolicies("tasks", t.ownerId),
+  ],
+);
+
+export const items = pgTable(
+  "items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: ownerId(),
+    spaceId: uuid("space_id"),
+    kind: text("kind", { enum: ITEM_KINDS }).notNull(),
+    title: text("title").notNull(),
+    content: jsonb("content").$type<Record<string, unknown>>().notNull().default({}),
+    // Where the file is in the "uploads" bucket. See drizzle/0004_uploads.sql.
+    filePath: text("file_path").unique("items_file_path_key"),
+    ...timestamps,
+  },
+  (t) => [
+    index("items_owner_id_idx").on(t.ownerId),
+    index("items_space_id_idx").on(t.spaceId),
+    oneOf("items_kind_allowed", t.kind, ITEM_KINDS),
+    check(
+      "items_file_has_path",
+      sql`(${t.kind} = 'file') = (${t.filePath} is not null)`,
+    ),
+    check(
+      "items_file_path_own_folder",
+      sql`starts_with(${t.filePath}, ${t.ownerId}::text || '/')`,
+    ),
+    // The owner is part of the key for the same reason as in `tasks`. Unlike tasks,
+    // items stop their space from being deleted: a cascade would remove the rows and
+    // leave their files in Storage, where nothing points at them.
+    foreignKey({
+      name: "items_space_owner_fk",
+      columns: [t.spaceId, t.ownerId],
+      foreignColumns: [spaces.id, spaces.ownerId],
+    }),
+    ...ownerPolicies("items", t.ownerId),
   ],
 );
 

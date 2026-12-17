@@ -1,7 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
-import { asUser, type Db } from "./as-user";
-import { profiles, spaces, starterData, tasks, templates } from "./schema";
+import { asUser, type Db, type Tx } from "./as-user";
+import { items, profiles, spaces, starterData, tasks, templates } from "./schema";
 import { addUser, createTestDb } from "./test-db";
 
 let db: Db;
@@ -22,6 +22,7 @@ const rowsFor = (ownerId: string, title: string) => [
     values: { ownerId, name: title, kind: "k", sections: [], rules: [] },
   },
   { table: tasks, values: { ownerId, title } },
+  { table: items, values: { ownerId, title, kind: "work" } },
 ];
 
 // Ben owns one row in every table before each test.
@@ -44,13 +45,23 @@ describe.each([
   ["spaces", 1],
   ["templates", 2],
   ["tasks", 3],
+  ["items", 4],
 ])("%s", (_name, position) => {
   const row = (ownerId: string) => rowsFor(ownerId, "Ana's")[position];
+  // Only the app may add a profile, as the database owner.
+  const addOwn = async (tx: Tx) => {
+    const { table, values } = row(ana.id);
+    if (table !== profiles) await tx.insert(table).values(values as never);
+  };
+  beforeEach(async () => {
+    const { table, values } = row(ana.id);
+    if (table === profiles) await db.insert(table).values(values as never);
+  });
 
   test("a user can add, read, change and delete their own rows", async () => {
-    const { table, values } = row(ana.id);
+    const { table } = row(ana.id);
     const result = await asUser(db, ana.id, async (tx) => {
-      await tx.insert(table).values(values as never);
+      await addOwn(tx);
       const read = await tx.select().from(table);
       const changed = await tx
         .update(table)
@@ -64,10 +75,11 @@ describe.each([
 
   test("a user cannot read, change or delete another user's rows", async () => {
     const { table } = row(ana.id);
+    const bens = eq(table.ownerId, ben.id);
     const result = await asUser(db, ana.id, async (tx) => [
-      await tx.select().from(table).where(eq(table.ownerId, ben.id)),
-      await tx.update(table).set({ updatedAt: new Date() }).returning(),
-      await tx.delete(table).returning(),
+      await tx.select().from(table).where(bens),
+      await tx.update(table).set({ updatedAt: new Date() }).where(bens).returning(),
+      await tx.delete(table).where(bens).returning(),
     ]);
     expect(result).toEqual([[], [], []]);
     expect(await db.$count(table, eq(table.ownerId, ben.id))).toBe(1);
@@ -82,11 +94,11 @@ describe.each([
   });
 
   test("a user cannot give their row to someone else", async () => {
-    const { table, values } = row(ana.id);
+    const { table } = row(ana.id);
     await db.delete(table).where(eq(table.ownerId, ben.id));
     await expect(
       asUser(db, ana.id, async (tx) => {
-        await tx.insert(table).values(values as never);
+        await addOwn(tx);
         await tx.update(table).set({ ownerId: ben.id });
       }),
     ).rejects.toEqual(failsWith(RLS_OR_GRANT_DENIED));
@@ -100,19 +112,60 @@ describe.each([
   });
 });
 
-test("a task cannot point at another user's space", async () => {
-  const [bens] = await db.select().from(spaces).where(eq(spaces.ownerId, ben.id));
+test("a user cannot make their own profile, which would open Storage to them", async () => {
   await expect(
-    asUser(db, ana.id, (tx) =>
-      tx.insert(tasks).values({ ownerId: ana.id, spaceId: bens.id, title: "x" }),
-    ),
+    asUser(db, ana.id, (tx) => tx.insert(profiles).values({ ownerId: ana.id })),
+  ).rejects.toEqual(failsWith(RLS_OR_GRANT_DENIED));
+});
+
+test("a task or an item cannot point at another user's space", async () => {
+  const [bens] = await db.select().from(spaces).where(eq(spaces.ownerId, ben.id));
+  const values = { ownerId: ana.id, spaceId: bens.id, title: "x" };
+  await expect(
+    asUser(db, ana.id, (tx) => tx.insert(tasks).values(values)),
   ).rejects.toEqual(failsWith(FOREIGN_KEY_FAILED));
+  await expect(
+    asUser(db, ana.id, (tx) => tx.insert(items).values({ ...values, kind: "work" })),
+  ).rejects.toEqual(failsWith(FOREIGN_KEY_FAILED));
+});
+
+test("a space with items cannot be deleted, but deleting the account removes both", async () => {
+  const [space] = await db.select().from(spaces).where(eq(spaces.ownerId, ben.id));
+  await db.update(items).set({ spaceId: space.id }).where(eq(items.ownerId, ben.id));
+  await expect(
+    asUser(db, ben.id, (tx) => tx.delete(spaces)),
+  ).rejects.toEqual(failsWith(FOREIGN_KEY_FAILED));
+
+  await db.execute(sql`delete from auth.users where id = ${ben.id}`);
+  expect(await db.$count(items, eq(items.ownerId, ben.id))).toBe(0);
+  expect(await db.$count(spaces, eq(spaces.ownerId, ben.id))).toBe(0);
+});
+
+test("a file item needs a path in the owner's own folder, and other items have none", async () => {
+  const add = (kind: "work" | "file", filePath: string | null) =>
+    asUser(db, ana.id, (tx) =>
+      tx.insert(items).values({ ownerId: ana.id, title: "x", kind, filePath }),
+    );
+  for (const [kind, path] of [
+    ["file", null],
+    ["work", `${ana.id}/a.pdf`],
+    ["file", `${ben.id}/a.pdf`],
+    ["file", `${ana.id}a.pdf`],
+    ["file", "a.pdf"],
+  ] as const) {
+    await expect(add(kind, path), `${kind} ${path}`).rejects.toEqual(
+      failsWith(CHECK_FAILED),
+    );
+  }
+  await add("file", `${ana.id}/a.pdf`);
+  await expect(add("file", `${ana.id}/a.pdf`)).rejects.toEqual(failsWith("23505"));
 });
 
 test.each([
   ["theme", sql`update profiles set theme = 'x'`],
   ["mode", sql`update profiles set mode = 'x'`],
   ["status", sql`update tasks set status = 'x'`],
+  ["kind of item", sql`update items set kind = 'x'`],
 ])("the database refuses an unknown %s", async (_name, query) => {
   await expect(
     asUser(db, ben.id, (tx) => tx.execute(query)),
@@ -158,10 +211,13 @@ test("only signed-in users have grants, and only the four needed", async () => {
     group by 1, 2 order by 2
   `)) as unknown as { rows: unknown[] };
   expect(rows).toEqual(
-    ["profiles", "spaces", "tasks", "templates"].map((table_name) => ({
+    ["items", "profiles", "spaces", "tasks", "templates"].map((table_name) => ({
       grantee: "authenticated",
       table_name,
-      privileges: "DELETE,INSERT,SELECT,UPDATE",
+      privileges:
+        table_name === "profiles"
+          ? "DELETE,SELECT,UPDATE"
+          : "DELETE,INSERT,SELECT,UPDATE",
     })),
   );
 });
