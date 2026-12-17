@@ -1,0 +1,53 @@
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
+
+# Project instructions
+
+## Project
+
+- Purpose: Andam is a private study and work app. You save the format rules of a task once as a template, fill it in, and copy one ready prompt into an AI chat.
+- Stack: Next.js 16 (App Router), TypeScript, React 19, Tailwind CSS 4, shadcn on Base UI with lucide icons, Vitest. Planned, not installed yet: Supabase (Postgres, Auth, Storage), Drizzle, Zod, GSAP, `docx` and `pdf-lib`. Install each one in the PR that first uses it.
+- Environment: Node 24 in CI. Env var names are in `.env.example`. Nothing reads them yet.
+
+## Commands
+
+- Install: `npm install`
+- Develop: `npm run dev` (http://localhost:3000)
+- Single test: `npx vitest run src/app/page.test.tsx`
+- Verify: `npm run lint`, `npm run test:run`, `npm run build`
+- Add a UI component: `npx shadcn@latest add <name>` (writes to `src/components/ui/`)
+
+## Architecture and conventions
+
+- The core never assumes it is a school app. A Space is a subject now and can be a class or a client later.
+- Nothing about a real user is written into the code. Names, subjects and messages are data, loaded from `seed/private.json`, which git ignores. A committed `seed/example.json` may hold only made-up data.
+- The app never makes up lab data or observations. It marks blanks for the user to fill.
+- Phone first. Every screen must also work at 768, 1024 and 1440 px wide, and every effect needs a reduced-motion version.
+- Keep TypeScript on 5.x until `typescript-eslint` supports 7 (it needs TypeScript below 6.1).
+- Commits use Conventional Commits. Do not add AI attribution to commits or PRs.
+
+## Boundaries
+
+- Never read or commit `.env` files. Only `.env.example` is tracked, with key names and no values (a test checks this).
+- Never commit `seed/private.json`, `HANDOFF-STATUS.md`, real names, emails, grades or answers.
+- Never push to `main`. Open a PR. Changes to auth, the database, storage rules or CI are high risk and need a full review by the owner.
+
+## Verification
+
+- Before handing off: `npm run lint && npm run test:run && npm run build`
+- CI (`.github/workflows/ci.yml`) runs the same three on every PR and on pushes to `main`.
