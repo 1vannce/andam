@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { ClearDrafts } from "./clear-drafts";
 
 export const metadata: Metadata = { title: "Not open yet" };
@@ -12,7 +13,7 @@ export default function NotOpenPage() {
       <p className="text-lg text-muted-foreground">
         Andam is not open to this account. You have been signed out.
       </p>
-      <Link href="/sign-in" className={buttonVariants({ variant: "outline" })}>
+      <Link href="/sign-in" className={cn(buttonVariants({ variant: "outline" }))}>
         Use another account
       </Link>
       <ClearDrafts />

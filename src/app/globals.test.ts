@@ -81,6 +81,13 @@ describe.each(looks)("%s, %s", (_theme, mode, selector) => {
     expect(contrast(color.destructive, surface)).toBeGreaterThanOrEqual(4.5);
   });
 
+  test("an example in an empty field is readable", () => {
+    // Dark fields have a light wash. See `dark:bg-input/30` in src/components/ui/.
+    const field =
+      mode === "dark" ? over(color.input, color.muted, 0.3) : color.card;
+    expect(contrast(color["muted-foreground"], field)).toBeGreaterThanOrEqual(4.5);
+  });
+
   test.each(["input", "ring"])("the %s line is visible", (line) => {
     expect(contrast(color[line], color.background)).toBeGreaterThanOrEqual(3);
     expect(contrast(color[line], color.card)).toBeGreaterThanOrEqual(3);

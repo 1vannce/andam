@@ -29,10 +29,14 @@ export function LookPicker({ saved }: { saved: Look }) {
         lastSaved.current = next;
       },
       // Go back to what the account has, unless a newer pick is on its way.
+      // Closing the page also ends the request, though the server may have saved it.
+      // A closing page never runs the timer, so it keeps the new look.
       onFailed: () => {
-        if (lastPick.current !== next) return;
-        setLook(lastSaved.current);
-        showLook(lastSaved.current);
+        setTimeout(() => {
+          if (lastPick.current !== next) return;
+          setLook(lastSaved.current);
+          showLook(lastSaved.current);
+        });
       },
     });
   }
