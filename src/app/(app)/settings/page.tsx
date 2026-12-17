@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Loading, PageTitle } from "@/components/page-title";
+import { SignOutButton } from "@/components/sign-out-button";
 import { getProfile } from "@/lib/profile";
+import { requireUser } from "@/lib/session";
 import { LookPicker } from "./look-picker";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -8,15 +11,27 @@ export const metadata: Metadata = { title: "Settings" };
 export default function SettingsPage() {
   return (
     <div className="space-y-12">
-      <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
+      <PageTitle>Settings</PageTitle>
       <section className="space-y-5">
         <h2 className="text-xl font-semibold">Theme</h2>
-        <Suspense fallback={<p className="text-muted-foreground">Loading...</p>}>
+        <Suspense fallback={<Loading />}>
           <SavedLook />
         </Suspense>
       </section>
+      <section className="space-y-5">
+        <h2 className="text-xl font-semibold">Account</h2>
+        <Suspense fallback={<Loading />}>
+          <Email />
+        </Suspense>
+        <SignOutButton />
+      </section>
     </div>
   );
+}
+
+async function Email() {
+  const user = await requireUser();
+  return <p className="break-words">Signed in as {user.email}</p>;
 }
 
 async function SavedLook() {

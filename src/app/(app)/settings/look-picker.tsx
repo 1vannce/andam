@@ -1,7 +1,7 @@
 "use client";
 
-import { useId, useRef, useState, useTransition } from "react";
-import { unstable_rethrow } from "next/navigation";
+import { useId, useRef, useState } from "react";
+import { ErrorText } from "@/components/error-text";
 import {
   MODE_NAMES,
   THEME_NAMES,
@@ -10,14 +10,12 @@ import {
   type Mode,
   type Theme,
 } from "@/lib/look";
+import { useSave } from "@/lib/use-save";
 import { saveLook } from "./actions";
-
-const OFFLINE = { error: "Not saved. Check your connection and try again." };
 
 export function LookPicker({ saved }: { saved: Look }) {
   const [look, setLook] = useState(saved);
-  const [error, setError] = useState<string>();
-  const [, startTransition] = useTransition();
+  const { error, save } = useSave();
   const lastSaved = useRef(saved);
   const lastPick = useRef(saved);
   const id = useId();
@@ -25,22 +23,17 @@ export function LookPicker({ saved }: { saved: Look }) {
   function pick(next: Look) {
     lastPick.current = next;
     setLook(next);
-    setError(undefined);
     showLook(next);
-
-    startTransition(async () => {
-      const result = await saveLook(next).catch((error) => {
-        unstable_rethrow(error);
-        return OFFLINE;
-      });
-      if (!result.error) {
+    save(() => saveLook(next), {
+      onSaved: () => {
         lastSaved.current = next;
-      } else if (lastPick.current === next) {
-        // Go back to what the account has, unless a newer pick is on its way.
-        setError(result.error);
+      },
+      // Go back to what the account has, unless a newer pick is on its way.
+      onFailed: () => {
+        if (lastPick.current !== next) return;
         setLook(lastSaved.current);
         showLook(lastSaved.current);
-      }
+      },
     });
   }
 
@@ -96,9 +89,7 @@ export function LookPicker({ saved }: { saved: Look }) {
         </div>
       </fieldset>
 
-      <p role="alert" className="text-destructive empty:hidden">
-        {error}
-      </p>
+      <ErrorText>{error}</ErrorText>
     </div>
   );
 }

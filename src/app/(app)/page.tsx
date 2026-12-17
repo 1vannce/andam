@@ -1,34 +1,75 @@
+import { asc } from "drizzle-orm";
+import { ChevronRightIcon } from "lucide-react";
+import Link from "next/link";
 import { Suspense } from "react";
-import { signOut } from "@/app/auth/actions";
-import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/empty-state";
+import { Loading, PageTitle } from "@/components/page-title";
+import { SignOutButton } from "@/components/sign-out-button";
 import { queryAsUser } from "@/db";
-import { requireUser } from "@/lib/session";
+import { templates } from "@/db/schema";
+import { getProfile } from "@/lib/profile";
 
-// Placeholder until the first real screen. It shows who is signed in.
-export default function Home() {
+export default function HomePage() {
   return (
-    <div className="flex flex-col items-center gap-4 text-center">
-      <h1 className="text-4xl font-semibold tracking-tight">Andam</h1>
-      <Suspense fallback={<p className="text-muted-foreground">Loading...</p>}>
-        <SignedIn />
+    <div className="space-y-8">
+      <div className="space-y-2">
+        <PageTitle>
+          Kumusta
+          <Suspense>
+            <Name />
+          </Suspense>
+          !
+        </PageTitle>
+        <p className="text-lg text-muted-foreground">What are you making?</p>
+      </div>
+      <Suspense fallback={<Loading />}>
+        <TemplateList />
       </Suspense>
     </div>
   );
 }
 
-async function SignedIn() {
-  const user = await requireUser();
-  const profile = await queryAsUser((tx) => tx.query.profiles.findFirst());
+async function Name() {
+  const profile = await getProfile();
+  return profile?.name ? `, ${profile.name}` : null;
+}
+
+async function TemplateList() {
+  const list = await queryAsUser((tx) =>
+    tx.query.templates.findMany({
+      columns: { id: true, name: true, sections: true },
+      orderBy: asc(templates.name),
+    }),
+  );
+
+  if (list.length === 0) {
+    return (
+      <EmptyState
+        title="No templates yet"
+        example="A template keeps the format of one kind of task, such as a report with 5 parts. Yours are added when you sign in, so sign out and in again to get them."
+      >
+        <SignOutButton variant="default" />
+      </EmptyState>
+    );
+  }
   return (
-    <>
-      <p className="text-muted-foreground">
-        Signed in as {profile?.name ? `${profile.name} (${user.email})` : user.email}
-      </p>
-      <form action={signOut}>
-        <Button type="submit" variant="outline" className="h-11 px-5">
-          Sign out
-        </Button>
-      </form>
-    </>
+    <ul className="space-y-3">
+      {list.map((template) => (
+        <li key={template.id}>
+          <Link
+            href={`/fill/${template.id}`}
+            className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5 outline-none hover:border-primary focus-visible:ring-3 focus-visible:ring-ring active:bg-muted"
+          >
+            <span className="min-w-0 space-y-1">
+              <span className="block text-xl font-semibold">{template.name}</span>
+              <span className="line-clamp-2 text-muted-foreground">
+                {template.sections.map((section) => section.title).join(", ")}
+              </span>
+            </span>
+            <ChevronRightIcon aria-hidden className="size-6 shrink-0 text-primary" />
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
