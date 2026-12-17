@@ -1,11 +1,14 @@
 import { unstable_rethrow } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useLayoutEffect, useState, useTransition } from "react";
 import type { ChangeResult } from "./change-as-user";
 
 // Runs a server action from a button or form: whether it is busy, and what went wrong.
 export function useSave() {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string>();
+
+  // Next.js keeps a page in memory after leaving it. Old errors must not wait there.
+  useLayoutEffect(() => () => setError(undefined), []);
 
   function save(
     action: () => Promise<ChangeResult | void>,
@@ -19,7 +22,9 @@ export function useSave() {
         setError(result.error);
       } catch (error) {
         unstable_rethrow(error);
-        setError("Not saved. Check your connection and try again.");
+        setError(
+          "That did not work. Check your connection and try again. If it keeps happening, reload the page.",
+        );
       }
       onFailed?.();
     });

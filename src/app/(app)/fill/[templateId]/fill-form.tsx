@@ -40,8 +40,15 @@ export function FillForm({ userId, template, spaces }: Props) {
     if (copy === "copied") result.current?.scrollIntoView({ block: "nearest" });
   }, [copy]);
 
-  // Next.js keeps this page in memory after leaving it. "Copied" must not wait there.
-  useLayoutEffect(() => () => setCopy(undefined), []);
+  // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
+  useLayoutEffect(
+    () => () => {
+      setCopy(undefined);
+      setError(undefined);
+      setCleared(undefined);
+    },
+    [],
+  );
 
   const prompt = buildPrompt({ template, spaceName: space?.name, details });
 

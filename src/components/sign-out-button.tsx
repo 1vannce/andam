@@ -17,15 +17,18 @@ export function SignOutButton({
       <Button
         variant={variant}
         disabled={pending}
-        onClick={() =>
+        onClick={() => {
+          // First, so private text is gone whatever the server answers.
+          clearDrafts();
           save(signOut, {
-            onSaved: () => {
-              clearDrafts();
-              // A full page load, since Next.js keeps visited pages in memory.
-              window.location.replace("/sign-in");
+            // A full page load, since Next.js keeps visited pages in memory.
+            onSaved: () => window.location.replace("/sign-in"),
+            // The session may have ended already. Then a reload leads to the sign-in page.
+            onFailed: () => {
+              if (navigator.onLine) window.location.reload();
             },
-          })
-        }
+          });
+        }}
       >
         {pending ? "Signing out..." : "Sign out"}
       </Button>

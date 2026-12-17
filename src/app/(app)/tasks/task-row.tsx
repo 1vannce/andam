@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -95,6 +95,8 @@ export function TaskRow({
 // Asks once more, since a deleted task cannot come back.
 function DeleteButton({ id }: { id: string }) {
   const [asking, setAsking] = useState(false);
+  // Leaving the page is a no.
+  useLayoutEffect(() => () => setAsking(false), []);
   const { pending, error, save } = useSave();
   return (
     <>
