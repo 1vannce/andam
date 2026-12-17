@@ -40,7 +40,10 @@ async function main() {
 
   // Last, since Playwright waits for this one.
   createServer(async (request, response) => {
-    const { status, body, type = "application/json", location } = await answer(request);
+    const { status, body, type = "application/json", location } = await answer(request).catch(
+      // One bad request must not stop the server for every other test.
+      (error): Answer => ({ status: 500, body: { msg: String(error) } }),
+    );
     response.writeHead(status, {
       "content-type": type,
       ...(location && { location }),
@@ -76,8 +79,10 @@ async function answer(request: IncomingMessage): Promise<Answer> {
           <label>Email <input name="email"></label><button>Choose</button></form>`,
       };
     case "GET /choose": {
+      const user = users.get(url.searchParams.get("email") ?? "");
+      if (!user) return { status: 400, body: { msg: "Not a person in e2e/settings.ts" } };
       const code = randomUUID();
-      codes.set(code, users.get(url.searchParams.get("email")!)!);
+      codes.set(code, user);
       return { status: 303, location: `${url.searchParams.get("back")}?code=${code}` };
     }
 
