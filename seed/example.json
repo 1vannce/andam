@@ -1,0 +1,15 @@
+{
+  "people": [
+    {
+      "email": "student@example.com",
+      "name": "Sample Student",
+      "theme": "pink",
+      "mode": "system",
+      "welcomeMessage": "Welcome to your sample account.",
+      "spaces": [
+        { "name": "Sample Biology", "kind": "subject" },
+        { "name": "Sample Physics", "kind": "subject" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+import { sql } from "drizzle-orm";
+import {
+  check,
+  date,
+  foreignKey,
+  index,
+  jsonb,
+  pgPolicy,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  uuid,
+  type AnyPgColumn,
+} from "drizzle-orm/pg-core";
+import { authUid, authUsers, authenticatedRole } from "drizzle-orm/supabase";
+
+export const THEMES = ["pink", "black-and-white", "lavender", "green"] as const;
+export const MODES = ["light", "dark", "system"] as const;
+export const TASK_STATUSES = ["todo", "doing", "done"] as const;
+
+// One part of a template. `leaveBlank` marks a part that only the user may fill.
+export type TemplateSection = {
+  title: string;
+  instructions: string;
+  leaveBlank: boolean;
+};
+
+const ownerId = () =>
+  uuid("owner_id")
+    .notNull()
+    .references(() => authUsers.id, { onDelete: "cascade" });
+
+const timestamps = {
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+};
+
+// Row level security: a signed-in user reaches only rows they own, for every operation.
+const ownerPolicies = (table: string, owner: AnyPgColumn) => {
+  const owns = sql`${owner} = ${authUid}`;
+  const to = authenticatedRole;
+  return [
+    pgPolicy(`${table}_select_own`, { for: "select", to, using: owns }),
+    pgPolicy(`${table}_insert_own`, { for: "insert", to, withCheck: owns }),
+    pgPolicy(`${table}_update_own`, {
+      for: "update",
+      to,
+      using: owns,
+      withCheck: owns,
+    }),
+    pgPolicy(`${table}_delete_own`, { for: "delete", to, using: owns }),
+  ];
+};
+
+// The `enum` option on a text column only exists in TypeScript. This makes the database check it too.
+const oneOf = (name: string, column: AnyPgColumn, values: readonly string[]) =>
+  check(name, sql`${column} in (${sql.raw(values.map((v) => `'${v}'`).join(", "))})`);
+
+export const profiles = pgTable(
+  "profiles",
+  {
+    ownerId: ownerId().primaryKey(),
+    name: text("name"),
+    theme: text("theme", { enum: THEMES }).notNull().default("black-and-white"),
+    mode: text("mode", { enum: MODES }).notNull().default("system"),
+    welcomeMessage: text("welcome_message"),
+    ...timestamps,
+  },
+  (t) => [
+    oneOf("profiles_theme_allowed", t.theme, THEMES),
+    oneOf("profiles_mode_allowed", t.mode, MODES),
+    ...ownerPolicies("profiles", t.ownerId),
+  ],
+);
+
+export const spaces = pgTable(
+  "spaces",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: ownerId(),
+    name: text("name").notNull(),
+    // A subject now. Can be a class or a client later.
+    kind: text("kind").notNull().default("subject"),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [
+    index("spaces_owner_id_idx").on(t.ownerId),
+    // Lets tasks point at a space and its owner together.
+    unique("spaces_id_owner_id_key").on(t.id, t.ownerId),
+    ...ownerPolicies("spaces", t.ownerId),
+  ],
+);
+
+export const templates = pgTable(
+  "templates",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: ownerId(),
+    name: text("name").notNull(),
+    kind: text("kind").notNull(),
+    sections: jsonb("sections").$type<TemplateSection[]>().notNull(),
+    rules: jsonb("rules").$type<string[]>().notNull(),
+    ...timestamps,
+  },
+  (t) => [
+    index("templates_owner_id_idx").on(t.ownerId),
+    ...ownerPolicies("templates", t.ownerId),
+  ],
+);
+
+export const tasks = pgTable(
+  "tasks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: ownerId(),
+    spaceId: uuid("space_id"),
+    title: text("title").notNull(),
+    dueDate: date("due_date"),
+    status: text("status", { enum: TASK_STATUSES }).notNull().default("todo"),
+    ...timestamps,
+  },
+  (t) => [
+    index("tasks_owner_id_idx").on(t.ownerId),
+    index("tasks_space_id_idx").on(t.spaceId),
+    oneOf("tasks_status_allowed", t.status, TASK_STATUSES),
+    // Foreign keys skip row level security, so the owner is part of the key:
+    // a task can never point at another user's space.
+    foreignKey({
+      name: "tasks_space_owner_fk",
+      columns: [t.spaceId, t.ownerId],
+      foreignColumns: [spaces.id, spaces.ownerId],
+    }).onDelete("cascade"),
+    ...ownerPolicies("tasks", t.ownerId),
+  ],
+);
+
+// Data waiting for someone who has not signed in yet, found by email.
+// No policies and no grants: only the server's own connection can reach it.
+export const starterData = pgTable(
+  "starter_data",
+  {
+    email: text("email").primaryKey(),
+    data: jsonb("data").notNull(),
+    claimedBy: uuid("claimed_by").references(() => authUsers.id, {
+      onDelete: "set null",
+    }),
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [
+    check("starter_data_email_normalized", sql`${t.email} = lower(btrim(${t.email}))`),
+  ],
+).enableRLS();

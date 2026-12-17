@@ -1,0 +1,167 @@
+import { eq, sql } from "drizzle-orm";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
+import { asUser, type Db } from "./as-user";
+import { profiles, spaces, starterData, tasks, templates } from "./schema";
+import { addUser, createTestDb } from "./test-db";
+
+let db: Db;
+let close: () => Promise<void>;
+let ana: { id: string };
+let ben: { id: string };
+
+beforeAll(async () => {
+  ({ db, close } = await createTestDb());
+});
+afterAll(() => close());
+
+const rowsFor = (ownerId: string, title: string) => [
+  { table: profiles, values: { ownerId, name: title } },
+  { table: spaces, values: { ownerId, name: title } },
+  {
+    table: templates,
+    values: { ownerId, name: title, kind: "k", sections: [], rules: [] },
+  },
+  { table: tasks, values: { ownerId, title } },
+];
+
+// Ben owns one row in every table before each test.
+beforeEach(async () => {
+  ana = await addUser(db, "ana@example.com");
+  ben = await addUser(db, "ben@example.com");
+  for (const { table, values } of rowsFor(ben.id, "Ben's")) {
+    await db.insert(table).values(values as never);
+  }
+});
+
+const failsWith = (code: string) =>
+  expect.objectContaining({ cause: expect.objectContaining({ code }) });
+const RLS_OR_GRANT_DENIED = "42501";
+const FOREIGN_KEY_FAILED = "23503";
+const CHECK_FAILED = "23514";
+
+describe.each([
+  ["profiles", 0],
+  ["spaces", 1],
+  ["templates", 2],
+  ["tasks", 3],
+])("%s", (_name, position) => {
+  const row = (ownerId: string) => rowsFor(ownerId, "Ana's")[position];
+
+  test("a user can add, read, change and delete their own rows", async () => {
+    const { table, values } = row(ana.id);
+    const result = await asUser(db, ana.id, async (tx) => {
+      await tx.insert(table).values(values as never);
+      const read = await tx.select().from(table);
+      const changed = await tx
+        .update(table)
+        .set({ updatedAt: new Date() })
+        .returning();
+      const deleted = await tx.delete(table).returning();
+      return [read.length, changed.length, deleted.length];
+    });
+    expect(result).toEqual([1, 1, 1]);
+  });
+
+  test("a user cannot read, change or delete another user's rows", async () => {
+    const { table } = row(ana.id);
+    const result = await asUser(db, ana.id, async (tx) => [
+      await tx.select().from(table).where(eq(table.ownerId, ben.id)),
+      await tx.update(table).set({ updatedAt: new Date() }).returning(),
+      await tx.delete(table).returning(),
+    ]);
+    expect(result).toEqual([[], [], []]);
+    expect(await db.$count(table, eq(table.ownerId, ben.id))).toBe(1);
+  });
+
+  test("a user cannot add a row for someone else", async () => {
+    const { table, values } = row(ben.id);
+    await db.delete(table).where(eq(table.ownerId, ben.id));
+    await expect(
+      asUser(db, ana.id, (tx) => tx.insert(table).values(values as never)),
+    ).rejects.toEqual(failsWith(RLS_OR_GRANT_DENIED));
+  });
+
+  test("a user cannot give their row to someone else", async () => {
+    const { table, values } = row(ana.id);
+    await db.delete(table).where(eq(table.ownerId, ben.id));
+    await expect(
+      asUser(db, ana.id, async (tx) => {
+        await tx.insert(table).values(values as never);
+        await tx.update(table).set({ ownerId: ben.id });
+      }),
+    ).rejects.toEqual(failsWith(RLS_OR_GRANT_DENIED));
+  });
+
+  test("truncate, which skips row level security, is not allowed", async () => {
+    const { table } = row(ana.id);
+    await expect(
+      asUser(db, ana.id, (tx) => tx.execute(sql`truncate ${table} cascade`)),
+    ).rejects.toEqual(failsWith(RLS_OR_GRANT_DENIED));
+  });
+});
+
+test("a task cannot point at another user's space", async () => {
+  const [bens] = await db.select().from(spaces).where(eq(spaces.ownerId, ben.id));
+  await expect(
+    asUser(db, ana.id, (tx) =>
+      tx.insert(tasks).values({ ownerId: ana.id, spaceId: bens.id, title: "x" }),
+    ),
+  ).rejects.toEqual(failsWith(FOREIGN_KEY_FAILED));
+});
+
+test.each([
+  ["theme", sql`update profiles set theme = 'x'`],
+  ["mode", sql`update profiles set mode = 'x'`],
+  ["status", sql`update tasks set status = 'x'`],
+])("the database refuses an unknown %s", async (_name, query) => {
+  await expect(
+    asUser(db, ben.id, (tx) => tx.execute(query)),
+  ).rejects.toEqual(failsWith(CHECK_FAILED));
+});
+
+test("users cannot touch starter data", async () => {
+  await expect(
+    asUser(db, ana.id, (tx) => tx.select().from(starterData)),
+  ).rejects.toEqual(failsWith(RLS_OR_GRANT_DENIED));
+});
+
+test("an empty user ID is refused", async () => {
+  await expect(
+    asUser(db, "", (tx) => tx.select().from(spaces)),
+  ).rejects.toEqual(failsWith("22P02"));
+});
+
+test("the connection goes back to the owner after success and after an error", async () => {
+  const state = async () =>
+    (
+      (await db.execute(
+        sql`select current_user as role, auth.uid() as uid`,
+      )) as unknown as { rows: unknown[] }
+    ).rows[0];
+  const before = await state();
+  expect(before).toEqual({ role: "postgres", uid: null });
+
+  await asUser(db, ana.id, (tx) => tx.select().from(spaces));
+  expect(await state()).toEqual(before);
+
+  await expect(
+    asUser(db, ana.id, () => Promise.reject(new Error("stop"))),
+  ).rejects.toThrow("stop");
+  expect(await state()).toEqual(before);
+});
+
+test("only signed-in users have grants, and only the four needed", async () => {
+  const { rows } = (await db.execute(sql`
+    select grantee, table_name, string_agg(privilege_type, ',' order by privilege_type) as privileges
+    from information_schema.role_table_grants
+    where table_schema = 'public' and grantee in ('anon', 'authenticated', 'service_role', 'PUBLIC')
+    group by 1, 2 order by 2
+  `)) as unknown as { rows: unknown[] };
+  expect(rows).toEqual(
+    ["profiles", "spaces", "tasks", "templates"].map((table_name) => ({
+      grantee: "authenticated",
+      table_name,
+      privileges: "DELETE,INSERT,SELECT,UPDATE",
+    })),
+  );
+});
