@@ -1,8 +1,11 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { NextRequest } from "next/server";
 import { prepareAccount } from "@/db";
 import { describeError } from "@/db/describe-error";
 import { checkAccess } from "@/lib/access";
+import { LOOK_COOKIE, LOOK_COOKIE_MAX_AGE, lookValue } from "@/lib/look";
+import { getProfile } from "@/lib/profile";
 import { createSessionClient } from "@/lib/session";
 
 const FAILED = "/sign-in?error=1";
@@ -33,5 +36,22 @@ async function finishSignIn(code: string | null): Promise<string> {
     await supabase.auth.signOut({ scope: "local" });
     return FAILED;
   }
+  await rememberLook();
   return "/";
+}
+
+// Gives this device the account's look, so the first page already has the right colors.
+async function rememberLook() {
+  try {
+    const profile = await getProfile();
+    if (!profile) return;
+    (await cookies()).set(LOOK_COOKIE, lookValue(profile), {
+      path: "/",
+      maxAge: LOOK_COOKIE_MAX_AGE,
+      sameSite: "lax",
+    });
+  } catch (error) {
+    // Not worth a failed sign-in: the first page sets the look again.
+    console.error("The theme was not read.", describeError(error));
+  }
 }

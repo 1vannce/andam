@@ -1,0 +1,88 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, test } from "vitest";
+import { THEME_NAMES } from "@/lib/look";
+
+const css = readFileSync("src/app/globals.css", "utf8");
+
+type Color = [red: number, green: number, blue: number];
+
+// The colors in the rule whose selector list ends with `selector`.
+function colorsOf(selector: string): Record<string, Color> {
+  const start = css.indexOf(`${selector} {`);
+  if (start < 0) throw new Error(`No rule for ${selector}`);
+  const block = css.slice(start, css.indexOf("}", start));
+  return Object.fromEntries(
+    [...block.matchAll(/--([\w-]+): oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)/g)].map(
+      ([, name, l, c, h]) => [name, toLinearRgb(+l, +c, +h)],
+    ),
+  );
+}
+
+// https://www.w3.org/TR/css-color-4/#color-conversion-code
+function toLinearRgb(l: number, c: number, h: number): Color {
+  const a = c * Math.cos((h * Math.PI) / 180);
+  const b = c * Math.sin((h * Math.PI) / 180);
+  const long = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const medium = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const short = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const clip = (value: number) => Math.min(1, Math.max(0, value));
+  return [
+    clip(4.0767416621 * long - 3.3077115913 * medium + 0.2309699292 * short),
+    clip(-1.2684380046 * long + 2.6097574011 * medium - 0.3413193965 * short),
+    clip(-0.0041960863 * long - 0.7034186147 * medium + 1.7076147010 * short),
+  ];
+}
+
+const encode = (v: number) =>
+  v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055;
+const decode = (v: number) =>
+  v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+
+// What the eye sees when `top` is drawn over `below` at this opacity.
+const over = (top: Color, below: Color, opacity: number) =>
+  top.map((value, i) =>
+    decode(encode(value) * opacity + encode(below[i]) * (1 - opacity)),
+  ) as Color;
+
+function contrast(one: Color, two: Color): number {
+  const light = ([r, g, b]: Color) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const [low, high] = [light(one), light(two)].sort((x, y) => x - y);
+  return (high + 0.05) / (low + 0.05);
+}
+
+const looks = Object.keys(THEME_NAMES).flatMap((theme) => [
+  [theme, "light", `[data-theme="${theme}"]`] as const,
+  [theme, "dark", `[data-theme="${theme}"]:is(.dark, .dark *)`] as const,
+]);
+
+// WCAG AA: 4.5 for text, 3 for the edge of a field and the focus ring.
+describe.each(looks)("%s, %s", (_theme, mode, selector) => {
+  const color = colorsOf(selector);
+
+  test.each([
+    ["foreground", "background"],
+    ["foreground", "card"],
+    ["foreground", "muted"],
+    ["muted-foreground", "background"],
+    ["muted-foreground", "card"],
+    ["muted-foreground", "muted"],
+    ["primary-foreground", "primary"],
+    ["primary", "background"],
+    ["accent-foreground", "accent"],
+    ["destructive", "background"],
+    ["destructive", "card"],
+  ])("%s text is readable on %s", (text, surface) => {
+    expect(contrast(color[text], color[surface])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test("a destructive button is readable, also when hovered", () => {
+    const opacity = mode === "dark" ? 0.3 : 0.2;
+    const surface = over(color.destructive, color.card, opacity);
+    expect(contrast(color.destructive, surface)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test.each(["input", "ring"])("the %s line is visible", (line) => {
+    expect(contrast(color[line], color.background)).toBeGreaterThanOrEqual(3);
+    expect(contrast(color[line], color.card)).toBeGreaterThanOrEqual(3);
+  });
+});

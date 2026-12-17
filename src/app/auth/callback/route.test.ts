@@ -1,12 +1,15 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { prepareAccount } from "@/db";
+import { prepareAccount, queryAsUser } from "@/db";
 import { fakeSupabase, googleUser } from "@/lib/fake-auth";
 import { createSessionClient } from "@/lib/session";
 import { GET } from "./route";
 
 vi.mock("@/db");
 vi.mock("@/lib/session");
+
+const setCookie = vi.hoisted(() => vi.fn());
+vi.mock("next/headers", () => ({ cookies: async () => ({ set: setCookie }) }));
 
 beforeEach(() => vi.stubEnv("ALLOWED_EMAILS", "ana@example.com"));
 afterEach(() => {
@@ -70,4 +73,24 @@ test("a failed account setup signs out so the next try repeats it", async () => 
   expect(await callback("?code=abc")).toBe("/sign-in?error=1");
   expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
   expect(log).toHaveBeenCalledWith("Account setup failed.", "Error code 08006");
+});
+
+test("sign-in gives the device the account's theme", async () => {
+  useUser(googleUser("ana@example.com"));
+  vi.mocked(queryAsUser).mockResolvedValue({ theme: "pink", mode: "dark" });
+  expect(await callback("?code=abc")).toBe("/");
+  expect(setCookie).toHaveBeenCalledWith(
+    "andam-look",
+    "pink.dark",
+    expect.objectContaining({ path: "/", sameSite: "lax" }),
+  );
+});
+
+test("a theme that cannot be read does not stop the sign-in", async () => {
+  useUser(googleUser("ana@example.com"));
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.mocked(queryAsUser).mockRejectedValue(new Error("no database"));
+  expect(await callback("?code=abc")).toBe("/");
+  expect(setCookie).not.toHaveBeenCalled();
+  expect(log).toHaveBeenCalledOnce();
 });

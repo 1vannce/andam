@@ -1,22 +1,31 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Schibsted_Grotesk } from "next/font/google";
+import { LOOK_SCRIPT } from "@/lib/look";
 import "./globals.css";
 
-const geist = Geist({
+const typeface = Schibsted_Grotesk({
   variable: "--font-sans",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "Andam",
+  title: { default: "Andam", template: "%s | Andam" },
   description: "A private study and work app.",
   robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  // LOOK_SCRIPT changes <html> before React starts, so React must accept the difference.
   return (
-    <html lang="en" className={`${geist.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+    <html
+      lang="en"
+      className={`${typeface.variable} antialiased`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />
+      </head>
+      <body className="flex min-h-dvh flex-col">{children}</body>
     </html>
   );
 }

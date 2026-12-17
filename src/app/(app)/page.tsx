@@ -7,12 +7,12 @@ import { requireUser } from "@/lib/session";
 // Placeholder until the first real screen. It shows who is signed in.
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
+    <div className="flex flex-col items-center gap-4 text-center">
       <h1 className="text-4xl font-semibold tracking-tight">Andam</h1>
       <Suspense fallback={<p className="text-muted-foreground">Loading...</p>}>
         <SignedIn />
       </Suspense>
-    </main>
+    </div>
   );
 }
 
