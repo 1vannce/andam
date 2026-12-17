@@ -1,0 +1,32 @@
+# dependencies
+/node_modules
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+
+# production
+/build
+
+# typescript
+*.tsbuildinfo
+
+# env files (key names only go in .env.example)
+.env*
+!.env.example
+
+# private seed data
+seed/private.json
+
+# agent handoff status
+HANDOFF-STATUS.md
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+.vercel
