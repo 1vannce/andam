@@ -55,6 +55,7 @@ test.each([
   ["<name> goes here", "<name> goes here"],
   ["5 &lt; 6&nbsp;m", "5 < 6\u00a0m"],
   ["[Source](https://example.com/a)", "Source (https://example.com/a)"],
+  ['[a](https://e.com "the title")', "a (https://e.com, the title)"],
   ["https://example.com/a_b_c", "https://example.com/a_b_c"],
   ["\\frac{1}{2} mv^2", "\\frac{1}{2} mv^2"],
 ])("%j keeps its text", (input, output) => {
@@ -97,6 +98,10 @@ describe("lists", () => {
     expect(labels("1. a\n1. b\n1. c")).toEqual(["1.", "2.", "3."]);
     expect(labels("- a\n- b")).toEqual(["•", "•"]);
   });
+  test("keep the way the numbers were typed", () => {
+    expect(labels("1) a\n2) b")).toEqual(["1)", "2)"]);
+    expect(labels("007. a")).toEqual(["007."]);
+  });
   test("can hold other lists and check boxes", () => {
     const [list] = readDocument("1. a\n   - b\n2. c\n");
     expect(list).toMatchObject({
@@ -118,6 +123,31 @@ test("tables keep empty cells, alignment and line breaks", () => {
   expect(table.rows.map((row) => row.map(plainText))).toEqual([["1\n2", ""]]);
   expect(table.align).toEqual(["left", "right"]);
   expect(table.borders).toBe(true);
+});
+
+test("a row with more cells than the column names keeps them all", () => {
+  const table = tableOf(readDocument("| A | B |\n|:--|--:|\n| 1 | 2 | 3 | x \\| y |\n| 4 |"));
+  expect(table.header?.map(plainText)).toEqual(["A", "B", "", ""]);
+  expect(table.rows.map((row) => row.map(plainText))).toEqual([
+    ["1", "2", "3", "x | y"],
+    ["4", "", "", ""],
+  ]);
+  expect(table.align.slice(0, 2)).toEqual(["left", "right"]);
+});
+
+test("a blank followed by a colon does not turn later blanks into links", () => {
+  const blocks = readDocument("[BLANK: name]: Ana\n\nSigned, [BLANK: name]");
+  expect(blocks.map((block) => "runs" in block && block.runs.at(-1))).toEqual([
+    { text: ": Ana" },
+    { text: "[BLANK: name]", blank: true },
+  ]);
+});
+
+test("a code block keeps what was typed after its marks", () => {
+  expect(readDocument("```js\nx\n```")).toEqual([{ type: "code", text: "x" }]);
+  expect(readDocument("```[BLANK: code here]")).toEqual([
+    { type: "code", text: "[BLANK: code here]\n" },
+  ]);
 });
 
 describe("the top of a lab worksheet", () => {

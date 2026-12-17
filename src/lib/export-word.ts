@@ -47,7 +47,7 @@ export function toWord(blocks: Block[], paper: Paper): Promise<Blob> {
 
 export function wordDocument(blocks: Block[], paper: Paper): Document {
   // Each numbered list gets its own numbering, so it starts at its own number.
-  const numbering: { reference: string; start: number; level: number }[] = [];
+  const numbering: { reference: string; start: number; mark: string; level: number }[] = [];
   const size = SIZES[paper];
   const children = draw(blocks, { width: size.width - 2 * MARGIN, indent: 0, level: 0 });
 
@@ -94,11 +94,13 @@ export function wordDocument(blocks: Block[], paper: Paper): Document {
   function drawList(list: Extract<Block, { type: "list" }>, place: Place) {
     const left = place.indent + INDENT;
     const level = Math.min(place.level, 8);
-    const numbers = list.items.map((item) => parseInt(item.label));
-    // Word counts for itself. When the numbers skip, they are typed as text instead.
-    const counts = list.ordered && numbers.every((n, i) => n === numbers[0] + i);
+    // Word counts for itself. When that would give other numbers, they are typed as text.
+    const start = parseInt(list.items[0].label);
+    const mark = list.items[0].label.slice(-1);
+    const counts =
+      list.ordered && list.items.every(({ label }, i) => label === `${start + i}${mark}`);
     const reference = `list-${numbering.length}`;
-    if (counts) numbering.push({ reference, start: numbers[0], level });
+    if (counts) numbering.push({ reference, start, mark, level });
 
     return list.items.flatMap((item) => {
       const [first, ...rest] = item.blocks;
@@ -189,9 +191,9 @@ export function wordDocument(blocks: Block[], paper: Paper): Document {
       },
     },
     numbering: {
-      config: numbering.map(({ reference, start, level }) => ({
+      config: numbering.map(({ reference, start, mark, level }) => ({
         reference,
-        levels: [{ level, format: LevelFormat.DECIMAL, text: `%${level + 1}.`, start }],
+        levels: [{ level, format: LevelFormat.DECIMAL, text: `%${level + 1}${mark}`, start }],
       })),
     },
     sections: [

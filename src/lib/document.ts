@@ -47,6 +47,11 @@ const markdown = new Marked({
     del(src) {
       return src.startsWith("~~") ? false : undefined;
     },
+    // "[BLANK: name]: Ana" is text. As a link address, it would turn every later
+    // "[BLANK: name]" into a link and take its brackets away.
+    def() {
+      return undefined;
+    },
   },
 });
 
@@ -71,8 +76,13 @@ function readBlock(token: Tokens.Generic): Block[] {
       return [readTable(token as Tokens.Table)];
     case "blockquote":
       return [{ type: "quote", blocks: readBlocks(token.tokens!) }];
-    case "code":
-      return [{ type: "code", text: token.text }];
+    case "code": {
+      // The word after ``` names a language. Anything more is something the user typed.
+      const isLanguage = /^[\w+#-]*$/.test(token.lang ?? "");
+      return [
+        { type: "code", text: isLanguage ? token.text : `${token.lang}\n${token.text}` },
+      ];
+    }
     case "hr":
       // A line of underscores is a space to write on, not a divider.
       return /_{4,}/.test(token.raw)
@@ -84,7 +94,7 @@ function readBlock(token: Tokens.Generic): Block[] {
         { type: "paragraph", runs: readRuns(token.tokens ?? [token as Token]) },
       ];
     default:
-      // HTML, link definitions and anything new: keep what was typed.
+      // HTML and anything new: keep what was typed.
       return [
         {
           type: "paragraph",
@@ -95,26 +105,46 @@ function readBlock(token: Tokens.Generic): Block[] {
 }
 
 function readList(list: Tokens.List): Block {
-  const typed = list.items.map((item) => Number(/^\s*(\d+)/.exec(item.raw)?.[1]));
+  // The number and the mark after it, as in "3." or "3)".
+  const typed = list.items.map((item) => /^\s*(\d+)([.)])/.exec(item.raw) ?? []);
   // Many people number every item "1." and let the app count.
-  const allSame = typed.every((number) => number === typed[0]);
+  const allSame = typed.every(([, number]) => number === typed[0][1]);
   return {
     type: "list",
     ordered: list.ordered,
     items: list.items.map((item, i) => {
-      const number = allSame ? typed[0] + i : typed[i];
+      const [, number, mark] = typed[i];
+      const label = `${allSame && i > 0 ? Number(number) + i : number}${mark}`;
       const blocks = readBlocks(item.tokens.filter((t) => t.type !== "checkbox"));
       if (item.task) {
         const box = { text: item.checked ? "[x] " : "[ ] " };
         if (blocks[0]?.type === "paragraph") blocks[0].runs.unshift(box);
         else blocks.unshift({ type: "paragraph", runs: [box] });
       }
-      return { label: list.ordered ? `${number}.` : "•", blocks };
+      return { label: list.ordered ? label : "•", blocks };
     }),
   };
 }
 
-function readTable(table: Tokens.Table): Block {
+// The cells of one line of a table. "\|" is a line inside a cell, not the end of it.
+const countCells = (line: string) =>
+  line.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "").split(/(?<!\\)\|/).length;
+
+// Markdown drops the cells that go past the last column name. Here, the names and the
+// line under them get more empty cells first, so every cell is kept.
+function withAllCells(table: Tokens.Table): Tokens.Table {
+  const [names, line, ...rows] = table.raw.trimEnd().split("\n");
+  const extra = Math.max(0, ...rows.map(countCells)) - table.header.length;
+  if (extra <= 0) return table;
+  const widen = (text: string, cell: string) =>
+    `${text.trimEnd().replace(/(?<!\\)\|$/, "")}|${cell.repeat(extra)}`;
+  const wider = [widen(names, " |"), widen(line, "---|"), ...rows].join("\n");
+  const [token] = markdown.lexer(wider);
+  return token.type === "table" ? (token as Tokens.Table) : table;
+}
+
+function readTable(original: Tokens.Table): Block {
+  const table = withAllCells(original);
   const header = table.header.map((cell) => readRuns(cell.tokens));
   return {
     type: "table",
@@ -167,7 +197,9 @@ function collectRuns(tokens: Token[], outer: Style, runs: Run[]) {
         if (token.tokens?.length) collectRuns(token.tokens, style, runs);
         else add(token.text);
         // Paper has no links, so the address is printed when the text is not it.
-        if (!token.autolink && token.text !== token.href) add(` (${token.href})`);
+        const address = !token.autolink && token.text !== token.href && token.href;
+        const extra = [address, token.title && decode(token.title)].filter(Boolean);
+        if (extra.length > 0) add(` (${extra.join(", ")})`);
         break;
       }
       case "html": {

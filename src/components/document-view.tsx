@@ -49,6 +49,12 @@ function BlockView({ block }: { block: Block }) {
             <li
               key={i}
               value={block.ordered ? parseInt(item.label) : undefined}
+              // The browser writes "1." by itself. Any other form, such as "1)", is given.
+              style={
+                block.ordered && item.label !== `${parseInt(item.label)}.`
+                  ? { listStyleType: `"${item.label} "` }
+                  : undefined
+              }
               className="space-y-1.5"
             >
               <Blocks blocks={item.blocks} />
