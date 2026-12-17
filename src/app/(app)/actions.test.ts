@@ -3,10 +3,14 @@ import { refresh } from "next/cache";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { queryAsUser } from "@/db";
 import { asUser, type Db } from "@/db/as-user";
-import { profiles } from "@/db/schema";
+import { profiles, spaces } from "@/db/schema";
 import { addUser, createTestDb } from "@/db/test-db";
 import { requireUser } from "@/lib/session";
-import { saveLook } from "./settings/actions";
+import * as settingsActions from "./settings/actions";
+import * as spaceActions from "./spaces/actions";
+
+const { saveLook } = settingsActions;
+const { addSpace, archiveSpace, renameSpace } = spaceActions;
 
 // The real actions on a real (in-memory) database, with only the session faked.
 vi.mock("@/db");
@@ -43,15 +47,14 @@ const REDIRECT = Object.assign(new Error("NEXT_REDIRECT"), {
   digest: "NEXT_REDIRECT;replace;/sign-in;307;",
 });
 
+const GONE = { error: expect.stringContaining("no longer here") };
 const REFUSED = { error: expect.any(String) };
 
 test("every action stops when nobody is signed in, before it reads the input", async () => {
   vi.mocked(requireUser).mockRejectedValue(REDIRECT);
-  const actions = {
-    ...(await import("./settings/actions")),
-  } as unknown as Record<string, (input: unknown) => Promise<unknown>>;
+  const actions = { ...settingsActions, ...spaceActions };
   for (const action of Object.values(actions)) {
-    await expect(action({})).rejects.toBe(REDIRECT);
+    await expect(action({} as never)).rejects.toBe(REDIRECT);
   }
   expect(queryAsUser).not.toHaveBeenCalled();
 });
@@ -92,5 +95,54 @@ describe("theme", () => {
   test("must be one of the known ones", async () => {
     expect(await saveLook({ theme: "red", mode: "dark" } as never)).toEqual(REFUSED);
     expect((await lookOf(ana)).theme).toBe("black-and-white");
+  });
+});
+
+describe("Spaces", () => {
+  const spacesOf = (user: { id: string }) =>
+    db.select().from(spaces).where(eq(spaces.ownerId, user.id));
+  const addFor = async (user: { id: string }, name: string) => {
+    const [row] = await db
+      .insert(spaces)
+      .values({ ownerId: user.id, name })
+      .returning();
+    return row;
+  };
+
+  test("a user can add, rename, archive and restore one", async () => {
+    expect(await addSpace({ name: "  Biology " })).toEqual({});
+    const [{ id }] = await spacesOf(ana);
+    expect(await renameSpace({ id, name: "Botany" })).toEqual({});
+    expect(await archiveSpace({ id, archived: true })).toEqual({});
+    expect(await spacesOf(ana)).toMatchObject([
+      { name: "Botany", archivedAt: expect.any(Date) },
+    ]);
+    expect(await archiveSpace({ id, archived: false })).toEqual({});
+    expect(await spacesOf(ana)).toMatchObject([{ name: "Botany", archivedAt: null }]);
+    expect(refresh).toHaveBeenCalledTimes(4);
+  });
+
+  test.each(["", "   ", "x".repeat(81)])("the name %j is refused", async (name) => {
+    const { id } = await addFor(ana, "Biology");
+    expect(await addSpace({ name })).toEqual(REFUSED);
+    expect(await renameSpace({ id, name })).toEqual(REFUSED);
+    expect(await spacesOf(ana)).toMatchObject([{ name: "Biology" }]);
+  });
+
+  test("another user's Space cannot be renamed or archived", async () => {
+    const { id } = await addFor(ben, "Ben's");
+    expect(await renameSpace({ id, name: "Mine" })).toEqual(GONE);
+    expect(await archiveSpace({ id, archived: true })).toEqual(GONE);
+    expect(await spacesOf(ben)).toMatchObject([{ name: "Ben's", archivedAt: null }]);
+  });
+
+  test("an owner sent from the browser is ignored", async () => {
+    await addSpace({ name: "Biology", ownerId: ben.id } as never);
+    expect(await spacesOf(ana)).toHaveLength(1);
+    expect(await spacesOf(ben)).toHaveLength(0);
+  });
+
+  test("an ID that is not an ID is refused", async () => {
+    expect(await renameSpace({ id: "1 or 1=1", name: "x" })).toEqual(REFUSED);
   });
 });
