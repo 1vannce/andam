@@ -135,6 +135,11 @@ test("a row with more cells than the column names keeps them all", () => {
   expect(table.align.slice(0, 2)).toEqual(["left", "right"]);
 });
 
+test("a table with nothing in it is left out", () => {
+  expect(readDocument("| | |\n|---|---|")).toEqual([]);
+  expect(readDocument("| | |\n|---|---|\n| | |")).toHaveLength(1);
+});
+
 test("a blank followed by a colon does not turn later blanks into links", () => {
   const blocks = readDocument("[BLANK: name]: Ana\n\nSigned, [BLANK: name]");
   expect(blocks.map((block) => "runs" in block && block.runs.at(-1))).toEqual([

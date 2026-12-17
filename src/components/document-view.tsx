@@ -81,7 +81,7 @@ function BlockView({ block }: { block: Block }) {
                       key={x}
                       scope="col"
                       className={cn(
-                        "border border-input bg-muted px-3 py-2 align-top font-semibold",
+                        "border border-input bg-muted px-3 py-2 align-top font-semibold whitespace-pre-line",
                         ALIGN[block.align[x] ?? "left"],
                       )}
                     >

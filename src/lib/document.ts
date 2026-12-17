@@ -73,7 +73,7 @@ function readBlock(token: Tokens.Generic): Block[] {
     case "list":
       return [readList(token as Tokens.List)];
     case "table":
-      return [readTable(token as Tokens.Table)];
+      return readTable(token as Tokens.Table);
     case "blockquote":
       return [{ type: "quote", blocks: readBlocks(token.tokens!) }];
     case "code": {
@@ -143,16 +143,15 @@ function withAllCells(table: Tokens.Table): Tokens.Table {
   return token.type === "table" ? (token as Tokens.Table) : table;
 }
 
-function readTable(original: Tokens.Table): Block {
+function readTable(original: Tokens.Table): Block[] {
   const table = withAllCells(original);
-  const header = table.header.map((cell) => readRuns(cell.tokens));
-  return {
-    type: "table",
-    header: header.some((runs) => plainText(runs).trim()) ? header : null,
-    rows: table.rows.map((row) => row.map((cell) => readRuns(cell.tokens))),
-    align: table.align.map((align) => align ?? "left"),
-    borders: true,
-  };
+  const names = table.header.map((cell) => readRuns(cell.tokens));
+  const header = names.some((runs) => plainText(runs).trim()) ? names : null;
+  const rows = table.rows.map((row) => row.map((cell) => readRuns(cell.tokens)));
+  // Word cannot open a file that has a table with no rows.
+  if (!header && rows.length === 0) return [];
+  const align = table.align.map((align) => align ?? "left");
+  return [{ type: "table", header, rows, align, borders: true }];
 }
 
 type Style = Omit<Run, "text" | "blank">;
