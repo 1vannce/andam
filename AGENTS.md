@@ -66,6 +66,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 - Before handing off: `npm run lint && npm run test:run && npm run build`
 - CI (`.github/workflows/ci.yml`) runs the same three on every PR and on pushes to `main`.
+- Review rules (what to flag, how serious it is, what to skip): `REVIEW.md`
 
 ## References
 
