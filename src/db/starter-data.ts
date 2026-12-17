@@ -124,7 +124,12 @@ export async function setUpAccount(
     await tx
       .insert(profiles)
       .values({ ownerId: user.id, ...profile })
-      .onConflictDoUpdate({ target: profiles.ownerId, set: profile });
+      .onConflictDoUpdate({
+        target: profiles.ownerId,
+        set: profile,
+        // Keep a profile the user has already filled in.
+        setWhere: isNull(profiles.name),
+      });
     if (data.spaces.length > 0) {
       await tx
         .insert(spaces)

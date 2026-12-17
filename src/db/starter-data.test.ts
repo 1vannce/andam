@@ -110,6 +110,22 @@ test("someone who signed in before the seed still gets their data", async () => 
   expect(rows.spaces).toHaveLength(2);
 });
 
+test("a late claim keeps a profile the user already filled in", async () => {
+  const user = await addUser(db, "named@example.com");
+  await setUpAccount(db, user);
+  await asUser(db, user.id, (tx) =>
+    tx.update(profiles).set({ name: "My own name", theme: "green" }),
+  );
+  await saveStarterData(db, [person("named@example.com")], starterTemplates);
+  await setUpAccount(db, user);
+
+  const rows = await ownRows(user.id);
+  expect(rows.profiles).toEqual([
+    expect.objectContaining({ name: "My own name", theme: "green" }),
+  ]);
+  expect(rows.spaces).toHaveLength(2);
+});
+
 test("a failed claim leaves the data waiting", async () => {
   await saveStarterData(db, [person("retry@example.com")], starterTemplates);
   const missing = { id: crypto.randomUUID(), email: "retry@example.com" };
