@@ -157,7 +157,7 @@ export function FillForm({ userId, template, spaces }: Props) {
           <div role="status" className="empty:hidden">
             {copy === "copied" && (
               <p className="text-lg font-semibold">
-                Andam na! Copied. Now paste it in ChatGPT, Gemini or Claude.
+                Andam na! Copied. Now paste it in your AI chat.
               </p>
             )}
             {copy === "blocked" && (

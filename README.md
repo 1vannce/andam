@@ -6,7 +6,7 @@ Save the format rules of a task once as a template, fill it in, and copy one rea
 
 What works now:
 
-- **Home:** pick a template, type the task, and tap "Copy prompt". Paste it into ChatGPT, Gemini, Claude or any other AI chat.
+- **Home:** pick a template, type the task, and tap "Copy prompt". Then paste it into any AI chat.
 - **Spaces:** one for each thing you work on. Archive and restore them.
 - **Tasks:** a simple list with due dates.
 - **Settings:** four themes (light, dark or follow the device), install help and sign-out.
