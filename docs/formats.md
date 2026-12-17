@@ -20,7 +20,7 @@ For every format: never make up lab readings, observations or results. Mark a bl
 - **Figures:** include the worksheet's illustrations, numbered Figure 1, 2, 3 and so on.
 - **Data tables:** fill from the user's own experiment or a labeled simulation. Never invent readings.
 - **Computations:** show the formula, then the solution for each trial.
-- **Guide questions and conclusion:** full sentences that match the user's results.
+- **Guide questions and conclusion:** full sentences that match the user's results. If the results are not filled in yet, leave these as marked blanks.
 - **Safety precautions:** include them if the rubric grades them.
 - **Documentation:** the user's own photos or screenshots, with captions.
 - **Sources:** listed on the last page.
@@ -32,7 +32,7 @@ For every format: never make up lab readings, observations or results. Mark a bl
 - Each problem uses these labeled steps, in order:
   1. Given:
   2. Asked:
-  3. Derivation: (only if the sheet asks for it)
+  3. Derivation: (skip this step unless the sheet asks for it)
   4. Formula:
   5. Substitution:
   6. Solution:
@@ -43,7 +43,7 @@ For every format: never make up lab readings, observations or results. Mark a bl
 
 ## 3. Lesson plan (semi-detailed)
 
-- Use the letterhead and footer of the user's college.
+- Use the letterhead and footer of the user's college. The user supplies them. If they are missing, leave a marked placeholder.
 - Sections, in order:
   - I. Objectives
   - II. Subject Matter (topic, references, materials)
