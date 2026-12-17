@@ -25,7 +25,7 @@ export function FillForm({ userId, template, spaces }: Props) {
   // The stored Space may be archived by now, so look it up in the current list.
   const space = spaces.find(({ id }) => id === storedSpaceId);
 
-  // What the last tap on "Copy for Claude" did. Typing again makes it old news.
+  // What the last tap on "Copy prompt" did. Typing again makes it old news.
   const [copy, setCopy] = useState<"copied" | "blocked">();
   const [showPrompt, setShowPrompt] = useState(false);
   const [error, setError] = useState<string>();
@@ -150,14 +150,14 @@ export function FillForm({ userId, template, spaces }: Props) {
       <div className="space-y-5">
         <Button size="lg" className="w-full sm:w-auto" onClick={copyPrompt}>
           <CopyIcon aria-hidden data-icon="inline-start" />
-          Copy for Claude
+          Copy prompt
         </Button>
 
         <div ref={result} className="scroll-mb-28 space-y-3">
           <div role="status" className="empty:hidden">
             {copy === "copied" && (
               <p className="text-lg font-semibold">
-                Andam na! Copied. Now paste it in your AI chat.
+                Andam na! Copied. Now paste it in ChatGPT, Gemini or Claude.
               </p>
             )}
             {copy === "blocked" && (
