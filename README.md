@@ -42,7 +42,8 @@ npm run db:seed
 
 - **Migrate** applies the files in `drizzle/`. After a change to `src/db/schema.ts`, run `npm run db:generate` to make a new file.
 - **Seed** reads `seed/private.json`, or the made-up `seed/example.json` if there is no private file. To make yours, copy the example and edit it. Git ignores `seed/private.json`.
-- The seed stores each person's data by email. They get it the first time they sign in. Running it again updates data that nobody has claimed yet and leaves claimed data alone.
+- The seed stores each person's data by email. They get it the first time they sign in. Running it again updates data that nobody has claimed yet.
+- For someone who already claimed their data, the seed only adds the templates in `seed/templates.json` whose `kind` they do not have. It never changes or removes what they have.
 
 ## Back up the data
 
