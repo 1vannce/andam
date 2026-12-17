@@ -3,6 +3,7 @@
 import { signOut } from "@/app/auth/actions";
 import { ErrorText } from "@/components/error-text";
 import { Button } from "@/components/ui/button";
+import { clearDrafts } from "@/lib/device-store";
 import { useSave } from "@/lib/use-save";
 
 export function SignOutButton({
@@ -18,8 +19,11 @@ export function SignOutButton({
         disabled={pending}
         onClick={() =>
           save(signOut, {
-            // A full page load, since Next.js keeps visited pages in memory.
-            onSaved: () => window.location.replace("/sign-in"),
+            onSaved: () => {
+              clearDrafts();
+              // A full page load, since Next.js keeps visited pages in memory.
+              window.location.replace("/sign-in");
+            },
           })
         }
       >

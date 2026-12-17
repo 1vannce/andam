@@ -1,0 +1,203 @@
+"use client";
+
+import { CopyIcon } from "lucide-react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { ErrorText } from "@/components/error-text";
+import { PageTitle } from "@/components/page-title";
+import { Button } from "@/components/ui/button";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
+import { draftKey, store, useStored } from "@/lib/device-store";
+import { buildPrompt, type PromptInput } from "@/lib/prompt";
+
+type Props = {
+  userId: string;
+  template: PromptInput["template"] & { id: string };
+  spaces: { id: string; name: string }[];
+};
+
+export function FillForm({ userId, template, spaces }: Props) {
+  const detailsKey = draftKey(userId, template.id, "details");
+  const spaceKey = draftKey(userId, template.id, "space");
+  const details = useStored(detailsKey) ?? "";
+  const storedSpaceId = useStored(spaceKey);
+  // The stored Space may be archived by now, so look it up in the current list.
+  const space = spaces.find(({ id }) => id === storedSpaceId);
+
+  // What the last tap on "Copy for Claude" did. Typing again makes it old news.
+  const [copy, setCopy] = useState<"copied" | "blocked">();
+  const [showPrompt, setShowPrompt] = useState(false);
+  const [error, setError] = useState<string>();
+  const [cleared, setCleared] = useState<string>();
+  const detailsField = useRef<HTMLTextAreaElement>(null);
+  const promptField = useRef<HTMLTextAreaElement>(null);
+  const id = useId();
+
+  // Next.js keeps this page in memory after leaving it. "Copied" must not wait there.
+  useLayoutEffect(() => () => setCopy(undefined), []);
+
+  const prompt = buildPrompt({ template, spaceName: space?.name, details });
+
+  function change(key: string, value: string) {
+    store(key, value || null);
+    setCopy(undefined);
+    setError(undefined);
+    setCleared(undefined);
+  }
+
+  async function copyPrompt() {
+    if (!details.trim()) {
+      setError("Type what the task is first.");
+      detailsField.current?.focus();
+      return;
+    }
+    // Put the prompt on the page now, so it can be selected if copying fails.
+    flushSync(() => setShowPrompt(true));
+    try {
+      await navigator.clipboard.writeText(prompt);
+      setCopy("copied");
+    } catch {
+      // Blocked, or the page is not on https. Select it, ready to copy by hand.
+      setCopy("blocked");
+      promptField.current?.focus();
+      promptField.current?.select();
+    }
+  }
+
+  return (
+    <div className="space-y-8">
+      <PageTitle>{template.name}</PageTitle>
+
+      {spaces.length > 0 && (
+        <div className="space-y-2">
+          <label htmlFor={`${id}-space`} className="block font-medium">
+            Space (optional)
+          </label>
+          <NativeSelect
+            id={`${id}-space`}
+            className="w-full bg-card sm:w-72"
+            value={space?.id ?? ""}
+            onChange={(event) => change(spaceKey, event.target.value)}
+          >
+            <NativeSelectOption value="">No Space</NativeSelectOption>
+            {spaces.map(({ id, name }) => (
+              <NativeSelectOption key={id} value={id}>
+                {name}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </div>
+      )}
+
+      <div className="space-y-2">
+        <div className="flex min-h-11 items-center justify-between gap-4">
+          <label htmlFor={`${id}-details`} className="font-medium">
+            What is the task?
+          </label>
+          {details && (
+            <Button
+              variant="ghost"
+              className="-mr-3 px-3"
+              onClick={() => {
+                change(detailsKey, "");
+                setCleared(details);
+                setShowPrompt(false);
+              }}
+            >
+              Clear
+            </Button>
+          )}
+          {cleared && (
+            <Button
+              variant="ghost"
+              className="-mr-3 px-3"
+              onClick={() => change(detailsKey, cleared)}
+            >
+              Undo clear
+            </Button>
+          )}
+        </div>
+        <Textarea
+          id={`${id}-details`}
+          ref={detailsField}
+          value={details}
+          onChange={(event) => change(detailsKey, event.target.value)}
+          placeholder="Example: Make Activity 4 from the photo I attach. Answer every question in simple English."
+          aria-describedby={`${id}-kept`}
+          aria-invalid={Boolean(error)}
+          className="min-h-40 bg-card"
+        />
+        <p id={`${id}-kept`} className="text-sm text-muted-foreground">
+          Kept only on this device, until you clear it or sign out.
+        </p>
+        <ErrorText>{error}</ErrorText>
+      </div>
+
+      <div className="space-y-5">
+        <Button size="lg" className="w-full sm:w-auto" onClick={copyPrompt}>
+          <CopyIcon aria-hidden data-icon="inline-start" />
+          Copy for Claude
+        </Button>
+
+        <div role="status" className="empty:hidden">
+          {copy === "copied" && (
+            <p className="text-lg font-semibold">
+              Andam na! Copied. Now paste it in your AI chat.
+            </p>
+          )}
+          {copy === "blocked" && (
+            <p className="text-lg font-semibold">
+              Your browser blocked copying. The prompt is selected below, so copy
+              it by hand.
+            </p>
+          )}
+        </div>
+
+        {showPrompt && (
+          <div className="space-y-3">
+            <p className="rounded-xl bg-accent p-4 text-accent-foreground">
+              Attach your photos or files in the chat too. They are not part of the
+              prompt.
+            </p>
+            <label htmlFor={`${id}-prompt`} className="block font-medium">
+              Your prompt
+            </label>
+            <Textarea
+              id={`${id}-prompt`}
+              ref={promptField}
+              readOnly
+              value={prompt}
+              className="field-sizing-fixed h-72 bg-card text-sm leading-relaxed"
+            />
+          </div>
+        )}
+      </div>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Parts in this format</h2>
+        <ol className="space-y-2">
+          {template.sections.map(({ title, leaveBlank }, i) => (
+            <li
+              key={i}
+              className={
+                leaveBlank
+                  ? "rounded-lg border border-dashed border-input px-4 py-3"
+                  : "rounded-lg bg-muted px-4 py-3"
+              }
+            >
+              <span className="font-medium">
+                {i + 1}. {title}
+              </span>
+              {leaveBlank && (
+                <span className="block text-muted-foreground">
+                  You fill this in later. The AI leaves it blank.
+                </span>
+              )}
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  );
+}
