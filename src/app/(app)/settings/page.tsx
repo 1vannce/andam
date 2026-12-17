@@ -18,6 +18,21 @@ export default function SettingsPage() {
           <SavedLook />
         </Suspense>
       </section>
+      {/* Already installed: nothing to explain. */}
+      <section className="space-y-3 [@media(display-mode:standalone)]:hidden">
+        <h2 className="text-xl font-semibold">Install on your phone</h2>
+        <p>
+          <strong className="font-semibold">iPhone:</strong> open Andam in Safari,
+          tap Share, then Add to Home Screen.
+        </p>
+        <p>
+          <strong className="font-semibold">Android:</strong> open Andam in Chrome,
+          tap the three dots, then Install app or Add to Home screen.
+        </p>
+        <p className="text-muted-foreground">
+          The installed app may ask you to sign in once more.
+        </p>
+      </section>
       <section className="space-y-5">
         <h2 className="text-xl font-semibold">Account</h2>
         <Suspense fallback={<Loading />}>

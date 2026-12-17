@@ -3,7 +3,17 @@ import { checkAccess } from "./lib/access";
 import { createSupabase } from "./lib/supabase";
 
 // Everything else needs an allowed, signed-in user, including pages added later.
-const PUBLIC_PATHS = ["/sign-in", "/not-open", "/auth/callback"];
+const PUBLIC_PATHS = [
+  "/sign-in",
+  "/not-open",
+  "/auth/callback",
+  // Fetched by the browser, with no session, to install the app. They hold no user data.
+  "/manifest.webmanifest",
+  "/apple-icon.png",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+  "/icons/icon-maskable-512.png",
+];
 
 // Checks the allowlist on every request, and saves refreshed or cleared session
 // cookies, which a page cannot do.
