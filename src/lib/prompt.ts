@@ -35,6 +35,7 @@ export function buildPrompt({ template, spaceName, details }: PromptInput): stri
       `## Format\nWrite these parts, in this order.\n${parts.join("\n")}`,
     rules.length > 0 && `## Rules\n${bullets(rules)}`,
     `## Blanks\n${bullets(blankRules)}`,
+    "## Writing\nUse Markdown for headings, lists and tables. Write formulas as plain text with signs such as x², ÷ and √, never as LaTeX code.",
     "## Files\nI attach my photos or files in this chat. If one is missing or you cannot read it, ask me before you start.",
   ];
   return blocks.filter(Boolean).join("\n\n");

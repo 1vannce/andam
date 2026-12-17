@@ -1,0 +1,33 @@
+"use client";
+
+import { FileIcon, ImageIcon } from "lucide-react";
+import { DeleteButton } from "@/components/delete-button";
+import { FILE_TYPES, extensionOf } from "@/lib/files";
+import { deleteFile } from "./actions";
+
+export function FileRows({ files }: { files: { id: string; title: string }[] }) {
+  return (
+    <ul className="divide-y divide-border border-y border-border">
+      {files.map(({ id, title }) => {
+        const extension = extensionOf(title);
+        const isImage = extension && FILE_TYPES[extension].startsWith("image/");
+        const Icon = isImage ? ImageIcon : FileIcon;
+        return (
+          <li key={id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+            {/* Not a `Link`: this goes to Storage, and must not load before it is tapped. */}
+            <a
+              href={`/files/${id}`}
+              target="_blank"
+              rel="noopener"
+              className="flex min-h-11 min-w-0 flex-1 basis-48 items-center gap-3 rounded-lg px-1 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
+            >
+              <Icon aria-hidden className="size-5 shrink-0 text-primary" />
+              <span className="min-w-0 font-medium break-words">{title}</span>
+            </a>
+            <DeleteButton name={title} action={() => deleteFile({ id })} />
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

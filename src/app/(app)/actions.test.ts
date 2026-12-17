@@ -3,15 +3,18 @@ import { refresh } from "next/cache";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { queryAsUser } from "@/db";
 import { asUser, type Db } from "@/db/as-user";
-import { profiles, spaces, tasks } from "@/db/schema";
+import { items, profiles, spaces, tasks } from "@/db/schema";
 import { addUser, createTestDb } from "@/db/test-db";
 import { requireUser } from "@/lib/session";
+import * as fileActions from "./files/actions";
+import * as itemActions from "./items/actions";
 import * as settingsActions from "./settings/actions";
 import * as spaceActions from "./spaces/actions";
 import * as taskActions from "./tasks/actions";
 
 const { saveLook } = settingsActions;
 const { addSpace, archiveSpace, renameSpace } = spaceActions;
+const { deleteWork, editWork, saveWork } = itemActions;
 const { addTask, deleteTask, editTask, setTaskStatus } = taskActions;
 
 // The real actions on a real (in-memory) database, with only the session faked.
@@ -54,7 +57,13 @@ const REFUSED = { error: expect.any(String) };
 
 test("every action stops when nobody is signed in, before it reads the input", async () => {
   vi.mocked(requireUser).mockRejectedValue(REDIRECT);
-  const actions = { ...settingsActions, ...spaceActions, ...taskActions };
+  const actions = {
+    ...fileActions,
+    ...itemActions,
+    ...settingsActions,
+    ...spaceActions,
+    ...taskActions,
+  };
   for (const action of Object.values(actions)) {
     await expect(action({} as never)).rejects.toBe(REDIRECT);
   }
@@ -206,6 +215,93 @@ describe("tasks", () => {
     const [{ id }] = await tasksOf(ana);
     expect(await editTask({ ...plain, id, spaceId })).toEqual(REFUSED);
     expect(await tasksOf(ana)).toMatchObject([{ spaceId: null }]);
+    log.mockRestore();
+  });
+});
+
+// The file actions have their own tests, in ./files/files.test.ts.
+describe("saved work", () => {
+  const workOf = (user: { id: string }) =>
+    db.select().from(items).where(eq(items.ownerId, user.id));
+  const answer = {
+    title: "Activity 4",
+    text: "# Result\n\n[BLANK: mass]",
+    templateKind: "lab-worksheet",
+    spaceId: null,
+  };
+  const spaceFor = async (user: { id: string }) => {
+    const [row] = await db
+      .insert(spaces)
+      .values({ ownerId: user.id, name: "Biology" })
+      .returning();
+    return row.id;
+  };
+
+  test("a user can save, edit and delete it", async () => {
+    const { id } = await saveWork({ ...answer, title: " Activity 4 " });
+    expect(await workOf(ana)).toMatchObject([
+      {
+        id,
+        kind: "work",
+        title: "Activity 4",
+        spaceId: null,
+        content: { text: answer.text, templateKind: "lab-worksheet" },
+      },
+    ]);
+
+    const spaceId = await spaceFor(ana);
+    const edit = { id: id!, title: "Activity 5", text: "New 'text' \\ $1", spaceId };
+    expect(await editWork(edit)).toEqual({});
+    expect(await workOf(ana)).toMatchObject([
+      {
+        title: "Activity 5",
+        spaceId,
+        content: { text: "New 'text' \\ $1", templateKind: "lab-worksheet" },
+      },
+    ]);
+
+    await expect(deleteWork({ id: id! })).rejects.toThrow("NEXT_REDIRECT");
+    expect(await workOf(ana)).toEqual([]);
+    expect(refresh).toHaveBeenCalledTimes(3);
+  });
+
+  test("the text is saved exactly as it was pasted", async () => {
+    const text = "  1. Niña\u0303 \t25 °C\n\n\n* x *  \n";
+    await saveWork({ ...answer, text });
+    expect(await workOf(ana)).toMatchObject([{ content: { text } }]);
+  });
+
+  test.each([
+    ["no title", { title: " " }],
+    ["a long title", { title: "x".repeat(201) }],
+    ["no text", { text: " \n" }],
+    ["text over the limit", { text: "x".repeat(200_001) }],
+    ["a Space that is not an ID", { spaceId: "x" }],
+  ])("%s is refused", async (_case, wrong) => {
+    expect(await saveWork({ ...answer, ...wrong })).toEqual(REFUSED);
+    expect(await workOf(ana)).toEqual([]);
+  });
+
+  test("another user's work, and a file, cannot be edited or deleted", async () => {
+    const [bens, file] = await db
+      .insert(items)
+      .values([
+        { ownerId: ben.id, kind: "work", title: "Ben's" },
+        { ownerId: ana.id, kind: "file", title: "a.pdf", filePath: `${ana.id}/a.pdf` },
+      ])
+      .returning();
+    for (const { id } of [bens, file]) {
+      expect(await editWork({ ...answer, id })).toEqual(GONE);
+      expect(await deleteWork({ id })).toEqual(GONE);
+    }
+    expect(await workOf(ben)).toMatchObject([{ title: "Ben's" }]);
+    expect(await workOf(ana)).toMatchObject([{ title: "a.pdf" }]);
+  });
+
+  test("it cannot go into another user's Space", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await saveWork({ ...answer, spaceId: await spaceFor(ben) })).toEqual(REFUSED);
+    expect(await workOf(ana)).toEqual([]);
     log.mockRestore();
   });
 });

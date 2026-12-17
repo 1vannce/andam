@@ -31,6 +31,7 @@ async function Tasks() {
   }));
   return (
     <TaskList
+      beside
       tasks={tasks}
       spaces={allSpaces.map(({ id, name, archivedAt }) => ({
         id,

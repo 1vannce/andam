@@ -1,0 +1,92 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useId } from "react";
+import { ErrorText } from "@/components/error-text";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { store, useStored } from "@/lib/device-store";
+import { useSave } from "@/lib/use-save";
+import { saveWork } from "../../../items/actions";
+
+// Takes the AI's answer back and saves it. Until then the text stays on this device,
+// since a phone often reloads the page after a visit to the chat app.
+export function SaveAnswer({
+  titleKey,
+  answerKey,
+  templateKind,
+  spaceId,
+  onSaved,
+}: {
+  titleKey: string;
+  answerKey: string;
+  templateKind: string;
+  spaceId: string | null;
+  onSaved: () => void;
+}) {
+  const title = useStored(titleKey) ?? "";
+  const answer = useStored(answerKey) ?? "";
+  const { pending, error, save } = useSave();
+  const router = useRouter();
+  const id = useId();
+
+  async function saveAnswer() {
+    const result = await saveWork({ title, text: answer, templateKind, spaceId });
+    if (result.id) {
+      router.push(`/items/${result.id}`);
+      store(titleKey, null);
+      store(answerKey, null);
+      onSaved();
+    }
+    return result;
+  }
+
+  return (
+    <form
+      className="space-y-5 rounded-2xl border border-border bg-card p-4 sm:p-6"
+      onSubmit={(event) => {
+        event.preventDefault();
+        save(saveAnswer);
+      }}
+    >
+      <div className="space-y-1">
+        <h2 className="text-xl font-semibold">Save the answer</h2>
+        <p className="text-muted-foreground">
+          In the chat, use the copy button under the answer, so headings and tables
+          come along. Then paste it here.
+        </p>
+      </div>
+      <div className="space-y-2">
+        <label htmlFor={`${id}-title`} className="block font-medium">
+          Title
+        </label>
+        <Input
+          id={`${id}-title`}
+          value={title}
+          onChange={(event) => store(titleKey, event.target.value || null)}
+          placeholder="Example: Activity 4"
+          required
+          maxLength={200}
+          autoComplete="off"
+        />
+      </div>
+      <div className="space-y-2">
+        <label htmlFor={`${id}-answer`} className="block font-medium">
+          The answer
+        </label>
+        <Textarea
+          id={`${id}-answer`}
+          value={answer}
+          onChange={(event) => store(answerKey, event.target.value || null)}
+          required
+          className="field-sizing-fixed h-56"
+        />
+      </div>
+      <ErrorText>{error}</ErrorText>
+      <Button type="submit" disabled={pending}>
+        {pending ? "Saving..." : "Save"}
+      </Button>
+    </form>
+  );
+}

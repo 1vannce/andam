@@ -1,0 +1,126 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { DeleteButton } from "@/components/delete-button";
+import { ErrorText } from "@/components/error-text";
+import { PageTitle } from "@/components/page-title";
+import { SpaceSelect, type SpaceChoice } from "@/components/space-select";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { useSave } from "@/lib/use-save";
+import { deleteWork, editWork, type WorkFields } from "../actions";
+import { Download } from "./download";
+
+type Props = {
+  work: WorkFields & { id: string; templateKind?: string };
+  spaces: SpaceChoice[];
+};
+
+// One saved work: read, download, edit or delete it. `children` is its text, laid out.
+export function Work({ work, spaces, children }: Props & { children: ReactNode }) {
+  const [editing, setEditing] = useState(false);
+  if (editing) {
+    return <WorkForm work={work} spaces={spaces} onClose={() => setEditing(false)} />;
+  }
+
+  const space = spaces.find(({ id }) => id === work.spaceId);
+  return (
+    <article className="space-y-6">
+      <div className="space-y-2 break-words">
+        <PageTitle>{work.title}</PageTitle>
+        {space && (
+          <Link
+            href={`/spaces/${space.id}`}
+            className="-mx-2 inline-flex min-h-11 max-w-full items-center rounded-lg px-2 text-muted-foreground underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
+          >
+            <span className="min-w-0">{space.name}</span>
+          </Link>
+        )}
+      </div>
+      <Download title={work.title} text={work.text} templateKind={work.templateKind} />
+      <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">{children}</div>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" onClick={() => setEditing(true)}>
+          Edit
+        </Button>
+        <DeleteButton action={() => deleteWork({ id: work.id })} />
+      </div>
+    </article>
+  );
+}
+
+function WorkForm({ work, spaces, onClose }: Props & { onClose: () => void }) {
+  const [title, setTitle] = useState(work.title);
+  const [text, setText] = useState(work.text);
+  const [spaceId, setSpaceId] = useState(work.spaceId);
+  const { pending, error, save } = useSave();
+  const form = useRef<HTMLFormElement>(null);
+  const id = useId();
+
+  // The Edit button is below the text, so start again from the top. The braces matter:
+  // some browsers return a promise here, which React would take for a cleanup.
+  useEffect(() => {
+    form.current?.scrollIntoView();
+  }, []);
+
+  return (
+    <form
+      ref={form}
+      className="scroll-mt-8 space-y-5"
+      onSubmit={(event) => {
+        event.preventDefault();
+        save(() => editWork({ id: work.id, title, text, spaceId }), { onSaved: onClose });
+      }}
+    >
+      <PageTitle>Edit saved work</PageTitle>
+      <div className="space-y-2">
+        <label htmlFor={`${id}-title`} className="block font-medium">
+          Title
+        </label>
+        <Input
+          id={`${id}-title`}
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          required
+          maxLength={200}
+          autoComplete="off"
+          className="bg-card"
+        />
+      </div>
+      <SpaceSelect
+        spaces={spaces}
+        value={spaceId}
+        keep={work.spaceId}
+        onChange={setSpaceId}
+        className="sm:w-72"
+      />
+      <div className="space-y-2">
+        <label htmlFor={`${id}-text`} className="block font-medium">
+          Text
+        </label>
+        <Textarea
+          id={`${id}-text`}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          required
+          aria-describedby={`${id}-marks`}
+          className="field-sizing-fixed h-[60dvh] bg-card leading-relaxed"
+        />
+        <p id={`${id}-marks`} className="text-sm text-muted-foreground">
+          # makes a heading, **two stars** make bold text, and - makes a list.
+        </p>
+      </div>
+      <ErrorText>{error}</ErrorText>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={pending}>
+          {pending ? "Saving..." : "Save"}
+        </Button>
+        <Button variant="ghost" onClick={onClose}>
+          Cancel
+        </Button>
+      </div>
+    </form>
+  );
+}

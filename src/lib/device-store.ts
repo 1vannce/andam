@@ -7,6 +7,9 @@ const DRAFTS = "andam:draft:";
 export const draftKey = (userId: string, templateId: string, field: string) =>
   `${DRAFTS}${userId}:${templateId}:${field}`;
 export const welcomeKey = (userId: string) => `andam:welcome-seen:${userId}`;
+export const guideKey = (userId: string) => `andam:guide-seen:${userId}`;
+// The paper size picked last for a download.
+export const PAPER_KEY = "andam:paper";
 
 // Used only when the browser blocks or runs out of storage, so typing still works.
 const fallback = new Map<string, string>();

@@ -3,11 +3,13 @@
 import { PlusIcon } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import { EmptyState } from "@/components/empty-state";
+import type { SpaceChoice } from "@/components/space-select";
 import { Button } from "@/components/ui/button";
 import { localDate, sortTasks, type Task } from "@/lib/tasks";
+import { cn } from "@/lib/utils";
 import { addTask } from "./actions";
-import { TaskForm, type SpaceChoice } from "./task-form";
-import { TaskRow } from "./task-row";
+import { TaskForm } from "./task-form";
+import { BESIDE, TaskRow } from "./task-row";
 
 // Looks again when the app comes back to the screen, since a phone can keep it
 // open past midnight. The server leaves it unknown: its day may not be the user's.
@@ -22,55 +24,82 @@ function useToday(): string | undefined {
   );
 }
 
+// `spaceId` is the Space whose page this is on. New tasks start in it.
+// `beside` opens the form next to the list on a laptop, where there is room.
 export function TaskList({
   tasks,
   spaces,
+  spaceId = null,
+  beside = false,
 }: {
   tasks: Task[];
   spaces: SpaceChoice[];
+  spaceId?: string | null;
+  beside?: boolean;
 }) {
-  const [adding, setAdding] = useState(false);
+  // The one open form: "new", or the ID of the task being edited.
+  const [open, setOpen] = useState<string>();
+  const close = () => setOpen(undefined);
   const today = useToday();
 
   const sorted = sortTasks(tasks);
-  const open = sorted.filter((task) => task.status !== "done");
+  const unfinished = sorted.filter((task) => task.status !== "done");
   const done = sorted.filter((task) => task.status === "done");
 
   const rows = (list: Task[]) => (
     <ul className="divide-y divide-border border-y border-border">
       {list.map((task) => (
-        <TaskRow key={task.id} task={task} spaces={spaces} today={today} />
+        <TaskRow
+          key={task.id}
+          task={task}
+          spaces={spaces}
+          today={today}
+          showSpace={spaceId === null}
+          beside={beside}
+          editing={open === task.id}
+          onEdit={() => setOpen(task.id)}
+          onClose={close}
+        />
       ))}
     </ul>
   );
+  const adding = open === "new";
   const addButton = (
-    <Button onClick={() => setAdding(true)}>
+    <Button onClick={() => setOpen("new")}>
       <PlusIcon aria-hidden data-icon="inline-start" />
       Add task
     </Button>
   );
 
   return (
-    <>
-      {adding ? (
-        <TaskForm
-          spaces={spaces}
-          saveLabel="Add task"
-          action={addTask}
-          onClose={() => setAdding(false)}
-        />
-      ) : tasks.length === 0 ? (
-        <EmptyState
-          title="Wala pa. No tasks yet"
-          example="Example: Finish the lab worksheet, due Friday."
-        >
-          {addButton}
-        </EmptyState>
-      ) : (
-        addButton
-      )}
-      {open.length > 0 && rows(open)}
-      {open.length === 0 && done.length > 0 && (
+    <div className={cn("space-y-8", beside && "lg:mr-[26rem]")}>
+      <div className="relative">
+        <div className={cn(adding && (beside ? "max-lg:hidden" : "hidden"))}>
+          {tasks.length === 0 ? (
+            <EmptyState
+              title="Wala pa. No tasks yet"
+              example="Example: Finish the lab worksheet, due Friday."
+            >
+              {addButton}
+            </EmptyState>
+          ) : (
+            addButton
+          )}
+        </div>
+        {adding && (
+          <div className={cn(beside && BESIDE)}>
+            <TaskForm
+              task={{ title: "", dueDate: null, spaceId }}
+              spaces={spaces}
+              saveLabel="Add task"
+              action={addTask}
+              onClose={close}
+            />
+          </div>
+        )}
+      </div>
+      {unfinished.length > 0 && rows(unfinished)}
+      {unfinished.length === 0 && done.length > 0 && (
         <p className="text-lg text-muted-foreground">Everything is done.</p>
       )}
       {done.length > 0 && (
@@ -81,6 +110,6 @@ export function TaskList({
           {rows(done)}
         </details>
       )}
-    </>
+    </div>
   );
 }

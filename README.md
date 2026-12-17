@@ -7,11 +7,13 @@ Save the format rules of a task once as a template, fill it in, and copy one rea
 What works now:
 
 - **Home:** pick a template, type the task, and tap "Copy prompt". Then paste it into any AI chat.
-- **Spaces:** one for each thing you work on. Archive and restore them.
+- **Saved work:** paste the AI's answer back and save it. Read, edit or delete it later, or download it as a Word or PDF file on A4 or Short (8.5 x 11 in) paper. Parts marked `[BLANK: ...]` stay easy to see. A download changes only the layout, never the words.
+- **Spaces:** one for each thing you work on, with its saved work, files and tasks. Archive and restore them.
+- **Files:** add photos, PDF, Word and PowerPoint files to a Space, up to 25 MB each.
 - **Tasks:** a simple list with due dates.
-- **Settings:** four themes (light, dark or follow the device), install help and sign-out.
+- **Settings:** four themes (light, dark or follow the device), the short guide, install help and sign-out.
 
-What you type into a template stays in that browser only. It is removed when you clear it or sign out.
+What you type into a template, and an answer you have not saved yet, stay in that browser only. They are removed when you clear them, save the answer or sign out.
 
 ## Run it
 
@@ -49,6 +51,10 @@ npm run db:seed
 
 The migrations also make a private Storage bucket named `uploads`: 25 MB per file, and only images, PDF, Word and PowerPoint. Its rules are in `drizzle/0004_uploads.sql`. Each user reaches only the folder named with their own user ID, and only if the app made a profile for them.
 
+The browser sends a file straight to Storage, then the app saves its row in `items`. When that fails halfway, the app deletes the file. If even that fails, such as when the phone goes offline, the file is deleted at that user's next upload that starts an hour or more later. So do not put files in the bucket by hand: a file with no row is deleted the same way.
+
+A file opens through a private link that works for 5 minutes.
+
 ### Remove someone
 
 1. Take their email out of `ALLOWED_EMAILS`. The app stops letting them in.
@@ -64,7 +70,7 @@ Supabase Free has no automatic backups, so run this often:
 npm run db:export
 ```
 
-It saves every row to `andam-exports` in your home folder, in a new file named with the date and time (UTC). The file holds private data, so keep it out of any repo. It does not include the files in Storage.
+It saves every row to `andam-exports` in your home folder, in a new file named with the date and time (UTC). The file holds private data, so keep it out of any repo. **It saves rows, not uploaded files.** To back those up, download the `uploads` bucket in Supabase.
 
 ## Check it
 

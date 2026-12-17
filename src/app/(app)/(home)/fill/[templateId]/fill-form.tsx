@@ -10,20 +10,27 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea";
 import { draftKey, store, useStored } from "@/lib/device-store";
 import { buildPrompt, type PromptInput } from "@/lib/prompt";
+import { SaveAnswer } from "./save-answer";
 
 type Props = {
   userId: string;
-  template: PromptInput["template"] & { id: string };
+  template: PromptInput["template"] & { id: string; kind: string };
   spaces: { id: string; name: string }[];
 };
 
 export function FillForm({ userId, template, spaces }: Props) {
   const detailsKey = draftKey(userId, template.id, "details");
   const spaceKey = draftKey(userId, template.id, "space");
+  const answerKey = draftKey(userId, template.id, "answer");
+  // Set when the prompt is copied, so the place for the answer is still there after
+  // a visit to the chat app.
+  const askedKey = draftKey(userId, template.id, "asked");
   const details = useStored(detailsKey) ?? "";
   const storedSpaceId = useStored(spaceKey);
   // The stored Space may be archived by now, so look it up in the current list.
   const space = spaces.find(({ id }) => id === storedSpaceId);
+  const asked = useStored(askedKey);
+  const answer = useStored(answerKey);
 
   // What the last tap on "Copy prompt" did. Typing again makes it old news.
   const [copy, setCopy] = useState<"copied" | "blocked">();
@@ -67,6 +74,7 @@ export function FillForm({ userId, template, spaces }: Props) {
     }
     // Put the prompt on the page now, so it can be selected if copying fails.
     flushSync(() => setShowPrompt(true));
+    store(askedKey, "1");
     try {
       await navigator.clipboard.writeText(prompt);
       setCopy("copied");
@@ -190,6 +198,16 @@ export function FillForm({ userId, template, spaces }: Props) {
           </div>
         )}
       </div>
+
+      {(asked || answer) && (
+        <SaveAnswer
+          titleKey={draftKey(userId, template.id, "title")}
+          answerKey={answerKey}
+          templateKind={template.kind}
+          spaceId={space?.id ?? null}
+          onSaved={() => store(askedKey, null)}
+        />
+      )}
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Parts in this format</h2>

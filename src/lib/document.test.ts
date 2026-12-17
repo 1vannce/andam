@@ -1,0 +1,236 @@
+import { describe, expect, test } from "vitest";
+import {
+  columnWidths,
+  plainText,
+  readDocument,
+  type Block,
+  type Run,
+} from "./document";
+import { fileName } from "./paper";
+
+const runsOf = (text: string): Run[] => {
+  const [block] = readDocument(text);
+  if (block.type !== "paragraph") throw new Error(`got ${block.type}`);
+  return block.runs;
+};
+const textOf = (text: string) => plainText(runsOf(text));
+const tableOf = (blocks: Block[]) => {
+  const table = blocks.find((block) => block.type === "table");
+  if (table?.type !== "table") throw new Error("no table");
+  return table;
+};
+
+test("reads headings, paragraphs, bold and italic", () => {
+  expect(readDocument("## Title\n\nOne **two** *three*\nfour")).toEqual([
+    { type: "heading", level: 2, runs: [{ text: "Title" }] },
+    {
+      type: "paragraph",
+      runs: [
+        { text: "One " },
+        { text: "two", bold: true },
+        { text: " " },
+        { text: "three", italic: true },
+        { text: "\nfour" },
+      ],
+    },
+  ]);
+});
+
+test("blanks are marked, also inside bold text and next to escapes", () => {
+  expect(runsOf("Name: [BLANK: your name], **[blank: date]** \\[BLANK: x\\]")).toEqual([
+    { text: "Name: " },
+    { text: "[BLANK: your name]", blank: true },
+    { text: ", " },
+    { text: "[blank: date]", bold: true, blank: true },
+    { text: " " },
+    { text: "[BLANK: x]", blank: true },
+  ]);
+});
+
+test.each([
+  ["F = 2*3*4 and a*b*c", "F = 2*3*4 and a*b*c"],
+  ["~5 cm or ~6 cm~", "~5 cm or ~6 cm~"],
+  ["x < 5 and y > 3", "x < 5 and y > 3"],
+  ["v_0 and v_f", "v_0 and v_f"],
+  ["<name> goes here", "<name> goes here"],
+  ["5 &lt; 6&nbsp;m", "5 < 6\u00a0m"],
+  ["[Source](https://example.com/a)", "Source (https://example.com/a)"],
+  ['[a](https://e.com "the title")', "a (https://e.com, the title)"],
+  ["https://example.com/a_b_c", "https://example.com/a_b_c"],
+  ["\\frac{1}{2} mv^2", "\\frac{1}{2} mv^2"],
+])("%j keeps its text", (input, output) => {
+  expect(textOf(input)).toBe(output);
+});
+
+test("subscripts and superscripts are read from tags and kept as signs", () => {
+  expect(runsOf("H<sub>2</sub>O, m<sup>2</sup>, CO₂")).toEqual([
+    { text: "H" },
+    { text: "2", sub: true },
+    { text: "O, m" },
+    { text: "2", sup: true },
+    { text: ", CO₂" },
+  ]);
+});
+
+test("a line of underscores is a space to write on, and --- is a divider", () => {
+  expect(readDocument("________\n\n---")).toEqual([
+    { type: "paragraph", runs: [{ text: "________" }] },
+    { type: "rule" },
+  ]);
+});
+
+test("a link definition or odd HTML is never swallowed", () => {
+  const text = readDocument("[BLANK: name]: Ana\n\n<div>\nkept\n</div>")
+    .map((block) => ("runs" in block ? plainText(block.runs) : ""))
+    .join("\n");
+  expect(text).toContain("[BLANK: name]: Ana");
+  expect(text).toContain("kept");
+});
+
+describe("lists", () => {
+  const labels = (text: string) => {
+    const [list] = readDocument(text);
+    return list.type === "list" ? list.items.map((item) => item.label) : [];
+  };
+  test("keep their own numbers", () => {
+    expect(labels("3. a\n4. b")).toEqual(["3.", "4."]);
+    expect(labels("1. a\n3. b\n7. c")).toEqual(["1.", "3.", "7."]);
+    expect(labels("1. a\n1. b\n1. c")).toEqual(["1.", "2.", "3."]);
+    expect(labels("- a\n- b")).toEqual(["•", "•"]);
+  });
+  test("keep the way the numbers were typed", () => {
+    expect(labels("1) a\n2) b")).toEqual(["1)", "2)"]);
+    expect(labels("007. a")).toEqual(["007."]);
+  });
+  test("can hold other lists and check boxes", () => {
+    const [list] = readDocument("1. a\n   - b\n2. c\n");
+    expect(list).toMatchObject({
+      items: [{ blocks: [{ type: "paragraph" }, { type: "list" }] }, {}],
+    });
+    const [boxes] = readDocument("- [ ] do\n- [x] done");
+    expect(
+      boxes.type === "list" &&
+        boxes.items.map(({ blocks }) =>
+          blocks[0].type === "paragraph" ? plainText(blocks[0].runs) : "",
+        ),
+    ).toEqual(["[ ] do", "[x] done"]);
+  });
+});
+
+test("tables keep empty cells, alignment and line breaks", () => {
+  const table = tableOf(readDocument("| A | B |\n|---|---:|\n| 1<br>2 | |\n"));
+  expect(table.header?.map(plainText)).toEqual(["A", "B"]);
+  expect(table.rows.map((row) => row.map(plainText))).toEqual([["1\n2", ""]]);
+  expect(table.align).toEqual(["left", "right"]);
+  expect(table.borders).toBe(true);
+});
+
+test("a row with more cells than the column names keeps them all", () => {
+  const table = tableOf(readDocument("| A | B |\n|:--|--:|\n| 1 | 2 | 3 | x \\| y |\n| 4 |"));
+  expect(table.header?.map(plainText)).toEqual(["A", "B", "", ""]);
+  expect(table.rows.map((row) => row.map(plainText))).toEqual([
+    ["1", "2", "3", "x | y"],
+    ["4", "", "", ""],
+  ]);
+  expect(table.align.slice(0, 2)).toEqual(["left", "right"]);
+});
+
+test("a table with nothing in it is left out", () => {
+  expect(readDocument("| | |\n|---|---|")).toEqual([]);
+  expect(readDocument("| | |\n|---|---|\n| | |")).toHaveLength(1);
+});
+
+test("a blank followed by a colon does not turn later blanks into links", () => {
+  const blocks = readDocument("[BLANK: name]: Ana\n\nSigned, [BLANK: name]");
+  expect(blocks.map((block) => "runs" in block && block.runs.at(-1))).toEqual([
+    { text: ": Ana" },
+    { text: "[BLANK: name]", blank: true },
+  ]);
+});
+
+test("a code block keeps what was typed after its marks", () => {
+  expect(readDocument("```js\nx\n```")).toEqual([{ type: "code", text: "x" }]);
+  expect(readDocument("```[BLANK: code here]")).toEqual([
+    { type: "code", text: "[BLANK: code here]\n" },
+  ]);
+});
+
+describe("the top of a lab worksheet", () => {
+  const cells = (text: string, kind = "lab-worksheet") => {
+    const table = tableOf(readDocument(text, kind));
+    return {
+      borders: table.borders,
+      header: table.header,
+      rows: table.rows.map((row) => row.map(plainText)),
+    };
+  };
+  const asTable =
+    "| Program: [BLANK: program] | Course: Biology |\n|---|---|\n| Name of Student: | Name of Instructor: |\n| A.Y.: | Sem: |";
+
+  test("is a table with no borders and no heading row", () => {
+    const result = {
+      borders: false,
+      header: null,
+      rows: [
+        ["Program: [BLANK: program]", "Course: Biology"],
+        ["Name of Student:", "Name of Instructor:"],
+        ["A.Y.:", "Sem:"],
+      ],
+    };
+    expect(cells(asTable)).toEqual(result);
+    expect(cells(`## Header\n\n${asTable}`)).toEqual(result);
+  });
+
+  test("becomes two columns when labels and values have their own cells", () => {
+    expect(
+      cells("| Program | BSEd | Course | Bio |\n|---|---|---|---|\n| A.Y. | 1 | Sem | 2 |").rows,
+    ).toEqual([
+      ["Program BSEd", "Course Bio"],
+      ["A.Y. 1", "Sem 2"],
+    ]);
+  });
+
+  test("becomes two columns when typed line by line, with nothing added", () => {
+    expect(
+      cells("**Program:** BSEd\nCourse: Bio\nName of Student: [BLANK: name]\nDate: May 1\n\nBody"),
+    ).toMatchObject({
+      borders: false,
+      rows: [
+        ["Program: BSEd", "Course: Bio"],
+        ["Name of Student: [BLANK: name]", ""],
+        ["", "Date: May 1"],
+      ],
+    });
+  });
+
+  test("leaves data tables and other templates alone", () => {
+    expect(cells("| Trial | Date |\n|---|---|\n| 1 | |").borders).toBe(true);
+    expect(cells(asTable, "module").borders).toBe(true);
+    const [first] = readDocument("Date: May 1\n\nThe programme was long.", "lab-worksheet");
+    expect(first.type).toBe("paragraph");
+  });
+});
+
+test("column widths add up to the whole table", () => {
+  const row = (...cells: string[]) => cells.map((text) => [{ text }]);
+  const widths = columnWidths([row("No.", "x".repeat(300), "Short")]);
+  expect(widths.reduce((a, b) => a + b)).toBeCloseTo(1);
+  expect(widths[1]).toBeGreaterThan(widths[0]);
+});
+
+test("a narrow column still fits its longest word", () => {
+  const row = (...cells: string[]) => cells.map((text) => [{ text }]);
+  const long = "It eats other living things, which is how energy reaches it. ".repeat(4);
+  const [, word] = columnWidths([row("Item", "Post-test", long), row("1", "A", long)]);
+  // Of about 72 letters across the page.
+  expect(word * 72).toBeGreaterThan("Post-test".length * 1.25);
+});
+
+test.each([
+  ["Activity 4: Osmosis / Diffusion?", "Activity 4 Osmosis Diffusion.docx"],
+  ["Niño's work...", "Niño's work.docx"],
+  ["???", "Saved work.docx"],
+  ["x".repeat(300), `${"x".repeat(100)}.docx`],
+])("the file name for %j is safe", (title, name) => {
+  expect(fileName(title, "docx")).toBe(name);
+});
