@@ -2,27 +2,23 @@
 
 import { useId, useState, type ReactNode } from "react";
 import { ErrorText } from "@/components/error-text";
+import { SpaceSelect, type SpaceChoice } from "@/components/space-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import type { ChangeResult } from "@/lib/change-as-user";
 import { useSave } from "@/lib/use-save";
 import type { TaskFields } from "./actions";
 
-export type SpaceChoice = { id: string; name: string; archived: boolean };
-
-const EMPTY: TaskFields = { title: "", dueDate: null, spaceId: null };
-
-// Adds a task, or edits `task`. `children` holds extra buttons.
+// Edits `task`, or adds one that starts as `task`. `children` holds extra buttons.
 export function TaskForm({
-  task = EMPTY,
+  task,
   spaces,
   saveLabel,
   action,
   onClose,
   children,
 }: {
-  task?: TaskFields;
+  task: TaskFields;
   spaces: SpaceChoice[];
   saveLabel: string;
   action: (fields: TaskFields) => Promise<ChangeResult>;
@@ -31,14 +27,9 @@ export function TaskForm({
 }) {
   const [title, setTitle] = useState(task.title);
   const [dueDate, setDueDate] = useState(task.dueDate ?? "");
-  const [spaceId, setSpaceId] = useState(task.spaceId ?? "");
+  const [spaceId, setSpaceId] = useState(task.spaceId);
   const { pending, error, save } = useSave();
   const id = useId();
-
-  // An archived Space is offered only to a task that is already in it.
-  const choices = spaces.filter(
-    (space) => !space.archived || space.id === task.spaceId,
-  );
 
   return (
     <form
@@ -48,7 +39,7 @@ export function TaskForm({
         const fields = {
           title,
           dueDate: dueDate || null,
-          spaceId: spaceId || null,
+          spaceId,
         };
         save(() => action(fields), { onSaved: onClose });
       }}
@@ -82,27 +73,12 @@ export function TaskForm({
             className="appearance-none bg-card"
           />
         </div>
-        {choices.length > 0 && (
-          <div className="min-w-0 space-y-2">
-            <label htmlFor={`${id}-space`} className="block font-medium">
-              Space (optional)
-            </label>
-            <NativeSelect
-              id={`${id}-space`}
-              className="w-full rounded-lg bg-card"
-              value={spaceId}
-              onChange={(event) => setSpaceId(event.target.value)}
-            >
-              <NativeSelectOption value="">No Space</NativeSelectOption>
-              {choices.map((space) => (
-                <NativeSelectOption key={space.id} value={space.id}>
-                  {space.name}
-                  {space.archived ? " (archived)" : ""}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </div>
-        )}
+        <SpaceSelect
+          spaces={spaces}
+          value={spaceId}
+          keep={task.spaceId}
+          onChange={setSpaceId}
+        />
       </div>
       <ErrorText>{error}</ErrorText>
       <div className="flex flex-wrap gap-2">

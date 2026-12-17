@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ErrorText } from "@/components/error-text";
+import { PaneLink } from "@/components/pane-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useSave } from "@/lib/use-save";
@@ -24,9 +25,12 @@ export function SpaceRow({
     <li className="space-y-2 py-2">
       {newName === undefined ? (
         <div className="flex flex-wrap items-center gap-x-2">
-          <span className="min-w-0 flex-1 basis-36 py-2 text-lg font-medium break-words">
+          <PaneLink
+            href={`/spaces/${id}`}
+            className="min-w-0 flex-1 basis-36 rounded-lg py-2 text-lg font-medium break-words underline decoration-input underline-offset-4 hover:decoration-current aria-[current=page]:text-primary aria-[current=page]:decoration-current"
+          >
             {name}
-          </span>
+          </PaneLink>
           <div className="-mr-3 ml-auto flex">
             {!archived && (
               <Button

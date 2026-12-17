@@ -1,0 +1,85 @@
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { dropUpload, finishUpload, startUpload } from "./actions";
+import { uploadFile } from "./upload-file";
+
+vi.mock("./actions");
+
+let answer: number | "offline";
+let sent: { url: string; form: FormData }[];
+
+// Only what `uploadFile` uses of the browser's own request.
+class FakeRequest {
+  upload: { onprogress?: (event: object) => void } = {};
+  onload?: () => void;
+  onerror?: () => void;
+  status = 0;
+  url = "";
+  open(_method: string, url: string) {
+    this.url = url;
+  }
+  send(form: FormData) {
+    sent.push({ url: this.url, form });
+    this.upload.onprogress?.({ loaded: 1, total: 2 });
+    if (answer === "offline") return this.onerror?.();
+    this.status = answer;
+    this.onload?.();
+  }
+}
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.stubGlobal("XMLHttpRequest", FakeRequest);
+  answer = 200;
+  sent = [];
+  vi.mocked(startUpload).mockResolvedValue({ url: "https://storage/x", path: "me/x.heic" });
+  vi.mocked(finishUpload).mockResolvedValue({});
+  vi.mocked(dropUpload).mockResolvedValue({ saved: false });
+});
+afterEach(() => vi.unstubAllGlobals());
+
+const photo = new File(["photo"], "IMG 1.HEIC");
+const CAN_RETRY = { error: expect.any(String), canRetry: true };
+
+test("sends the file with its type and progress, then saves the row", async () => {
+  const onProgress = vi.fn();
+  expect(await uploadFile(photo, "space", onProgress)).toEqual({});
+  const file = sent[0].form.get("") as File;
+  expect(file.type).toBe("image/heic");
+  expect(await file.text()).toBe("photo");
+  expect(onProgress).toHaveBeenCalledWith(50);
+  expect(finishUpload).toHaveBeenCalledWith({
+    path: "me/x.heic",
+    title: "IMG 1.HEIC",
+    spaceId: "space",
+  });
+  expect(dropUpload).not.toHaveBeenCalled();
+});
+
+test("a wrong type is refused before anything is sent", async () => {
+  const result = await uploadFile(new File(["x"], "a.zip"), "space", () => {});
+  expect(result).toEqual({ error: expect.any(String) });
+  expect(startUpload).not.toHaveBeenCalled();
+});
+
+test.each([
+  ["Storage refuses the file", () => void (answer = 400)],
+  ["the connection is lost while sending", () => void (answer = "offline")],
+  ["the row is not saved", () => void vi.mocked(finishUpload).mockResolvedValue({ error: "No" })],
+  ["the connection is lost while saving", () => void vi.mocked(finishUpload).mockRejectedValue(new Error())],
+])("cleans up when %s", async (_case, breakIt) => {
+  breakIt();
+  expect(await uploadFile(photo, "space", () => {})).toEqual(CAN_RETRY);
+  expect(dropUpload).toHaveBeenCalledWith({ path: "me/x.heic" });
+});
+
+test("counts as added when only the answer was lost", async () => {
+  vi.mocked(finishUpload).mockRejectedValue(new Error());
+  vi.mocked(dropUpload).mockResolvedValue({ saved: true });
+  expect(await uploadFile(photo, "space", () => {})).toEqual({});
+});
+
+test("reports an error when cleaning up fails too", async () => {
+  answer = "offline";
+  vi.mocked(dropUpload).mockRejectedValue(new Error());
+  expect(await uploadFile(photo, "space", () => {})).toEqual(CAN_RETRY);
+});

@@ -1,50 +1,48 @@
 import { asc } from "drizzle-orm";
 import { ChevronRightIcon } from "lucide-react";
-import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { Loading, PageTitle } from "@/components/page-title";
+import { PaneLink } from "@/components/pane-link";
+import { Panes } from "@/components/panes";
 import { SignOutButton } from "@/components/sign-out-button";
 import { queryAsUser } from "@/db";
 import { templates } from "@/db/schema";
 import { firstName, getProfile } from "@/lib/profile";
-import { requireUser } from "@/lib/session";
-import { Welcome } from "./welcome";
 
-export default function HomePage() {
+// Home is the list of templates. A picked one opens in ./fill.
+export default function HomeLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="space-y-8">
-      <div className="space-y-2">
-        <PageTitle>
-          Kumusta
-          <Suspense>
-            <Name />
-          </Suspense>
-          !
-        </PageTitle>
-        <p className="text-lg text-muted-foreground">What are you making?</p>
-      </div>
-      <Suspense fallback={<Loading />}>
-        <TemplateList />
-      </Suspense>
-      <Suspense>
-        <WelcomeMessage />
-      </Suspense>
-    </div>
+    <Suspense fallback={<Loading />}>
+      <Panes
+        stack
+        list={
+          <>
+            <div className="space-y-2">
+              <PageTitle>
+                Kumusta
+                <Suspense>
+                  <Name />
+                </Suspense>
+                !
+              </PageTitle>
+              <p className="text-lg text-muted-foreground">What are you making?</p>
+            </div>
+            <Suspense fallback={<Loading />}>
+              <TemplateList />
+            </Suspense>
+          </>
+        }
+      >
+        {children}
+      </Panes>
+    </Suspense>
   );
 }
 
 async function Name() {
   const name = firstName((await getProfile())?.name);
   return name ? `, ${name}` : null;
-}
-
-async function WelcomeMessage() {
-  const user = await requireUser();
-  const profile = await getProfile();
-  return profile?.welcomeMessage ? (
-    <Welcome userId={user.id} message={profile.welcomeMessage} />
-  ) : null;
 }
 
 async function TemplateList() {
@@ -69,18 +67,18 @@ async function TemplateList() {
     <ul className="space-y-3">
       {list.map((template) => (
         <li key={template.id}>
-          <Link
+          <PaneLink
             href={`/fill/${template.id}`}
-            className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5 outline-none hover:border-primary focus-visible:ring-3 focus-visible:ring-ring active:bg-muted"
+            className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5 hover:border-primary active:bg-muted aria-[current=page]:border-primary aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground"
           >
             <span className="min-w-0 space-y-1">
               <span className="block text-xl font-semibold">{template.name}</span>
-              <span className="line-clamp-2 text-muted-foreground">
+              <span className="line-clamp-2 text-muted-foreground in-aria-[current=page]:text-accent-foreground">
                 {template.sections.map((section) => section.title).join(", ")}
               </span>
             </span>
             <ChevronRightIcon aria-hidden className="size-6 shrink-0 text-primary" />
-          </Link>
+          </PaneLink>
         </li>
       ))}
     </ul>

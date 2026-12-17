@@ -4,19 +4,24 @@ import { Loading, PageTitle } from "@/components/page-title";
 import { SignOutButton } from "@/components/sign-out-button";
 import { getProfile } from "@/lib/profile";
 import { requireUser } from "@/lib/session";
+import { OpenGuide } from "../guide";
 import { LookPicker } from "./look-picker";
 
 export const metadata: Metadata = { title: "Settings" };
 
 export default function SettingsPage() {
   return (
-    <div className="space-y-12">
+    <div className="max-w-3xl space-y-12">
       <PageTitle>Settings</PageTitle>
       <section className="space-y-5">
         <h2 className="text-xl font-semibold">Theme</h2>
         <Suspense fallback={<Loading />}>
           <SavedLook />
         </Suspense>
+      </section>
+      <section className="space-y-5">
+        <h2 className="text-xl font-semibold">How Andam works</h2>
+        <OpenGuide />
       </section>
       {/* Already installed: nothing to explain. */}
       <section className="space-y-3 [@media(display-mode:standalone)]:hidden">

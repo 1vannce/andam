@@ -1,0 +1,55 @@
+import { checkFile } from "@/lib/files";
+import { dropUpload, finishUpload, startUpload } from "./actions";
+
+export type UploadResult = { error?: string; canRetry?: boolean };
+
+// Sends one file from the browser straight to Storage, then saves its row. When a step
+// fails, it cleans up, so no file stays without a row. `removeLeftovers` in
+// src/lib/uploads.ts catches what is left when even that fails.
+export async function uploadFile(
+  file: File,
+  spaceId: string,
+  onProgress: (percent: number) => void,
+): Promise<UploadResult> {
+  const checked = checkFile(file);
+  if (checked.error !== undefined) return { error: checked.error };
+
+  let path: string | undefined;
+  try {
+    const start = await startUpload({ extension: checked.extension, size: file.size });
+    if (start.error !== undefined) return { error: start.error, canRetry: true };
+    path = start.path;
+    await send(start.url, new File([file], file.name, { type: checked.type }), onProgress);
+    const title = file.name.normalize("NFC").slice(0, 200);
+    const { error } = await finishUpload({ path, title, spaceId });
+    if (!error) return {};
+  } catch {
+    // Most often the connection. The message below covers it.
+  }
+  if (path) {
+    try {
+      if ((await dropUpload({ path })).saved) return {};
+    } catch {
+      // Still offline.
+    }
+  }
+  return { error: "Not added. Check your connection and try again.", canRetry: true };
+}
+
+// `fetch` cannot report progress, so this uses the older request.
+function send(url: string, file: File, onProgress: (percent: number) => void) {
+  return new Promise<void>((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open("PUT", url);
+    request.upload.onprogress = ({ loaded, total }) =>
+      onProgress(Math.round((loaded / total) * 100));
+    request.onload = () =>
+      request.status === 200 ? resolve() : reject(new Error("Storage refused the file."));
+    request.onerror = request.onabort = () => reject(new Error("The connection was lost."));
+    // The same form that Supabase's own library sends.
+    const form = new FormData();
+    form.append("cacheControl", "3600");
+    form.append("", file);
+    request.send(form);
+  });
+}
