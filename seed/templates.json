@@ -168,12 +168,12 @@
       },
       {
         "title": "Learning Objectives",
-        "instructions": "Write exactly one each for Head (cognitive), Heart (affective) and Hands (psychomotor).",
+        "instructions": "Exactly one each for Head (cognitive), Heart (affective) and Hands (psychomotor).",
         "leaveBlank": false
       },
       {
         "title": "Pre-test / Introductory activity",
-        "instructions": "Write 15 items, module style, with a blank space after each item number.",
+        "instructions": "Write 15 items.",
         "leaveBlank": false
       },
       {
@@ -183,7 +183,7 @@
       },
       {
         "title": "Post-test",
-        "instructions": "Write 15 items, module style, with a blank space after each item number.",
+        "instructions": "Write 15 items.",
         "leaveBlank": false
       },
       {
@@ -194,11 +194,8 @@
     ],
     "rules": [
       "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
-      "Objectives: exactly one each for Head (cognitive), Heart (affective) and Hands (psychomotor).",
       "Pre-test and post-test: 15 items each, module style, with a blank space after each item number.",
-      "Lesson Proper: paragraph style. Avoid bullets and tables where possible. Bold the key terms.",
       "Assessment (optional): at the end of the Lesson Proper, before the post-test.",
-      "Answer keys: may use tables.",
       "References: none per lesson. All go at the end of the whole compilation."
     ]
   }

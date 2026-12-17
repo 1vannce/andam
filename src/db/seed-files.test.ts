@@ -72,8 +72,9 @@ test("the templates match docs/formats.md", () => {
   for (const template of templates) {
     for (const rule of template.rules) expect(formats).toContain(plain(rule));
     for (const { title } of template.sections) {
-      // Sections 1 and 2 of the formats label their parts with a colon.
-      const label = templates.indexOf(template) < 2 ? `${title}:` : title;
+      // These two formats label their parts with a colon.
+      const hasColon = ["lab-worksheet", "physics-solution"].includes(template.kind);
+      const label = hasColon ? `${title}:` : title;
       expect(formats).toContain(plain(label));
     }
   }
@@ -82,9 +83,9 @@ test("the templates match docs/formats.md", () => {
   expect(formats).toContain(plain(dataTables!.instructions));
 
   // The other way around: every line of the format reaches the template.
-  const headings = ["## 3. Lesson plan", "## 4. Module"];
-  headings.forEach((heading, i) => {
-    const { sections, rules } = templates[i + 2];
+  const headings = { "lesson-plan": "## 3. Lesson plan", module: "## 4. Module" };
+  for (const [kind, heading] of Object.entries(headings)) {
+    const { sections, rules } = templates.find((t) => t.kind === kind)!;
     const all = plain(
       [...sections.map((s) => s.instructions), ...rules].join(" "),
     );
@@ -94,8 +95,13 @@ test("the templates match docs/formats.md", () => {
       .split(/\r?\n/)
       .filter((line) => line.startsWith("- ") && !line.includes("in order:"));
     expect(bullets.length).toBeGreaterThan(4);
-    for (const bullet of bullets) expect(all).toContain(plain(bullet.slice(2)));
-  });
+    for (const bullet of bullets) {
+      // "**Objectives:** exactly one" is the instruction of that part, with no label.
+      const text = plain(bullet.slice(2));
+      const withoutLabel = plain(bullet.replace(/^- (\*\*.+?\*\* )?/, ""));
+      expect(all.includes(text) || all.includes(withoutLabel), text).toBe(true);
+    }
+  }
 });
 
 test("the lesson plan and the module keep their parts in order", () => {
