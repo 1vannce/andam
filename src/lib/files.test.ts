@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { FILE_TYPES, MAX_BYTES, checkFile, opensInBrowser } from "./files";
+import { FILE_TYPES, MAX_BYTES, checkFile, downloadName, opensInBrowser } from "./files";
 
 const file = (name: string, size = 1, type = "") => ({ name, size, type });
 
@@ -24,11 +24,21 @@ test.each([
   expect(checkFile(input)).toEqual({ error: expect.any(String) });
 });
 
-test("photos and PDFs open in the browser, and Word files do not", () => {
-  expect(["a/b.jpg", "a/b.pdf", "a/b.docx", "a/b"].map(opensInBrowser)).toEqual([
-    true,
-    true,
-    false,
-    false,
-  ]);
+test.each([
+  ["a/b.jpg", true],
+  ["a/b.pdf", true],
+  ["a/b.docx", false],
+  // Only Safari shows it.
+  ["a/b.heic", false],
+  ["a/b", false],
+])("%s opens in the browser: %s", (path, opens) => {
+  expect(opensInBrowser(path)).toBe(opens);
+});
+
+test.each([
+  ["Report.DOCX", "a/b.docx", "Report.DOCX"],
+  ["A title that was cut sh", "a/b.docx", "A title that was cut sh.docx"],
+  ["image", "a/b.heic", "image.heic"],
+])("%s is downloaded with its ending", (title, path, name) => {
+  expect(downloadName(title, path)).toBe(name);
 });

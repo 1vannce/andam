@@ -46,10 +46,13 @@ export function checkFile(file: { name: string; size: number; type: string }): C
   return { extension, type: FILE_TYPES[extension] };
 }
 
-// A browser shows these by itself. Word and PowerPoint files are downloaded instead.
-export const opensInBrowser = (path: string) => {
+// Every browser shows these by itself. The rest are downloaded: Word, PowerPoint, and
+// HEIC photos, which only Safari can show.
+const SHOWN: (Extension | undefined)[] = ["jpg", "jpeg", "png", "webp", "gif", "pdf"];
+export const opensInBrowser = (path: string) => SHOWN.includes(extensionOf(path));
+
+// The title, with the file's own ending when the title has none or was cut short.
+export const downloadName = (title: string, path: string) => {
   const extension = extensionOf(path);
-  return Boolean(
-    extension && (extension === "pdf" || FILE_TYPES[extension].startsWith("image/")),
-  );
+  return !extension || extensionOf(title) === extension ? title : `${title}.${extension}`;
 };

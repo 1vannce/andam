@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { queryAsUser } from "@/db";
 import { items } from "@/db/schema";
-import { opensInBrowser } from "@/lib/files";
+import { downloadName, opensInBrowser } from "@/lib/files";
 import { uploadsBucket } from "@/lib/uploads";
 
 // Long enough to load a big file on a slow phone connection.
@@ -24,14 +24,16 @@ export async function GET(_request: Request, { params }: RouteContext<"/files/[i
 
   const { data, error } = await (
     await uploadsBucket()
-  ).createSignedUrl(file.filePath, LINK_SECONDS, {
-    download: opensInBrowser(file.filePath) ? false : file.title,
-  });
+  ).createSignedUrl(file.filePath, LINK_SECONDS);
   if (error) {
     console.error("Storage did not make a link.");
     return message("This file did not open. Go back to Andam and try again.", 502);
   }
-  const response = NextResponse.redirect(data.signedUrl);
+  // The library can add the name too, but it encodes it twice, which breaks "ñ" and "&".
+  const name = encodeURIComponent(downloadName(file.title, file.filePath));
+  const response = NextResponse.redirect(
+    opensInBrowser(file.filePath) ? data.signedUrl : `${data.signedUrl}&download=${name}`,
+  );
   response.headers.set("cache-control", "no-store");
   return response;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { UploadIcon } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EXTENSIONS, FILE_TYPES } from "@/lib/files";
 import { cn } from "@/lib/utils";
@@ -29,6 +29,16 @@ export function UploadFiles({ spaceId }: { spaceId: string }) {
   const nextId = useRef(0);
   const queue = useRef<Promise<void>>(Promise.resolve());
   const inputId = useId();
+
+  // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
+  // Files that are still being sent stay.
+  useLayoutEffect(
+    () => () => {
+      setAdded(0);
+      setUploads((list) => list.filter((upload) => !upload.error));
+    },
+    [],
+  );
 
   const change = (id: number, changes: Partial<Upload>) =>
     setUploads((list) =>

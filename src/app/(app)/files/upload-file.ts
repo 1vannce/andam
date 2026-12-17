@@ -15,16 +15,18 @@ export async function uploadFile(
   if (checked.error !== undefined) return { error: checked.error };
 
   let path: string | undefined;
+  let error = "Not added. Please try again.";
   try {
     const start = await startUpload({ extension: checked.extension, size: file.size });
     if (start.error !== undefined) return { error: start.error, canRetry: true };
     path = start.path;
-    await send(start.url, new File([file], file.name, { type: checked.type }), onProgress);
-    const title = file.name.normalize("NFC").slice(0, 200);
-    const { error } = await finishUpload({ path, title, spaceId });
-    if (!error) return {};
+    const typed = new File([file], file.name, { type: checked.type });
+    if (await send(start.url, typed, onProgress)) {
+      const title = file.name.normalize("NFC").slice(0, 200);
+      if (!(await finishUpload({ path, title, spaceId })).error) return {};
+    }
   } catch {
-    // Most often the connection. The message below covers it.
+    error = "Not added. Check your connection and try again.";
   }
   if (path) {
     try {
@@ -33,18 +35,18 @@ export async function uploadFile(
       // Still offline.
     }
   }
-  return { error: "Not added. Check your connection and try again.", canRetry: true };
+  return { error, canRetry: true };
 }
 
+// Answers whether Storage took the file, and throws when the connection is lost.
 // `fetch` cannot report progress, so this uses the older request.
 function send(url: string, file: File, onProgress: (percent: number) => void) {
-  return new Promise<void>((resolve, reject) => {
+  return new Promise<boolean>((resolve, reject) => {
     const request = new XMLHttpRequest();
     request.open("PUT", url);
     request.upload.onprogress = ({ loaded, total }) =>
       onProgress(Math.round((loaded / total) * 100));
-    request.onload = () =>
-      request.status === 200 ? resolve() : reject(new Error("Storage refused the file."));
+    request.onload = () => resolve(request.status === 200);
     request.onerror = request.onabort = () => reject(new Error("The connection was lost."));
     // The same form that Supabase's own library sends.
     const form = new FormData();

@@ -62,13 +62,16 @@ test("a wrong type is refused before anything is sent", async () => {
 });
 
 test.each([
-  ["Storage refuses the file", () => void (answer = 400)],
-  ["the connection is lost while sending", () => void (answer = "offline")],
-  ["the row is not saved", () => void vi.mocked(finishUpload).mockResolvedValue({ error: "No" })],
-  ["the connection is lost while saving", () => void vi.mocked(finishUpload).mockRejectedValue(new Error())],
-])("cleans up when %s", async (_case, breakIt) => {
+  ["Storage refuses the file", false, () => void (answer = 400)],
+  ["the connection is lost while sending", true, () => void (answer = "offline")],
+  ["the row is not saved", false, () => void vi.mocked(finishUpload).mockResolvedValue({ error: "No" })],
+  ["the connection is lost while saving", true, () => void vi.mocked(finishUpload).mockRejectedValue(new Error())],
+])("cleans up when %s", async (_case, isConnection, breakIt) => {
   breakIt();
-  expect(await uploadFile(photo, "space", () => {})).toEqual(CAN_RETRY);
+  const result = await uploadFile(photo, "space", () => {});
+  expect(result).toEqual(CAN_RETRY);
+  // Only a lost connection is blamed on the connection.
+  expect(/connection/.test(result.error!)).toBe(isConnection);
   expect(dropUpload).toHaveBeenCalledWith({ path: "me/x.heic" });
 });
 

@@ -246,15 +246,15 @@ describe("opening a file", () => {
     const response = await open(id);
     expect(response.headers.get("location")).toContain(path);
     expect(response.headers.get("cache-control")).toBe("no-store");
-    const [, seconds, options] = storage.createSignedUrl.mock.calls[0];
-    expect(seconds).toBeLessThanOrEqual(300);
-    expect(options).toEqual({ download: false });
+    expect(response.headers.get("location")).not.toContain("download");
+    expect(storage.createSignedUrl.mock.calls[0][1]).toBeLessThanOrEqual(300);
   });
 
   test("downloads a Word file under its own name", async () => {
-    const { id } = await addFile(ana, "My report.docx", "docx");
-    await open(id);
-    expect(storage.createSignedUrl.mock.calls[0][2]).toEqual({ download: "My report.docx" });
+    const { id } = await addFile(ana, "Ulat ni Niña & Co #1.docx", "docx");
+    const link = new URL((await open(id)).headers.get("location")!);
+    expect(link.searchParams.get("download")).toBe("Ulat ni Niña & Co #1.docx");
+    expect(link.searchParams.get("token")).toBe("y");
   });
 
   test("another user's file and a wrong ID are not found", async () => {
