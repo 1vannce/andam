@@ -28,7 +28,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 - Install: `npm install`
 - Develop: `npm run dev` (http://localhost:3000)
-- Single test: `npx vitest run src/app/page.test.tsx`
+- Single test: `npx vitest run src/proxy.test.ts`
 - Verify: `npm run lint`, `npm run test:run`, `npm run build`
 - Make a migration after a change to `src/db/schema.ts`: `npm run db:generate` (does not connect to a database)
 - `npm run db:migrate`, `npm run db:seed` and `npm run db:export` use the hosted database. Ask the owner before running them.
@@ -41,6 +41,11 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - User rows: read and change them only with `queryAsUser` from `@/db`. It takes the user from the session and turns row level security on. The plain connection is the database owner, which skips it.
 - New tables need an `owner_id`, the `ownerPolicies` in `src/db/schema.ts`, and a migration that revokes all privileges, then grants only what is needed, as in `drizzle/0001_grants.sql`. Add them to `src/db/as-user.test.ts`.
 - Access: `checkAccess` in `src/lib/access.ts` is the only place that decides who gets in. `src/proxy.ts` runs it on every request except its public paths. Protected pages and actions also call `requireUser`.
+- Server actions that save go through `changeAsUser` in `src/lib/change-as-user.ts`. It checks the session, checks the input with Zod, and reports an ID that is not the user's own.
+- Colors: only the tokens in `src/app/globals.css`. `src/app/globals.test.ts` checks the contrast of all 8 looks. `src/lib/look.ts` is the only code that changes the look.
+- Text typed into a template stays in the browser, through `src/lib/device-store.ts`. Anything private kept there must be removed by `clearDrafts` at sign-out.
+- Next.js keeps visited pages mounted but hidden. Reset short-lived messages when a page is hidden, and use `useId` for IDs.
+- A new public file needs its exact path in `src/proxy.ts`. `src/proxy.test.ts` checks that every other page and file needs sign-in.
 - Never log a database error directly, since it can hold private values. Use `describeError`.
 - The app never makes up lab data or observations. It marks blanks for the user to fill.
 - Phone first. Every screen must also work at 768, 1024 and 1440 px wide, and every effect needs a reduced-motion version.

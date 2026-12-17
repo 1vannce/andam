@@ -4,7 +4,14 @@ A private study and work app. Andam is Bisaya for "ready".
 
 Save the format rules of a task once as a template, fill it in, and copy one ready prompt into any AI chat.
 
-Status: foundation. You can sign in with Google, and your starter data is waiting. The real screens come next.
+What works now:
+
+- **Home:** pick a template, type the task, and tap "Copy prompt". Then paste it into any AI chat.
+- **Spaces:** one for each thing you work on. Archive and restore them.
+- **Tasks:** a simple list with due dates.
+- **Settings:** four themes (light, dark or follow the device), install help and sign-out.
+
+What you type into a template stays in that browser only. It is removed when you clear it or sign out.
 
 ## Run it
 
@@ -16,6 +23,13 @@ npm run dev
 Copy `.env.example` to `.env.local` and fill it in, then open http://localhost:3000. Only emails in `ALLOWED_EMAILS` can sign in, and an empty list lets nobody in.
 
 In Supabase, go to Authentication > URL Configuration and add `http://localhost:3000/auth/callback` to the redirect URLs. Add the same path for each deployed address.
+
+## Install it on a phone
+
+- **iPhone:** open it in Safari, tap Share, then Add to Home Screen.
+- **Android:** open it in Chrome, tap the three dots, then Install app or Add to Home screen.
+
+The phone needs an https address, so this works on a deployed copy. There is no service worker, so nothing private is cached, and the app needs a connection.
 
 ## Database
 

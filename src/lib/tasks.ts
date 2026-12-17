@@ -1,0 +1,47 @@
+import type { TASK_STATUSES } from "@/db/schema";
+
+export type TaskStatus = (typeof TASK_STATUSES)[number];
+
+export const STATUS_NAMES: Record<TaskStatus, string> = {
+  todo: "To do",
+  doing: "Doing",
+  done: "Done",
+};
+
+// Dates are "2026-12-31" text, a day on the user's calendar with no time zone.
+// As text they also compare in the right order.
+export type Task = {
+  id: string;
+  title: string;
+  spaceId: string | null;
+  dueDate: string | null;
+  status: TaskStatus;
+};
+
+// The day it is for the person holding this device. Not `toISOString`, which is UTC.
+export function localDate(now = new Date()): string {
+  const two = (part: number) => String(part).padStart(2, "0");
+  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+}
+
+export const isOverdue = (task: Task, today: string) =>
+  task.status !== "done" && task.dueDate !== null && task.dueDate < today;
+
+// Earliest due date first, then tasks with no date, each by title.
+export const sortTasks = (tasks: Task[]): Task[] =>
+  tasks.toSorted(
+    (a, b) =>
+      (a.dueDate ?? "9999-99").localeCompare(b.dueDate ?? "9999-99") ||
+      a.title.localeCompare(b.title),
+  );
+
+// "Thu, Dec 31", with the year only when it is another one. UTC on both sides keeps the day.
+export function formatDay(date: string, today?: string): string {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
+    timeZone: "UTC",
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: today && date.slice(0, 4) !== today.slice(0, 4) ? "numeric" : undefined,
+  });
+}

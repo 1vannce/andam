@@ -1,9 +1,11 @@
+import { globSync } from "node:fs";
 import type { CookieMethodsServer } from "@supabase/ssr";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import manifest from "./app/manifest";
 import { fakeSupabase, googleUser } from "./lib/fake-auth";
 import { createSupabase } from "./lib/supabase";
-import { proxy } from "./proxy";
+import { config, proxy } from "./proxy";
 
 vi.mock("./lib/supabase");
 
@@ -75,9 +77,78 @@ test("an empty list signs everyone out", async () => {
 });
 
 test("public pages load without asking the Auth server", async () => {
-  for (const path of ["/sign-in?error=1", "/not-open", "/auth/callback?code=x"]) {
+  for (const path of [
+    "/sign-in?error=1",
+    "/not-open",
+    "/auth/callback?code=x",
+    "/manifest.webmanifest",
+    "/apple-icon.png?hash",
+    ...manifest().icons!.map((icon) => icon.src),
+  ]) {
     const { auth, response } = await visit(path, null);
     expect(goesTo(response)).toBeNull();
     expect(auth.getUser).not.toHaveBeenCalled();
   }
+});
+
+// Reads the real files, so a page or file added later is checked too.
+const posix = (path: string) => path.replaceAll("\\", "/");
+const routes = globSync("**/{page.tsx,route.ts}", { cwd: "src/app" }).map(
+  (file) =>
+    "/" +
+    posix(file)
+      .split("/")
+      .slice(0, -1)
+      .filter((part) => !part.startsWith("("))
+      .join("/"),
+);
+const publicFiles = globSync("**/*.*", { cwd: "public" }).map(
+  (file) => `/${posix(file)}`,
+);
+const OPEN = [
+  "/sign-in",
+  "/not-open",
+  "/auth/callback",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+  "/icons/icon-maskable-512.png",
+];
+
+test("every other page and file still needs sign-in", async () => {
+  expect(routes).toEqual(expect.arrayContaining(["/", "/settings", "/sign-in"]));
+  const paths = [...routes, ...publicFiles].filter((path) => !OPEN.includes(path));
+  expect(paths.length).toBeGreaterThan(3);
+  for (const path of paths) {
+    const { response } = await visit(path, null);
+    expect(goesTo(response), path).toBe("http://localhost:3000/sign-in");
+  }
+});
+
+test("paths that only look like the public files still need sign-in", async () => {
+  for (const path of [
+    "/icons",
+    "/icons/",
+    "/icons/other.png",
+    "/icons/icon-192.png/more",
+    "/icons/icon-192.png%2Fmore",
+    "/Icons/icon-192.png",
+    "/manifest.webmanifest/more",
+    "/spaces/manifest.webmanifest",
+    "/manifest.json",
+    "/apple-icon",
+    "/sw.js",
+  ]) {
+    const { response } = await visit(path, null);
+    expect(goesTo(response), path).toBe("http://localhost:3000/sign-in");
+  }
+});
+
+test("the proxy skips only Next.js's own files and the favicon", () => {
+  const runs = (path: string) =>
+    config.matcher.some((matcher) => new RegExp(`^${matcher}$`).test(path));
+  for (const path of [...routes, ...publicFiles, "/manifest.webmanifest"]) {
+    expect(runs(path), path).toBe(true);
+  }
+  expect(runs("/_next/static/x.js")).toBe(false);
+  expect(runs("/favicon.ico")).toBe(false);
 });

@@ -21,9 +21,9 @@ export async function signIn() {
   redirect(error ? "/sign-in?error=1" : data.url);
 }
 
+// The caller then loads the sign-in page. See src/components/sign-out-button.tsx.
 export async function signOut() {
   const supabase = await createSessionClient();
   // "local" clears this device's cookies even if Supabase cannot be reached.
   await supabase.auth.signOut({ scope: "local" });
-  redirect("/sign-in");
 }

@@ -1,0 +1,62 @@
+import { useSyncExternalStore } from "react";
+
+// Small text values kept in this browser only. Nothing here reaches the server.
+
+const DRAFTS = "andam:draft:";
+// Each account has its own drafts, so two people can share a device.
+export const draftKey = (userId: string, templateId: string, field: string) =>
+  `${DRAFTS}${userId}:${templateId}:${field}`;
+export const welcomeKey = (userId: string) => `andam:welcome-seen:${userId}`;
+
+// Used only when the browser blocks or runs out of storage, so typing still works.
+const fallback = new Map<string, string>();
+const listeners = new Set<() => void>();
+
+function read(key: string): string | null {
+  try {
+    return fallback.get(key) ?? localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+export function store(key: string, value: string | null) {
+  fallback.delete(key);
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } catch {
+    if (value !== null) fallback.set(key, value);
+  }
+  listeners.forEach((listener) => listener());
+}
+
+// Called at sign-out. Removes every draft on this device.
+export function clearDrafts() {
+  const keys = [...fallback.keys()];
+  try {
+    keys.push(...Object.keys(localStorage));
+  } catch {
+    // Storage is blocked, so there is nothing in it.
+  }
+  for (const key of keys) if (key.startsWith(DRAFTS)) store(key, null);
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  // Another tab changed something.
+  window.addEventListener("storage", listener);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
+// The stored text, null when there is none, or undefined while the page is still
+// the server's version, which cannot know.
+export const useStored = (key: string): string | null | undefined =>
+  useSyncExternalStore<string | null | undefined>(
+    subscribe,
+    () => read(key),
+    () => undefined,
+  );
