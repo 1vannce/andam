@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FolderIcon, HouseIcon, SettingsIcon } from "lucide-react";
+import { FolderIcon, HouseIcon, ListChecksIcon, SettingsIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
   { href: "/", label: "Home", icon: HouseIcon },
   { href: "/spaces", label: "Spaces", icon: FolderIcon },
+  { href: "/tasks", label: "Tasks", icon: ListChecksIcon },
   { href: "/settings", label: "Settings", icon: SettingsIcon },
 ] as const;
 

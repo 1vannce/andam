@@ -3,14 +3,16 @@ import { refresh } from "next/cache";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { queryAsUser } from "@/db";
 import { asUser, type Db } from "@/db/as-user";
-import { profiles, spaces } from "@/db/schema";
+import { profiles, spaces, tasks } from "@/db/schema";
 import { addUser, createTestDb } from "@/db/test-db";
 import { requireUser } from "@/lib/session";
 import * as settingsActions from "./settings/actions";
 import * as spaceActions from "./spaces/actions";
+import * as taskActions from "./tasks/actions";
 
 const { saveLook } = settingsActions;
 const { addSpace, archiveSpace, renameSpace } = spaceActions;
+const { addTask, deleteTask, editTask, setTaskStatus } = taskActions;
 
 // The real actions on a real (in-memory) database, with only the session faked.
 vi.mock("@/db");
@@ -52,7 +54,7 @@ const REFUSED = { error: expect.any(String) };
 
 test("every action stops when nobody is signed in, before it reads the input", async () => {
   vi.mocked(requireUser).mockRejectedValue(REDIRECT);
-  const actions = { ...settingsActions, ...spaceActions };
+  const actions = { ...settingsActions, ...spaceActions, ...taskActions };
   for (const action of Object.values(actions)) {
     await expect(action({} as never)).rejects.toBe(REDIRECT);
   }
@@ -144,5 +146,66 @@ describe("Spaces", () => {
 
   test("an ID that is not an ID is refused", async () => {
     expect(await renameSpace({ id: "1 or 1=1", name: "x" })).toEqual(REFUSED);
+  });
+});
+
+describe("tasks", () => {
+  const tasksOf = (user: { id: string }) =>
+    db.select().from(tasks).where(eq(tasks.ownerId, user.id));
+  const spaceFor = async (user: { id: string }) => {
+    const [row] = await db
+      .insert(spaces)
+      .values({ ownerId: user.id, name: "Biology" })
+      .returning();
+    return row.id;
+  };
+  const plain = { title: "Read", dueDate: null, spaceId: null };
+
+  test("a user can add, edit, change the status of and delete one", async () => {
+    const spaceId = await spaceFor(ana);
+    expect(await addTask({ title: " Read ", dueDate: "2026-12-31", spaceId })).toEqual({});
+    const [{ id }] = await tasksOf(ana);
+    expect(await tasksOf(ana)).toMatchObject([
+      { title: "Read", dueDate: "2026-12-31", spaceId, status: "todo" },
+    ]);
+    expect(await setTaskStatus({ id, status: "doing" })).toEqual({});
+    expect(await editTask({ ...plain, id, title: "Write" })).toEqual({});
+    expect(await tasksOf(ana)).toMatchObject([
+      { title: "Write", dueDate: null, spaceId: null, status: "doing" },
+    ]);
+    expect(await deleteTask({ id })).toEqual({});
+    expect(await tasksOf(ana)).toEqual([]);
+  });
+
+  test.each([
+    ["an empty title", { title: " " }],
+    ["a long title", { title: "x".repeat(201) }],
+    ["a date that does not exist", { dueDate: "2026-02-30" }],
+    ["a Space that is not an ID", { spaceId: "x" }],
+  ])("%s is refused", async (_case, wrong) => {
+    expect(await addTask({ ...plain, ...wrong })).toEqual(REFUSED);
+    expect(await tasksOf(ana)).toEqual([]);
+  });
+
+  test("another user's task cannot be edited, changed or deleted", async () => {
+    const [{ id }] = await db
+      .insert(tasks)
+      .values({ ownerId: ben.id, title: "Ben's" })
+      .returning();
+    expect(await editTask({ ...plain, id })).toEqual(GONE);
+    expect(await setTaskStatus({ id, status: "done" })).toEqual(GONE);
+    expect(await deleteTask({ id })).toEqual(GONE);
+    expect(await tasksOf(ben)).toMatchObject([{ title: "Ben's", status: "todo" }]);
+  });
+
+  test("a task cannot go into another user's Space", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const spaceId = await spaceFor(ben);
+    expect(await addTask({ ...plain, spaceId })).toEqual(REFUSED);
+    await addTask(plain);
+    const [{ id }] = await tasksOf(ana);
+    expect(await editTask({ ...plain, id, spaceId })).toEqual(REFUSED);
+    expect(await tasksOf(ana)).toMatchObject([{ spaceId: null }]);
+    log.mockRestore();
   });
 });
