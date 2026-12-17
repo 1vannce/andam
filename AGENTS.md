@@ -51,3 +51,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 - Before handing off: `npm run lint && npm run test:run && npm run build`
 - CI (`.github/workflows/ci.yml`) runs the same three on every PR and on pushes to `main`.
+
+## References
+
+- Format rules for the lab worksheet, physics solution, lesson plan and module templates: `docs/formats.md`
