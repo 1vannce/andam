@@ -45,6 +45,17 @@ npm run db:seed
 - The seed stores each person's data by email. They get it the first time they sign in. Running it again updates data that nobody has claimed yet.
 - For someone who already claimed their data, the seed only adds the templates in `seed/templates.json` whose `kind` they do not have. It never changes or removes what they have. If they delete one of these templates, the next seed adds it again.
 
+### Uploaded files
+
+The migrations also make a private Storage bucket named `uploads`: 25 MB per file, and only images, PDF, Word and PowerPoint. Its rules are in `drizzle/0004_uploads.sql`. Each user reaches only the folder named with their own user ID, and only if the app made a profile for them.
+
+### Remove someone
+
+1. Take their email out of `ALLOWED_EMAILS`. The app stops letting them in.
+2. Delete their row in `profiles`. Until then they can still reach their own folder by calling Storage directly, past the app.
+
+To remove their data too, delete their files in Storage, then their user in Authentication. That also deletes all their rows.
+
 ## Back up the data
 
 Supabase Free has no automatic backups, so run this often:
@@ -53,7 +64,7 @@ Supabase Free has no automatic backups, so run this often:
 npm run db:export
 ```
 
-It saves every row to `andam-exports` in your home folder, in a new file named with the date and time (UTC). The file holds private data, so keep it out of any repo.
+It saves every row to `andam-exports` in your home folder, in a new file named with the date and time (UTC). The file holds private data, so keep it out of any repo. It does not include the files in Storage.
 
 ## Check it
 
