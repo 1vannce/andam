@@ -233,6 +233,18 @@
   }
 }
 
+/* The welcome message arrives word by word. */
+.word {
+  display: inline-block;
+  animation: word-rise 0.7s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+@keyframes word-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em) rotate(3deg);
+  }
+}
+
 /* Every effect has a still version. */
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -11,9 +11,9 @@ export function Sheets({
 }) {
   return (
     <svg
-      viewBox="0 0 64 64"
+      viewBox="9 8 48 48"
       aria-hidden
-      className={cn(animate && "sheets", className)}
+      className={cn("overflow-visible", animate && "sheets", className)}
     >
       <rect x="21" y="8" width="34" height="42" rx="5" opacity="0.35" fill="currentColor" />
       <rect x="15" y="11" width="34" height="42" rx="5" opacity="0.6" fill="currentColor" />

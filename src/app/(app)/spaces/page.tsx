@@ -57,7 +57,7 @@ async function SpaceList() {
       )}
       {archived.length > 0 && (
         <details>
-          <summary className="flex min-h-11 cursor-pointer items-center rounded-lg font-medium text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring">
+          <summary className="cursor-pointer rounded-lg py-2.5 font-medium text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring">
             Archived ({archived.length})
           </summary>
           <ul className="divide-y divide-border border-y border-border">

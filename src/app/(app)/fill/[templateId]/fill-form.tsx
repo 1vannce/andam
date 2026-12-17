@@ -1,7 +1,7 @@
 "use client";
 
 import { CopyIcon } from "lucide-react";
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ErrorText } from "@/components/error-text";
 import { PageTitle } from "@/components/page-title";
@@ -32,7 +32,13 @@ export function FillForm({ userId, template, spaces }: Props) {
   const [cleared, setCleared] = useState<string>();
   const detailsField = useRef<HTMLTextAreaElement>(null);
   const promptField = useRef<HTMLTextAreaElement>(null);
+  const result = useRef<HTMLDivElement>(null);
   const id = useId();
+
+  // On a phone the result starts behind the bottom bar, so bring it into view.
+  useEffect(() => {
+    if (copy === "copied") result.current?.scrollIntoView({ block: "nearest" });
+  }, [copy]);
 
   // Next.js keeps this page in memory after leaving it. "Copied" must not wait there.
   useLayoutEffect(() => () => setCopy(undefined), []);
@@ -140,26 +146,30 @@ export function FillForm({ userId, template, spaces }: Props) {
           Copy for Claude
         </Button>
 
-        <div role="status" className="empty:hidden">
-          {copy === "copied" && (
-            <p className="text-lg font-semibold">
-              Andam na! Copied. Now paste it in your AI chat.
-            </p>
-          )}
-          {copy === "blocked" && (
-            <p className="text-lg font-semibold">
-              Your browser blocked copying. The prompt is selected below, so copy
-              it by hand.
+        <div ref={result} className="scroll-mb-28 space-y-3">
+          <div role="status" className="empty:hidden">
+            {copy === "copied" && (
+              <p className="text-lg font-semibold">
+                Andam na! Copied. Now paste it in your AI chat.
+              </p>
+            )}
+            {copy === "blocked" && (
+              <p className="text-lg font-semibold">
+                Your browser blocked copying. The prompt is selected below, so
+                copy it by hand.
+              </p>
+            )}
+          </div>
+          {showPrompt && (
+            <p className="rounded-xl bg-accent p-4 text-accent-foreground">
+              Attach your photos or files in the chat too. They are not part of
+              the prompt.
             </p>
           )}
         </div>
 
         {showPrompt && (
-          <div className="space-y-3">
-            <p className="rounded-xl bg-accent p-4 text-accent-foreground">
-              Attach your photos or files in the chat too. They are not part of the
-              prompt.
-            </p>
+          <div className="space-y-2">
             <label htmlFor={`${id}-prompt`} className="block font-medium">
               Your prompt
             </label>

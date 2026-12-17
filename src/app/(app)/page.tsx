@@ -8,6 +8,8 @@ import { SignOutButton } from "@/components/sign-out-button";
 import { queryAsUser } from "@/db";
 import { templates } from "@/db/schema";
 import { getProfile } from "@/lib/profile";
+import { requireUser } from "@/lib/session";
+import { Welcome } from "./welcome";
 
 export default function HomePage() {
   return (
@@ -25,6 +27,9 @@ export default function HomePage() {
       <Suspense fallback={<Loading />}>
         <TemplateList />
       </Suspense>
+      <Suspense>
+        <WelcomeMessage />
+      </Suspense>
     </div>
   );
 }
@@ -32,6 +37,14 @@ export default function HomePage() {
 async function Name() {
   const profile = await getProfile();
   return profile?.name ? `, ${profile.name}` : null;
+}
+
+async function WelcomeMessage() {
+  const user = await requireUser();
+  const profile = await getProfile();
+  return profile?.welcomeMessage ? (
+    <Welcome userId={user.id} message={profile.welcomeMessage} />
+  ) : null;
 }
 
 async function TemplateList() {

@@ -20,7 +20,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           href="/"
           className="flex min-h-11 items-center gap-2 rounded-lg text-lg font-bold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring"
         >
-          <Sheets className="size-8 text-primary" />
+          <Sheets className="size-7 text-primary" />
           Andam
         </Link>
         <Suspense fallback={<NavLinks />}>
