@@ -146,7 +146,7 @@ export const ceb: Strings = {
   "finish.download": (title: string, kind: string) =>
     `Andam na! Naa na ang ${kind} file sa ${title}.`,
   "finish.sent":
-    "Andam na! Naa na sa AI app ang imong mga file. Nakopya pud ang prompt, busa i-paste kung wala kini maapil sa app.",
+    "Andam na! Napadala na sa AI app ang imong mga file. Nakopya pud ang prompt, busa i-paste kung wala kini maapil sa app.",
   "paper.a4": "A4",
   "paper.short": "Short (8.5 x 11 in)",
   "work.detailsKept":

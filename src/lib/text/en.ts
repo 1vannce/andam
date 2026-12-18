@@ -136,7 +136,7 @@ export const en = {
   "finish.download": (title: string, kind: string) =>
     `Andam na! ${title} is ready as a ${kind} file.`,
   "finish.sent":
-    "Andam na! Your files are in the AI app. The prompt is copied too, so paste it if the app left it out.",
+    "Andam na! Your files are sent to the AI app. The prompt is copied too, so paste it if the app left it out.",
   "paper.a4": "A4",
   "paper.short": "Short (8.5 x 11 in)",
   "work.detailsKept":
@@ -331,5 +331,5 @@ export const enPlain: Partial<Strings> = {
   "finish.download": (title: string, kind: string) =>
     `Ready! ${title} is ready as a ${kind} file.`,
   "finish.sent":
-    "Ready! Your files are in the AI app. The prompt is copied too, so paste it if the app left it out.",
+    "Ready! Your files are sent to the AI app. The prompt is copied too, so paste it if the app left it out.",
 };

@@ -146,7 +146,7 @@ export const tl: Strings = {
   "finish.download": (title: string, kind: string) =>
     `Andam na! Nandito na ang ${kind} file ng ${title}.`,
   "finish.sent":
-    "Andam na! Nasa AI app na ang iyong mga file. Nakopya rin ang prompt, kaya i-paste ito kung hindi naisama ng app.",
+    "Andam na! Naipadala na sa AI app ang iyong mga file. Nakopya rin ang prompt, kaya i-paste ito kung hindi naisama ng app.",
   "paper.a4": "A4",
   "paper.short": "Short (8.5 x 11 in)",
   "work.detailsKept":
@@ -342,5 +342,5 @@ export const tlPlain: Partial<Strings> = {
   "finish.download": (title: string, kind: string) =>
     `Handa na! Nandito na ang ${kind} file ng ${title}.`,
   "finish.sent":
-    "Handa na! Nasa AI app na ang iyong mga file. Nakopya rin ang prompt, kaya i-paste ito kung hindi naisama ng app.",
+    "Handa na! Naipadala na sa AI app ang iyong mga file. Nakopya rin ang prompt, kaya i-paste ito kung hindi naisama ng app.",
 };
