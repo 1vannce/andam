@@ -50,7 +50,7 @@ For any problem with numbers, such as physics or chemistry. It replaces the 7-st
   1. Given: the given values with their symbols and units.
   2. What is asked: what the problem asks for, with its symbol and unit.
   3. Formula: the formula this problem uses.
-  4. Derivation: how the formula is rearranged to find what is asked. Skip this step when nothing needs rearranging.
+  4. Derivation: skip this step unless the sheet asks for it.
   5. Solution: the given values put into the formula, with units, then the working, with units in every step.
   6. Answer: in bold, with its unit.
 - Keep units in every step. Bold the final answer.

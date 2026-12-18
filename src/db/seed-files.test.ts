@@ -152,7 +152,7 @@ test("each template marks the parts only the user can supply, by kind", () => {
       ["Data tables", "result"],
       ["Documentation", "file"],
     ],
-    "calculations": [],
+    calculations: [],
     "lesson-plan": [
       ["Letterhead and footer", "saved"],
       ["Prepared by", "saved"],

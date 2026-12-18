@@ -79,7 +79,7 @@
       },
       {
         "title": "Derivation",
-        "instructions": "Show how the formula is rearranged to find what is asked. Skip this step when nothing needs rearranging."
+        "instructions": "Skip this step unless the sheet asks for it."
       },
       {
         "title": "Solution",
