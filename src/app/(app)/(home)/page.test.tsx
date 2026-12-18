@@ -19,5 +19,5 @@ test("home page shows card shapes, not a Loading line, while the formats load", 
   );
   expect(html).toContain('role="status"');
   expect(html).toContain("rounded-[16px] border border-border bg-card");
-  expect(html).not.toContain('<p class="text-muted-foreground">Loading...</p>');
+  expect(html).not.toContain('<p class="text-muted-foreground">');
 });
