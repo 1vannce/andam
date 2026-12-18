@@ -16,6 +16,18 @@ describe("app text", () => {
     }
   });
 
+  test("says subjects and formats, never Spaces or templates", () => {
+    // The server writes this one, and the English line must match it word for word.
+    const fromServer = en["msg.spaceName"];
+    for (const strings of Object.values(TEXT)) {
+      for (const line of Object.values(strings)) {
+        const fill = line as string | ((...args: unknown[]) => string);
+        const text = typeof fill === "function" ? fill("x", "x") : fill;
+        if (text !== fromServer) expect(text).not.toMatch(/\bspaces?\b|\btemplates?\b/i);
+      }
+    }
+  });
+
   test("fills in counts and names", () => {
     expect(say("en", "files.added", 1)).toBe("1 file added.");
     expect(say("en", "files.added", 3)).toBe("3 files added.");

@@ -1,9 +1,9 @@
 import { expect, menu, test } from "./fixtures";
 
 test("a Space can be added, renamed, archived and restored", async ({ home: page }) => {
-  await menu(page, "Spaces").click();
-  await page.getByLabel("Name of the new Space").fill("Thesis group");
-  await page.getByRole("button", { name: "Add Space" }).click();
+  await menu(page, "Subjects").click();
+  await page.getByLabel("Name of the new subject").fill("Thesis group");
+  await page.getByRole("button", { name: "Add a subject" }).click();
   await expect(page.getByRole("link", { name: "Thesis group" })).toBeVisible();
 
   await page.getByRole("button", { name: "Rename Thesis group" }).click();
@@ -26,7 +26,7 @@ test("a task can be added, finished and deleted", async ({ home: page }) => {
   // A role name skips the hidden languages; a label match would read them too.
   await page.getByRole("textbox", { name: "Task", exact: true }).fill("Finish the worksheet");
   await page.getByLabel("Due date (optional)").fill("2020-01-15");
-  await page.getByLabel("Space (optional)").selectOption("Sample Physics");
+  await page.getByLabel("Subject (optional)").selectOption("Sample Physics");
   // On a laptop, the button that opened the form is still there.
   await page.locator("form").getByRole("button", { name: "Add task" }).click();
   await expect(page.getByText("Finish the worksheet")).toBeVisible();
@@ -39,7 +39,7 @@ test("a task can be added, finished and deleted", async ({ home: page }) => {
   await page.getByRole("button", { name: "Edit Finish the worksheet" }).click();
   await page.getByRole("button", { name: "Delete" }).click();
   await page.getByRole("button", { name: "Yes, delete it" }).click();
-  await expect(page.getByText("No tasks yet")).toBeVisible();
+  await expect(page.getByText("Wala kay buluhaton karon")).toBeVisible();
 });
 
 test("a new look is saved to the account", async ({ home: page }) => {

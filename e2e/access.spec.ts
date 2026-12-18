@@ -21,7 +21,7 @@ test("the first sign-in shows the welcome and the guide once", async ({ page, ne
   await expect(page.getByRole("dialog", { name: WELCOME })).toBeVisible();
   await page.getByRole("button", { name: "Open Andam" }).click();
 
-  await expect(page.getByRole("dialog", { name: "Pick a template" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Pick a format" })).toBeVisible();
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Done" }).click();

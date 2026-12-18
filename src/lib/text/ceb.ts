@@ -3,7 +3,7 @@ import type { Strings } from "./en";
 
 // All app text in Bisaya (Cebuano).
 // NEEDS CHECK: Clabelle checks this wording before it ships to anyone else.
-// Product words (Space, template, prompt, AI) stay in English, as in the design guide.
+// Product words (subject, format, prompt, AI) stay in English, as in the design guide.
 
 // Short names for dates, Sunday first.
 const DAYS: DayNames = {
@@ -16,7 +16,7 @@ export const ceb: Strings = {
   "app.skip": "Adto sa page",
   "nav.main": "Main",
   "nav.home": "Home",
-  "nav.spaces": "Spaces",
+  "nav.spaces": "Subjects",
   "nav.items": "Na-save nga trabaho",
   "nav.tasks": "Mga buluhaton",
   "nav.settings": "Settings",
@@ -38,14 +38,14 @@ export const ceb: Strings = {
   "error.text":
     "Tan-awa ang imong connection, dayon sulayi pag-usab. Naa pa sa device ang imong gi-type.",
   "error.retry": "Sulayi pag-usab",
-  "space.optional": "Space (kung gusto)",
-  "space.none": "Walay Space",
+  "space.optional": "Subject (kung gusto)",
+  "space.none": "Walay subject",
   "space.archivedMark": " (naka-archive)",
 
   // Guide
-  "guide.pickTitle": "Pili og template",
+  "guide.pickTitle": "Pili og format",
   "guide.pickText":
-    "Ang matag usa kahibalo sa format sa usa ka klase sa buluhaton. I-tap kini sa Home ug i-type kung unsa ang buluhaton.",
+    "Ang matag usa kahibalo sa han-ay sa usa ka klase sa buluhaton. I-tap kini sa Home ug i-type kung unsa ang buluhaton.",
   "guide.copyTitle": "Kopyaha ang prompt",
   "guide.copyText":
     "I-paste kini sa imong AI chat, ug i-attach didto ang imong mga litrato o file.",
@@ -59,11 +59,11 @@ export const ceb: Strings = {
   "guide.done": "Human na",
 
   // Home
-  "home.question": "Unsa imong buhaton?",
-  "home.noTemplates": "Wala pay template",
+  "home.question": "Andam na ka?",
+  "home.noTemplates": "Wala pay format",
   "home.noTemplatesText":
-    "Ang template nagtipig sa format sa usa ka klase sa buluhaton, sama sa report nga naay 5 ka bahin. Madugang ang imo inig sign in, busa sign out ug sign in pag-usab aron makuha kini.",
-  "home.start": "Pili og template aron magsugod",
+    "Ang format nagtipig sa han-ay sa usa ka klase sa buluhaton, sama sa report nga naay 5 ka bahin. Madugang ang imo inig sign in, busa sign out ug sign in pag-usab aron makuha kini.",
+  "home.start": "Pili og format aron magsugod",
   "home.startText": "Makita dinhi ang imong na-save nga trabaho.",
   "home.seeAll": "Tan-awa tanan",
   "home.open": "Ablihi ang Andam",
@@ -76,13 +76,14 @@ export const ceb: Strings = {
 
   // Spaces
   "spaces.intro":
-    "Usa ka Space sa matag butang nga imong gitrabaho, sama sa subject o project.",
-  "spaces.empty": "Wala pa. Wala pay Space",
-  "spaces.emptyText": "Pananglitan: Biology, o Thesis group.",
+    "Usa ka subject sa matag butang nga imong gitrabaho, sama sa klase o project.",
+  "spaces.empty": "Wala pay subject",
+  "spaces.emptyText":
+    "Idugang ang imong unang subject aron matipig sa usa ka dapit ang mga file niini.",
   "spaces.pick":
-    "Pili og Space aron makita dinhi ang na-save nga trabaho, mga file ug buluhaton niini.",
-  "spaces.newName": "Ngalan sa bag-ong Space",
-  "spaces.add": "Dugangi og Space",
+    "Pili og subject aron makita dinhi ang na-save nga trabaho, mga file ug buluhaton niini.",
+  "spaces.newName": "Ngalan sa bag-ong subject",
+  "spaces.add": "Dugangi og subject",
   "spaces.rename": "Ilisi ang ngalan",
   "spaces.renameNamed": (name: string) => `Ilisi ang ngalan sa ${name}`,
   "spaces.archive": "I-archive",
@@ -90,20 +91,19 @@ export const ceb: Strings = {
   "spaces.restore": "Ibalik",
   "spaces.restoreNamed": (name: string) => `Ibalik ang ${name}`,
   "spaces.newNameFor": (name: string) => `Bag-ong ngalan sa ${name}`,
-  "spaces.all": "Tanang Spaces",
+  "spaces.all": "Tanang subjects",
   "spaces.noWork":
-    "Wala pa. Pilia kini nga Space inig puno nimo og template, dayon i-save ang tubag.",
+    "Wala pa. Pilia kini nga subject inig puno nimo og format, dayon i-save ang tubag.",
   "spaces.files": "Mga file",
   "spaces.detailsText":
-    "Para sa trabaho niini nga Space lang. Biyai nga blangko aron gamiton ang naa sa Settings.",
+    "Para sa trabaho niini nga subject lang. Biyai nga blangko aron gamiton ang naa sa Settings.",
 
   // Tasks
   "tasks.task": "Buluhaton",
   "tasks.dueOptional": "Deadline (kung gusto)",
   "tasks.add": "Dugangi og buluhaton",
-  "tasks.empty": "Wala pa. Wala pay buluhaton",
-  "tasks.emptyText":
-    "Pananglitan: Humana ang lab worksheet, deadline sa Biyernes.",
+  "tasks.empty": "Wala kay buluhaton karon",
+  "tasks.emptyText": "Enjoy sa pahulay.",
   "tasks.allDone": "Human na tanan.",
   "tasks.doneCount": (count: number) => `Human na (${count})`,
   "tasks.overdue": (date: string, today?: string) =>
@@ -122,7 +122,7 @@ export const ceb: Strings = {
   // Saved work
   "items.empty": "Wala pa. Wala pay na-save nga trabaho",
   "items.emptyText":
-    "Pili og template sa Home, kopyaha ang prompt ngadto sa imong AI chat, dayon i-paste dinhi ang tubag ug i-save.",
+    "Pili og format sa Home, kopyaha ang prompt ngadto sa imong AI chat, dayon i-paste dinhi ang tubag ug i-save.",
   "items.pick":
     "Pili og na-save nga trabaho aron basahon, usbon o i-download dinhi.",
   "items.all": "Tanang na-save nga trabaho",
@@ -149,22 +149,23 @@ export const ceb: Strings = {
   "work.text": "Sulod",
   "work.marks":
     "Ang # himoon nga heading, ang **duha ka bituon** himoon nga bold, ug ang - himoon nga lista.",
-  "work.addedToSpace": (file: string) =>
-    `Nadugang ang ${file} sa mga file sa Space. Pilia kini sa lista.`,
+  "work.addedToSpace":
+    (file: string) =>
+    `Nadugang ang ${file} sa mga file sa subject. Pilia kini sa lista.`,
   "photos.title": "Imong mga litrato",
   "photos.needSpace":
-    "Ibutang usa kini nga trabaho sa usa ka Space, gamit ang Usba sa ubos. Didto sa mga file niini matipig ang imong mga litrato.",
+    "Ibutang usa kini nga trabaho sa usa ka subject, gamit ang Usba sa ubos. Didto sa mga file niini matipig ang imong mga litrato.",
   "photos.intro":
     "Isulod sila sama sa ilang hitsura, sa katapusan sa matag bahin, sa page, Word ug PDF.",
   "photos.number": (n: number) => `litrato ${n}`,
-  "photos.gone": "Kini nga litrato napapas na sa mga file sa Space.",
+  "photos.gone": "Kini nga litrato napapas na sa mga file sa subject.",
   "photos.captionFor": (name: string) => `Caption sa ${name}`,
   "photos.captionExample": "Pananglitan: Figure 1. Ang set-up",
   "photos.takeOut": "Kuhaa",
   "photos.takeOutNamed": (name: string, part: string) =>
     `Kuhaa ang ${name} sa ${part}`,
   "photos.addTo": (part: string) => `Dugangi og litrato ang ${part}`,
-  "photos.pickOne": "O pili og usa nga naa na niini nga Space",
+  "photos.pickOne": "O pili og usa nga naa na niini nga subject",
   "photos.choose": "Pili og litrato",
   "photos.sending": (name: string, percent: number) =>
     `Gipadala ang ${name}: ${percent < 100 ? `${percent}%` : "nag-save..."}`,
@@ -187,7 +188,7 @@ export const ceb: Strings = {
   "details.fromSettings": (value: string) => `Settings: ${value}`,
   "details.notInSettings": "Wala na-save sa Settings",
   "details.text":
-    "Ibutang kini sa Andam sa imong na-save nga trabaho, sama sa header, aron dili na nimo i-type sa buluhaton. Ang Space pwede adunay iyaha. Ang petsa automatic na.",
+    "Ibutang kini sa Andam sa imong na-save nga trabaho, sama sa header, aron dili na nimo i-type sa buluhaton. Ang subject pwede adunay iyaha. Ang petsa automatic na.",
 
   // Settings
   "settings.guide": "Unsaon paggamit ang Andam",
@@ -220,7 +221,7 @@ export const ceb: Strings = {
     "Basin mangayo ang na-install nga app nga mo-sign in ka pag-usab.",
 
   // New prompt
-  "fill.back": "Tanang template",
+  "fill.back": "Tanang format",
   "fill.task": "Unsa ang buluhaton?",
   "fill.clear": "Limpyohi",
   "fill.undoClear": "Ibalik",
@@ -259,7 +260,7 @@ export const ceb: Strings = {
   "answer.checked": (parts: string) =>
     `Gi-check nako ang ${parts}: ang matag value parehas sa akong kaugalingong resulta, o blangko pa.`,
   "send.title": "Mga file nga ipadala (kung gusto)",
-  "send.fromSpace": "Gikan niini nga Space. Pagdugang pa sa iyang page.",
+  "send.fromSpace": "Gikan niini nga subject. Pagdugang pa sa iyang page.",
   "send.toApp": "Ipadala sa AI app",
   "send.getting": "Giandam ang mga file...",
   "send.onePdf": "I-save isip usa ka PDF",
@@ -293,7 +294,7 @@ export const ceb: Strings = {
     "Wala na-save. Tan-awa ang imong connection ug sulayi pag-usab.",
   "msg.didNotWork":
     "Wala ni molampos. Tan-awa ang imong connection ug sulayi pag-usab. Kung magbalik-balik, i-reload ang page.",
-  "msg.spaceName": "I-type ang ngalan sa Space.",
+  "msg.spaceName": "I-type ang ngalan sa subject.",
   "msg.spaceNameLength": "Gamit og ngalan nga 80 ka letra o mubo pa.",
   "msg.taskText": "I-type kung unsa ang buluhaton.",
   "msg.taskLength": "Gamit og 200 ka letra o mubo pa.",
