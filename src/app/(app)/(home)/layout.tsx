@@ -29,7 +29,7 @@ export default function HomeLayout({ children }: LayoutProps<"/">) {
           <>
             <div className="space-y-2">
               <PageTitle>
-                Kumusta
+                <Say k="home.greeting" />
                 <Suspense>
                   <Name />
                 </Suspense>

@@ -50,6 +50,7 @@ export const en = {
   "guide.done": "Done",
 
   // Home
+  "home.greeting": "Kumusta",
   "home.question": "Andam na ka?",
   "home.noTemplates": "No formats yet",
   "home.noTemplatesText":
@@ -185,7 +186,8 @@ export const en = {
   "settings.signedInAs": (email: string) => `Signed in as ${email}`,
   "language.title": "Language",
   "language.main": "Language of the app",
-  "language.mix": "Mix in a second language (AI help only)",
+  "language.answers": "AI answers",
+  "language.mix": "How the AI explains",
   "language.noMix": "No mix",
   "language.mixWith": (main: string, mix: string) => `${main} with ${mix}`,
   "language.mixNote":

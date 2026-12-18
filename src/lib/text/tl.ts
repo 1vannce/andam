@@ -17,7 +17,7 @@ export const tl: Strings = {
   "nav.main": "Main",
   "nav.home": "Home",
   "nav.spaces": "Subjects",
-  "nav.items": "Naka-save na gawa",
+  "nav.items": "Mga naka-save",
   "nav.tasks": "Mga gawain",
   "nav.settings": "Settings",
 
@@ -59,6 +59,7 @@ export const tl: Strings = {
   "guide.done": "Tapos na",
 
   // Home
+  "home.greeting": "Kumusta",
   "home.question": "Handa ka na?",
   "home.noTemplates": "Wala pang format",
   "home.noTemplatesText":
@@ -197,7 +198,8 @@ export const tl: Strings = {
   "settings.signedInAs": (email: string) => `Naka-sign in bilang ${email}`,
   "language.title": "Wika",
   "language.main": "Wika ng app",
-  "language.mix": "Ihalo ang pangalawang wika (sa AI help lang)",
+  "language.answers": "Mga sagot ng AI",
+  "language.mix": "Paano magpaliwanag ang AI",
   "language.noMix": "Walang halo",
   "language.mixWith": (main: string, mix: string) =>
     `${main} na may halong ${mix}`,

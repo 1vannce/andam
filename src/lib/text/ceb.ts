@@ -17,7 +17,7 @@ export const ceb: Strings = {
   "nav.main": "Main",
   "nav.home": "Home",
   "nav.spaces": "Subjects",
-  "nav.items": "Na-save nga trabaho",
+  "nav.items": "Mga na-save",
   "nav.tasks": "Mga buluhaton",
   "nav.settings": "Settings",
 
@@ -59,6 +59,7 @@ export const ceb: Strings = {
   "guide.done": "Human na",
 
   // Home
+  "home.greeting": "Kumusta",
   "home.question": "Andam na ka?",
   "home.noTemplates": "Wala pay format",
   "home.noTemplatesText":
@@ -197,7 +198,8 @@ export const ceb: Strings = {
   "settings.signedInAs": (email: string) => `Naka-sign in isip ${email}`,
   "language.title": "Pinulongan",
   "language.main": "Pinulongan sa app",
-  "language.mix": "Isagol ang ikaduhang pinulongan (sa AI help lang)",
+  "language.answers": "Mga tubag sa AI",
+  "language.mix": "Giunsa pagpasabot sa AI",
   "language.noMix": "Walay sagol",
   "language.mixWith": (main: string, mix: string) =>
     `${main} nga sagol og ${mix}`,
