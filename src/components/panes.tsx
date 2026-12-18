@@ -32,7 +32,7 @@ export function Panes({
       <div
         className={cn(
           "min-w-0",
-          !picked && (stack ? "max-lg:mt-10" : "max-lg:hidden"),
+          !picked && (stack ? "max-lg:mt-8" : "max-lg:hidden"),
         )}
       >
         {children}

@@ -21,7 +21,7 @@ export function AddSpace() {
         save(() => addSpace({ name }), { onSaved: () => setName("") });
       }}
     >
-      <label htmlFor={id} className="block font-medium">
+      <label htmlFor={id} className="block font-semibold">
         <Say k="spaces.newName" />
       </label>
       <div className="flex gap-2">

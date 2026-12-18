@@ -52,13 +52,13 @@ function WelcomeDialog({
         event.preventDefault();
         onClose();
       }}
-      className="m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-primary text-primary-foreground dark:bg-accent dark:text-accent-foreground"
+      className="m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-accent text-accent-foreground"
     >
-      <div className="mx-auto flex min-h-full max-w-2xl flex-col items-start justify-center gap-8 px-6 py-12 [--sheets-check:var(--primary)] dark:[--sheets-check:var(--accent)]">
+      <div className="mx-auto flex min-h-full max-w-2xl flex-col items-start justify-center gap-8 px-4 py-12 [--sheets-check:var(--accent)]">
         <Sheets animate className="size-20 md:size-28" />
         <p
           id={id}
-          className="max-w-full text-2xl leading-snug font-semibold break-words whitespace-pre-line md:text-4xl md:leading-snug"
+          className="max-w-full text-2xl leading-snug font-semibold break-words whitespace-pre-line md:text-3xl md:leading-snug"
         >
           {pieces.map((piece, i) =>
             piece.trim() ? (
@@ -77,7 +77,7 @@ function WelcomeDialog({
         <Button
           size="lg"
           onClick={onClose}
-          className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 focus-visible:ring-primary-foreground dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90 dark:focus-visible:ring-accent-foreground"
+          className="focus-visible:ring-accent-foreground"
         >
           <Say k="home.open" />
         </Button>

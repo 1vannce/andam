@@ -35,7 +35,7 @@ export function TaskForm({
 
   return (
     <form
-      className="space-y-4 rounded-2xl bg-muted p-4 sm:p-5"
+      className="space-y-4 rounded-xl bg-muted p-4"
       onSubmit={(event) => {
         event.preventDefault();
         const fields = {
@@ -47,7 +47,7 @@ export function TaskForm({
       }}
     >
       <div className="space-y-2">
-        <label htmlFor={`${id}-title`} className="block font-medium">
+        <label htmlFor={`${id}-title`} className="block font-semibold">
           <Say k="tasks.task" />
         </label>
         <Input
@@ -63,7 +63,7 @@ export function TaskForm({
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="min-w-0 space-y-2">
-          <label htmlFor={`${id}-due`} className="block font-medium">
+          <label htmlFor={`${id}-due`} className="block font-semibold">
             <Say k="tasks.dueOptional" />
           </label>
           <Input

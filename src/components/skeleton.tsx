@@ -34,7 +34,7 @@ export const LIST_PANE = "lg:max-w-[17.5rem] xl:max-w-[21rem]";
 
 // One shape, such as a line of text. The caller sets its size.
 export function Bone({ className }: { className?: string }) {
-  return <div className={cn("bone h-5 rounded-[6px] bg-muted", className)} />;
+  return <div className={cn("bone h-5 rounded-sm bg-muted", className)} />;
 }
 
 // Lines of text are not all the same length.
@@ -45,7 +45,7 @@ const many = (count: number) => Array.from({ length: count }, (_, i) => i);
 export function TitleBones({ line = false }: { line?: boolean }) {
   return (
     <div className="space-y-2">
-      <Bone className="h-9 w-48 max-w-full md:h-10" />
+      <Bone className="h-10 w-48 max-w-full" />
       {line && <Bone className="w-72 max-w-full" />}
     </div>
   );
@@ -58,10 +58,10 @@ export function CardBones({ count = 3 }: { count?: number }) {
       {many(count).map((i) => (
         <div
           key={i}
-          className="flex items-center gap-4 rounded-[16px] border border-border bg-card p-4"
+          className="flex items-center gap-4 rounded-xl border border-border bg-card p-4"
         >
           <div className="min-w-0 flex-1 space-y-2">
-            <Bone className={cn("h-6", WIDTHS[i % WIDTHS.length])} />
+            <Bone className={cn("h-7", WIDTHS[i % WIDTHS.length])} />
             <Bone className="h-4 w-4/5" />
           </div>
           <Bone className="size-6 shrink-0" />
@@ -87,10 +87,10 @@ export function RowBones({
       {many(count).map((i) => (
         <div key={i} className="flex items-center gap-3 py-3">
           <div className="min-w-0 flex-1 space-y-2">
-            <Bone className={cn("h-6", WIDTHS[i % WIDTHS.length])} />
+            <Bone className={cn("h-7", WIDTHS[i % WIDTHS.length])} />
             {sub && <Bone className="h-4 w-1/3" />}
           </div>
-          {end && <Bone className="h-11 w-28 shrink-0 rounded-[12px]" />}
+          {end && <Bone className="h-11 w-28 shrink-0 rounded-lg" />}
         </div>
       ))}
     </div>
@@ -102,14 +102,14 @@ export function FieldBones({ tall = false }: { tall?: boolean }) {
   return (
     <div className="space-y-2">
       <Bone className="w-32" />
-      <Bone className={cn("rounded-[12px]", tall ? "h-40" : "h-11")} />
+      <Bone className={cn("rounded-lg", tall ? "h-40" : "h-11")} />
     </div>
   );
 }
 
 // A button.
 export function ButtonBone({ className }: { className?: string }) {
-  return <Bone className={cn("h-11 w-32 rounded-[12px]", className)} />;
+  return <Bone className={cn("h-11 w-32 rounded-lg", className)} />;
 }
 
 // A section: its heading, then what is in it.
@@ -125,7 +125,7 @@ export function SectionBones({ children }: { children: ReactNode }) {
 // A format as paper: its header, then each part's heading and lines.
 export function PaperBones({ parts = 3 }: { parts?: number }) {
   return (
-    <div className="space-y-6 rounded-[8px] border border-border bg-card p-4 sm:p-6">
+    <div className="space-y-6 rounded-md border border-border bg-card p-4 sm:p-6">
       <div className="flex flex-col items-center gap-2">
         <Bone className="h-6 w-1/2" />
         <Bone className="h-4 w-1/3" />

@@ -101,13 +101,13 @@ export function TaskList({
       </div>
       {unfinished.length > 0 && rows(unfinished)}
       {unfinished.length === 0 && done.length > 0 && (
-        <p className="text-lg text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           <Say k="tasks.allDone" />
         </p>
       )}
       {done.length > 0 && (
         <details>
-          <summary className="cursor-pointer rounded-lg py-2.5 font-medium text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring">
+          <summary className="cursor-pointer rounded-lg py-3 font-semibold text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring">
             <Say k="tasks.doneCount" args={[done.length]} />
           </summary>
           {rows(done)}

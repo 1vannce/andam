@@ -141,7 +141,7 @@ export function WorkPhotos({
         );
         return (
           <div key={part} className="space-y-3">
-            <h3 className="text-lg font-semibold">{part}</h3>
+            <h3 className="text-base font-semibold">{part}</h3>
             {inPart.length > 0 && (
               <ul className="space-y-3">
                 {inPart.map(({ photo, index }, n) => {
@@ -169,7 +169,7 @@ export function WorkPhotos({
                           <div className="min-w-0 flex-1 basis-48 space-y-1">
                             <label
                               htmlFor={`${id}-caption-${index}`}
-                              className="block text-sm font-medium break-words"
+                              className="block text-sm font-semibold break-words"
                             >
                               <Say k="photos.captionFor" args={[name]} />
                             </label>
@@ -234,7 +234,7 @@ export function WorkPhotos({
               </label>
               {choices.length > 0 && (
                 <div className="space-y-2 max-sm:w-full">
-                  <label htmlFor={`${id}-pick-${part}`} className="block text-sm font-medium">
+                  <label htmlFor={`${id}-pick-${part}`} className="block text-sm font-semibold">
                     <Say k="photos.pickOne" />
                   </label>
                   <NativeSelect

@@ -98,7 +98,7 @@ export function Download({
     <section aria-label={t("download.label")} className="space-y-3">
       <div className="flex flex-wrap items-end gap-2">
         <div className="space-y-2 max-sm:w-full">
-          <label htmlFor={`${id}-paper`} className="block font-medium">
+          <label htmlFor={`${id}-paper`} className="block font-semibold">
             <Say k="download.paper" />
           </label>
           <NativeSelect
