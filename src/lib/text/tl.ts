@@ -67,6 +67,7 @@ export const tl: Strings = {
   "home.noTemplatesText":
     "Nagtatago ang format ng ayos ng isang uri ng gawain, gaya ng report na may 5 bahagi. Idinadagdag ang sa iyo pag nag-sign in ka, kaya mag-sign out at sign in ulit para makuha ang mga ito.",
   "home.start": "Pumili ng format para magsimula",
+  "home.seeFormats": "Tingnan ang iyong mga format",
   "home.startText": "Dito lalabas ang iyong naka-save na gawa.",
   "home.seeAll": "Tingnan lahat",
   "home.open": "Buksan ang Andam",
@@ -128,6 +129,7 @@ export const tl: Strings = {
   "items.empty": "Wala pa. Wala pang naka-save na gawa",
   "items.emptyText":
     "Pumili ng format sa Home, kopyahin ang prompt sa iyong AI chat, saka i-paste dito ang sagot at i-save.",
+  "items.pickFormat": "Pumili ng format",
   "items.pick":
     "Pumili ng naka-save na gawa para basahin, baguhin o i-download dito.",
   "items.all": "Lahat ng naka-save na gawa",
@@ -141,6 +143,10 @@ export const tl: Strings = {
     `Hindi maipakita ng PDF ang ${characters} at kahon ang lalabas. Gamitin ang Word file para dito.`,
   "download.photosFailed": (count: number) =>
     `${count === 1 ? "1 litrato" : `${count} litrato`} ang hindi nag-load at may dilaw na marka sa file. Tingnan ang iyong connection at i-download ulit.`,
+  "finish.download": (title: string, kind: string) =>
+    `Andam na! Nandito na ang ${kind} file ng ${title}.`,
+  "finish.sent":
+    "Andam na! Naipadala na sa AI app ang iyong mga file. Nakopya rin ang prompt, kaya i-paste ito kung hindi naisama ng app.",
   "paper.a4": "A4",
   "paper.short": "Short (8.5 x 11 in)",
   "work.detailsKept":
@@ -333,4 +339,8 @@ export const tl: Strings = {
 export const tlPlain: Partial<Strings> = {
   "items.empty": "Wala pang naka-save na gawa",
   "fill.copied": "Handa na! Nakopya na. I-paste na sa iyong AI chat.",
+  "finish.download": (title: string, kind: string) =>
+    `Handa na! Nandito na ang ${kind} file ng ${title}.`,
+  "finish.sent":
+    "Handa na! Naipadala na sa AI app ang iyong mga file. Nakopya rin ang prompt, kaya i-paste ito kung hindi naisama ng app.",
 };

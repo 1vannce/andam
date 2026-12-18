@@ -67,6 +67,7 @@ export const ceb: Strings = {
   "home.noTemplatesText":
     "Ang format nagtipig sa han-ay sa usa ka klase sa buluhaton, sama sa report nga naay 5 ka bahin. Madugang ang imo inig sign in, busa sign out ug sign in pag-usab aron makuha kini.",
   "home.start": "Pili og format aron magsugod",
+  "home.seeFormats": "Tan-awa ang imong mga format",
   "home.startText": "Makita dinhi ang imong na-save nga trabaho.",
   "home.seeAll": "Tan-awa tanan",
   "home.open": "Ablihi ang Andam",
@@ -128,6 +129,7 @@ export const ceb: Strings = {
   "items.empty": "Wala pa. Wala pay na-save nga trabaho",
   "items.emptyText":
     "Pili og format sa Home, kopyaha ang prompt ngadto sa imong AI chat, dayon i-paste dinhi ang tubag ug i-save.",
+  "items.pickFormat": "Pili og format",
   "items.pick":
     "Pili og na-save nga trabaho aron basahon, usbon o i-download dinhi.",
   "items.all": "Tanang na-save nga trabaho",
@@ -141,6 +143,10 @@ export const ceb: Strings = {
     `Dili maipakita sa PDF ang ${characters} ug kahon ang mogawas. Gamita ang Word file para niini.`,
   "download.photosFailed": (count: number) =>
     `${count === 1 ? "1 ka litrato" : `${count} ka litrato`} ang wala na-load ug naay dalag nga marka sa file. Tan-awa ang imong connection ug i-download pag-usab.`,
+  "finish.download": (title: string, kind: string) =>
+    `Andam na! Naa na ang ${kind} file sa ${title}.`,
+  "finish.sent":
+    "Andam na! Napadala na sa AI app ang imong mga file. Nakopya pud ang prompt, busa i-paste kung wala kini maapil sa app.",
   "paper.a4": "A4",
   "paper.short": "Short (8.5 x 11 in)",
   "work.detailsKept":

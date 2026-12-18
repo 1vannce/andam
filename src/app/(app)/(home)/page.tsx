@@ -2,9 +2,11 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { Say } from "@/components/say";
+import { buttonVariants } from "@/components/ui/button";
 import { queryAsUser } from "@/db";
 import { getProfile } from "@/lib/profile";
 import { requireUser } from "@/lib/session";
+import { cn } from "@/lib/utils";
 import { Guide } from "../guide";
 import { WorkRows, listWork } from "../items/work-rows";
 import { Welcome } from "./welcome";
@@ -32,7 +34,11 @@ async function RecentWork() {
         <EmptyState
           title={<Say k="home.start" />}
           example={<Say k="home.startText" />}
-        />
+        >
+          <Link href="/formats" className={cn(buttonVariants())}>
+            <Say k="home.seeFormats" />
+          </Link>
+        </EmptyState>
       </div>
     );
   }
