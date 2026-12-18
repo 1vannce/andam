@@ -1,6 +1,7 @@
 "use client";
 
 import { CopyIcon } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ErrorText } from "@/components/error-text";
@@ -17,16 +18,18 @@ type Props = {
   userId: string;
   template: PromptInput["template"] & { id: string; kind: string };
   spaces: { id: string; name: string }[];
+  // Saved details the template needs that have no value yet, by Space ("" for none).
+  missingDetails: Record<string, string[]>;
 };
 
 // What each part the AI leaves blank means for the user.
 const BLANK_NOTES: Record<BlankKind, string> = {
-  saved: "Your own details. The AI uses only what you type in the task, else it leaves a blank.",
+  saved: "Your saved details go here. The AI leaves it out, so you never type them.",
   file: "Your own photos go here. The AI leaves it blank.",
   result: "Your own results. Attach a photo of them, and the AI copies them exactly.",
 };
 
-export function FillForm({ userId, template, spaces }: Props) {
+export function FillForm({ userId, template, spaces, missingDetails }: Props) {
   const detailsKey = draftKey(userId, template.id, "details");
   const spaceKey = draftKey(userId, template.id, "space");
   const answerKey = draftKey(userId, template.id, "answer");
@@ -72,6 +75,7 @@ export function FillForm({ userId, template, spaces }: Props) {
   const results = titles("result");
   // The user's own photos go in later, so they stay out of the chat.
   const photos = titles("file");
+  const missing = missingDetails[space?.id ?? ""] ?? [];
 
   function change(key: string, value: string) {
     store(key, value || null);
@@ -246,10 +250,29 @@ export function FillForm({ userId, template, spaces }: Props) {
               {blank && (
                 <span className="block text-muted-foreground">{BLANK_NOTES[blank]}</span>
               )}
+              {blank === "saved" && (
+                <SavedNote
+                  missing={missing.filter((label) => fields(template.sections[i]).includes(label))}
+                />
+              )}
             </li>
           ))}
         </ol>
       </section>
     </div>
+  );
+}
+
+const fields = (section: PromptInput["template"]["sections"][number]) =>
+  section.blank === "saved" ? section.fields : [];
+
+function SavedNote({ missing }: { missing: string[] }) {
+  return (
+    <span className="block text-muted-foreground">
+      {missing.length > 0 && `Not saved yet: ${missing.join(", ")}. `}
+      <Link href="/settings#saved-details" className="underline underline-offset-4">
+        {missing.length > 0 ? "Add them in Settings" : "Change them in Settings"}
+      </Link>
+    </span>
   );
 }

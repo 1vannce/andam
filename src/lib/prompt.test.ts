@@ -14,6 +14,9 @@ describe.each(starterTemplates.map((t) => [t.name, t] as const))(
   "the prompt for %s",
   (_name, template) => {
     const prompt = buildPrompt({ template, spaceName: "Biology", details: DETAILS });
+    // The app draws saved parts itself, so the AI is asked for the rest only.
+    const written = template.sections.filter((section) => section.blank !== "saved");
+    const saved = template.sections.flatMap((s) => (s.blank === "saved" ? [s] : []));
 
     test("holds the task, the Space and the template's name", () => {
       expect(prompt).toContain(DETAILS);
@@ -21,8 +24,8 @@ describe.each(starterTemplates.map((t) => [t.name, t] as const))(
       expect(prompt).toContain(template.name);
     });
 
-    test("holds every part with its instructions, in order", () => {
-      const places = template.sections.map((section, i) => {
+    test("holds every part the AI writes with its instructions, in order", () => {
+      const places = written.map((section, i) => {
         const heading = prompt.indexOf(`\n${i + 1}. ${section.title}`);
         const instructions = prompt.indexOf(section.instructions, heading);
         expect(heading).toBeGreaterThan(-1);
@@ -40,15 +43,26 @@ describe.each(starterTemplates.map((t) => [t.name, t] as const))(
       const marked = prompt
         .split("\n")
         .filter((line) => /^\d+\. .*\((LEAVE BLANK|COPY EXACTLY)/.test(line));
-      expect(marked).toHaveLength(template.sections.filter((s) => s.blank).length);
+      expect(marked).toHaveLength(written.filter((s) => s.blank).length);
       const marks = {
-        saved: " (LEAVE BLANK, my saved details go here)",
         file: " (LEAVE BLANK, my own photos go here)",
         result: " (COPY EXACTLY, my own results go here)",
       };
-      for (const [i, { title, blank }] of template.sections.entries()) {
+      for (const [i, { title, blank }] of written.entries()) {
         const heading = `${i + 1}. ${title}`;
         expect(prompt.split("\n")).toContain(blank ? heading + marks[blank] : heading);
+      }
+    });
+
+    test("leaves saved parts out of the format, and says the app adds them", () => {
+      const format = prompt.slice(prompt.indexOf("## Format"), prompt.indexOf("## Rules"));
+      for (const { title, instructions } of saved) {
+        expect(format).not.toContain(`. ${title}\n`);
+        expect(prompt).not.toContain(instructions);
+      }
+      expect(prompt.includes("The app adds these parts itself")).toBe(saved.length > 0);
+      for (const { title, fields } of saved) {
+        expect(prompt).toContain(`${title} (${fields.join(", ")})`);
       }
     });
 
@@ -74,14 +88,11 @@ describe("the lab worksheet prompt", () => {
   const template = starterTemplates.find((t) => t.kind === "lab-worksheet")!;
   const prompt = buildPrompt({ template, details: DETAILS });
 
-  test("asks for the header labels only, with marked blanks", () => {
+  test("leaves the header to the app", () => {
     expect(prompt).toContain(
-      "These parts hold my saved details: Header (Program, Course, Name of Student, Name of Instructor, Year & Section, Date, A.Y., Sem).",
+      "The app adds these parts itself, from my saved details: Header (Program, Course, Name of Student, Name of Instructor, Year & Section, Date, A.Y., Sem). Do not write them, their headings or any of their details, and leave no blanks for them.",
     );
-    // Until the app fills saved details, a detail typed in the task is used.
-    expect(prompt).toContain(
-      'each with the detail I typed in my task, or a marked blank such as "Program: [BLANK: Program]" when I did not type it. Never guess them.',
-    );
+    expect(prompt).toContain("## Format\nWrite these parts, in this order.\n1. Body\n");
   });
 
   test("leaves the figures and documentation for the user's own photos", () => {
@@ -132,4 +143,28 @@ test("works with no Space, no parts, no rules and no blanks", () => {
   const prompt = buildPrompt({ template, details: "  Write it.  " });
   expect(prompt).toContain("## My task\nWrite it.\n\n## Blanks");
   expect(prompt).not.toMatch(/For:|## Format|## Rules|Leave these parts|undefined|false/);
+});
+
+test("a template of saved parts only has no empty format", () => {
+  const template = {
+    name: "Cover page",
+    sections: [
+      { title: "Cover", instructions: "x", blank: "saved" as const, fields: ["Name"] },
+    ],
+    rules: [],
+  };
+  const prompt = buildPrompt({ template, details: "Make it." });
+  expect(prompt).not.toContain("## Format");
+  expect(prompt).toContain("The app adds these parts itself, from my saved details: Cover (Name).");
+});
+
+test("asks for blanks only outside the parts the app adds", () => {
+  const withSaved = starterTemplates.find((t) => t.kind === "lab-worksheet")!;
+  const without = starterTemplates.find((t) => t.kind === "physics-solution")!;
+  expect(buildPrompt({ template: withSaved, details: DETAILS })).toContain(
+    "Do the same for any other detail you do not have, outside the parts the app adds.",
+  );
+  expect(buildPrompt({ template: without, details: DETAILS })).toContain(
+    "Do the same for any other detail you do not have, such as a name or a date.",
+  );
 });

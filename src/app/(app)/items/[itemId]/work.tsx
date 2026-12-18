@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { PhotoPart } from "@/lib/photos";
+import type { SavedParts } from "@/lib/saved-details";
 import { useSave } from "@/lib/use-save";
 import type { WorkPhoto } from "@/lib/work";
 import { deleteWork, editWork, type WorkFields } from "../actions";
@@ -17,6 +18,7 @@ import { Download } from "./download";
 import { WorkPhotos } from "./work-photos";
 
 type Props = {
+  // `templateKind` is set when the text has the AI's own lab worksheet header to lay out.
   work: WorkFields & { id: string; templateKind?: string };
   spaces: SpaceChoice[];
 };
@@ -30,6 +32,13 @@ type PhotoProps = {
   spacePhotos: { id: string; title: string }[];
 };
 
+type SavedProps = {
+  // What the app draws from the user's saved details, such as a header.
+  saved: SavedParts;
+  // Saved details the parts need that have no value yet. Null: the work has no saved parts.
+  missingDetails: string[] | null;
+};
+
 // One saved work: read, download, edit or delete it. `children` is its text, laid out.
 export function Work({
   work,
@@ -38,8 +47,10 @@ export function Work({
   photos,
   missing,
   spacePhotos,
+  saved,
+  missingDetails,
   children,
-}: Props & PhotoProps & { children: ReactNode }) {
+}: Props & PhotoProps & SavedProps & { children: ReactNode }) {
   const [editing, setEditing] = useState(false);
   // The photos as they are on the page now, captions being typed included.
   const [current, setCurrent] = useState(photos);
@@ -67,7 +78,31 @@ export function Work({
         templateKind={work.templateKind}
         parts={parts}
         photos={current.filter(({ fileId }) => !missing.includes(fileId))}
+        saved={saved}
       />
+      {missingDetails && (
+        <p className="text-muted-foreground">
+          {missingDetails.length === 0 ? (
+            "Parts such as the header use your saved details from the day you saved this."
+          ) : (
+            <>
+              {`Not saved yet: ${missingDetails.join(", ")}. They show as yellow blanks. `}
+              <Link href="/settings#saved-details" className="underline underline-offset-4">
+                Add them in Settings
+              </Link>
+              {space && (
+                <>
+                  {" or in "}
+                  <Link href={`/spaces/${space.id}`} className="underline underline-offset-4">
+                    {space.name}
+                  </Link>
+                </>
+              )}
+              .
+            </>
+          )}
+        </p>
+      )}
       <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">{children}</div>
       {parts.some((part) => part.photos) && (
         <WorkPhotos

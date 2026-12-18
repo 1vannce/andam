@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { store, useStored } from "@/lib/device-store";
+import { today } from "@/lib/day";
 import { useSave } from "@/lib/use-save";
 import { saveWork } from "../../../items/actions";
 
@@ -38,7 +39,13 @@ export function SaveAnswer({
   useLayoutEffect(() => () => setCheckedFor(undefined), []);
 
   async function saveAnswer() {
-    const result = await saveWork({ title, text: answer, templateKind, spaceId });
+    const result = await saveWork({
+      title,
+      text: answer,
+      templateKind,
+      spaceId,
+      savedOn: today(),
+    });
     if (result.id) {
       router.push(`/items/${result.id}`);
       store(titleKey, null);

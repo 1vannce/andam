@@ -61,6 +61,11 @@ const ownerPolicies = (table: string, owner: AnyPgColumn) => {
 const oneOf = (name: string, column: AnyPgColumn, values: readonly string[]) =>
   check(name, sql`${column} in (${sql.raw(values.map((v) => `'${v}'`).join(", "))})`);
 
+// Saved details, such as a name or a course: label to value. See src/lib/saved-details.ts.
+const details = () => jsonb("details").$type<Record<string, string>>().notNull().default({});
+const detailsAreAnObject = (table: string, column: AnyPgColumn) =>
+  check(`${table}_details_object`, sql`jsonb_typeof(${column}) = 'object'`);
+
 export const profiles = pgTable(
   "profiles",
   {
@@ -69,11 +74,14 @@ export const profiles = pgTable(
     theme: text("theme", { enum: THEMES }).notNull().default("black-and-white"),
     mode: text("mode", { enum: MODES }).notNull().default("system"),
     welcomeMessage: text("welcome_message"),
+    // Used in every Space, unless the Space has its own.
+    details: details(),
     ...timestamps,
   },
   (t) => [
     oneOf("profiles_theme_allowed", t.theme, THEMES),
     oneOf("profiles_mode_allowed", t.mode, MODES),
+    detailsAreAnObject("profiles", t.details),
     ...ownerPolicies("profiles", t.ownerId),
   ],
 );
@@ -87,10 +95,13 @@ export const spaces = pgTable(
     // A subject now. Can be a class or a client later.
     kind: text("kind").notNull().default("subject"),
     archivedAt: timestamp("archived_at", { withTimezone: true }),
+    // Takes the place of the same label in the profile, for work in this Space.
+    details: details(),
     ...timestamps,
   },
   (t) => [
     index("spaces_owner_id_idx").on(t.ownerId),
+    detailsAreAnObject("spaces", t.details),
     // Lets tasks point at a space and its owner together.
     unique("spaces_id_owner_id_key").on(t.id, t.ownerId),
     ...ownerPolicies("spaces", t.ownerId),

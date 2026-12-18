@@ -6,6 +6,8 @@ import { readDocument } from "./document";
 import { FONT_FILES, toPdf } from "./export-pdf";
 import { toWord } from "./export-word";
 import { placePhotos, type PhotoImage } from "./photos";
+import { drawSavedParts, withSavedParts } from "./saved-details";
+import type { TemplateSection } from "./template-sections";
 
 const loadFont = async (file: string) =>
   new Uint8Array(readFileSync(`public/fonts/${file}`)).buffer;
@@ -98,7 +100,51 @@ describe("Word", () => {
     expect(first).not.toContain('"single"');
     expect(second).not.toContain('"none"');
   });
+
+  test("has the saved parts around every word of the text", async () => {
+    const xml = readWord(await toWord(withSaved(), "a4"), "word/document.xml");
+    const text = (await xml).replace(/<[^>]+>/g, "");
+    const order = [
+      "Sample College",
+      "Program: Sample Program",
+      "Name of Instructor: [BLANK: Name of Instructor]",
+      "Date: December 18, 2026",
+      "Body words stay.",
+      "Prepared by:",
+      "Members: Sample One",
+      "Sample Two",
+      "[BLANK: Footer]",
+    ].map((words) => text.indexOf(words));
+    expect(order.every((at) => at >= 0), String(order)).toBe(true);
+    expect(order).toEqual(order.toSorted((a, b) => a - b));
+    // The header has no borders.
+    expect((await xml).match(/<w:tblBorders>.*?<\/w:tblBorders>/)![0]).not.toContain('"single"');
+  });
 });
+
+// A lab header, a letterhead, Prepared by and a footer around a short text.
+const withSaved = () => {
+  const sections: TemplateSection[] = [
+    { title: "Letterhead", instructions: "x", blank: "saved", fields: ["Letterhead"] },
+    {
+      title: "Header",
+      instructions: "x",
+      blank: "saved",
+      fields: ["Program", "Course", "Name of Student", "Name of Instructor", "Date"],
+    },
+    { title: "Body", instructions: "x" },
+    { title: "Prepared by", instructions: "x", blank: "saved", fields: ["Members", "Footer"] },
+  ];
+  const details = {
+    Letterhead: "Sample College",
+    Program: "Sample Program",
+    Members: "Sample One\nSample Two",
+  };
+  return withSavedParts(
+    readDocument("Body words stay."),
+    drawSavedParts(sections, details, "2026-12-18"),
+  );
+};
 
 describe("PDF", () => {
   const make = (text: string, paper: "a4" | "short" = "a4") =>
@@ -168,6 +214,12 @@ describe("PDF", () => {
     const result = await toPdf(blocks, "a4", watch, new Map());
     expect(result.missing).toEqual([]);
     expect(loaded.toSorted()).toEqual([FONT_FILES.bold, FONT_FILES.regular].toSorted());
+  });
+
+  test("draws the saved parts, with every letter", async () => {
+    const pdf = await toPdf(withSaved(), "a4", loadFont);
+    expect(pdf.missing).toEqual([]);
+    expect((await PDFDocument.load(pdf.bytes)).getPageCount()).toBe(1);
   });
 
   test("an empty document still opens", async () => {

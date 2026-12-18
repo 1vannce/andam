@@ -11,6 +11,14 @@ import { items, spaces, templates } from "@/db/schema";
 import { readDocument } from "@/lib/document";
 import { extensionOf } from "@/lib/files";
 import { placePhotos, type PhotoPart } from "@/lib/photos";
+import {
+  NO_SAVED_PARTS,
+  drawSavedParts,
+  mergeDetails,
+  missingDetails,
+  readDetails,
+  withSavedParts,
+} from "@/lib/saved-details";
 import { readSections } from "@/lib/template-sections";
 import { PHOTO_EXTENSIONS, readWork } from "@/lib/work";
 import { Work } from "./work";
@@ -49,6 +57,14 @@ async function Item({ params }: Pick<Props, "params">) {
         columns: { id: true, name: true, archivedAt: true },
         orderBy: asc(spaces.name),
       }),
+      // The saved details its saved parts are drawn with: the Space's, else the profile's.
+      profile: await tx.query.profiles.findFirst({ columns: { details: true } }),
+      space: item.spaceId
+        ? await tx.query.spaces.findFirst({
+            columns: { details: true },
+            where: eq(spaces.id, item.spaceId),
+          })
+        : undefined,
       // The parts of the template it was made with, to know where photos go.
       template: work.templateKind
         ? await tx.query.templates.findFirst({
@@ -76,20 +92,29 @@ async function Item({ params }: Pick<Props, "params">) {
   });
   if (!found) notFound();
 
-  const { item, work, allSpaces, template, spaceFiles, placedFiles } = found;
-  const { text, templateKind } = work;
-  const parts: PhotoPart[] = template
-    ? readSections(template.kind, template.sections).map(({ title, blank }) => ({
-        title,
-        photos: blank === "file",
-      }))
-    : [];
+  const { item, work, allSpaces, profile, space, template, spaceFiles, placedFiles } = found;
+  const { text, templateKind, savedOn } = work;
+  const sections = template ? readSections(template.kind, template.sections) : [];
+  const parts: PhotoPart[] = sections.map(({ title, blank }) => ({
+    title,
+    photos: blank === "file",
+  }));
+  // Older work has the AI's own header and blanks in its text, so nothing is added, and
+  // its lab worksheet header is read from the text. Newer work gets the app's.
+  const hasSaved = savedOn !== undefined && sections.some(({ blank }) => blank === "saved");
+  const textKind = savedOn === undefined ? templateKind : undefined;
+  // The details kept when it was saved. One that was empty then uses today's.
+  const details = {
+    ...mergeDetails(readDetails(profile?.details), readDetails(space?.details)),
+    ...work.details,
+  };
+  const saved = hasSaved ? drawSavedParts(sections, details, savedOn) : NO_SAVED_PARTS;
   const present = new Set(placedFiles.map(({ id }) => id));
   const photos = work.photos.filter(({ fileId }) => present.has(fileId));
   return (
     <Work
       key={item.id}
-      work={{ id: item.id, title: item.title, spaceId: item.spaceId, text, templateKind }}
+      work={{ id: item.id, title: item.title, spaceId: item.spaceId, text, templateKind: textKind }}
       spaces={allSpaces.map(({ id, name, archivedAt }) => ({
         id,
         name,
@@ -103,8 +128,12 @@ async function Item({ params }: Pick<Props, "params">) {
           PHOTO_EXTENSIONS.some((extension) => extension === extensionOf(filePath ?? "")),
         )
         .map(({ id, title }) => ({ id, title }))}
+      saved={saved}
+      missingDetails={hasSaved ? missingDetails(sections, details) : null}
     >
-      <DocumentView blocks={placePhotos(readDocument(text, templateKind), parts, photos)} />
+      <DocumentView
+        blocks={withSavedParts(placePhotos(readDocument(text, textKind), parts, photos), saved)}
+      />
     </Work>
   );
 }

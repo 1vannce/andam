@@ -6,16 +6,17 @@ export type PromptInput = {
   details: string;
 };
 
-// What each part's line in the format says, by who fills it.
-const MARKS: Record<BlankKind, string> = {
-  saved: " (LEAVE BLANK, my saved details go here)",
+// What each part's line in the format says, by who fills it. Saved parts are not in
+// the format: the app draws them from the user's saved details.
+const MARKS: Record<Exclude<BlankKind, "saved">, string> = {
   file: " (LEAVE BLANK, my own photos go here)",
   result: " (COPY EXACTLY, my own results go here)",
 };
 
 // Joins a template's parts and rules with the task into one prompt for any AI chat.
-// Parts with a `blank` kind belong to the user: the AI leaves them empty, or for
-// "result" copies the user's own data exactly. See docs/formats.md, "Blank parts".
+// Parts with a `blank` kind belong to the user: the AI leaves out saved parts, leaves
+// file parts empty, and copies the user's own data exactly into result parts. See
+// docs/formats.md, "Blank parts".
 export function buildPrompt({ template, spaceName, details }: PromptInput): string {
   const { name, sections, rules } = template;
   const titles = (kind: BlankKind) =>
@@ -26,15 +27,17 @@ export function buildPrompt({ template, spaceName, details }: PromptInput): stri
   const files = titles("file");
   const results = titles("result");
 
-  const parts = sections.map(
-    ({ title, instructions, blank }, i) =>
-      `${i + 1}. ${title}${blank ? MARKS[blank] : ""}\n   ${instructions}`,
-  );
+  const parts = sections
+    .filter(({ blank }) => blank !== "saved")
+    .map(
+      ({ title, instructions, blank }, i) =>
+        `${i + 1}. ${title}${blank && blank !== "saved" ? MARKS[blank] : ""}\n   ${instructions}`,
+    );
 
   const blankRules = [
     ...(saved.length > 0
       ? [
-          `These parts hold my saved details: ${saved.map(({ title, fields }) => `${title} (${fields.join(", ")})`).join("; ")}. Write only the labels in parentheses, each with the detail I typed in my task, or a marked blank such as "${saved[0].fields[0]}: [BLANK: ${saved[0].fields[0]}]" when I did not type it. Never guess them.`,
+          `The app adds these parts itself, from my saved details: ${saved.map(({ title, fields }) => `${title} (${fields.join(", ")})`).join("; ")}. Do not write them, their headings or any of their details, and leave no blanks for them.`,
         ]
       : []),
     ...(files.length > 0
@@ -50,13 +53,15 @@ export function buildPrompt({ template, spaceName, details }: PromptInput): stri
       : []),
     "Never make up readings, observations or results, not even as a simulation, an example or a sample value. Use only what I typed here or attached.",
     "If another part needs a reading, an observation or a result that I did not give, write [BLANK: what is missing] there too.",
-    "Do the same for any other detail you do not have, such as a name or a date.",
+    saved.length > 0
+      ? "Do the same for any other detail you do not have, outside the parts the app adds."
+      : "Do the same for any other detail you do not have, such as a name or a date.",
   ];
 
   const blocks = [
     `Make this for me: ${name}. Follow the format, the rules and the blanks below exactly. Where they say "the user", they mean me.`,
     `## My task\n${spaceName ? `For: ${spaceName}\n` : ""}${details.trim()}`,
-    sections.length > 0 &&
+    parts.length > 0 &&
       `## Format\nWrite these parts, in this order.\n${parts.join("\n")}`,
     rules.length > 0 && `## Rules\n${bullets(rules)}`,
     `## Blanks\n${bullets(blankRules)}`,
