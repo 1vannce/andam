@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Say } from "@/components/say";
 
 export const metadata: Metadata = { title: "Saved work" };
 
@@ -6,7 +7,7 @@ export const metadata: Metadata = { title: "Saved work" };
 export default function ItemsPage() {
   return (
     <p className="rounded-2xl bg-muted p-6 text-muted-foreground">
-      Pick a saved work to read, edit or download it here.
+      <Say k="items.pick" />
     </p>
   );
 }

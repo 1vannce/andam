@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Loading, PageTitle } from "@/components/page-title";
+import { Say } from "@/components/say";
 import { SignOutButton } from "@/components/sign-out-button";
 import { queryAsUser } from "@/db";
 import { readDetails } from "@/lib/saved-details";
@@ -8,6 +9,7 @@ import { readSavedLabels } from "@/lib/saved-labels";
 import { getProfile } from "@/lib/profile";
 import { requireUser } from "@/lib/session";
 import { OpenGuide } from "../guide";
+import { LanguagePicker } from "./language-picker";
 import { LookPicker } from "./look-picker";
 import { SavedDetailsForm } from "./saved-details-form";
 
@@ -16,9 +18,21 @@ export const metadata: Metadata = { title: "Settings" };
 export default function SettingsPage() {
   return (
     <div className="max-w-3xl space-y-12">
-      <PageTitle>Settings</PageTitle>
+      <PageTitle>
+        <Say k="nav.settings" />
+      </PageTitle>
       <section className="space-y-5">
-        <h2 className="text-xl font-semibold">Theme</h2>
+        <h2 className="text-xl font-semibold">
+          <Say k="language.title" />
+        </h2>
+        <Suspense fallback={<Loading />}>
+          <SavedLanguage />
+        </Suspense>
+      </section>
+      <section className="space-y-5">
+        <h2 className="text-xl font-semibold">
+          <Say k="look.title" />
+        </h2>
         <Suspense fallback={<Loading />}>
           <SavedLook />
         </Suspense>
@@ -27,26 +41,32 @@ export default function SettingsPage() {
         <SavedDetails />
       </Suspense>
       <section className="space-y-5">
-        <h2 className="text-xl font-semibold">How Andam works</h2>
+        <h2 className="text-xl font-semibold">
+          <Say k="settings.guide" />
+        </h2>
         <OpenGuide />
       </section>
       {/* Already installed: nothing to explain. */}
       <section className="space-y-3 [@media(display-mode:standalone)]:hidden">
-        <h2 className="text-xl font-semibold">Install on your phone</h2>
+        <h2 className="text-xl font-semibold">
+          <Say k="install.title" />
+        </h2>
         <p>
-          <strong className="font-semibold">iPhone:</strong> open Andam in Safari,
-          tap Share, then Add to Home Screen.
+          <strong className="font-semibold">iPhone:</strong>{" "}
+          <Say k="install.iphone" />
         </p>
         <p>
-          <strong className="font-semibold">Android:</strong> open Andam in Chrome,
-          tap the three dots, then Install app or Add to Home screen.
+          <strong className="font-semibold">Android:</strong>{" "}
+          <Say k="install.android" />
         </p>
         <p className="text-muted-foreground">
-          The installed app may ask you to sign in once more.
+          <Say k="install.signIn" />
         </p>
       </section>
       <section className="space-y-5">
-        <h2 className="text-xl font-semibold">Account</h2>
+        <h2 className="text-xl font-semibold">
+          <Say k="settings.account" />
+        </h2>
         <Suspense fallback={<Loading />}>
           <Email />
         </Suspense>
@@ -58,7 +78,11 @@ export default function SettingsPage() {
 
 async function Email() {
   const user = await requireUser();
-  return <p className="break-words">Signed in as {user.email}</p>;
+  return (
+    <p className="break-words">
+      <Say k="settings.signedInAs" args={[user.email ?? ""]} />
+    </p>
+  );
 }
 
 async function SavedDetails() {
@@ -70,14 +94,27 @@ async function SavedDetails() {
   return (
     <section id="saved-details" className="scroll-mt-8 space-y-5">
       <div className="space-y-1">
-        <h2 className="text-xl font-semibold">Saved details</h2>
+        <h2 className="text-xl font-semibold">
+          <Say k="details.title" />
+        </h2>
         <p className="text-muted-foreground">
-          Andam puts these in your saved work, such as in a header, so you never
-          type them in a task. A Space can have its own. The date is added for you.
+          <Say k="details.text" />
         </p>
       </div>
       <SavedDetailsForm labels={labels} saved={readDetails(profile?.details)} />
     </section>
+  );
+}
+
+async function SavedLanguage() {
+  const profile = await getProfile();
+  return (
+    <LanguagePicker
+      saved={{
+        language: profile?.language ?? "en",
+        languageMix: profile?.languageMix ?? null,
+      }}
+    />
   );
 }
 

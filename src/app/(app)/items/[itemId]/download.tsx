@@ -3,6 +3,7 @@
 import { DownloadIcon } from "lucide-react";
 import { useId, useLayoutEffect, useState } from "react";
 import { ErrorText } from "@/components/error-text";
+import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { PAPER_KEY, store, useStored } from "@/lib/device-store";
@@ -10,6 +11,7 @@ import { PAPERS, fileName, type Paper } from "@/lib/paper";
 import type { PhotoPart } from "@/lib/photos";
 import type { SavedParts } from "@/lib/saved-details";
 import { saveToDevice } from "@/lib/save-to-device";
+import { useText } from "@/lib/use-text";
 import type { WorkPhoto } from "@/lib/work";
 
 const KINDS = { word: "Word", pdf: "PDF" } as const;
@@ -37,6 +39,7 @@ export function Download({
   const [missing, setMissing] = useState<string[]>([]);
   const [photosFailed, setPhotosFailed] = useState(0);
   const id = useId();
+  const t = useText();
 
   // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
   useLayoutEffect(
@@ -79,19 +82,17 @@ export function Download({
         setMissing(pdf.missing);
       }
     } catch {
-      setError(
-        "The file was not made. Check your connection and try again. If it keeps happening, reload the page.",
-      );
+      setError(t("download.failed"));
     }
     setMaking(undefined);
   }
 
   return (
-    <section aria-label="Download" className="space-y-3">
+    <section aria-label={t("download.label")} className="space-y-3">
       <div className="flex flex-wrap items-end gap-2">
         <div className="space-y-2 max-sm:w-full">
           <label htmlFor={`${id}-paper`} className="block font-medium">
-            Paper
+            <Say k="download.paper" />
           </label>
           <NativeSelect
             id={`${id}-paper`}
@@ -99,9 +100,9 @@ export function Download({
             value={paper}
             onChange={(event) => store(PAPER_KEY, event.target.value)}
           >
-            {Object.entries(PAPERS).map(([size, name]) => (
+            {(Object.keys(PAPERS) as Paper[]).map((size) => (
               <NativeSelectOption key={size} value={size}>
-                {name}
+                {t(`paper.${size}`)}
               </NativeSelectOption>
             ))}
           </NativeSelect>
@@ -111,21 +112,21 @@ export function Download({
             key={kind}
             className="max-sm:flex-1"
             disabled={making !== undefined}
-            aria-label={`Download ${KINDS[kind]} file`}
+            aria-label={t("download.kind", KINDS[kind])}
             onClick={() => download(kind)}
           >
             <DownloadIcon aria-hidden data-icon="inline-start" />
-            {making === kind ? "Making..." : KINDS[kind]}
+            {making === kind ? <Say k="download.making" /> : KINDS[kind]}
           </Button>
         ))}
       </div>
       <ErrorText>{error}</ErrorText>
       <p role="status" className="text-muted-foreground empty:hidden">
-        {missing.length > 0 &&
-          `The PDF cannot show ${missing.slice(0, 10).join(" ")} and has a box there. Use the Word file for those.`}
+        {missing.length > 0 && (
+          <Say k="download.missing" args={[missing.slice(0, 10).join(" ")]} />
+        )}
         {missing.length > 0 && photosFailed > 0 && " "}
-        {photosFailed > 0 &&
-          `${photosFailed === 1 ? "1 photo" : `${photosFailed} photos`} did not load and ${photosFailed === 1 ? "has" : "have"} a yellow mark in the file. Check your connection and download again.`}
+        {photosFailed > 0 && <Say k="download.photosFailed" args={[photosFailed]} />}
       </p>
     </section>
   );

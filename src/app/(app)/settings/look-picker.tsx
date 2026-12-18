@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import { ErrorText } from "@/components/error-text";
+import { Say } from "@/components/say";
 import {
   MODE_NAMES,
   THEME_NAMES,
@@ -44,7 +45,9 @@ export function LookPicker({ saved }: { saved: Look }) {
   return (
     <div className="space-y-6">
       <fieldset>
-        <legend className="mb-3 font-medium">Color</legend>
+        <legend className="mb-3 font-medium">
+          <Say k="look.color" />
+        </legend>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {(Object.keys(THEME_NAMES) as Theme[]).map((theme) => (
             // `data-theme` draws each choice in its own colors.
@@ -65,7 +68,7 @@ export function LookPicker({ saved }: { saved: Look }) {
                 <span className="w-1/4 rounded-md bg-accent" />
               </span>
               <span className="text-sm leading-tight font-medium">
-                {THEME_NAMES[theme]}
+                <Say k={`theme.${theme}`} />
               </span>
             </label>
           ))}
@@ -73,7 +76,9 @@ export function LookPicker({ saved }: { saved: Look }) {
       </fieldset>
 
       <fieldset>
-        <legend className="mb-3 font-medium">Light or dark</legend>
+        <legend className="mb-3 font-medium">
+          <Say k="look.mode" />
+        </legend>
         <div className="grid gap-2 sm:grid-cols-3">
           {(Object.keys(MODE_NAMES) as Mode[]).map((mode) => (
             <label
@@ -87,7 +92,7 @@ export function LookPicker({ saved }: { saved: Look }) {
                 checked={look.mode === mode}
                 onChange={() => pick({ ...look, mode })}
               />
-              {MODE_NAMES[mode]}
+              <Say k={`mode.${mode}`} />
             </label>
           ))}
         </div>

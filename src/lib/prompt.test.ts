@@ -168,3 +168,33 @@ test("asks for blanks only outside the parts the app adds", () => {
     "Do the same for any other detail you do not have, such as a name or a date.",
   );
 });
+
+describe("the prompt's language", () => {
+  const template = starterTemplates[0];
+  const english = buildPrompt({ template, details: DETAILS });
+  const promptIn = (language: "en" | "ceb" | "tl", languageMix: "en" | "ceb" | "tl" | null) =>
+    buildPrompt({ template, details: DETAILS, language: { language, languageMix } });
+
+  test("is plain English when nothing else is picked", () => {
+    expect(promptIn("en", null)).toBe(english);
+    expect(english).not.toContain("## Language");
+  });
+
+  test("asks for the picked language", () => {
+    const prompt = promptIn("ceb", null);
+    expect(prompt).toContain("## Language\nWrite and explain in Bisaya (Cebuano)");
+    expect(prompt).toContain("[BLANK: ...]");
+  });
+
+  test("asks for a mix, the first language most", () => {
+    const prompt = promptIn("tl", "en");
+    expect(prompt).toContain("a natural mix of Tagalog and English, mostly Tagalog");
+    expect(prompt).toContain("(Taglish)");
+    expect(promptIn("en", "tl")).toContain("mostly English");
+    expect(promptIn("ceb", "tl")).not.toMatch(/\((Taglish|Bislish)\)/);
+  });
+
+  test("keeps the rest of the prompt the same", () => {
+    expect(promptIn("tl", null).replace(/## Language[^\n]*\n[^\n]*\n\n/, "")).toBe(english);
+  });
+});

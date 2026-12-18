@@ -5,7 +5,9 @@ import { ErrorText } from "@/components/error-text";
 import { PaneLink } from "@/components/pane-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Say } from "@/components/say";
 import { useSave } from "@/lib/use-save";
+import { useText } from "@/lib/use-text";
 import { archiveSpace, renameSpace } from "./actions";
 
 export function SpaceRow({
@@ -20,6 +22,7 @@ export function SpaceRow({
   // The name being typed, or undefined when not renaming.
   const [newName, setNewName] = useState<string>();
   const { pending, error, save } = useSave();
+  const t = useText();
 
   return (
     <li className="space-y-2 py-2">
@@ -36,20 +39,20 @@ export function SpaceRow({
               <Button
                 variant="ghost"
                 className="px-3"
-                aria-label={`Rename ${name}`}
+                aria-label={t("spaces.renameNamed", name)}
                 onClick={() => setNewName(name)}
               >
-                Rename
+                <Say k="spaces.rename" />
               </Button>
             )}
             <Button
               variant="ghost"
               className="px-3"
-              aria-label={`${archived ? "Restore" : "Archive"} ${name}`}
+              aria-label={t(archived ? "spaces.restoreNamed" : "spaces.archiveNamed", name)}
               disabled={pending}
               onClick={() => save(() => archiveSpace({ id, archived: !archived }))}
             >
-              {archived ? "Restore" : "Archive"}
+              <Say k={archived ? "spaces.restore" : "spaces.archive"} />
             </Button>
           </div>
         </div>
@@ -64,7 +67,7 @@ export function SpaceRow({
           }}
         >
           <Input
-            aria-label={`New name for ${name}`}
+            aria-label={t("spaces.newNameFor", name)}
             value={newName}
             onChange={(event) => setNewName(event.target.value)}
             required
@@ -74,10 +77,10 @@ export function SpaceRow({
             className="flex-1 basis-40 bg-card"
           />
           <Button type="submit" disabled={pending}>
-            {pending ? "Saving..." : "Save"}
+            <Say k={pending ? "common.saving" : "common.save"} />
           </Button>
           <Button variant="ghost" onClick={() => setNewName(undefined)}>
-            Cancel
+            <Say k="common.cancel" />
           </Button>
         </form>
       )}

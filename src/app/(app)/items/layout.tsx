@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { Loading, PageTitle } from "@/components/page-title";
 import { Panes } from "@/components/panes";
+import { Say } from "@/components/say";
 import { queryAsUser } from "@/db";
 import { WorkRows, listWork } from "./work-rows";
 
@@ -11,7 +12,9 @@ export default function ItemsLayout({ children }: LayoutProps<"/items">) {
       <Panes
         list={
           <>
-            <PageTitle>Saved work</PageTitle>
+            <PageTitle>
+              <Say k="nav.items" />
+            </PageTitle>
             <Suspense fallback={<Loading />}>
               <AllWork />
             </Suspense>
@@ -28,8 +31,8 @@ async function AllWork() {
   const rows = await queryAsUser((tx) => listWork(tx));
   return rows.length === 0 ? (
     <EmptyState
-      title="Wala pa. No saved work yet"
-      example="Pick a template on Home, copy the prompt into your AI chat, then paste the answer back and save it."
+      title={<Say k="items.empty" />}
+      example={<Say k="items.emptyText" />}
     />
   ) : (
     <WorkRows rows={rows} />

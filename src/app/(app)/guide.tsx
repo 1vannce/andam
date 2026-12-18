@@ -2,24 +2,26 @@
 
 import { ClipboardPasteIcon, CopyIcon, FileTextIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
+import type { PlainKey } from "@/lib/text";
 import { guideKey, store, useStored, welcomeKey } from "@/lib/device-store";
 
-const STEPS = [
+const STEPS: { icon: typeof FileTextIcon; title: PlainKey; text: PlainKey }[] = [
   {
     icon: FileTextIcon,
-    title: "Pick a template",
-    text: "Each one knows the format of one kind of task. Tap it on Home and type what the task is.",
+    title: "guide.pickTitle",
+    text: "guide.pickText",
   },
   {
     icon: CopyIcon,
-    title: "Copy the prompt",
-    text: "Paste it in your AI chat, and attach your photos or files there.",
+    title: "guide.copyTitle",
+    text: "guide.copyText",
   },
   {
     icon: ClipboardPasteIcon,
-    title: "Save the answer",
-    text: "Paste the answer back here and save it. Then download it as Word or PDF, and fill in the parts marked BLANK yourself.",
+    title: "guide.saveTitle",
+    text: "guide.saveText",
   },
 ];
 
@@ -38,7 +40,7 @@ export function OpenGuide() {
   return (
     <>
       <Button variant="outline" onClick={() => setOpen(true)}>
-        Show the guide
+        <Say k="guide.show" />
       </Button>
       {open && <GuideDialog onClose={() => setOpen(false)} />}
     </>
@@ -74,29 +76,31 @@ function GuideDialog({ onClose }: { onClose: () => void }) {
         <div aria-live="polite" className="min-h-56 space-y-3">
           <Icon aria-hidden className="size-10 text-primary" />
           <p className="text-muted-foreground">
-            Step {step + 1} of {STEPS.length}
+            <Say k="guide.step" args={[step + 1, STEPS.length]} />
           </p>
           <h2 id={id} className="text-2xl font-bold tracking-tight">
-            {title}
+            <Say k={title} />
           </h2>
-          <p className="text-lg">{text}</p>
+          <p className="text-lg">
+            <Say k={text} />
+          </p>
         </div>
         <div className="flex gap-2">
           {!last && (
             <Button variant="ghost" className="-ml-4" onClick={onClose}>
-              Skip
+              <Say k="guide.skip" />
             </Button>
           )}
           {step > 0 && (
             <Button variant="outline" className="ml-auto" onClick={() => setStep(step - 1)}>
-              Back
+              <Say k="common.back" />
             </Button>
           )}
           <Button
             className={step > 0 ? undefined : "ml-auto"}
             onClick={() => (last ? onClose() : setStep(step + 1))}
           >
-            {last ? "Done" : "Next"}
+            <Say k={last ? "guide.done" : "guide.next"} />
           </Button>
         </div>
       </div>

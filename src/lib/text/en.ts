@@ -1,0 +1,302 @@
+import { formatDay } from "@/lib/tasks";
+
+// All app text in English, the source for the other languages.
+// A function fills in a count or a name. Keep the same words as the design guide.
+export const en = {
+  // App shell
+  "app.skip": "Skip to the page",
+  "nav.main": "Main",
+  "nav.home": "Home",
+  "nav.spaces": "Spaces",
+  "nav.items": "Saved work",
+  "nav.tasks": "Tasks",
+  "nav.settings": "Settings",
+
+  // Shared
+  "common.loading": "Loading...",
+  "common.back": "Back",
+  "delete.start": "Delete",
+  "delete.sure": "Yes, delete it",
+  "delete.busy": "Deleting...",
+  "delete.named": (label: string, name: string) => `${label}: ${name}`,
+  "signOut.start": "Sign out",
+  "signOut.busy": "Signing out...",
+  "notHere.title": "This page is not here",
+  "notHere.text": "The link may be old, or the item was removed.",
+  "notHere.home": "Go home",
+  "error.title": "This did not load",
+  "error.text":
+    "Check your connection, then try again. What you typed is still on this device.",
+  "error.retry": "Try again",
+  "space.optional": "Space (optional)",
+  "space.none": "No Space",
+  "space.archivedMark": " (archived)",
+
+  // Guide
+  "guide.pickTitle": "Pick a template",
+  "guide.pickText":
+    "Each one knows the format of one kind of task. Tap it on Home and type what the task is.",
+  "guide.copyTitle": "Copy the prompt",
+  "guide.copyText":
+    "Paste it in your AI chat, and attach your photos or files there.",
+  "guide.saveTitle": "Save the answer",
+  "guide.saveText":
+    "Paste the answer back here and save it. Then download it as Word or PDF, and fill in the parts marked BLANK yourself.",
+  "guide.show": "Show the guide",
+  "guide.step": (step: number, total: number) => `Step ${step} of ${total}`,
+  "guide.skip": "Skip",
+  "guide.next": "Next",
+  "guide.done": "Done",
+
+  // Home
+  "home.question": "What are you making?",
+  "home.noTemplates": "No templates yet",
+  "home.noTemplatesText":
+    "A template keeps the format of one kind of task, such as a report with 5 parts. Yours are added when you sign in, so sign out and in again to get them.",
+  "home.start": "Pick a template to start",
+  "home.startText": "Your saved work will show here.",
+  "home.seeAll": "See all",
+  "home.open": "Open Andam",
+  "common.save": "Save",
+  "common.saving": "Saving...",
+  "common.cancel": "Cancel",
+  "common.adding": "Adding...",
+  "common.archived": "Archived",
+  "common.archivedCount": (count: number) => `Archived (${count})`,
+
+  // Spaces
+  "spaces.intro":
+    "One Space for each thing you work on, such as a subject or a project.",
+  "spaces.empty": "Wala pa. No Spaces yet",
+  "spaces.emptyText": "Example: Biology, or Thesis group.",
+  "spaces.pick": "Pick a Space to see its saved work, files and tasks here.",
+  "spaces.newName": "Name of the new Space",
+  "spaces.add": "Add Space",
+  "spaces.rename": "Rename",
+  "spaces.renameNamed": (name: string) => `Rename ${name}`,
+  "spaces.archive": "Archive",
+  "spaces.archiveNamed": (name: string) => `Archive ${name}`,
+  "spaces.restore": "Restore",
+  "spaces.restoreNamed": (name: string) => `Restore ${name}`,
+  "spaces.newNameFor": (name: string) => `New name for ${name}`,
+  "spaces.all": "All Spaces",
+  "spaces.noWork":
+    "None yet. Pick this Space when you fill in a template, then save the answer.",
+  "spaces.files": "Files",
+  "spaces.detailsText":
+    "For work in this Space only. Leave one empty to use the one in Settings.",
+
+  // Tasks
+  "tasks.task": "Task",
+  "tasks.dueOptional": "Due date (optional)",
+  "tasks.add": "Add task",
+  "tasks.empty": "Wala pa. No tasks yet",
+  "tasks.emptyText": "Example: Finish the lab worksheet, due Friday.",
+  "tasks.allDone": "Everything is done.",
+  "tasks.doneCount": (count: number) => `Done (${count})`,
+  "tasks.overdue": (date: string, today?: string) =>
+    `Overdue: ${formatDay(date, today)}`,
+  "tasks.today": (date: string, today?: string) =>
+    `Today: ${formatDay(date, today)}`,
+  "tasks.due": (date: string, today?: string) =>
+    `Due ${formatDay(date, today)}`,
+  "tasks.statusOf": (title: string) => `Status of ${title}`,
+  "tasks.edit": "Edit",
+  "tasks.editNamed": (title: string) => `Edit ${title}`,
+  "status.todo": "To do",
+  "status.doing": "Doing",
+  "status.done": "Done",
+
+  // Saved work
+  "items.empty": "Wala pa. No saved work yet",
+  "items.emptyText":
+    "Pick a template on Home, copy the prompt into your AI chat, then paste the answer back and save it.",
+  "items.pick": "Pick a saved work to read, edit or download it here.",
+  "items.all": "All saved work",
+  "download.label": "Download",
+  "download.paper": "Paper",
+  "download.kind": (kind: string) => `Download ${kind} file`,
+  "download.making": "Making...",
+  "download.failed":
+    "The file was not made. Check your connection and try again. If it keeps happening, reload the page.",
+  "download.missing": (characters: string) =>
+    `The PDF cannot show ${characters} and has a box there. Use the Word file for those.`,
+  "download.photosFailed": (count: number) =>
+    `${count === 1 ? "1 photo" : `${count} photos`} did not load and ${count === 1 ? "has" : "have"} a yellow mark in the file. Check your connection and download again.`,
+  "paper.a4": "A4",
+  "paper.short": "Short (8.5 x 11 in)",
+  "work.detailsKept":
+    "Parts such as the header use your saved details from the day you saved this.",
+  "work.notSaved": (labels: string) =>
+    `Not saved yet: ${labels}. They show as yellow blanks.`,
+  "work.addInSettings": "Add them in Settings",
+  "work.orIn": " or in ",
+  "work.editTitle": "Edit saved work",
+  "work.title": "Title",
+  "work.text": "Text",
+  "work.marks":
+    "# makes a heading, **two stars** make bold text, and - makes a list.",
+  "work.addedToSpace": (file: string) =>
+    `${file} was added to the Space's files. Pick it from the list.`,
+  "photos.title": "Your photos",
+  "photos.needSpace":
+    "Put this work in a Space first, with Edit below. Your photos are kept in its files.",
+  "photos.intro":
+    "They go in as they are, at the end of each part, in the page, Word and PDF.",
+  "photos.number": (n: number) => `photo ${n}`,
+  "photos.gone": "This photo was deleted from the Space's files.",
+  "photos.captionFor": (name: string) => `Caption for ${name}`,
+  "photos.captionExample": "Example: Figure 1. The set-up",
+  "photos.takeOut": "Take out",
+  "photos.takeOutNamed": (name: string, part: string) =>
+    `Take ${name} out of ${part}`,
+  "photos.addTo": (part: string) => `Add photos to ${part}`,
+  "photos.pickOne": "Or pick one already in this Space",
+  "photos.choose": "Choose a photo",
+  "photos.sending": (name: string, percent: number) =>
+    `Sending ${name}: ${percent < 100 ? `${percent}%` : "saving..."}`,
+
+  // Files
+  "files.add": "Add files",
+  "files.types": "Photos, PDF, Word or PowerPoint, up to 25 MB each.",
+  "files.retryNamed": (name: string) => `Try again: ${name}`,
+  "files.close": "Close",
+  "files.closeNamed": (name: string) => `Close the message about ${name}`,
+  "files.waiting": "Waiting",
+  "files.sendingNamed": (name: string) => `Sending ${name}`,
+  "files.added": (count: number) =>
+    count === 1 ? "1 file added." : `${count} files added.`,
+
+  // Saved details
+  "details.title": "Saved details",
+  "details.save": "Save details",
+  "details.saved": "Saved.",
+  "details.fromSettings": (value: string) => `Settings: ${value}`,
+  "details.notInSettings": "Not saved in Settings",
+  "details.text":
+    "Andam puts these in your saved work, such as in a header, so you never type them in a task. A Space can have its own. The date is added for you.",
+
+  // Settings
+  "settings.guide": "How Andam works",
+  "settings.account": "Account",
+  "settings.signedInAs": (email: string) => `Signed in as ${email}`,
+  "language.title": "Language",
+  "language.main": "Language of the app",
+  "language.mix": "Mix in a second language (AI help only)",
+  "language.noMix": "No mix",
+  "language.mixWith": (main: string, mix: string) => `${main} with ${mix}`,
+  "language.mixNote":
+    "The AI explains in a mix of both, such as Taglish. Buttons and menus stay in the first language.",
+  "look.title": "Theme",
+  "look.color": "Color",
+  "look.mode": "Light or dark",
+  "theme.pink": "Pink",
+  "theme.black-and-white": "Black and white",
+  "theme.lavender": "Lavender",
+  "theme.green": "Green",
+  "mode.light": "Light",
+  "mode.dark": "Dark",
+  "mode.system": "Follow the device",
+  "install.title": "Install on your phone",
+  "install.iphone": "open Andam in Safari, tap Share, then Add to Home Screen.",
+  "install.android":
+    "open Andam in Chrome, tap the three dots, then Install app or Add to Home screen.",
+  "install.signIn": "The installed app may ask you to sign in once more.",
+
+  // New prompt
+  "fill.back": "All templates",
+  "fill.task": "What is the task?",
+  "fill.clear": "Clear",
+  "fill.undoClear": "Undo clear",
+  "fill.taskExample":
+    "Example: Make Activity 4 from the photo I attach. Answer every question in simple English.",
+  "fill.kept": "Kept only on this device, until you clear it or sign out.",
+  "fill.typeTask": "Type what the task is first.",
+  "fill.filesTitle": (template: string) => `${template} files`,
+  "fill.copy": "Copy prompt",
+  "fill.copied": "Andam na! Copied. Now paste it in your AI chat.",
+  "fill.blocked":
+    "Your browser blocked copying. The prompt is selected below, so copy it by hand.",
+  "fill.attach":
+    "Attach your photos or files in the chat too. They are not part of the prompt.",
+  "fill.attachResults": (parts: string) =>
+    `If your results for ${parts} are ready, attach a photo of them too.`,
+  "fill.photosNotNeeded": (parts: string) =>
+    `Your photos for ${parts} are not needed in the chat.`,
+  "fill.prompt": "Your prompt",
+  "fill.parts": "Parts in this format",
+  "fill.blankSaved":
+    "Your saved details go here. The AI leaves it out, so you never type them.",
+  "fill.blankFile": "Your own photos go here. The AI leaves it blank.",
+  "fill.blankResult":
+    "Your own results. Attach a photo of them, and the AI copies them exactly.",
+  "fill.notSaved": (labels: string) => `Not saved yet: ${labels}.`,
+  "fill.addInSettings": "Add them in Settings",
+  "fill.changeInSettings": "Change them in Settings",
+  "answer.title": "Save the answer",
+  "answer.text":
+    "In the chat, use the copy button under the answer, so headings and tables come along. Then paste it here.",
+  "answer.label": "The answer",
+  "answer.titleExample": "Example: Activity 4",
+  "answer.checked": (parts: string) =>
+    `I checked ${parts}: every value matches my own results, or is still a blank.`,
+  "send.title": "Files to send (optional)",
+  "send.fromSpace": "From this Space. Add more on its page.",
+  "send.toApp": "Send to AI app",
+  "send.getting": "Getting files ready...",
+  "send.onePdf": "Save as one PDF",
+  "send.notLoaded": (names: string) =>
+    `These did not load: ${names}. Check your connection and try again.`,
+  "send.filesFailed":
+    "Your files did not load. Check your connection and try again.",
+  "send.attachYourself": (names: string) =>
+    `Attach these in the chat yourself: ${names}.`,
+  "send.sent":
+    "Sent. The prompt is copied too, so paste it if the app left it out.",
+  "send.onlyPrompt":
+    "Only the prompt was sent, since this phone cannot share these files.",
+  "send.tapAgain": "Your files are ready. Tap Send to AI app once more.",
+  "send.failed":
+    "Sending did not work. Copy the prompt and attach your files in the chat.",
+  "send.pdfSaved": "Saved. Attach the PDF in your AI chat.",
+  "send.noPdf": "No PDF was saved.",
+  "send.pdfFailed": (count: number) =>
+    count === 1
+      ? "1 file did not load or could not be read, so it is not in it."
+      : `${count} files did not load or could not be read, so they are not in it.`,
+  "send.pdfNotMade":
+    "The PDF was not made. Check your connection and try again.",
+
+  // Messages from the server, in English there. translateMessage finds them by their text,
+  // so each must match the message word for word.
+  "msg.gone": "This is no longer here. Reload the page.",
+  "msg.notSaved": "Not saved. Please try again.",
+  "msg.notSavedConnection": "Not saved. Check your connection and try again.",
+  "msg.didNotWork":
+    "That did not work. Check your connection and try again. If it keeps happening, reload the page.",
+  "msg.spaceName": "Type a name for the Space.",
+  "msg.spaceNameLength": "Use a name of 80 characters or fewer.",
+  "msg.taskText": "Type what the task is.",
+  "msg.taskLength": "Use 200 characters or fewer.",
+  "msg.pickDate": "Pick a date from the calendar.",
+  "msg.title": "Type a title.",
+  "msg.titleLength": "Use a title of 200 characters or fewer.",
+  "msg.pasteWork": "Paste the finished work first.",
+  "msg.workLength": "This is too long. Use 200,000 characters or fewer.",
+  "msg.captionLength": "Use a caption of 300 characters or fewer.",
+  "msg.tooManyPhotos": "Use 40 photos or fewer.",
+  "msg.detailLength": "Use 2000 characters or fewer for each detail.",
+  "msg.tooManyDetails": "Too many details.",
+  "msg.mixSame": "Pick a second language that is not the same as the first.",
+  "msg.fileNotAdded": "This file cannot be added.",
+  "msg.uploadNotStarted": "The upload did not start. Please try again.",
+  "msg.fileType":
+    "This type cannot be added. Use a photo, PDF, Word or PowerPoint file.",
+  "msg.fileEmpty": "This file is empty.",
+  "msg.fileTooBig": "This file is over 25 MB. Use a smaller one.",
+  "msg.notAdded": "Not added. Please try again.",
+  "msg.notAddedConnection": "Not added. Check your connection and try again.",
+  "msg.usePhoto": "use a JPG, PNG or WebP photo.",
+};
+
+export type Strings = typeof en;
