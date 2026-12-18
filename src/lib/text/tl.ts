@@ -104,6 +104,8 @@ export const tl: Strings = {
   "tasks.add": "Magdagdag ng gawain",
   "tasks.empty": "Wala kang gawain ngayon",
   "tasks.emptyText": "Enjoy ang pahinga.",
+  "tasks.emptySubject": "Wala pang gawain sa subject na ito",
+  "tasks.emptySubjectText": "Lalabas sa page na ito ang idadagdag mo dito.",
   "tasks.allDone": "Tapos na lahat.",
   "tasks.doneCount": (count: number) => `Tapos na (${count})`,
   "tasks.overdue": (date: string, today?: string) =>

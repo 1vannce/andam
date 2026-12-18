@@ -93,6 +93,8 @@ export const en = {
   "tasks.add": "Add task",
   "tasks.empty": "Wala kay buluhaton karon",
   "tasks.emptyText": "Enjoy the break.",
+  "tasks.emptySubject": "No tasks in this subject",
+  "tasks.emptySubjectText": "Tasks you add here show on this page.",
   "tasks.allDone": "Everything is done.",
   "tasks.doneCount": (count: number) => `Done (${count})`,
   "tasks.overdue": (date: string, today?: string) =>

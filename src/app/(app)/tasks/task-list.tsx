@@ -78,8 +78,9 @@ export function TaskList({
         <div className={cn(adding && (beside ? "max-lg:hidden" : "hidden"))}>
           {tasks.length === 0 ? (
             <EmptyState
-              title={<Say k="tasks.empty" />}
-              example={<Say k="tasks.emptyText" />}
+              // A subject's page sees only its own tasks, so it cannot say there are none.
+              title={<Say k={spaceId ? "tasks.emptySubject" : "tasks.empty"} />}
+              example={<Say k={spaceId ? "tasks.emptySubjectText" : "tasks.emptyText"} />}
             >
               {addButton}
             </EmptyState>
