@@ -67,7 +67,7 @@ export function NavLinks({ pathname }: { pathname?: string }) {
                 {/* On a phone, the active tab has a soft pill behind its icon. */}
                 <span
                   className={cn(
-                    "flex h-8 w-14 items-center justify-center rounded-lg md:contents",
+                    "flex h-8 w-12 items-center justify-center rounded-lg md:contents",
                     current && "bg-accent",
                   )}
                 >

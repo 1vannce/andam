@@ -432,6 +432,10 @@
     background: var(--card);
     color: var(--foreground);
   }
+  /* A sheet does not open, so a press on it, such as to select text, keeps the fold. */
+  .paper.dog-ear:active:not(:has(button:active)) {
+    --fold: 18px;
+  }
 }
 
 /* Every effect has a still version. */
