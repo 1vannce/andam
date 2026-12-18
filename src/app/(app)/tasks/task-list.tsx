@@ -1,6 +1,6 @@
 "use client";
 
-import { PlusIcon } from "lucide-react";
+import { PlusIcon } from "@phosphor-icons/react/ssr";
 import { useState, useSyncExternalStore } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { Say } from "@/components/say";

@@ -1,6 +1,6 @@
 "use client";
 
-import { UploadIcon } from "lucide-react";
+import { UploadSimpleIcon } from "@phosphor-icons/react/ssr";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { Say, SayMessage } from "@/components/say";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -78,7 +78,7 @@ export function UploadFiles({ spaceId }: { spaceId: string }) {
             "cursor-pointer has-focus-visible:ring-3 has-focus-visible:ring-ring",
           )}
         >
-          <UploadIcon aria-hidden data-icon="inline-start" />
+          <UploadSimpleIcon aria-hidden data-icon="inline-start" />
           <Say k="files.add" />
           <input
             type="file"

@@ -21,7 +21,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Project
 
 - Purpose: Andam is a private study and work app. You save the format rules of a task once as a template, fill it in, and copy one ready prompt into an AI chat.
-- Stack: Next.js 16 (App Router), TypeScript, React 19, Tailwind CSS 4, shadcn on Base UI with lucide icons, Supabase (Postgres, Auth), Drizzle with `postgres`, Zod, `marked`, `docx`, `pdf-lib` with `@pdf-lib/fontkit`, MathJax 4 (server only), Vitest with PGlite, Playwright. Planned, not installed yet: GSAP. Install it in the PR that first uses it.
+- Stack: Next.js 16 (App Router), TypeScript, React 19, Tailwind CSS 4, shadcn on Base UI with Phosphor icons, Supabase (Postgres, Auth), Drizzle with `postgres`, Zod, `marked`, `docx`, `pdf-lib` with `@pdf-lib/fontkit`, MathJax 4 (server only), Vitest with PGlite, Playwright. Planned, not installed yet: GSAP. Install it in the PR that first uses it.
 - Environment: Node 24 in CI. Env var names are in `.env.example`.
 
 ## Commands

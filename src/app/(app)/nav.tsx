@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  FileStackIcon,
+  CheckSquareIcon,
+  FilesIcon,
   FileTextIcon,
-  FolderIcon,
+  FoldersIcon,
+  GearSixIcon,
   HouseIcon,
-  ListChecksIcon,
-  SettingsIcon,
-} from "lucide-react";
+} from "@phosphor-icons/react/ssr";
 import { Say } from "@/components/say";
 import type { PlainKey } from "@/lib/text";
 import { useText } from "@/lib/use-text";
@@ -26,11 +26,11 @@ const LINKS: {
   wide?: boolean;
 }[] = [
   { href: "/", under: "/fill/", label: "nav.home", icon: HouseIcon },
-  { href: "/spaces", under: "/spaces/", label: "nav.spaces", icon: FolderIcon },
-  { href: "/tasks", label: "nav.tasks", icon: ListChecksIcon },
-  { href: "/formats", label: "nav.formats", icon: FileStackIcon },
+  { href: "/spaces", under: "/spaces/", label: "nav.spaces", icon: FoldersIcon },
+  { href: "/tasks", label: "nav.tasks", icon: CheckSquareIcon },
+  { href: "/formats", label: "nav.formats", icon: FilesIcon },
   { href: "/items", under: "/items/", label: "nav.items", icon: FileTextIcon, wide: true },
-  { href: "/settings", label: "nav.settings", icon: SettingsIcon, wide: true },
+  { href: "/settings", label: "nav.settings", icon: GearSixIcon, wide: true },
 ];
 
 // Within thumb reach at the bottom of a phone, in the side menu from 768 px.

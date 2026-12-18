@@ -1,6 +1,6 @@
 "use client";
 
-import { DownloadIcon } from "lucide-react";
+import { FileDocIcon, FilePdfIcon } from "@phosphor-icons/react/ssr";
 import { useId, useLayoutEffect, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
@@ -16,6 +16,7 @@ import { useText } from "@/lib/use-text";
 import type { WorkPhoto } from "@/lib/work";
 
 const KINDS = { word: "Word", pdf: "PDF" } as const;
+const ICONS = { word: FileDocIcon, pdf: FilePdfIcon };
 type Kind = keyof typeof KINDS;
 
 // The files are made here in the browser. The libraries load on the first download.
@@ -114,20 +115,23 @@ export function Download({
             ))}
           </NativeSelect>
         </div>
-        {(Object.keys(KINDS) as Kind[]).map((kind) => (
-          <Button
-            key={kind}
-            // One main button: PDF is what gets handed in.
-            variant={kind === "pdf" ? "default" : "outline"}
-            className="max-sm:flex-1"
-            disabled={making !== undefined}
-            aria-label={t("download.kind", KINDS[kind])}
-            onClick={() => download(kind)}
-          >
-            <DownloadIcon aria-hidden data-icon="inline-start" />
-            {making === kind ? <Say k="download.making" /> : KINDS[kind]}
-          </Button>
-        ))}
+        {(Object.keys(KINDS) as Kind[]).map((kind) => {
+          const Icon = ICONS[kind];
+          return (
+            <Button
+              key={kind}
+              // One main button: PDF is what gets handed in.
+              variant={kind === "pdf" ? "default" : "outline"}
+              className="max-sm:flex-1"
+              disabled={making !== undefined}
+              aria-label={t("download.kind", KINDS[kind])}
+              onClick={() => download(kind)}
+            >
+              <Icon aria-hidden data-icon="inline-start" />
+              {making === kind ? <Say k="download.making" /> : KINDS[kind]}
+            </Button>
+          );
+        })}
       </div>
       <ErrorText>{error}</ErrorText>
       <p role="status" className="text-muted-foreground empty:hidden">
