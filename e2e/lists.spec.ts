@@ -1,4 +1,5 @@
 import { expect, menu, openSettings, test } from "./fixtures";
+import { FIRST_NAME } from "./settings";
 
 test("a Space can be added, renamed, archived and restored", async ({ home: page }) => {
   await menu(page, "Subjects").click();
@@ -67,6 +68,32 @@ test("a new look is saved to the account", async ({ home: page }) => {
   await page.reload();
   await expect(look).toHaveAttribute("data-theme", "green");
   await expect(look).toHaveClass(/\bdark\b/);
+});
+
+test("the Bisaya touches can be turned off, on the account", async ({ home: page }) => {
+  await openSettings(page);
+  const root = page.locator("html");
+  await expect(root).toHaveAttribute("data-touches", "on");
+
+  const saved = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      new URL(response.url()).pathname === "/settings" &&
+      response.ok(),
+  );
+  await page.getByRole("checkbox", { name: "Bisaya touches" }).uncheck();
+  await saved;
+  await expect(root).toHaveAttribute("data-touches", "off");
+
+  await menu(page, "Home").click();
+  await expect(page.getByRole("heading", { level: 1, name: `Hi, ${FIRST_NAME}!` })).toBeVisible();
+  await expect(page.getByText("Ready?", { exact: true })).toBeVisible();
+
+  // As on another device, which still has them on.
+  await page.context().clearCookies({ name: "andam-touches" });
+  await page.reload();
+  await expect(root).toHaveAttribute("data-touches", "off");
+  await expect(page.getByRole("heading", { level: 1, name: `Hi, ${FIRST_NAME}!` })).toBeVisible();
 });
 
 test("the tabs lead to Formats, and a format opens from there", async ({ home: page }) => {

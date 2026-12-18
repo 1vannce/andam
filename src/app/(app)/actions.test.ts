@@ -12,7 +12,7 @@ import * as settingsActions from "./settings/actions";
 import * as spaceActions from "./spaces/actions";
 import * as taskActions from "./tasks/actions";
 
-const { saveDetails, saveLanguage, saveLook } = settingsActions;
+const { saveDetails, saveLanguage, saveLook, saveTouches } = settingsActions;
 const { addSpace, archiveSpace, renameSpace, saveSpaceDetails } = spaceActions;
 const { deleteWork, editWork, saveWork, setWorkPhotos } = itemActions;
 const { addTask, deleteTask, editTask, setTaskStatus } = taskActions;
@@ -130,6 +130,44 @@ describe("language", () => {
         .set({ language: "ceb", languageMix: "ceb" })
         .where(eq(profiles.ownerId, ana.id)),
     ).rejects.toThrow();
+  });
+});
+
+describe("Bisaya touches", () => {
+  const touchesOf = async (user: { id: string }) => {
+    const [row] = await db
+      .select({ bisayaTouches: profiles.bisayaTouches })
+      .from(profiles)
+      .where(eq(profiles.ownerId, user.id));
+    return row.bisayaTouches;
+  };
+
+  test("start on, as the app looked before the switch", async () => {
+    expect(await touchesOf(ana)).toBe(true);
+  });
+
+  test("are saved to the user's own profile only", async () => {
+    expect(await saveTouches({ bisayaTouches: false })).toEqual({});
+    expect(await touchesOf(ana)).toBe(false);
+    expect(await touchesOf(ben)).toBe(true);
+    expect(await saveTouches({ bisayaTouches: true })).toEqual({});
+    expect(await touchesOf(ana)).toBe(true);
+  });
+
+  test("must be on or off", async () => {
+    expect(await saveTouches({ bisayaTouches: "off" } as never)).toEqual(REFUSED);
+    expect(await saveTouches({} as never)).toEqual(REFUSED);
+    expect(await touchesOf(ana)).toBe(true);
+  });
+
+  test("leave the language as it is", async () => {
+    await saveLanguage({ language: "tl", languageMix: "en" });
+    await saveTouches({ bisayaTouches: false });
+    const [row] = await db
+      .select({ language: profiles.language, languageMix: profiles.languageMix })
+      .from(profiles)
+      .where(eq(profiles.ownerId, ana.id));
+    expect(row).toEqual({ language: "tl", languageMix: "en" });
   });
 });
 

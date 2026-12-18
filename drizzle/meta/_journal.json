@@ -50,6 +50,13 @@
       "when": 1797572680026,
       "tag": "0006_language",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797595702828,
+      "tag": "0007_bisaya_touches",
+      "breakpoints": true
     }
   ]
 }

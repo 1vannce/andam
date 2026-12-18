@@ -40,6 +40,20 @@ export async function saveLanguage(input: LanguageChoice) {
   );
 }
 
+// "Bisaya touches": on keeps a few friendly lines in Bisaya, off writes them plainly.
+export async function saveTouches(input: { bisayaTouches: boolean }) {
+  return changeAsUser(
+    z.object({ bisayaTouches: z.boolean() }),
+    input,
+    (tx, choice, ownerId) =>
+      tx
+        .update(profiles)
+        .set(choice)
+        .where(eq(profiles.ownerId, ownerId))
+        .returning({ ownerId: profiles.ownerId }),
+  );
+}
+
 // Changes some of the saved details used in every Space. An empty value takes one out.
 export async function saveDetails(input: { details: Record<string, string> }) {
   return changeAsUser(

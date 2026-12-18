@@ -4,7 +4,11 @@ import type { NextRequest } from "next/server";
 import { prepareAccount } from "@/db";
 import { describeError } from "@/db/describe-error";
 import { checkAccess } from "@/lib/access";
-import { LANGUAGE_COOKIE, LANGUAGE_COOKIE_MAX_AGE } from "@/lib/language";
+import {
+  LANGUAGE_COOKIE,
+  LANGUAGE_COOKIE_MAX_AGE,
+  TOUCHES_COOKIE,
+} from "@/lib/language";
 import { LOOK_COOKIE, LOOK_COOKIE_MAX_AGE, lookValue } from "@/lib/look";
 import { getProfile } from "@/lib/profile";
 import { createSessionClient } from "@/lib/session";
@@ -41,7 +45,8 @@ async function finishSignIn(code: string | null): Promise<string> {
   return "/";
 }
 
-// Gives this device the account's look and language, so the first page already has them.
+// Gives this device the account's look, language and Bisaya touches, so the first
+// page already has them.
 async function rememberLook() {
   try {
     const profile = await getProfile();
@@ -52,6 +57,11 @@ async function rememberLook() {
       sameSite: "lax",
     });
     (await cookies()).set(LANGUAGE_COOKIE, profile.language, {
+      path: "/",
+      maxAge: LANGUAGE_COOKIE_MAX_AGE,
+      sameSite: "lax",
+    });
+    (await cookies()).set(TOUCHES_COOKIE, profile.bisayaTouches ? "on" : "off", {
       path: "/",
       maxAge: LANGUAGE_COOKIE_MAX_AGE,
       sameSite: "lax",

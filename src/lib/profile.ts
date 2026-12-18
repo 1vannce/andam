@@ -16,6 +16,7 @@ export const getProfile = cache(() =>
         mode: true,
         language: true,
         languageMix: true,
+        bisayaTouches: true,
         welcomeMessage: true,
       },
     }),

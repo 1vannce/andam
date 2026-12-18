@@ -60,7 +60,8 @@ export const tl: Strings = {
   "guide.done": "Tapos na",
 
   // Home
-  "home.greeting": "Kumusta",
+  "home.greeting": (name: string) =>
+    name ? `Kumusta, ${name}!` : "Kumusta!",
   "home.question": "Handa ka na?",
   "home.noTemplates": "Wala pang format",
   "home.noTemplatesText":
@@ -200,7 +201,10 @@ export const tl: Strings = {
   "language.title": "Wika",
   "language.main": "Wika ng app",
   "language.answers": "Mga sagot ng AI",
-  "language.mix": "Paano magpaliwanag ang AI",
+  "language.touches": "Bisaya touches",
+  "language.touchesNote":
+    "Ilang linya sa Bisaya, gaya ng \"Andam na!\" pag kinopya mo ang prompt. Kapag naka-off, nasa wika ng app ang mga ito.",
+  "language.mix": "Maghalo ng pangalawang wika",
   "language.noMix": "Walang halo",
   "language.mixWith": (main: string, mix: string) =>
     `${main} na may halong ${mix}`,
@@ -323,4 +327,10 @@ export const tl: Strings = {
   "msg.notAddedConnection":
     "Hindi naidagdag. Tingnan ang iyong connection at subukan ulit.",
   "msg.usePhoto": "gumamit ng JPG, PNG o WebP na litrato.",
+};
+
+// The friendly Bisaya lines above, plain, for when "Bisaya touches" is off.
+export const tlPlain: Partial<Strings> = {
+  "items.empty": "Wala pang naka-save na gawa",
+  "fill.copied": "Handa na! Nakopya na. I-paste na sa iyong AI chat.",
 };

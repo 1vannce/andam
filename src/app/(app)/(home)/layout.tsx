@@ -32,11 +32,9 @@ export default function HomeLayout({ children }: LayoutProps<"/">) {
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0 space-y-2">
                 <PageTitle>
-                  <Say k="home.greeting" />
-                  <Suspense>
-                    <Name />
+                  <Suspense fallback={<Say k="home.greeting" args={[""]} />}>
+                    <Greeting />
                   </Suspense>
-                  !
                 </PageTitle>
                 <p className="text-base text-muted-foreground">
                   <Say k="home.question" />
@@ -69,9 +67,11 @@ export default function HomeLayout({ children }: LayoutProps<"/">) {
   );
 }
 
-async function Name() {
+// "Kumusta, Ana!" as one line. Text right after a line that changes with the
+// language would be read with a gap, as in "Kumusta , Ana!".
+async function Greeting() {
   const name = firstName((await getProfile())?.name);
-  return name ? `, ${name}` : null;
+  return <Say k="home.greeting" args={[name ?? ""]} />;
 }
 
 async function TemplateList() {

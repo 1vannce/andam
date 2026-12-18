@@ -107,7 +107,7 @@ export default function SettingsPage() {
   );
 }
 
-// The 3 languages, then the AI heading and the one to mix in.
+// The 3 languages, the Bisaya touches, then the AI heading and the one to mix in.
 const LanguageBones = () => (
   <div className="space-y-6">
     <div className="space-y-3">
@@ -116,6 +116,15 @@ const LanguageBones = () => (
         {[0, 1, 2].map((i) => (
           <Bone key={i} className="h-12 rounded-lg" />
         ))}
+      </div>
+    </div>
+    <div className="space-y-1">
+      <div className="flex min-h-11 items-center gap-3">
+        <Bone className="size-5 shrink-0" />
+        <Bone className="w-36" />
+      </div>
+      <div className="pl-8">
+        <Bone className="w-full max-w-md" />
       </div>
     </div>
     <div className="space-y-4 pt-6">
@@ -187,6 +196,7 @@ async function SavedLanguage() {
         language: profile?.language ?? "en",
         languageMix: profile?.languageMix ?? null,
       }}
+      savedTouches={profile?.bisayaTouches ?? true}
     />
   );
 }

@@ -51,7 +51,9 @@ export const en = {
   "guide.done": "Done",
 
   // Home
-  "home.greeting": "Kumusta",
+  // One line with the name, so a screen reader reads it with no gap.
+  "home.greeting": (name: string) =>
+    name ? `Kumusta, ${name}!` : "Kumusta!",
   "home.question": "Andam na ka?",
   "home.noTemplates": "No formats yet",
   "home.noTemplatesText":
@@ -188,7 +190,10 @@ export const en = {
   "language.title": "Language",
   "language.main": "Language of the app",
   "language.answers": "AI answers",
-  "language.mix": "How the AI explains",
+  "language.touches": "Bisaya touches",
+  "language.touchesNote":
+    "A few friendly lines in Bisaya, such as \"Andam na!\" when you copy a prompt. Off shows them in the language of the app.",
+  "language.mix": "Mix in a second language",
   "language.noMix": "No mix",
   "language.mixWith": (main: string, mix: string) => `${main} with ${mix}`,
   "language.mixNote":
@@ -306,3 +311,14 @@ export const en = {
 };
 
 export type Strings = typeof en;
+
+// The friendly Bisaya lines above, plain, for when "Bisaya touches" is off.
+export const enPlain: Partial<Strings> = {
+  "home.greeting": (name: string) =>
+    name ? `Hi, ${name}!` : "Hi!",
+  "home.question": "Ready?",
+  "spaces.empty": "No subjects yet",
+  "tasks.empty": "No tasks right now",
+  "items.empty": "No saved work yet",
+  "fill.copied": "Ready! Copied. Now paste it in your AI chat.",
+};

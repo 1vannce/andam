@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   date,
   foreignKey,
@@ -78,6 +79,8 @@ export const profiles = pgTable(
     // App text shows in `language`. The AI also mixes in `languageMix` when it is set.
     language: text("language", { enum: LANGUAGES }).notNull().default("en"),
     languageMix: text("language_mix", { enum: LANGUAGES }),
+    // On: a few friendly lines stay in Bisaya, as in "Andam na!". Off: plain text in `language`.
+    bisayaTouches: boolean("bisaya_touches").notNull().default(true),
     welcomeMessage: text("welcome_message"),
     // Used in every Space, unless the Space has its own.
     details: details(),
