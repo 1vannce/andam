@@ -19,9 +19,22 @@ export const LANGUAGE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 export const isLanguage = (value: unknown): value is Language =>
   typeof value === "string" && value in LANGUAGE_NAMES;
 
+// With "Bisaya touches" off, a few friendly Bisaya lines, such as "Andam na!", are
+// written plainly in the app's language. A wording is a language, plus "-plain" when off.
+export type Wording = Language | `${Language}-plain`;
+export const wordingOf = (language: Language, bisayaTouches: boolean): Wording =>
+  bisayaTouches ? language : `${language}-plain`;
+export const languageOf = (wording: Wording): Language =>
+  wording.replace("-plain", "") as Language;
+
+// This device's last choice, "on" or "off". Its own cookie, so a language cookie from
+// before the switch still reads.
+export const TOUCHES_COOKIE = "andam-touches";
+
 // Runs in <head> before the first paint. Every piece of text is sent in all
-// three languages, and src/app/globals.css shows the one in `data-language`.
-// It is also the only code that changes the language later, through `window.setLanguage`.
+// three languages, and src/app/globals.css shows the one in `data-language`, plain
+// when `data-touches` is "off". It is also the only code that changes them later,
+// through `window.setLanguage` and `window.setTouches`.
 export const LANGUAGE_SCRIPT = `(function () {
   var languages = ${JSON.stringify(Object.keys(LANGUAGE_NAMES))};
   var root = document.documentElement;
@@ -39,15 +52,27 @@ export const LANGUAGE_SCRIPT = `(function () {
     dispatchEvent(new Event("andam-language"));
   };
 
+  window.setTouches = function (on) {
+    root.dataset.touches = on ? "on" : "off";
+    document.cookie = "${TOUCHES_COOKIE}=" + root.dataset.touches + "; path=/; max-age=${LANGUAGE_COOKIE_MAX_AGE}; samesite=lax";
+    dispatchEvent(new Event("andam-language"));
+  };
+
   var saved = document.cookie.match(/(?:^|; )${LANGUAGE_COOKIE}=([^;]*)/);
   show(saved ? saved[1] : "en");
+  var touches = document.cookie.match(/(?:^|; )${TOUCHES_COOKIE}=([^;]*)/);
+  root.dataset.touches = touches && touches[1] === "off" ? "off" : "on";
 })();`;
 
 declare global {
   interface Window {
     setLanguage(value: string): void;
+    setTouches(on: boolean): void;
   }
 }
 
 // Shows a language at once and remembers it on this device.
 export const showLanguage = (language: Language) => window.setLanguage(language);
+
+// Turns the Bisaya touches on or off at once and remembers it on this device.
+export const showTouches = (on: boolean) => window.setTouches(on);

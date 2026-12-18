@@ -325,13 +325,21 @@
 /*
  * App text comes in every language (src/components/say.tsx). src/lib/language.ts
  * sets `data-language` on <html>, and only that language shows. English when unset.
+ * A line marked "-on" or "-plain" shows only with `data-touches` on or off.
  */
-[data-say]:not([data-say~="en"]),
-[data-language="ceb"] [data-say]:not([data-say~="ceb"]),
-[data-language="tl"] [data-say]:not([data-say~="tl"]) {
+[data-say] {
   display: none;
 }
+:root:not([data-language]) [data-say~="en"],
+:root:not([data-language]) [data-say~="en-on"],
+[data-language="en"] [data-say~="en"],
+[data-language="en"]:not([data-touches="off"]) [data-say~="en-on"],
+[data-language="en"][data-touches="off"] [data-say~="en-plain"],
 [data-language="ceb"] [data-say~="ceb"],
-[data-language="tl"] [data-say~="tl"] {
+[data-language="ceb"]:not([data-touches="off"]) [data-say~="ceb-on"],
+[data-language="ceb"][data-touches="off"] [data-say~="ceb-plain"],
+[data-language="tl"] [data-say~="tl"],
+[data-language="tl"]:not([data-touches="off"]) [data-say~="tl-on"],
+[data-language="tl"][data-touches="off"] [data-say~="tl-plain"] {
   display: inline;
 }

@@ -3,8 +3,14 @@ import { describe, expect, test } from "vitest";
 import { Say, SayMessage } from "@/components/say";
 import { MAX_DETAIL_LENGTH } from "@/lib/saved-details";
 import { MAX_CAPTION_LENGTH, MAX_PHOTOS, MAX_WORK_LENGTH } from "@/lib/work";
-import { TEXT, say, translateMessage } from ".";
+import { PLAIN, TEXT, say, translateMessage } from ".";
 import { en } from "./en";
+
+const lineOf = (line: unknown) =>
+  typeof line === "function" ? (line as (...a: string[]) => string)("x", "x") : (line as string);
+
+// Words that mark a line as one of the Bisaya touches. Add any new Bisaya word here.
+const BISAYA = /\b(Kumusta|Andam na|Wala|pay|kay|karon|buluhaton)\b/;
 
 describe("app text", () => {
   test("every language has every line, none of them empty", () => {
@@ -54,6 +60,53 @@ describe("app text", () => {
   });
 });
 
+describe("Bisaya touches", () => {
+  test("every English line with Bisaya in it has a plain one", () => {
+    // The note on the switch quotes a Bisaya line on purpose.
+    const withBisaya = (Object.keys(en) as (keyof typeof en)[]).filter(
+      (key) => key !== "language.touchesNote" && BISAYA.test(lineOf(en[key])),
+    );
+    expect(withBisaya.sort()).toEqual(Object.keys(PLAIN.en).sort());
+  });
+
+  test("plain lines have no Bisaya in English or Tagalog", () => {
+    for (const line of Object.values(PLAIN.en)) {
+      expect(lineOf(line)).not.toMatch(BISAYA);
+    }
+    for (const line of Object.values(PLAIN.tl)) {
+      expect(lineOf(line)).not.toMatch(/\b(Andam|karon|buluhaton|pay|kay)\b/);
+    }
+  });
+
+  test("off gives the plain line, and on gives the line as it was", () => {
+    expect(say("en", "home.question")).toBe("Andam na ka?");
+    expect(say("en-plain", "home.question")).toBe("Ready?");
+    expect(say("en", "home.greeting", "Ana")).toBe("Kumusta, Ana!");
+    expect(say("en-plain", "home.greeting", "Ana")).toBe("Hi, Ana!");
+    expect(say("en-plain", "home.greeting", "")).toBe("Hi!");
+    expect(say("tl", "fill.copied")).toMatch(/^Andam na!/);
+    expect(say("tl-plain", "fill.copied")).toMatch(/^Handa na!/);
+    expect(say("tl-plain", "home.greeting", "Ana")).toBe("Kumusta, Ana!");
+  });
+
+  test("Bisaya reads the same either way", () => {
+    expect(PLAIN.ceb).toEqual({});
+    for (const key of Object.keys(en) as (keyof typeof en)[]) {
+      expect(lineOf(TEXT.ceb[key])).toBe(lineOf(PLAIN.ceb[key] ?? TEXT.ceb[key]));
+    }
+  });
+
+  test("a line with no Bisaya in it is the same with the touches off", () => {
+    expect(say("en-plain", "common.save")).toBe("Save");
+    expect(translateMessage("tl-plain", "Not saved. Please try again.")).toBe(
+      TEXT.tl["msg.notSaved"],
+    );
+    expect(translateMessage("en-plain", "Not saved. Please try again.")).toBe(
+      "Not saved. Please try again.",
+    );
+  });
+});
+
 describe("a message from the server", () => {
   test("stays as it is in English", () => {
     expect(translateMessage("en", "Not saved. Please try again.")).toBe(
@@ -91,6 +144,15 @@ describe("<Say>", () => {
     const html = renderToStaticMarkup(<Say k="common.save" />);
     expect(html).toBe(
       '<span data-say="en">Save</span><span data-say="ceb tl">I-save</span>',
+    );
+  });
+
+  test("marks a line that changes with the Bisaya touches", () => {
+    const html = renderToStaticMarkup(<Say k="home.question" />);
+    expect(html).toBe(
+      '<span data-say="en-on ceb">Andam na ka?</span>' +
+        '<span data-say="en-plain">Ready?</span>' +
+        '<span data-say="tl">Handa ka na?</span>',
     );
   });
 

@@ -47,6 +47,7 @@ async function SavedLook() {
     <AccountLook
       look={{ theme: profile.theme, mode: profile.mode }}
       language={profile.language}
+      bisayaTouches={profile.bisayaTouches}
     />
   ) : null;
 }
