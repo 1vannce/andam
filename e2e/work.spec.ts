@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
-import { expect, signIn, test } from "./fixtures";
+import { expect, menu, signIn, test } from "./fixtures";
 
 async function saveAnswer(page: Page, title: string, answer: string) {
   await page.getByRole("link", { name: /^Lab worksheet/ }).click();
@@ -79,6 +79,60 @@ test("a template becomes a prompt, and the answer is saved and downloaded", asyn
     await page.goto("/items");
     await expect(page.getByRole("heading", { level: 1, name: "Saved work" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Activity 4/ })).toHaveCount(0);
+  });
+});
+
+test("saved details are typed once and drawn in the work's header", async ({
+  home: page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+
+  await test.step("one in Settings, one in a Space", async () => {
+    await menu(page, "Settings").click();
+    await page.getByRole("textbox", { name: "Program", exact: true }).fill("Sample Program");
+    await page.getByRole("button", { name: "Save details" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
+
+    await menu(page, "Spaces").click();
+    await page.getByRole("link", { name: "Sample Biology" }).click();
+    const course = page.getByRole("textbox", { name: "Course", exact: true });
+    await expect(course).toHaveAttribute("placeholder", "Not saved in Settings");
+    await course.fill("Sample Course 101");
+    await page.getByRole("button", { name: "Save details" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
+    await page.goto("/");
+  });
+
+  await test.step("the fill page says which are still missing", async () => {
+    await page.getByRole("link", { name: /^Lab worksheet/ }).click();
+    await page.getByLabel("Space (optional)").selectOption("Sample Biology");
+    const note = page.getByText(/^Not saved yet:/);
+    await expect(note).toContainText("Name of Student");
+    await expect(note).not.toContainText("Program");
+    await expect(note).not.toContainText("Course");
+    await page.goto("/");
+  });
+
+  await saveAnswer(page, "Activity 5", "# Activity 5\n\nThe answer.");
+
+  await test.step("the prompt leaves the header to the app", async () => {
+    const prompt = (await page.evaluate(() => navigator.clipboard.readText())).replaceAll(
+      "\r\n",
+      "\n",
+    );
+    expect(prompt).toContain("The app adds these parts itself, from my saved details: Header");
+    expect(prompt).toContain("Write these parts, in this order.\n1. Body\n");
+  });
+
+  await test.step("the work has the header, with blanks for the rest", async () => {
+    await expect(page.getByRole("cell", { name: "Program: Sample Program" })).toBeVisible();
+    await expect(page.getByRole("cell", { name: "Course: Sample Course 101" })).toBeVisible();
+    await expect(page.getByRole("cell", { name: /^Date: [A-Z][a-z]+ \d+, \d{4}$/ })).toBeVisible();
+    await expect(
+      page.getByRole("cell", { name: "Name of Instructor: [BLANK: Name of Instructor]" }),
+    ).toBeVisible();
+    await expect(page.getByText("The answer.")).toBeVisible();
   });
 });
 

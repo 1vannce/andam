@@ -7,6 +7,7 @@ import { BackLink } from "@/components/back-link";
 import { Loading } from "@/components/page-title";
 import { queryAsUser } from "@/db";
 import { spaces, templates } from "@/db/schema";
+import { mergeDetails, missingDetails, readDetails } from "@/lib/saved-details";
 import { requireUser } from "@/lib/session";
 import { readSections } from "@/lib/template-sections";
 import { FillForm } from "./fill-form";
@@ -31,25 +32,38 @@ async function Fill({ params }: Pick<Props, "params">) {
   if (!id.success) notFound();
 
   const user = await requireUser();
-  const { template, activeSpaces } = await queryAsUser(async (tx) => ({
+  const { template, activeSpaces, profile } = await queryAsUser(async (tx) => ({
     template: await tx.query.templates.findFirst({
       columns: { id: true, name: true, kind: true, sections: true, rules: true },
       where: eq(templates.id, id.data),
     }),
     activeSpaces: await tx.query.spaces.findMany({
-      columns: { id: true, name: true },
+      columns: { id: true, name: true, details: true },
       where: isNull(spaces.archivedAt),
       orderBy: asc(spaces.name),
     }),
+    profile: await tx.query.profiles.findFirst({ columns: { details: true } }),
   }));
   if (!template) notFound();
+
+  const sections = readSections(template.kind, template.sections);
+  const fromSettings = readDetails(profile?.details);
+  // Saved details this template needs that have no value yet, by Space ("" for none).
+  const missing = Object.fromEntries([
+    ["", missingDetails(sections, fromSettings)],
+    ...activeSpaces.map(({ id, details }) => [
+      id,
+      missingDetails(sections, mergeDetails(fromSettings, readDetails(details))),
+    ]),
+  ]);
 
   return (
     <FillForm
       key={template.id}
       userId={user.id}
-      template={{ ...template, sections: readSections(template.kind, template.sections) }}
-      spaces={activeSpaces}
+      template={{ ...template, sections }}
+      spaces={activeSpaces.map(({ id, name }) => ({ id, name }))}
+      missingDetails={missing}
     />
   );
 }

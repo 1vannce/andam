@@ -6,16 +6,17 @@ export type PromptInput = {
   details: string;
 };
 
-// What each part's line in the format says, by who fills it.
-const MARKS: Record<BlankKind, string> = {
-  saved: " (LEAVE BLANK, my saved details go here)",
+// What each part's line in the format says, by who fills it. Saved parts are not in
+// the format: the app draws them from the user's saved details.
+const MARKS: Record<Exclude<BlankKind, "saved">, string> = {
   file: " (LEAVE BLANK, my own photos go here)",
   result: " (COPY EXACTLY, my own results go here)",
 };
 
 // Joins a template's parts and rules with the task into one prompt for any AI chat.
-// Parts with a `blank` kind belong to the user: the AI leaves them empty, or for
-// "result" copies the user's own data exactly. See docs/formats.md, "Blank parts".
+// Parts with a `blank` kind belong to the user: the AI leaves out saved parts, leaves
+// file parts empty, and copies the user's own data exactly into result parts. See
+// docs/formats.md, "Blank parts".
 export function buildPrompt({ template, spaceName, details }: PromptInput): string {
   const { name, sections, rules } = template;
   const titles = (kind: BlankKind) =>
@@ -26,15 +27,17 @@ export function buildPrompt({ template, spaceName, details }: PromptInput): stri
   const files = titles("file");
   const results = titles("result");
 
-  const parts = sections.map(
-    ({ title, instructions, blank }, i) =>
-      `${i + 1}. ${title}${blank ? MARKS[blank] : ""}\n   ${instructions}`,
-  );
+  const parts = sections
+    .filter(({ blank }) => blank !== "saved")
+    .map(
+      ({ title, instructions, blank }, i) =>
+        `${i + 1}. ${title}${blank && blank !== "saved" ? MARKS[blank] : ""}\n   ${instructions}`,
+    );
 
   const blankRules = [
     ...(saved.length > 0
       ? [
-          `These parts hold my saved details: ${saved.map(({ title, fields }) => `${title} (${fields.join(", ")})`).join("; ")}. Write only the labels in parentheses, each with the detail I typed in my task, or a marked blank such as "${saved[0].fields[0]}: [BLANK: ${saved[0].fields[0]}]" when I did not type it. Never guess them.`,
+          `The app adds these parts itself, from my saved details: ${saved.map(({ title, fields }) => `${title} (${fields.join(", ")})`).join("; ")}. Do not write them, their headings or any of their details, and leave no blanks for them.`,
         ]
       : []),
     ...(files.length > 0

@@ -8,7 +8,7 @@ For every format: never make up lab readings, observations or results. Mark a bl
 
 Each part the AI must not write has one of three kinds (`blank` in `seed/templates.json`):
 
-- **saved:** details that stay the same, such as the header, letterhead, footer and "Prepared by". The AI writes only each label, with the detail the user typed in the task or a marked blank. The user's saved details fill the blanks.
+- **saved:** details that stay the same, such as the header, letterhead, footer and "Prepared by". The AI does not write these parts at all. The app draws them from the user's saved details (Settings, and a Space's own, which come first) on the page and in Word and PDF, and a detail with no value shows as a marked blank. Date is the day the work was saved. A saved part listed before every other part goes at the top, any other at the end, and a footer always goes last. Work saved before the app drew these parts keeps the AI's own header and gets nothing added.
 - **file:** the user's own photos, scans or documents, such as lab documentation. The AI writes only the heading and a marked blank. The photos go in as they are, with captions.
 - **result:** the user's own data, readings and answers, such as lab data tables. The AI copies them exactly from the photo or file the user attaches, and leaves a marked blank if they are not attached or cannot be read. The user checks them before saving.
 
@@ -22,7 +22,7 @@ Each part the AI must not write has one of three kinds (`blank` in `seed/templat
 ## 1. Lab worksheet
 
 - **Output:** Word file (`.docx`), A4 or short bond paper. It is printed, the activity is done at home, and it is turned in with documentation.
-- **Header:** above the worksheet title, two columns, no visible borders. The user's saved details fill it:
+- **Header:** above the worksheet title, two columns, no visible borders. The app draws it from the user's saved details:
 
   | Left | Right |
   |---|---|
@@ -58,7 +58,7 @@ Each part the AI must not write has one of three kinds (`blank` in `seed/templat
 
 ## 3. Lesson plan (semi-detailed)
 
-- Use the letterhead and footer of the user's college. The user supplies them. If they are missing, leave a marked placeholder.
+- Use the letterhead and footer of the user's college, as text from the user's saved details. The app draws them, and a marked blank if they are missing.
 - Sections, in order:
   - I. Objectives
   - II. Subject Matter (topic, references, materials)
@@ -72,7 +72,7 @@ Each part the AI must not write has one of three kinds (`blank` in `seed/templat
 - Write each step as "The teacher will..." in short paragraphs, not a two-column table.
 - Semi-detailed means it lists what the teacher does, with no word-for-word script.
 - Activities are face-to-face unless told otherwise.
-- End with "Prepared by:", the group number and the members.
+- End with "Prepared by:", the group number and the members, from the user's saved details. The app draws it.
 
 ## 4. Module (curriculum lesson)
 

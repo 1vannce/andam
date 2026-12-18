@@ -12,8 +12,8 @@ import * as settingsActions from "./settings/actions";
 import * as spaceActions from "./spaces/actions";
 import * as taskActions from "./tasks/actions";
 
-const { saveLook } = settingsActions;
-const { addSpace, archiveSpace, renameSpace } = spaceActions;
+const { saveDetails, saveLook } = settingsActions;
+const { addSpace, archiveSpace, renameSpace, saveSpaceDetails } = spaceActions;
 const { deleteWork, editWork, saveWork, setWorkPhotos } = itemActions;
 const { addTask, deleteTask, editTask, setTaskStatus } = taskActions;
 
@@ -106,6 +106,75 @@ describe("theme", () => {
   test("must be one of the known ones", async () => {
     expect(await saveLook({ theme: "red", mode: "dark" } as never)).toEqual(REFUSED);
     expect((await lookOf(ana)).theme).toBe("black-and-white");
+  });
+});
+
+describe("saved details", () => {
+  const profileDetails = async (user: { id: string }) => {
+    const [row] = await db
+      .select({ details: profiles.details })
+      .from(profiles)
+      .where(eq(profiles.ownerId, user.id));
+    return row.details;
+  };
+  const spaceFor = async (user: { id: string }) => {
+    const [row] = await db
+      .insert(spaces)
+      .values({ ownerId: user.id, name: "Biology" })
+      .returning();
+    return row.id;
+  };
+  const spaceDetails = async (id: string) => {
+    const [row] = await db.select({ details: spaces.details }).from(spaces).where(eq(spaces.id, id));
+    return row.details;
+  };
+
+  test("are saved to the user's own profile, and only the ones sent change", async () => {
+    expect(await saveDetails({ details: { Program: " BSEd ", Sem: "1st" } })).toEqual({});
+    expect(await saveDetails({ details: { Sem: "2nd", "Year & Section": "3-1" } })).toEqual({});
+    expect(await profileDetails(ana)).toEqual({
+      Program: "BSEd",
+      Sem: "2nd",
+      "Year & Section": "3-1",
+    });
+    expect(await profileDetails(ben)).toEqual({});
+  });
+
+  test("an empty value takes the detail out", async () => {
+    await saveDetails({ details: { Program: "BSEd", Sem: "1st" } });
+    expect(await saveDetails({ details: { Program: " \n " } })).toEqual({});
+    expect(await profileDetails(ana)).toEqual({ Sem: "1st" });
+  });
+
+  test("keep their lines, quotes and signs as typed", async () => {
+    const value = "Ana \"Cruz\"\nBen O'Neil \\ 100%";
+    await saveDetails({ details: { Members: value } });
+    expect(await profileDetails(ana)).toEqual({ Members: value });
+  });
+
+  test("a Space has its own, and only its owner can change them", async () => {
+    const id = await spaceFor(ana);
+    expect(await saveSpaceDetails({ id, details: { Course: "Bio 1" } })).toEqual({});
+    expect(await spaceDetails(id)).toEqual({ Course: "Bio 1" });
+    expect(await profileDetails(ana)).toEqual({});
+
+    const bens = await spaceFor(ben);
+    expect(await saveSpaceDetails({ id: bens, details: { Course: "Mine" } })).toEqual(GONE);
+    expect(await spaceDetails(bens)).toEqual({});
+  });
+
+  test.each([
+    ["a value over the limit", { Program: "x".repeat(2001) }],
+    ["an empty label", { " ": "x" }],
+    ["a label over the limit", { ["x".repeat(81)]: "x" }],
+    ["too many details", Object.fromEntries(Array.from({ length: 61 }, (_, i) => [`L${i}`, "x"]))],
+    ["a value that is not text", { Program: 1 }],
+  ])("%s is refused", async (_case, details) => {
+    const id = await spaceFor(ana);
+    expect(await saveDetails({ details } as never)).toEqual(REFUSED);
+    expect(await saveSpaceDetails({ id, details } as never)).toEqual(REFUSED);
+    expect(await profileDetails(ana)).toEqual({});
+    expect(await spaceDetails(id)).toEqual({});
   });
 });
 
@@ -228,6 +297,7 @@ describe("saved work", () => {
     text: "# Result\n\n[BLANK: mass]",
     templateKind: "lab-worksheet",
     spaceId: null,
+    savedOn: "2026-12-18",
   };
   const spaceFor = async (user: { id: string }) => {
     const [row] = await db
@@ -245,7 +315,7 @@ describe("saved work", () => {
         kind: "work",
         title: "Activity 4",
         spaceId: null,
-        content: { text: answer.text, templateKind: "lab-worksheet" },
+        content: { text: answer.text, templateKind: "lab-worksheet", savedOn: "2026-12-18" },
       },
     ]);
 
@@ -256,7 +326,11 @@ describe("saved work", () => {
       {
         title: "Activity 5",
         spaceId,
-        content: { text: "New 'text' \\ $1", templateKind: "lab-worksheet" },
+        content: {
+          text: "New 'text' \\ $1",
+          templateKind: "lab-worksheet",
+          savedOn: "2026-12-18",
+        },
       },
     ]);
 
@@ -277,6 +351,8 @@ describe("saved work", () => {
     ["no text", { text: " \n" }],
     ["text over the limit", { text: "x".repeat(200_001) }],
     ["a Space that is not an ID", { spaceId: "x" }],
+    ["no day", { savedOn: "" }],
+    ["a day that is not a day", { savedOn: "2026-13-40" }],
   ])("%s is refused", async (_case, wrong) => {
     expect(await saveWork({ ...answer, ...wrong })).toEqual(REFUSED);
     expect(await workOf(ana)).toEqual([]);
@@ -327,6 +403,7 @@ describe("saved work", () => {
         text: answer.text,
         templateKind: "lab-worksheet",
         photos: [placed(one, "Day 1"), placed(two)],
+        savedOn: "2026-12-18",
       });
 
       // Editing the text keeps the photos.

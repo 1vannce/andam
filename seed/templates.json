@@ -5,7 +5,7 @@
     "sections": [
       {
         "title": "Header",
-        "instructions": "Above the worksheet title, two columns, no visible borders. Left: Program, Name of Student, Year & Section, A.Y. Right: Course, Name of Instructor, Date, Sem. The user's saved details fill it.",
+        "instructions": "Above the worksheet title, two columns, no visible borders. Left: Program, Name of Student, Year & Section, A.Y. Right: Course, Name of Instructor, Date, Sem. The app draws it from the user's saved details.",
         "blank": "saved",
         "fields": [
           "Program",
@@ -109,7 +109,7 @@
     "sections": [
       {
         "title": "Letterhead and footer",
-        "instructions": "Use the letterhead and footer of the user's college. The user supplies them. If they are missing, leave a marked placeholder.",
+        "instructions": "Use the letterhead and footer of the user's college, as text from the user's saved details. The app draws them, and a marked blank if they are missing.",
         "blank": "saved",
         "fields": [
           "Letterhead",
@@ -138,7 +138,7 @@
       },
       {
         "title": "Prepared by",
-        "instructions": "End with \"Prepared by:\", the group number and the members.",
+        "instructions": "End with \"Prepared by:\", the group number and the members, from the user's saved details. The app draws it.",
         "blank": "saved",
         "fields": [
           "Group number",

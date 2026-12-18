@@ -7,9 +7,12 @@ import { BackLink } from "@/components/back-link";
 import { Loading, PageTitle } from "@/components/page-title";
 import { queryAsUser } from "@/db";
 import { items, spaces, tasks } from "@/db/schema";
+import { readDetails } from "@/lib/saved-details";
+import { readSavedLabels } from "@/lib/saved-labels";
 import { FileRows } from "../../files/file-rows";
 import { UploadFiles } from "../../files/upload-files";
 import { WorkRows } from "../../items/work-rows";
+import { SavedDetailsForm } from "../../settings/saved-details-form";
 import { TaskList } from "../../tasks/task-list";
 
 export const metadata: Metadata = { title: "Space" };
@@ -32,9 +35,9 @@ async function Space({ params }: Pick<Props, "params">) {
   if (!id.success) notFound();
   const spaceId = id.data;
 
-  const { allSpaces, saved, spaceTasks } = await queryAsUser(async (tx) => ({
+  const { allSpaces, saved, spaceTasks, labels, profile } = await queryAsUser(async (tx) => ({
     allSpaces: await tx.query.spaces.findMany({
-      columns: { id: true, name: true, archivedAt: true },
+      columns: { id: true, name: true, archivedAt: true, details: true },
       orderBy: asc(spaces.name),
     }),
     saved: await tx.query.items.findMany({
@@ -46,6 +49,8 @@ async function Space({ params }: Pick<Props, "params">) {
       columns: { id: true, title: true, spaceId: true, dueDate: true, status: true },
       where: eq(tasks.spaceId, spaceId),
     }),
+    labels: await readSavedLabels(tx),
+    profile: await tx.query.profiles.findFirst({ columns: { details: true } }),
   }));
   const space = allSpaces.find(({ id }) => id === spaceId);
   if (!space) notFound();
@@ -82,6 +87,19 @@ async function Space({ params }: Pick<Props, "params">) {
           }))}
         />
       </Section>
+      {labels.length > 0 && (
+        <Section title="Saved details">
+          <p className="text-muted-foreground">
+            For work in this Space only. Leave one empty to use the one in Settings.
+          </p>
+          <SavedDetailsForm
+            labels={labels}
+            saved={readDetails(space.details)}
+            spaceId={spaceId}
+            fromSettings={readDetails(profile?.details)}
+          />
+        </Section>
+      )}
     </div>
   );
 }

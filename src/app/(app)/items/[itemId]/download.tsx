@@ -8,6 +8,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { PAPER_KEY, store, useStored } from "@/lib/device-store";
 import { PAPERS, fileName, type Paper } from "@/lib/paper";
 import type { PhotoPart } from "@/lib/photos";
+import type { SavedParts } from "@/lib/saved-details";
 import type { WorkPhoto } from "@/lib/work";
 
 const KINDS = { word: "Word", pdf: "PDF" } as const;
@@ -20,12 +21,14 @@ export function Download({
   templateKind,
   parts,
   photos,
+  saved,
 }: {
   title: string;
   text: string;
   templateKind?: string;
   parts: PhotoPart[];
   photos: WorkPhoto[];
+  saved: SavedParts;
 }) {
   const paper: Paper = useStored(PAPER_KEY) === "short" ? "short" : "a4";
   const [making, setMaking] = useState<Kind>();
@@ -54,7 +57,11 @@ export function Download({
         import("@/lib/document"),
         import("@/lib/photos"),
       ]);
-      const blocks = placePhotos(readDocument(text, templateKind), parts, photos);
+      const blocks = [
+        ...saved.top,
+        ...placePhotos(readDocument(text, templateKind), parts, photos),
+        ...saved.bottom,
+      ];
       const { images, failed } =
         photos.length > 0
           ? await (await import("@/lib/photo-image")).loadPhotos(photos.map((p) => p.fileId))

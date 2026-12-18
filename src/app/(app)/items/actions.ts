@@ -7,6 +7,7 @@ import { z } from "zod";
 import { items } from "@/db/schema";
 import { changeAsUser, type ChangeResult } from "@/lib/change-as-user";
 import { extensionOf } from "@/lib/files";
+import { daySchema } from "@/lib/saved-details";
 import {
   MAX_CAPTION_LENGTH,
   MAX_PHOTOS,
@@ -39,17 +40,25 @@ const fields = z.object({
 const isWork = (id: string) => and(eq(items.id, id), eq(items.kind, "work"));
 const changed = { id: items.id };
 
+// `savedOn` is the day on the user's device. The saved details are drawn with it.
 export async function saveWork(
-  input: WorkFields & { templateKind: string },
+  input: WorkFields & { templateKind: string; savedOn: string },
 ): Promise<ChangeResult & { id?: string }> {
   const id = randomUUID();
   const result = await changeAsUser(
-    fields.extend({ templateKind: z.string().max(80) }),
+    fields.extend({ templateKind: z.string().max(80), savedOn: daySchema }),
     input,
-    (tx, { title, spaceId, text, templateKind }, ownerId) =>
+    (tx, { title, spaceId, text, templateKind, savedOn }, ownerId) =>
       tx
         .insert(items)
-        .values({ id, ownerId, spaceId, kind: "work", title, content: { text, templateKind } })
+        .values({
+          id,
+          ownerId,
+          spaceId,
+          kind: "work",
+          title,
+          content: { text, templateKind, savedOn },
+        })
         .returning(changed),
   );
   return result.error ? result : { id };
