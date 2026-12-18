@@ -23,7 +23,8 @@ test("a Space can be added, renamed, archived and restored", async ({ home: page
 test("a task can be added, finished and deleted", async ({ home: page }) => {
   await menu(page, "Tasks").click();
   await page.getByRole("button", { name: "Add task" }).click();
-  await page.getByLabel("Task", { exact: true }).fill("Finish the worksheet");
+  // A role name skips the hidden languages; a label match would read them too.
+  await page.getByRole("textbox", { name: "Task", exact: true }).fill("Finish the worksheet");
   await page.getByLabel("Due date (optional)").fill("2020-01-15");
   await page.getByLabel("Space (optional)").selectOption("Sample Physics");
   // On a laptop, the button that opened the form is still there.
