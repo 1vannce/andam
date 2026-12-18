@@ -53,7 +53,7 @@ test("the right email claims the data as its own rows", async () => {
   ]);
   expect(rows.templates.map((t) => t.kind)).toEqual([
     "lab-worksheet",
-    "physics-solution",
+    "calculations",
     "lesson-plan",
     "module",
   ]);

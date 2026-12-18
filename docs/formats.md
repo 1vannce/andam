@@ -15,7 +15,7 @@ Each part the AI must not write has one of three kinds (`blank` in `seed/templat
 | Format | saved | file | result |
 |---|---|---|---|
 | Lab worksheet | Header | Figures, Documentation | Data tables |
-| Physics problem solution | none | none | none |
+| Calculations | none | none | none |
 | Lesson plan | Letterhead and footer, Prepared by | none | none |
 | Module | none | none | none |
 
@@ -41,17 +41,18 @@ Each part the AI must not write has one of three kinds (`blank` in `seed/templat
 - **Sources:** listed on the last page.
 - **Last step:** run "unslop" on the text (an editing pass that removes AI-sounding writing).
 
-## 2. Physics problem solution
+## 2. Calculations
+
+For any problem with numbers, such as physics or chemistry. It replaces the 7-step physics problem solution.
 
 - State the formula or formulas once at the top of the set, with what each symbol means.
 - Each problem uses these labeled steps, in order:
-  1. Given:
-  2. Asked:
-  3. Derivation: (skip this step unless the sheet asks for it)
-  4. Formula:
-  5. Substitution:
-  6. Solution:
-  7. Final Answer:
+  1. Given: the given values with their symbols and units.
+  2. What is asked: what the problem asks for, with its symbol and unit.
+  3. Formula: the formula this problem uses.
+  4. Derivation: skip this step unless the sheet asks for it.
+  5. Solution: the given values put into the formula, with units, then the working, with units in every step.
+  6. Answer: in bold, with its unit.
 - Keep units in every step. Bold the final answer.
 - When asked, add one short line on image traits or sign meaning (real or virtual, upright or inverted, larger or smaller).
 - It is copied by hand on short bond paper in black pen, so keep the layout easy to copy.

@@ -117,7 +117,7 @@ describe("the lab worksheet prompt", () => {
 });
 
 test("a template with no blank parts says nothing about saved details, photos or results", () => {
-  const template = starterTemplates.find((t) => t.kind === "physics-solution")!;
+  const template = starterTemplates.find((t) => t.kind === "calculations")!;
   const prompt = buildPrompt({ template, details: DETAILS });
   expect(prompt).not.toMatch(
     /saved details|My own photos|Copy my own results|LEAVE BLANK|COPY EXACTLY|I add the photos/,
@@ -160,7 +160,7 @@ test("a template of saved parts only has no empty format", () => {
 
 test("asks for blanks only outside the parts the app adds", () => {
   const withSaved = starterTemplates.find((t) => t.kind === "lab-worksheet")!;
-  const without = starterTemplates.find((t) => t.kind === "physics-solution")!;
+  const without = starterTemplates.find((t) => t.kind === "calculations")!;
   expect(buildPrompt({ template: withSaved, details: DETAILS })).toContain(
     "Do the same for any other detail you do not have, outside the parts the app adds.",
   );

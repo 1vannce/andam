@@ -83,7 +83,7 @@ describe("the lesson plan", () => {
 });
 
 test("a template with no saved parts draws nothing", () => {
-  expect(drawSavedParts(sectionsOf("physics-solution"), { Program: "x" }, "2026-12-18")).toEqual({
+  expect(drawSavedParts(sectionsOf("calculations"), { Program: "x" }, "2026-12-18")).toEqual({
     top: [],
     bottom: [],
   });
