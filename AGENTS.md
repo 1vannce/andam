@@ -46,6 +46,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Uploads: the browser sends files straight to Storage (`src/app/(app)/files/`). Keep the file and its `items` row together, with the helpers in `src/lib/uploads.ts`. The types and size are in `src/lib/files.ts` and in the bucket, and a test compares them.
 - Saved work is the pasted text, kept as it is. `src/lib/document.ts` reads its Markdown into blocks, and the page, Word and PDF all draw those. A change there must never add, fill in or drop words. Load `docx` and `pdf-lib` only with `import()` when a download starts.
 - Lists with a detail page use `Panes` in their `layout.tsx`: side by side from 1024 px, one at a time below.
+- While a part loads, its `Suspense` shows a `Skeleton` from `src/components/skeleton.tsx` shaped like the real part, never a "Loading..." line. The waits and the shine are CSS in `src/app/globals.css`.
 - Server actions that save go through `changeAsUser` in `src/lib/change-as-user.ts`. It checks the session, checks the input with Zod, and reports an ID that is not the user's own.
 - Colors: only the tokens in `src/app/globals.css`. `src/app/globals.test.ts` checks the contrast of all 8 looks. `src/lib/look.ts` is the only code that changes the look.
 - Text typed into a template stays in the browser, through `src/lib/device-store.ts`. Anything private kept there must be removed by `clearDrafts` at sign-out.

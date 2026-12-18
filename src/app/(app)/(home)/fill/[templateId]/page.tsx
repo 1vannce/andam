@@ -4,7 +4,13 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { BackLink } from "@/components/back-link";
-import { Loading } from "@/components/page-title";
+import {
+  Bone,
+  FieldBones,
+  SectionBones,
+  Skeleton,
+  TitleBones,
+} from "@/components/skeleton";
 import { queryAsUser } from "@/db";
 import { items, spaces, templates } from "@/db/schema";
 import { extensionOf } from "@/lib/files";
@@ -21,7 +27,26 @@ export default function FillPage({ params }: Props) {
   return (
     <div className="space-y-4">
       <BackLink href="/">All templates</BackLink>
-      <Suspense fallback={<Loading />}>
+      <Suspense
+        fallback={
+          <Skeleton>
+            <TitleBones />
+            <div className="sm:w-72">
+              <FieldBones />
+            </div>
+            <FieldBones tall />
+            <Bone className="h-13 w-full rounded-[12px] sm:w-56" />
+            <SectionBones>
+              {/* The parts of the format, one line each. */}
+              <div className="space-y-2">
+                {[0, 1, 2, 3].map((i) => (
+                  <Bone key={i} className="h-12 rounded-[12px]" />
+                ))}
+              </div>
+            </SectionBones>
+          </Skeleton>
+        }
+      >
         <Fill params={params} />
       </Suspense>
     </div>

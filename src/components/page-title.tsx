@@ -7,7 +7,3 @@ export function PageTitle({ children }: { children: ReactNode }) {
     </h1>
   );
 }
-
-export function Loading() {
-  return <p className="text-muted-foreground">Loading...</p>;
-}

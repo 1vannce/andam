@@ -1,0 +1,139 @@
+import type { ReactNode } from "react";
+import { STILL_LOADING } from "@/lib/still-loading";
+import { cn } from "@/lib/utils";
+
+// What a page shows while its data loads: soft shapes in the place of the real parts.
+// The timing is all CSS (`.skeleton` in src/app/globals.css), so it works before React
+// starts: nothing for the first 300 ms, so a fast load does not flicker, then the
+// shapes with a slow shine, and after 4 s one line that it is still loading.
+// Corners follow the design guide: 6 for lines, 8 for paper, 12 for fields, 16 for cards.
+export function Skeleton({
+  className,
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div role="status" className={cn("skeleton space-y-4", className)}>
+      <span className="sr-only">Loading...</span>
+      <div aria-hidden className="space-y-8">
+        {children}
+      </div>
+      <p className="skeleton-late text-muted-foreground">{STILL_LOADING.en}</p>
+    </div>
+  );
+}
+
+// The list side of `Panes` keeps its width on a laptop while it loads.
+export const LIST_PANE = "lg:max-w-[17.5rem] xl:max-w-[21rem]";
+
+// One shape, such as a line of text. The caller sets its size.
+export function Bone({ className }: { className?: string }) {
+  return <div className={cn("bone h-5 rounded-[6px] bg-muted", className)} />;
+}
+
+// Lines of text are not all the same length.
+const WIDTHS = ["w-3/5", "w-2/5", "w-1/2", "w-2/3"];
+const many = (count: number) => Array.from({ length: count }, (_, i) => i);
+
+// A page title, and the line under it when the page has one.
+export function TitleBones({ line = false }: { line?: boolean }) {
+  return (
+    <div className="space-y-2">
+      <Bone className="h-9 w-48 max-w-full md:h-10" />
+      {line && <Bone className="w-72 max-w-full" />}
+    </div>
+  );
+}
+
+// Cards, as in the list of formats on Home.
+export function CardBones({ count = 3 }: { count?: number }) {
+  return (
+    <div className="space-y-3">
+      {many(count).map((i) => (
+        <div
+          key={i}
+          className="flex items-center gap-4 rounded-[16px] border border-border bg-card p-4"
+        >
+          <div className="min-w-0 flex-1 space-y-2">
+            <Bone className={cn("h-6", WIDTHS[i % WIDTHS.length])} />
+            <Bone className="h-4 w-4/5" />
+          </div>
+          <Bone className="size-6 shrink-0" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Rows with a line between them, as in Saved work, Spaces and Tasks. `sub` adds the
+// smaller line under each title, and `end` the button or field at the end of a row.
+export function RowBones({
+  count = 4,
+  sub = false,
+  end = false,
+}: {
+  count?: number;
+  sub?: boolean;
+  end?: boolean;
+}) {
+  return (
+    <div className="divide-y divide-border border-y border-border">
+      {many(count).map((i) => (
+        <div key={i} className="flex items-center gap-3 py-3">
+          <div className="min-w-0 flex-1 space-y-2">
+            <Bone className={cn("h-6", WIDTHS[i % WIDTHS.length])} />
+            {sub && <Bone className="h-4 w-1/3" />}
+          </div>
+          {end && <Bone className="h-11 w-28 shrink-0 rounded-[12px]" />}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// A field with its label above it.
+export function FieldBones({ tall = false }: { tall?: boolean }) {
+  return (
+    <div className="space-y-2">
+      <Bone className="w-32" />
+      <Bone className={cn("rounded-[12px]", tall ? "h-40" : "h-11")} />
+    </div>
+  );
+}
+
+// A button.
+export function ButtonBone({ className }: { className?: string }) {
+  return <Bone className={cn("h-11 w-32 rounded-[12px]", className)} />;
+}
+
+// A section: its heading, then what is in it.
+export function SectionBones({ children }: { children: ReactNode }) {
+  return (
+    <div className="space-y-4">
+      <Bone className="h-7 w-40" />
+      {children}
+    </div>
+  );
+}
+
+// A format as paper: its header, then each part's heading and lines.
+export function PaperBones({ parts = 3 }: { parts?: number }) {
+  return (
+    <div className="space-y-6 rounded-[8px] border border-border bg-card p-4 sm:p-6">
+      <div className="flex flex-col items-center gap-2">
+        <Bone className="h-6 w-1/2" />
+        <Bone className="h-4 w-1/3" />
+      </div>
+      {many(parts).map((i) => (
+        <div key={i} className="space-y-2">
+          <Bone className="h-6 w-40 max-w-full" />
+          <Bone className="w-full" />
+          <Bone className="w-11/12" />
+          <Bone className="w-3/4" />
+        </div>
+      ))}
+    </div>
+  );
+}

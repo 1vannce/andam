@@ -245,6 +245,46 @@
   }
 }
 
+/*
+ * Skeletons while a page loads (src/components/skeleton.tsx). They show nothing for
+ * the first 300 ms, so a fast load does not flicker. After 4 s a line says it is
+ * still loading. A 0 s animation only holds them hidden until then.
+ */
+.skeleton {
+  animation: skeleton-wait 0s 300ms backwards;
+}
+.skeleton-late {
+  animation: skeleton-wait 0s 4s backwards;
+}
+@keyframes skeleton-wait {
+  from {
+    visibility: hidden;
+  }
+}
+/* A slow, paper-colored shine moves across each shape. */
+.bone {
+  position: relative;
+  overflow: hidden;
+}
+.bone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklch, var(--card) 85%, transparent),
+    transparent
+  );
+  transform: translateX(-100%);
+  animation: bone-shine 2.4s ease-in-out infinite;
+}
+@keyframes bone-shine {
+  to {
+    transform: translateX(100%);
+  }
+}
+
 /* Every effect has a still version. */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -253,5 +293,15 @@
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+  /* No shine. The skeleton's waits are not motion, so they stay. */
+  .bone::after {
+    display: none;
+  }
+  .skeleton {
+    animation: skeleton-wait 0s 300ms backwards !important;
+  }
+  .skeleton-late {
+    animation: skeleton-wait 0s 4s backwards !important;
   }
 }

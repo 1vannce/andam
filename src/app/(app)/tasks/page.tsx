@@ -1,7 +1,8 @@
 import { asc } from "drizzle-orm";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Loading, PageTitle } from "@/components/page-title";
+import { PageTitle } from "@/components/page-title";
+import { ButtonBone, RowBones, Skeleton } from "@/components/skeleton";
 import { queryAsUser } from "@/db";
 import { spaces } from "@/db/schema";
 import { TaskList } from "./task-list";
@@ -12,7 +13,14 @@ export default function TasksPage() {
   return (
     <div className="space-y-8">
       <PageTitle>Tasks</PageTitle>
-      <Suspense fallback={<Loading />}>
+      <Suspense
+        fallback={
+          <Skeleton className="lg:mr-[26rem]">
+            <ButtonBone />
+            <RowBones sub end />
+          </Skeleton>
+        }
+      >
         <Tasks />
       </Suspense>
     </div>

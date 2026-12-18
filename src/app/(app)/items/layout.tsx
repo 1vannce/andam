@@ -1,18 +1,32 @@
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
-import { Loading, PageTitle } from "@/components/page-title";
+import { PageTitle } from "@/components/page-title";
 import { Panes } from "@/components/panes";
+import { LIST_PANE, RowBones, Skeleton, TitleBones } from "@/components/skeleton";
 import { queryAsUser } from "@/db";
 import { WorkRows, listWork } from "./work-rows";
 
 export default function ItemsLayout({ children }: LayoutProps<"/items">) {
   return (
-    <Suspense fallback={<Loading />}>
+    <Suspense
+      fallback={
+        <Skeleton className={LIST_PANE}>
+          <TitleBones />
+          <RowBones sub />
+        </Skeleton>
+      }
+    >
       <Panes
         list={
           <>
             <PageTitle>Saved work</PageTitle>
-            <Suspense fallback={<Loading />}>
+            <Suspense
+              fallback={
+                <Skeleton>
+                  <RowBones sub />
+                </Skeleton>
+              }
+            >
               <AllWork />
             </Suspense>
           </>

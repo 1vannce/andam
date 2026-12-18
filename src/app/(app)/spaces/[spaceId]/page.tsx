@@ -4,7 +4,14 @@ import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { z } from "zod";
 import { BackLink } from "@/components/back-link";
-import { Loading, PageTitle } from "@/components/page-title";
+import { PageTitle } from "@/components/page-title";
+import {
+  ButtonBone,
+  RowBones,
+  SectionBones,
+  Skeleton,
+  TitleBones,
+} from "@/components/skeleton";
 import { queryAsUser } from "@/db";
 import { items, spaces, tasks } from "@/db/schema";
 import { readDetails } from "@/lib/saved-details";
@@ -23,7 +30,23 @@ export default function SpacePage({ params }: Props) {
   return (
     <div className="space-y-4">
       <BackLink href="/spaces">All Spaces</BackLink>
-      <Suspense fallback={<Loading />}>
+      <Suspense
+        fallback={
+          <Skeleton>
+            <TitleBones />
+            <SectionBones>
+              <RowBones count={3} />
+            </SectionBones>
+            <SectionBones>
+              <ButtonBone className="w-40" />
+            </SectionBones>
+            <SectionBones>
+              <ButtonBone />
+              <RowBones count={2} sub end />
+            </SectionBones>
+          </Skeleton>
+        }
+      >
         <Space params={params} />
       </Suspense>
     </div>
