@@ -77,7 +77,8 @@ test("a template becomes a prompt, and the answer is saved and downloaded", asyn
   await test.step("it can be deleted, after asking once more", async () => {
     await page.getByRole("button", { name: "Delete" }).click();
     await page.getByRole("button", { name: "Yes, delete it" }).click();
-    await page.goto("/items");
+    // Deleting goes to the list by itself. Going there first could race the delete.
+    await expect(page).toHaveURL("/items");
     await expect(page.getByRole("heading", { level: 1, name: "Saved work" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Activity 4/ })).toHaveCount(0);
   });
