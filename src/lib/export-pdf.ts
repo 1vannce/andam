@@ -2,6 +2,7 @@ import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { columnWidths, type Align, type Block, type Run } from "./document";
 import type { Paper } from "./paper";
+import { MISSING_PHOTO, fitPhoto, type PhotoImages } from "./photos";
 
 // Loaded only when a download starts. See src/app/(app)/items/download.tsx.
 
@@ -52,10 +53,12 @@ export async function toPdf(
   blocks: Block[],
   paper: Paper,
   loadFont: (file: string) => Promise<ArrayBuffer>,
+  images: PhotoImages = new Map(),
 ): Promise<PdfResult> {
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
-  const fonts = await loadFonts(pdf, blocks, loadFont);
+  const hasImage = (fileId: string) => images.has(fileId);
+  const fonts = await loadFonts(pdf, blocks, loadFont, hasImage);
   const missing = new Set<string>();
 
   const [pageWidth, pageHeight] = SIZES[paper];
@@ -267,8 +270,52 @@ export async function toPdf(
         }
         case "table":
           drawTable(block, left);
+          break;
+        case "photo":
+          drawPhoto(block, left);
       }
     });
+  }
+
+  async function embedPhotos() {
+    const embedded = new Map<string, Awaited<ReturnType<typeof pdf.embedJpg>>>();
+    for (const [fileId, image] of images) embedded.set(fileId, await pdf.embedJpg(image.bytes));
+    return embedded;
+  }
+  const pictures = await embedPhotos();
+
+  function drawPhoto(photo: Extract<Block, { type: "photo" }>, left: number) {
+    const image = images.get(photo.fileId);
+    const picture = pictures.get(photo.fileId);
+    if (!image || !picture) {
+      drawText([MISSING_PHOTO], left);
+    } else {
+      const width = contentRight - left;
+      const size = fitPhoto(image, width, (pageHeight - 2 * MARGIN) * 0.6);
+      // The caption's first line stays on the same page as the photo.
+      makeRoom(size.height + (photo.caption.length > 0 ? 4 + SIZE * LEADING : 0));
+      page.drawImage(picture, {
+        x: left + (width - size.width) / 2,
+        y: y - size.height,
+        width: size.width,
+        height: size.height,
+      });
+      y -= size.height;
+    }
+    if (photo.caption.length > 0) {
+      y -= 4;
+      drawCentered(photo.caption, left);
+    }
+  }
+
+  function drawCentered(runs: Run[], left: number) {
+    const height = SIZE * LEADING;
+    const width = contentRight - left;
+    for (const line of wrap(runs, width)) {
+      makeRoom(height);
+      drawLine(line, left, width, "center", y);
+      y -= height;
+    }
   }
 
   function drawTable(table: Extract<Block, { type: "table" }>, left: number) {
@@ -357,6 +404,7 @@ async function loadFonts(
   pdf: PDFDocument,
   blocks: Block[],
   loadFont: (file: string) => Promise<ArrayBuffer>,
+  hasImage: (fileId: string) => boolean,
 ): Promise<Record<"regular", LoadedFont> & Partial<Record<FontName, LoadedFont>>> {
   const load = async (name: FontName): Promise<LoadedFont> => {
     const font = await pdf.embedFont(await loadFont(FONT_FILES[name]), {
@@ -368,7 +416,7 @@ async function loadFonts(
     return { font, has: (code) => codes.has(code) };
   };
 
-  const runs = blocks.flatMap((block) => runsIn(cleanBlock(block)));
+  const runs = blocks.flatMap((block) => runsIn(cleanBlock(block), hasImage));
   const bold = (run: Run) => Boolean(run.bold || run.blank);
   const needed: FontName[] = ["regular"];
   if (runs.some((run) => bold(run) && !run.italic)) needed.push("bold");
@@ -390,7 +438,7 @@ async function loadFonts(
 }
 
 // Headings and column names are drawn bold, so they count as bold here.
-function runsIn(block: Block): Run[] {
+function runsIn(block: Block, hasImage: (fileId: string) => boolean): Run[] {
   const asBold = (runs: Run[]) => runs.map((run) => ({ ...run, bold: true }));
   switch (block.type) {
     case "heading":
@@ -400,16 +448,18 @@ function runsIn(block: Block): Run[] {
     case "code":
       return [{ text: block.text }];
     case "quote":
-      return block.blocks.flatMap(runsIn);
+      return block.blocks.flatMap((inner) => runsIn(inner, hasImage));
     case "list":
       return block.items.flatMap((item) => [
         { text: item.label },
-        ...item.blocks.flatMap(runsIn),
+        ...item.blocks.flatMap((inner) => runsIn(inner, hasImage)),
       ]);
     case "table":
       return [...asBold((block.header ?? []).flat()), ...block.rows.flat(2)];
     case "rule":
       return [];
+    case "photo":
+      return hasImage(block.fileId) ? block.caption : [MISSING_PHOTO, ...block.caption];
   }
 }
 
@@ -448,5 +498,7 @@ function cleanBlock(block: Block): Block {
       };
     case "rule":
       return block;
+    case "photo":
+      return { ...block, caption: runs(block.caption) };
   }
 }

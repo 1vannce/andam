@@ -1,4 +1,4 @@
-import type { Align, Block, Run } from "@/lib/document";
+import { plainText, type Align, type Block, type Run } from "@/lib/document";
 import { cn } from "@/lib/utils";
 
 // Shows saved work on the page, from the same blocks that the Word and PDF files use.
@@ -122,6 +122,24 @@ function BlockView({ block }: { block: Block }) {
       return <p className="font-mono text-sm whitespace-pre-wrap">{block.text}</p>;
     case "rule":
       return <hr className="border-input" />;
+    case "photo":
+      return (
+        <figure className="space-y-2 text-center">
+          {/* An uploaded file opens through a short private link, which next/image cannot load. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`/files/${block.fileId}`}
+            alt={plainText(block.caption) || "Your photo"}
+            loading="lazy"
+            className="mx-auto max-h-[70dvh] max-w-full rounded-lg"
+          />
+          {block.caption.length > 0 && (
+            <figcaption>
+              <Text runs={block.caption} />
+            </figcaption>
+          )}
+        </figure>
+      );
   }
 }
 

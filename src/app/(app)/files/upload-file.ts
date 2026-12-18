@@ -1,7 +1,8 @@
 import { checkFile } from "@/lib/files";
 import { dropUpload, finishUpload, startUpload } from "./actions";
 
-export type UploadResult = { error?: string; canRetry?: boolean };
+// `id` is the new file's row, when the answer made it back.
+export type UploadResult = { error?: string; canRetry?: boolean; id?: string };
 
 // Sends one file from the browser straight to Storage, then saves its row. When a step
 // fails, it cleans up, so no file stays without a row. `removeLeftovers` in
@@ -23,7 +24,8 @@ export async function uploadFile(
     const typed = new File([file], file.name, { type: checked.type });
     if (await send(start.url, typed, onProgress)) {
       const title = file.name.normalize("NFC").slice(0, 200);
-      if (!(await finishUpload({ path, title, spaceId })).error) return {};
+      const finished = await finishUpload({ path, title, spaceId });
+      if (!finished.error) return { id: finished.id };
     }
   } catch {
     error = "Not added. Check your connection and try again.";

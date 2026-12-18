@@ -1,0 +1,52 @@
+import type { PhotoImage } from "./photos";
+
+// Loaded only when a download starts. Runs in the browser.
+
+// Big enough to print sharp across a page, small enough to keep the file light.
+const MAX_SIDE = 2400;
+
+// Turns an uploaded photo into a JPEG for the Word and PDF files: the right way up,
+// since phones often save a photo sideways with a note to turn it, and on white,
+// since a JPEG has no see-through parts.
+async function loadPhoto(fileId: string): Promise<PhotoImage> {
+  const response = await fetch(`/files/${fileId}`);
+  if (!response.ok) throw new Error("The photo did not load.");
+  // After the session ends, this is the sign-in page instead, and this throws.
+  const bitmap = await createImageBitmap(await response.blob(), {
+    imageOrientation: "from-image",
+  });
+  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+  const width = Math.max(1, Math.round(bitmap.width * scale));
+  const height = Math.max(1, Math.round(bitmap.height * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("The photo could not be drawn.");
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, width, height);
+  context.drawImage(bitmap, 0, 0, width, height);
+  bitmap.close();
+  const jpeg = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, "image/jpeg", 0.88),
+  );
+  if (!jpeg) throw new Error("The photo could not be drawn.");
+  return { bytes: new Uint8Array(await jpeg.arrayBuffer()), width, height };
+}
+
+// One at a time, so a phone does not hold many big photos at once. A photo that does
+// not load is left out, and the files show a marked blank in its place.
+export async function loadPhotos(
+  fileIds: string[],
+): Promise<{ images: Map<string, PhotoImage>; failed: number }> {
+  const images = new Map<string, PhotoImage>();
+  let failed = 0;
+  for (const fileId of new Set(fileIds)) {
+    try {
+      images.set(fileId, await loadPhoto(fileId));
+    } catch {
+      failed += 1;
+    }
+  }
+  return { images, failed };
+}

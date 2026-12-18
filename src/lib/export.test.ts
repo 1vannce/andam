@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 import { inflateRawSync } from "node:zlib";
-import { PDFDocument } from "pdf-lib";
+import { PDFDict, PDFDocument, PDFName, type PDFRawStream } from "pdf-lib";
 import { describe, expect, test } from "vitest";
 import { readDocument } from "./document";
 import { FONT_FILES, toPdf } from "./export-pdf";
 import { toWord } from "./export-word";
+import { placePhotos, type PhotoImage } from "./photos";
 
 const loadFont = async (file: string) =>
   new Uint8Array(readFileSync(`public/fonts/${file}`)).buffer;
@@ -26,6 +27,26 @@ async function readWord(blob: Blob, name: string) {
   }
   throw new Error(`${name} is not in the file`);
 }
+
+// A 4 by 3 pixel JPEG, the form src/lib/photo-image.ts makes in the browser.
+const JPEG = Buffer.from(
+  "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAADAAQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDGooorc/Sj/9k=",
+  "base64",
+);
+const IDS = ["00000000-0000-4000-8000-000000000001", "00000000-0000-4000-8000-000000000002"];
+// The first photo loaded and the second did not.
+const IMAGES = new Map<string, PhotoImage>([
+  [IDS[0], { bytes: new Uint8Array(JPEG), width: 4000, height: 3000 }],
+]);
+const withPhotos = () =>
+  placePhotos(
+    readDocument("## Documentation\n\n[BLANK: photo of the activity]"),
+    [{ title: "Documentation", photos: true }],
+    [
+      { part: "Documentation", fileId: IDS[0], caption: "Day 1 at home" },
+      { part: "Documentation", fileId: IDS[1], caption: "Day 2" },
+    ],
+  );
 
 const SYMBOLS = "Niña ₱5 αβγΔΩπ 25 °C H₂O m² v₀ 10⁻³ × ÷ ± ≈ ≤ ≥ √ → ½ “quoted” –";
 
@@ -49,6 +70,23 @@ describe("Word", () => {
     const skipping = await xmlOf("1. a\n5. b");
     expect(skipping).not.toContain("<w:numPr>");
     expect(skipping).toContain("5.");
+  });
+
+  test("places a photo with its caption, scaled to the page, and marks one that did not load", async () => {
+    const blob = await toWord(withPhotos(), "a4", IMAGES);
+    const xml = await readWord(blob, "word/document.xml");
+    // 6.27 inches of text width at 96 pixels each, as English Metric Units (9525 each).
+    expect(xml).toMatch(/<wp:extent cx="(\d+)" cy="(\d+)"\/>/);
+    const [, cx, cy] = xml.match(/<wp:extent cx="(\d+)" cy="(\d+)"\/>/)!.map(Number);
+    expect(cx).toBe(Math.round((11906 - 2880) / 15) * 9525);
+    expect(cx / cy).toBeCloseTo(4 / 3, 2);
+    expect(xml).toContain("Day 1 at home");
+    expect(xml).toContain("Day 2");
+    expect(xml).toMatch(/w:highlight w:val="yellow"\/>.*?\[BLANK: photo did not load\]/);
+    // The text's own blank is still there.
+    expect(xml).toContain("[BLANK: photo of the activity]");
+    const zip = Buffer.from(await blob.arrayBuffer()).toString("latin1");
+    expect(zip).toMatch(/word\/media\/[^"]+\.jpg/);
   });
 
   test("the worksheet header has no borders, and other tables do", async () => {
@@ -101,6 +139,35 @@ describe("PDF", () => {
     ["many rows", `| A | B |\n|---|---|\n${"| 1 | 2 |\n".repeat(120)}`],
   ])("%s runs on to more pages", async (_case, text) => {
     expect((await pagesOf(text)).length).toBeGreaterThan(1);
+  });
+
+  test("places a photo, scaled to the page, and marks one that did not load", async () => {
+    const pdf = await PDFDocument.load(
+      (await toPdf(withPhotos(), "a4", loadFont, IMAGES)).bytes,
+    );
+    const [page] = pdf.getPages();
+    const isImage = ([, ref]: [unknown, unknown]) =>
+      (pdf.context.lookup(ref as never) as PDFRawStream).dict.get(PDFName.of("Subtype")) ===
+      PDFName.of("Image");
+    const objects = page.node.Resources()!.lookup(PDFName.of("XObject"), PDFDict).entries();
+    expect(objects.filter(isImage)).toHaveLength(1);
+  });
+
+  test("a photo that did not load is a marked blank, in bold", async () => {
+    const loaded: string[] = [];
+    const watch = (file: string) => {
+      loaded.push(file);
+      return loadFont(file);
+    };
+    // Plain text, so only the mark can need the bold font.
+    const blocks = placePhotos(
+      readDocument("Documentation\n\nSee below."),
+      [{ title: "Documentation", photos: true }],
+      [{ part: "Documentation", fileId: IDS[1], caption: "Day 2" }],
+    );
+    const result = await toPdf(blocks, "a4", watch, new Map());
+    expect(result.missing).toEqual([]);
+    expect(loaded.toSorted()).toEqual([FONT_FILES.bold, FONT_FILES.regular].toSorted());
   });
 
   test("an empty document still opens", async () => {
