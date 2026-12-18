@@ -3,6 +3,7 @@ import {
   BorderStyle,
   Document,
   HeadingLevel,
+  ImageRun,
   LevelFormat,
   Packer,
   Paragraph,
@@ -14,6 +15,7 @@ import {
 } from "docx";
 import { columnWidths, type Align, type Block, type Run } from "./document";
 import type { Paper } from "./paper";
+import { MISSING_PHOTO, fitPhoto, type PhotoImages } from "./photos";
 
 // Loaded only when a download starts. See src/app/(app)/items/download.tsx.
 
@@ -41,11 +43,22 @@ const ALIGN = {
 
 type Place = { width: number; indent: number; level: number };
 
-export function toWord(blocks: Block[], paper: Paper): Promise<Blob> {
-  return Packer.toBlob(wordDocument(blocks, paper));
+export function toWord(
+  blocks: Block[],
+  paper: Paper,
+  images: PhotoImages = new Map(),
+): Promise<Blob> {
+  return Packer.toBlob(wordDocument(blocks, paper, images));
 }
 
-export function wordDocument(blocks: Block[], paper: Paper): Document {
+// Word sizes a picture in pixels at 96 to an inch: 15 twips each.
+const PIXEL = 15;
+
+export function wordDocument(
+  blocks: Block[],
+  paper: Paper,
+  images: PhotoImages = new Map(),
+): Document {
   // Each numbered list gets its own numbering, so it starts at its own number.
   const numbering: { reference: string; start: number; mark: string; level: number }[] = [];
   const size = SIZES[paper];
@@ -88,7 +101,33 @@ export function wordDocument(blocks: Block[], paper: Paper): Document {
         return drawList(block, place);
       case "table":
         return [drawTable(block, place)];
+      case "photo":
+        return drawPhoto(block, place);
     }
+  }
+
+  function drawPhoto(photo: Extract<Block, { type: "photo" }>, place: Place) {
+    const image = images.get(photo.fileId);
+    const center = { alignment: AlignmentType.CENTER, indent: place.indent ? { left: place.indent } : undefined };
+    const size = image &&
+      fitPhoto(image, (place.width - place.indent) / PIXEL, ((SIZES[paper].height - 2 * MARGIN) * 0.6) / PIXEL);
+    const picture =
+      image && size
+        ? new Paragraph({
+            ...center,
+            // The caption stays on the same page.
+            keepNext: photo.caption.length > 0,
+            spacing: { after: 60 },
+            children: [
+              new ImageRun({
+                type: "jpg",
+                data: image.bytes,
+                transformation: { width: Math.round(size.width), height: Math.round(size.height) },
+              }),
+            ],
+          })
+        : paragraph([MISSING_PHOTO], center);
+    return photo.caption.length > 0 ? [picture, paragraph(photo.caption, center)] : [picture];
   }
 
   function drawList(list: Extract<Block, { type: "list" }>, place: Place) {

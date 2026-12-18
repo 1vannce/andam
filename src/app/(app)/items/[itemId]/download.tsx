@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { PAPER_KEY, store, useStored } from "@/lib/device-store";
 import { PAPERS, fileName, type Paper } from "@/lib/paper";
+import type { PhotoPart } from "@/lib/photos";
+import type { WorkPhoto } from "@/lib/work";
 
 const KINDS = { word: "Word", pdf: "PDF" } as const;
 type Kind = keyof typeof KINDS;
@@ -16,15 +18,20 @@ export function Download({
   title,
   text,
   templateKind,
+  parts,
+  photos,
 }: {
   title: string;
   text: string;
   templateKind?: string;
+  parts: PhotoPart[];
+  photos: WorkPhoto[];
 }) {
   const paper: Paper = useStored(PAPER_KEY) === "short" ? "short" : "a4";
   const [making, setMaking] = useState<Kind>();
   const [error, setError] = useState<string>();
   const [missing, setMissing] = useState<string[]>([]);
+  const [photosFailed, setPhotosFailed] = useState(0);
   const id = useId();
 
   // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
@@ -32,6 +39,7 @@ export function Download({
     () => () => {
       setError(undefined);
       setMissing([]);
+      setPhotosFailed(0);
     },
     [],
   );
@@ -40,15 +48,24 @@ export function Download({
     setMaking(kind);
     setError(undefined);
     setMissing([]);
+    setPhotosFailed(0);
     try {
-      const { readDocument } = await import("@/lib/document");
-      const blocks = readDocument(text, templateKind);
+      const [{ readDocument }, { placePhotos }] = await Promise.all([
+        import("@/lib/document"),
+        import("@/lib/photos"),
+      ]);
+      const blocks = placePhotos(readDocument(text, templateKind), parts, photos);
+      const { images, failed } =
+        photos.length > 0
+          ? await (await import("@/lib/photo-image")).loadPhotos(photos.map((p) => p.fileId))
+          : { images: new Map(), failed: 0 };
+      setPhotosFailed(failed);
       if (kind === "word") {
         const { toWord } = await import("@/lib/export-word");
-        saveToDevice(await toWord(blocks, paper), fileName(title, "docx"));
+        saveToDevice(await toWord(blocks, paper, images), fileName(title, "docx"));
       } else {
         const { toPdf } = await import("@/lib/export-pdf");
-        const pdf = await toPdf(blocks, paper, loadFont);
+        const pdf = await toPdf(blocks, paper, loadFont, images);
         const file = new Blob([pdf.bytes], { type: "application/pdf" });
         saveToDevice(file, fileName(title, "pdf"));
         setMissing(pdf.missing);
@@ -98,6 +115,9 @@ export function Download({
       <p role="status" className="text-muted-foreground empty:hidden">
         {missing.length > 0 &&
           `The PDF cannot show ${missing.slice(0, 10).join(" ")} and has a box there. Use the Word file for those.`}
+        {missing.length > 0 && photosFailed > 0 && " "}
+        {photosFailed > 0 &&
+          `${photosFailed === 1 ? "1 photo" : `${photosFailed} photos`} did not load and ${photosFailed === 1 ? "has" : "have"} a yellow mark in the file. Check your connection and download again.`}
       </p>
     </section>
   );

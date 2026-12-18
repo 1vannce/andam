@@ -125,9 +125,11 @@ describe("adding a file", () => {
     const start = await startUpload({ extension: "pdf", size: 10 });
     expect(start.path).toMatch(new RegExp(`^${ana.id}/[0-9a-f-]{36}\\.pdf$`));
     const path = await arrive(start.path!);
-    expect(await finishUpload({ path, title: "Notes.pdf", spaceId })).toEqual({});
+    const finished = await finishUpload({ path, title: "Notes.pdf", spaceId });
+    expect(finished).toEqual({ id: expect.any(String) });
+    // The ID is the new row's, so a photo can be placed in saved work right away.
     expect(await rowsOf(ana)).toMatchObject([
-      { kind: "file", title: "Notes.pdf", filePath: path, spaceId },
+      { id: finished.id, kind: "file", title: "Notes.pdf", filePath: path, spaceId },
     ]);
     expect(refresh).toHaveBeenCalledOnce();
   });

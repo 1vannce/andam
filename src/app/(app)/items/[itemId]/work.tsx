@@ -9,18 +9,40 @@ import { SpaceSelect, type SpaceChoice } from "@/components/space-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import type { PhotoPart } from "@/lib/photos";
 import { useSave } from "@/lib/use-save";
+import type { WorkPhoto } from "@/lib/work";
 import { deleteWork, editWork, type WorkFields } from "../actions";
 import { Download } from "./download";
+import { WorkPhotos } from "./work-photos";
 
 type Props = {
   work: WorkFields & { id: string; templateKind?: string };
   spaces: SpaceChoice[];
 };
 
+type PhotoProps = {
+  // Every part of its template, and which hold the user's own photos.
+  parts: PhotoPart[];
+  photos: WorkPhoto[];
+  // Placed photos whose file was deleted since.
+  missing: string[];
+  spacePhotos: { id: string; title: string }[];
+};
+
 // One saved work: read, download, edit or delete it. `children` is its text, laid out.
-export function Work({ work, spaces, children }: Props & { children: ReactNode }) {
+export function Work({
+  work,
+  spaces,
+  parts,
+  photos,
+  missing,
+  spacePhotos,
+  children,
+}: Props & PhotoProps & { children: ReactNode }) {
   const [editing, setEditing] = useState(false);
+  // The photos as they are on the page now, captions being typed included.
+  const [current, setCurrent] = useState(photos);
   if (editing) {
     return <WorkForm work={work} spaces={spaces} onClose={() => setEditing(false)} />;
   }
@@ -39,8 +61,25 @@ export function Work({ work, spaces, children }: Props & { children: ReactNode }
           </Link>
         )}
       </div>
-      <Download title={work.title} text={work.text} templateKind={work.templateKind} />
+      <Download
+        title={work.title}
+        text={work.text}
+        templateKind={work.templateKind}
+        parts={parts}
+        photos={current.filter(({ fileId }) => !missing.includes(fileId))}
+      />
       <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">{children}</div>
+      {parts.some((part) => part.photos) && (
+        <WorkPhotos
+          workId={work.id}
+          spaceId={work.spaceId}
+          parts={parts.filter((part) => part.photos).map(({ title }) => title)}
+          photos={photos}
+          missing={missing}
+          spacePhotos={spacePhotos}
+          onChange={setCurrent}
+        />
+      )}
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={() => setEditing(true)}>
           Edit

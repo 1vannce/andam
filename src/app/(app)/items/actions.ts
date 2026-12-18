@@ -1,12 +1,19 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { items } from "@/db/schema";
 import { changeAsUser, type ChangeResult } from "@/lib/change-as-user";
-import { MAX_WORK_LENGTH } from "@/lib/work";
+import { extensionOf } from "@/lib/files";
+import {
+  MAX_CAPTION_LENGTH,
+  MAX_PHOTOS,
+  MAX_WORK_LENGTH,
+  PHOTO_EXTENSIONS,
+  type WorkPhoto,
+} from "@/lib/work";
 
 // Saved work: finished text, such as an answer from an AI chat.
 // Uploaded files are in the same table. Their actions are in ../files/actions.ts.
@@ -63,6 +70,51 @@ export async function editWork(input: WorkFields & { id: string }) {
         })
         .where(isWork(id))
         .returning(changed),
+  );
+}
+
+const photos = z
+  .array(
+    z.object({
+      part: z.string().trim().min(1).max(200),
+      fileId: z.uuid(),
+      caption: z
+        .string()
+        .trim()
+        .max(MAX_CAPTION_LENGTH, `Use a caption of ${MAX_CAPTION_LENGTH} characters or fewer.`),
+    }),
+  )
+  .max(MAX_PHOTOS, `Use ${MAX_PHOTOS} photos or fewer.`);
+
+const isPhoto = (path: string | null) =>
+  PHOTO_EXTENSIONS.some((extension) => extension === extensionOf(path ?? ""));
+
+// Sets the photos placed in a work's parts, as a whole list.
+export async function setWorkPhotos(input: { id: string; photos: WorkPhoto[] }) {
+  return changeAsUser(
+    z.object({ id: z.uuid(), photos }),
+    input,
+    async (tx, { id, photos }) => {
+      // Only the user's own uploads. Row level security hides other users' files, so
+      // they are left out, as are files deleted since: the rest of the list still saves.
+      const fileIds = [...new Set(photos.map(({ fileId }) => fileId))];
+      const files =
+        fileIds.length > 0
+          ? await tx
+              .select({ id: items.id, path: items.filePath })
+              .from(items)
+              .where(and(inArray(items.id, fileIds), eq(items.kind, "file")))
+          : [];
+      // A file of the user's own that is not a photo is a mistake: nothing is saved.
+      if (!files.every(({ path }) => isPhoto(path))) return [];
+      const found = new Set(files.map((file) => file.id));
+      const kept = photos.filter(({ fileId }) => found.has(fileId));
+      return tx
+        .update(items)
+        .set({ content: sql`${items.content} || ${JSON.stringify({ photos: kept })}::jsonb` })
+        .where(isWork(id))
+        .returning(changed);
+    },
   );
 }
 

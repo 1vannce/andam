@@ -14,7 +14,7 @@ import * as taskActions from "./tasks/actions";
 
 const { saveLook } = settingsActions;
 const { addSpace, archiveSpace, renameSpace } = spaceActions;
-const { deleteWork, editWork, saveWork } = itemActions;
+const { deleteWork, editWork, saveWork, setWorkPhotos } = itemActions;
 const { addTask, deleteTask, editTask, setTaskStatus } = taskActions;
 
 // The real actions on a real (in-memory) database, with only the session faked.
@@ -303,5 +303,89 @@ describe("saved work", () => {
     expect(await saveWork({ ...answer, spaceId: await spaceFor(ben) })).toEqual(REFUSED);
     expect(await workOf(ana)).toEqual([]);
     log.mockRestore();
+  });
+
+  describe("photos", () => {
+    const upload = async (user: { id: string }, name: string) => {
+      const filePath = `${user.id}/${crypto.randomUUID()}.${name.split(".")[1]}`;
+      const [row] = await db
+        .insert(items)
+        .values({ ownerId: user.id, kind: "file", title: name, filePath })
+        .returning();
+      return row.id;
+    };
+    const placed = (fileId: string, caption = "") => ({ part: "Documentation", fileId, caption });
+    const contentOf = async (id: string) =>
+      (await workOf(ana)).find((row) => row.id === id)?.content;
+
+    test("a user can place, caption and take out photos, and the text stays", async () => {
+      const { id } = await saveWork(answer);
+      const [one, two] = [await upload(ana, "a.jpg"), await upload(ana, "b.png")];
+      const photos = [placed(one, " Day 1 "), placed(two)];
+      expect(await setWorkPhotos({ id: id!, photos })).toEqual({});
+      expect(await contentOf(id!)).toEqual({
+        text: answer.text,
+        templateKind: "lab-worksheet",
+        photos: [placed(one, "Day 1"), placed(two)],
+      });
+
+      // Editing the text keeps the photos.
+      await editWork({ ...answer, id: id!, text: "New" });
+      expect(await contentOf(id!)).toMatchObject({
+        text: "New",
+        photos: [placed(one, "Day 1"), placed(two)],
+      });
+
+      expect(await setWorkPhotos({ id: id!, photos: [] })).toEqual({});
+      expect(await contentOf(id!)).toMatchObject({ text: "New", photos: [] });
+    });
+
+    test("another user's files, and files deleted since, are left out", async () => {
+      const { id } = await saveWork(answer);
+      const own = await upload(ana, "a.jpg");
+      const deleted = await upload(ana, "b.jpg");
+      await db.delete(items).where(eq(items.id, deleted));
+      const others = [
+        await upload(ben, "c.jpg"),
+        // Saved work is not a file.
+        id!,
+        crypto.randomUUID(),
+      ];
+      const photos = [placed(own), placed(deleted), ...others.map((fileId) => placed(fileId))];
+      expect(await setWorkPhotos({ id: id!, photos })).toEqual({});
+      expect((await contentOf(id!))?.photos).toEqual([placed(own)]);
+    });
+
+    test("a file that is not a photo, or another user's work, is refused", async () => {
+      const { id } = await saveWork(answer);
+      const own = await upload(ana, "a.jpg");
+      // The Word and PDF files cannot show these.
+      for (const name of ["notes.pdf", "photo.heic"]) {
+        const photos = [placed(own), placed(await upload(ana, name))];
+        expect(await setWorkPhotos({ id: id!, photos })).toEqual(GONE);
+      }
+      const [bens] = await db
+        .insert(items)
+        .values({ ownerId: ben.id, kind: "work", title: "Ben's" })
+        .returning();
+      expect(await setWorkPhotos({ id: bens.id, photos: [placed(own)] })).toEqual(GONE);
+      expect((await contentOf(id!))?.photos).toBeUndefined();
+      expect((await workOf(ben))[0].content).toEqual({});
+    });
+
+    test.each([
+      ["a long caption", [{ part: "Documentation", caption: "x".repeat(301) }]],
+      ["no part", [{ part: " ", caption: "" }]],
+      [
+        "too many photos",
+        Array.from({ length: 41 }, () => ({ part: "Documentation", caption: "" })),
+      ],
+    ])("%s is refused", async (_case, list) => {
+      const { id } = await saveWork(answer);
+      const fileId = await upload(ana, "a.jpg");
+      const photos = list.map((photo) => ({ ...photo, fileId }));
+      expect(await setWorkPhotos({ id: id!, photos })).toEqual(REFUSED);
+      expect((await contentOf(id!))?.photos).toBeUndefined();
+    });
   });
 });

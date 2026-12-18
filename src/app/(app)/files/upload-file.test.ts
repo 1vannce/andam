@@ -32,7 +32,7 @@ beforeEach(() => {
   answer = 200;
   sent = [];
   vi.mocked(startUpload).mockResolvedValue({ url: "https://storage/x", path: "me/x.heic" });
-  vi.mocked(finishUpload).mockResolvedValue({});
+  vi.mocked(finishUpload).mockResolvedValue({ id: "new-row" });
   vi.mocked(dropUpload).mockResolvedValue({ saved: false });
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -42,7 +42,8 @@ const CAN_RETRY = { error: expect.any(String), canRetry: true };
 
 test("sends the file with its type and progress, then saves the row", async () => {
   const onProgress = vi.fn();
-  expect(await uploadFile(photo, "space", onProgress)).toEqual({});
+  // With the new row's ID, so a photo can be placed in saved work.
+  expect(await uploadFile(photo, "space", onProgress)).toEqual({ id: "new-row" });
   const file = sent[0].form.get("") as File;
   expect(file.type).toBe("image/heic");
   expect(await file.text()).toBe("photo");
@@ -78,7 +79,8 @@ test.each([
 test("counts as added when only the answer was lost", async () => {
   vi.mocked(finishUpload).mockRejectedValue(new Error());
   vi.mocked(dropUpload).mockResolvedValue({ saved: true });
-  expect(await uploadFile(photo, "space", () => {})).toEqual({});
+  // Its ID is lost with the answer.
+  expect(await uploadFile(photo, "space", () => {})).toStrictEqual({});
 });
 
 test("reports an error when cleaning up fails too", async () => {

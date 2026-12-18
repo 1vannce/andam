@@ -8,7 +8,7 @@ import { z } from "zod";
 import { queryAsUser } from "@/db";
 import { describeError } from "@/db/describe-error";
 import { items } from "@/db/schema";
-import { changeAsUser } from "@/lib/change-as-user";
+import { changeAsUser, type ChangeResult } from "@/lib/change-as-user";
 import { EXTENSIONS, MAX_BYTES, type Extension } from "@/lib/files";
 import { requireUser } from "@/lib/session";
 import {
@@ -50,12 +50,14 @@ export async function startUpload(input: { extension: Extension; size: number })
   return { url: data.signedUrl, path: data.path };
 }
 
+// Gives the new row's ID, so a photo can be placed in saved work right away.
 export async function finishUpload(input: {
   path: string;
   title: string;
   spaceId: string;
-}) {
-  return changeAsUser(
+}): Promise<ChangeResult & { id?: string }> {
+  const id = randomUUID();
+  const result = await changeAsUser(
     z.object({ path, title: z.string().trim().min(1).max(200), spaceId: z.uuid() }),
     input,
     async (tx, { path, title, spaceId }, ownerId) => {
@@ -63,10 +65,11 @@ export async function finishUpload(input: {
       if (!(await hasArrived(tx, path))) return [];
       return tx
         .insert(items)
-        .values({ ownerId, spaceId, title, kind: "file", filePath: path })
+        .values({ id, ownerId, spaceId, title, kind: "file", filePath: path })
         .returning({ id: items.id });
     },
   );
+  return result.error ? result : { id };
 }
 
 // After a failed upload: deletes the file, unless its row was saved and only the

@@ -31,7 +31,9 @@ export type Block =
     }
   | { type: "quote"; blocks: Block[] }
   | { type: "code"; text: string }
-  | { type: "rule" };
+  | { type: "rule" }
+  // One of the user's own photos, placed by src/lib/photos.ts, never read from the text.
+  | { type: "photo"; fileId: string; caption: Run[] };
 
 const markdown = new Marked({
   gfm: true,
