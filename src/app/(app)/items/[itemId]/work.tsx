@@ -109,7 +109,7 @@ export function Work({
           )}
         </p>
       )}
-      <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">{children}</div>
+      <div className="rounded-md border border-border bg-card p-4 sm:p-6">{children}</div>
       {parts.some((part) => part.photos) && (
         <WorkPhotos
           workId={work.id}
@@ -148,7 +148,7 @@ function WorkForm({ work, spaces, onClose }: Props & { onClose: () => void }) {
   return (
     <form
       ref={form}
-      className="scroll-mt-8 space-y-5"
+      className="scroll-mt-8 space-y-4"
       onSubmit={(event) => {
         event.preventDefault();
         save(() => editWork({ id: work.id, title, text, spaceId }), { onSaved: onClose });
@@ -158,7 +158,7 @@ function WorkForm({ work, spaces, onClose }: Props & { onClose: () => void }) {
         <Say k="work.editTitle" />
       </PageTitle>
       <div className="space-y-2">
-        <label htmlFor={`${id}-title`} className="block font-medium">
+        <label htmlFor={`${id}-title`} className="block font-semibold">
           <Say k="work.title" />
         </label>
         <Input
@@ -179,7 +179,7 @@ function WorkForm({ work, spaces, onClose }: Props & { onClose: () => void }) {
         className="sm:w-72"
       />
       <div className="space-y-2">
-        <label htmlFor={`${id}-text`} className="block font-medium">
+        <label htmlFor={`${id}-text`} className="block font-semibold">
           <Say k="work.text" />
         </label>
         <Textarea

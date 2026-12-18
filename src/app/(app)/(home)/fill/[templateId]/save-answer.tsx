@@ -60,7 +60,7 @@ export function SaveAnswer({
 
   return (
     <form
-      className="space-y-5 rounded-2xl border border-border bg-card p-4 sm:p-6"
+      className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-6"
       onSubmit={(event) => {
         event.preventDefault();
         save(saveAnswer);
@@ -75,7 +75,7 @@ export function SaveAnswer({
         </p>
       </div>
       <div className="space-y-2">
-        <label htmlFor={`${id}-title`} className="block font-medium">
+        <label htmlFor={`${id}-title`} className="block font-semibold">
           <Say k="work.title" />
         </label>
         <Input
@@ -89,7 +89,7 @@ export function SaveAnswer({
         />
       </div>
       <div className="space-y-2">
-        <label htmlFor={`${id}-answer`} className="block font-medium">
+        <label htmlFor={`${id}-answer`} className="block font-semibold">
           <Say k="answer.label" />
         </label>
         <Textarea
@@ -107,7 +107,7 @@ export function SaveAnswer({
             required
             checked={checkedFor === answer}
             onChange={(event) => setCheckedFor(event.target.checked ? answer : undefined)}
-            className="mt-0.5 size-5 shrink-0 accent-primary"
+            className="mt-1 size-5 shrink-0 accent-primary"
           />
           <span>
             <Say k="answer.checked" args={[results.join(", ")]} />

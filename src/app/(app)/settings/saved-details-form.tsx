@@ -40,7 +40,7 @@ export function SavedDetailsForm({
 
   return (
     <form
-      className="space-y-5"
+      className="space-y-4"
       onSubmit={(event) => {
         event.preventDefault();
         setDone(false);
@@ -61,10 +61,10 @@ export function SavedDetailsForm({
         );
       }}
     >
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         {labels.map((label, i) => (
           <div key={label} className="space-y-2">
-            <label htmlFor={`${id}-${i}`} className="block font-medium">
+            <label htmlFor={`${id}-${i}`} className="block font-semibold">
               {label}
             </label>
             <Textarea

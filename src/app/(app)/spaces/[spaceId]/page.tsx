@@ -85,7 +85,7 @@ async function Space({ params }: Pick<Props, "params">) {
   const work = saved.filter(({ kind }) => kind === "work");
   const files = saved.filter(({ kind }) => kind === "file");
   return (
-    <div key={spaceId} className="space-y-10">
+    <div key={spaceId} className="space-y-8">
       <div className="space-y-2 break-words">
         <PageTitle>{space.name}</PageTitle>
         {space.archivedAt && (

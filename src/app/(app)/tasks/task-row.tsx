@@ -46,7 +46,7 @@ export function TaskRow({
       <div className={cn("space-y-2", editing && (beside ? "max-lg:hidden" : "hidden"))}>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <div className="min-w-0 flex-1 basis-48">
-            <p className="text-lg leading-snug font-medium break-words">{task.title}</p>
+            <p className="text-xl leading-snug font-semibold break-words">{task.title}</p>
             <p className="flex flex-wrap gap-x-3 text-muted-foreground">
               {task.dueDate && (
                 <span className={overdue ? "font-semibold text-destructive" : undefined}>

@@ -11,9 +11,9 @@ export function EmptyState({
   children?: ReactNode;
 }) {
   return (
-    <div className="space-y-5 rounded-2xl bg-muted p-6">
-      <div className="space-y-1.5">
-        <p className="text-lg font-semibold">{title}</p>
+    <div className="space-y-4 rounded-xl bg-muted p-4">
+      <div className="space-y-2">
+        <p className="text-xl font-semibold">{title}</p>
         <p className="text-muted-foreground">{example}</p>
       </div>
       {children}

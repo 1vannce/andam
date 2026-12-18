@@ -18,6 +18,6 @@ test("home page shows card shapes, not a Loading line, while the formats load", 
     <HomeLayout params={Promise.resolve({})}>{null}</HomeLayout>,
   );
   expect(html).toContain('role="status"');
-  expect(html).toContain("rounded-[16px] border border-border bg-card");
+  expect(html).toContain("rounded-xl border border-border bg-card");
   expect(html).not.toContain('<p class="text-muted-foreground">');
 });

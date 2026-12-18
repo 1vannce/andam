@@ -102,7 +102,7 @@ export function UploadFiles({ spaceId }: { spaceId: string }) {
         <ul className="space-y-2">
           {uploads.map((upload) => (
             <li key={upload.id} className="space-y-2 rounded-xl bg-muted p-4">
-              <p className="font-medium break-words">{upload.file.name}</p>
+              <p className="font-semibold break-words">{upload.file.name}</p>
               {upload.error ? (
                 <>
                   <p role="alert" className="text-destructive">
@@ -152,7 +152,7 @@ export function UploadFiles({ spaceId }: { spaceId: string }) {
           ))}
         </ul>
       )}
-      <p role="status" className="font-medium empty:hidden">
+      <p role="status" className="font-semibold empty:hidden">
         {added > 0 && <Say k="files.added" args={[added]} />}
       </p>
     </div>

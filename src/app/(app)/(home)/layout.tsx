@@ -35,7 +35,7 @@ export default function HomeLayout({ children }: LayoutProps<"/">) {
                 </Suspense>
                 !
               </PageTitle>
-              <p className="text-lg text-muted-foreground">
+              <p className="text-base text-muted-foreground">
                 <Say k="home.question" />
               </p>
             </div>
@@ -86,7 +86,7 @@ async function TemplateList() {
         <li key={template.id}>
           <PaneLink
             href={`/fill/${template.id}`}
-            className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5 hover:border-primary active:bg-muted aria-[current=page]:border-primary aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground"
+            className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4 hover:border-input active:bg-muted aria-[current=page]:border-input aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground"
           >
             <span className="min-w-0 space-y-1">
               <span className="block text-xl font-semibold">{template.name}</span>
@@ -94,7 +94,7 @@ async function TemplateList() {
                 {template.sections.map((section) => section.title).join(", ")}
               </span>
             </span>
-            <ChevronRightIcon aria-hidden className="size-6 shrink-0 text-primary" />
+            <ChevronRightIcon aria-hidden className="size-6 shrink-0 text-muted-foreground" />
           </PaneLink>
         </li>
       ))}

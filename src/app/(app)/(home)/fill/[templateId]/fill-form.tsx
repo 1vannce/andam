@@ -135,7 +135,7 @@ export function FillForm({ userId, language, template, spaces, missingDetails, f
 
       {spaces.length > 0 && (
         <div className="space-y-2">
-          <label htmlFor={`${id}-space`} className="block font-medium">
+          <label htmlFor={`${id}-space`} className="block font-semibold">
             <Say k="space.optional" />
           </label>
           <NativeSelect
@@ -156,7 +156,7 @@ export function FillForm({ userId, language, template, spaces, missingDetails, f
 
       <div className="space-y-2">
         <div className="flex min-h-11 items-center justify-between gap-4">
-          <label htmlFor={`${id}-details`} className="font-medium">
+          <label htmlFor={`${id}-details`} className="font-semibold">
             <Say k="fill.task" />
           </label>
           {details && (
@@ -208,7 +208,7 @@ export function FillForm({ userId, language, template, spaces, missingDetails, f
         />
       )}
 
-      <div className="space-y-5">
+      <div className="space-y-4">
         <Button size="lg" className="w-full sm:w-auto" onClick={copyPrompt}>
           <CopyIcon aria-hidden data-icon="inline-start" />
           <Say k="fill.copy" />
@@ -217,12 +217,12 @@ export function FillForm({ userId, language, template, spaces, missingDetails, f
         <div ref={result} className="scroll-mb-28 space-y-3">
           <div role="status" className="empty:hidden">
             {copy === "copied" && (
-              <p className="text-lg font-semibold">
+              <p className="text-base font-semibold">
                 <Say k="fill.copied" />
               </p>
             )}
             {copy === "blocked" && (
-              <p className="text-lg font-semibold">
+              <p className="text-base font-semibold">
                 <Say k="fill.blocked" />
               </p>
             )}
@@ -248,7 +248,7 @@ export function FillForm({ userId, language, template, spaces, missingDetails, f
 
         {showPrompt && (
           <div className="space-y-2">
-            <label htmlFor={`${id}-prompt`} className="block font-medium">
+            <label htmlFor={`${id}-prompt`} className="block font-semibold">
               <Say k="fill.prompt" />
             </label>
             <Textarea
@@ -256,7 +256,7 @@ export function FillForm({ userId, language, template, spaces, missingDetails, f
               ref={promptField}
               readOnly
               value={prompt}
-              className="field-sizing-fixed h-72 bg-card text-sm leading-relaxed"
+              className="field-sizing-fixed h-72 bg-card leading-relaxed"
             />
           </div>
         )}
@@ -283,11 +283,11 @@ export function FillForm({ userId, language, template, spaces, missingDetails, f
               key={i}
               className={
                 blank
-                  ? "rounded-lg border border-dashed border-input px-4 py-3"
-                  : "rounded-lg bg-muted px-4 py-3"
+                  ? "rounded-xl border border-dashed border-input px-4 py-3"
+                  : "rounded-xl bg-muted px-4 py-3"
               }
             >
-              <span className="font-medium">
+              <span className="font-semibold">
                 {i + 1}. {title}
               </span>
               {blank && (

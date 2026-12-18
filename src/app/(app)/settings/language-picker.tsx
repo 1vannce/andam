@@ -47,7 +47,7 @@ export function LanguagePicker({ saved }: { saved: LanguageChoice }) {
   return (
     <div className="space-y-6">
       <fieldset>
-        <legend className="mb-3 font-medium">
+        <legend className="mb-3 font-semibold">
           <Say k="language.main" />
         </legend>
         <div className="grid gap-2 sm:grid-cols-3">
@@ -55,7 +55,7 @@ export function LanguagePicker({ saved }: { saved: LanguageChoice }) {
             <label
               key={language}
               lang={language}
-              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border bg-card px-4 outline-offset-2 outline-ring has-checked:border-primary has-checked:bg-accent has-checked:text-accent-foreground has-focus-visible:outline-3"
+              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border bg-card px-4 outline-offset-2 outline-ring has-checked:border-input has-checked:bg-accent has-checked:text-accent-foreground has-focus-visible:outline-3"
             >
               <input
                 type="radio"
@@ -80,7 +80,7 @@ export function LanguagePicker({ saved }: { saved: LanguageChoice }) {
       </fieldset>
 
       <div className="space-y-2">
-        <label htmlFor={`${id}-mix`} className="block font-medium">
+        <label htmlFor={`${id}-mix`} className="block font-semibold">
           <Say k="language.mix" />
         </label>
         <NativeSelect

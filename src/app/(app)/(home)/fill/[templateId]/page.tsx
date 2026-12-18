@@ -38,12 +38,12 @@ export default function FillPage({ params }: Props) {
               <FieldBones />
             </div>
             <FieldBones tall />
-            <Bone className="h-13 w-full rounded-[12px] sm:w-56" />
+            <Bone className="h-13 w-full rounded-lg sm:w-56" />
             <SectionBones>
               {/* The parts of the format, one line each. */}
               <div className="space-y-2">
                 {[0, 1, 2, 3].map((i) => (
-                  <Bone key={i} className="h-12 rounded-[12px]" />
+                  <Bone key={i} className="h-12 rounded-xl" />
                 ))}
               </div>
             </SectionBones>

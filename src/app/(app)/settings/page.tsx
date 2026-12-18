@@ -22,7 +22,7 @@ export default function SettingsPage() {
       <PageTitle>
         <Say k="nav.settings" />
       </PageTitle>
-      <section className="space-y-5">
+      <section className="space-y-4">
         <h2 className="text-xl font-semibold">
           <Say k="language.title" />
         </h2>
@@ -36,7 +36,7 @@ export default function SettingsPage() {
           <SavedLanguage />
         </Suspense>
       </section>
-      <section className="space-y-5">
+      <section className="space-y-4">
         <h2 className="text-xl font-semibold">
           <Say k="look.title" />
         </h2>
@@ -65,7 +65,7 @@ export default function SettingsPage() {
       >
         <SavedDetails />
       </Suspense>
-      <section className="space-y-5">
+      <section className="space-y-4">
         <h2 className="text-xl font-semibold">
           <Say k="settings.guide" />
         </h2>
@@ -88,7 +88,7 @@ export default function SettingsPage() {
           <Say k="install.signIn" />
         </p>
       </section>
-      <section className="space-y-5">
+      <section className="space-y-4">
         <h2 className="text-xl font-semibold">
           <Say k="settings.account" />
         </h2>
@@ -114,7 +114,7 @@ const LanguageBones = () => (
       <Bone className="w-32" />
       <div className="grid gap-2 sm:grid-cols-3">
         {[0, 1, 2].map((i) => (
-          <Bone key={i} className="h-11 rounded-[12px]" />
+          <Bone key={i} className="h-11 rounded-lg" />
         ))}
       </div>
     </div>
@@ -131,7 +131,7 @@ const LookBones = () => (
       <Bone className="w-16" />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <Bone key={i} className="h-24 rounded-[12px]" />
+          <Bone key={i} className="h-24 rounded-xl" />
         ))}
       </div>
     </div>
@@ -139,7 +139,7 @@ const LookBones = () => (
       <Bone className="w-28" />
       <div className="grid gap-2 sm:grid-cols-3">
         {[0, 1, 2].map((i) => (
-          <Bone key={i} className="h-11 rounded-[12px]" />
+          <Bone key={i} className="h-11 rounded-lg" />
         ))}
       </div>
     </div>
@@ -162,7 +162,7 @@ async function SavedDetails() {
   }));
   if (labels.length === 0) return null;
   return (
-    <section id="saved-details" className="scroll-mt-8 space-y-5">
+    <section id="saved-details" className="scroll-mt-8 space-y-4">
       <div className="space-y-1">
         <h2 className="text-xl font-semibold">
           <Say k="details.title" />

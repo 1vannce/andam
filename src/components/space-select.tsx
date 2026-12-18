@@ -29,7 +29,7 @@ export function SpaceSelect({
   if (choices.length === 0) return null;
   return (
     <div className="min-w-0 space-y-2">
-      <label htmlFor={id} className="block font-medium">
+      <label htmlFor={id} className="block font-semibold">
         <Say k="space.optional" />
       </label>
       <NativeSelect

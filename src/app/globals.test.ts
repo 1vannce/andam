@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { THEME_NAMES } from "@/lib/look";
 
@@ -54,6 +54,44 @@ const looks = Object.keys(THEME_NAMES).flatMap((theme) => [
   [theme, "light", `[data-theme="${theme}"]`] as const,
   [theme, "dark", `[data-theme="${theme}"]:is(.dark, .dark *)`] as const,
 ]);
+
+describe("the type, space and corner scales", () => {
+  const tokens = (name: string) =>
+    [...css.matchAll(new RegExp(`--${name}-(\\w+): ([\\d.]+)rem;`, "g"))].map(
+      ([, step, rem]) => [step, Number(rem) * 16],
+    );
+
+  test("there are only 7 type sizes and 4 corners", () => {
+    expect(tokens("text").map(([, px]) => px)).toEqual([12, 14, 16, 20, 24, 32, 60]);
+    expect(tokens("radius")).toEqual([["sm", 6], ["md", 8], ["lg", 12], ["xl", 16]]);
+  });
+
+  // A size or corner that has no token draws nothing, so it must not be written.
+  const offScale = [
+    /(?<![\w-])text-(lg|[45789]xl|\[\d)/,
+    /(?<![\w-])rounded(-[tblrse]{1,2})?-([234]xl|\[)/,
+    /(?<![\w-])font-(thin|light|medium|black)(?![\w-])/,
+  ];
+  // 4, 8, 12, 16, 24, 32 and 48 px. `pb-32` is not a gap: it clears the bottom bar.
+  const spacing = /(?<![\w-])-?(?:[pm][xytrblse]?|gap(?:-[xy])?|space-[xy])-(\d+(?:\.\d+)?)(?![\w.])/g;
+  const allowed = ["0", "1", "2", "3", "4", "6", "8", "12"];
+
+  test("no component uses a size, gap or corner off the scales", () => {
+    const found = readdirSync("src", { recursive: true, encoding: "utf8" })
+      .filter((name) => name.endsWith(".tsx") && !name.endsWith(".test.tsx"))
+      .flatMap((name) => {
+        const code = readFileSync(`src/${name}`, "utf8");
+        const gaps = [...code.matchAll(spacing)].filter(
+          ([used, step]) => !allowed.includes(step) && used !== "pb-32",
+        );
+        const others = offScale.flatMap((pattern) => code.match(pattern) ?? []);
+        return [...gaps.map(([used]) => used), ...others.slice(0, 1)].map(
+          (used) => `${name}: ${used}`,
+        );
+      });
+    expect(found).toEqual([]);
+  });
+});
 
 // WCAG AA: 4.5 for text, 3 for the edge of a field and the focus ring.
 describe.each(looks)("%s, %s", (_theme, mode, selector) => {

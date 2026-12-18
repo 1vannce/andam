@@ -10,12 +10,12 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   return (
     <main
       lang="en"
-      className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-between gap-12 px-6 py-12 sm:justify-center"
+      className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-between gap-12 px-4 py-12 sm:justify-center"
     >
       <div className="my-auto space-y-8 sm:my-0">
         <Sheets animate className="size-28 text-primary sm:size-36" />
         <div className="space-y-3">
-          <h1 className="text-6xl font-extrabold tracking-tighter sm:text-7xl">
+          <h1 className="text-6xl font-extrabold tracking-tighter">
             Andam
           </h1>
           <p className="max-w-sm text-xl text-balance text-muted-foreground">
@@ -41,7 +41,7 @@ async function SignInError({
 }: Pick<PageProps<"/sign-in">, "searchParams">) {
   if (!(await searchParams).error) return null;
   return (
-    <p role="alert" className="font-medium text-destructive">
+    <p role="alert" className="font-semibold text-destructive">
       Sign-in did not finish. Please try again.
     </p>
   );

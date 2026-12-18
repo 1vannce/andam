@@ -69,19 +69,19 @@ function GuideDialog({ onClose }: { onClose: () => void }) {
         event.preventDefault();
         onClose();
       }}
-      className="m-auto w-[min(28rem,calc(100%-2.5rem))] rounded-2xl border border-border bg-card p-6 text-card-foreground backdrop:bg-background/80"
+      className="m-auto w-[min(28rem,calc(100%-2rem))] rounded-xl border border-border bg-card p-6 text-card-foreground backdrop:bg-background/80"
     >
       <div className="space-y-6">
         {/* Read out again when the step changes. */}
         <div aria-live="polite" className="min-h-56 space-y-3">
-          <Icon aria-hidden className="size-10 text-primary" />
+          <Icon aria-hidden className="size-12 text-foreground" />
           <p className="text-muted-foreground">
             <Say k="guide.step" args={[step + 1, STEPS.length]} />
           </p>
           <h2 id={id} className="text-2xl font-bold tracking-tight">
             <Say k={title} />
           </h2>
-          <p className="text-lg">
+          <p className="text-base">
             <Say k={text} />
           </p>
         </div>

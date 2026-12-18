@@ -32,7 +32,7 @@ function BlockView({ block, formulas }: { block: Block } & Drawn) {
         <Heading
           className={cn(
             "pt-2 font-semibold",
-            block.level === 1 ? "text-2xl" : block.level === 2 ? "text-xl" : "text-lg",
+            block.level === 1 ? "text-2xl" : block.level === 2 ? "text-xl" : "text-base",
           )}
         >
           <Text runs={block.runs} formulas={formulas} />
@@ -48,7 +48,7 @@ function BlockView({ block, formulas }: { block: Block } & Drawn) {
     case "list": {
       const List = block.ordered ? "ol" : "ul";
       return (
-        <List className={cn("space-y-1.5 pl-7", block.ordered ? "list-decimal" : "list-disc")}>
+        <List className={cn("space-y-2 pl-6", block.ordered ? "list-decimal" : "list-disc")}>
           {block.items.map((item, i) => (
             <li
               key={i}
@@ -59,7 +59,7 @@ function BlockView({ block, formulas }: { block: Block } & Drawn) {
                   ? { listStyleType: `"${item.label} "` }
                   : undefined
               }
-              className="space-y-1.5"
+              className="space-y-2"
             >
               <Blocks blocks={item.blocks} formulas={formulas} />
             </li>
@@ -135,7 +135,7 @@ function BlockView({ block, formulas }: { block: Block } & Drawn) {
             src={`/files/${block.fileId}`}
             alt={plainText(block.caption) || "Your photo"}
             loading="lazy"
-            className="mx-auto max-h-[70dvh] max-w-full rounded-lg"
+            className="mx-auto max-h-[70dvh] max-w-full rounded-md"
           />
           {block.caption.length > 0 && (
             <figcaption>
@@ -153,7 +153,7 @@ const Text = ({ runs, formulas }: { runs: Run[] } & Drawn) =>
       const formula = formulas[formulaKey(run)];
       if (!formula) {
         return (
-          <code key={i} className="font-mono text-[0.9em]">
+          <code key={i} className="font-mono text-sm">
             {typedMath(run)}
           </code>
         );
@@ -177,7 +177,7 @@ const Text = ({ runs, formulas }: { runs: Run[] } & Drawn) =>
       run.bold && "font-semibold",
       run.italic && "italic",
       run.strike && "line-through",
-      run.code && "font-mono text-[0.9em]",
+      run.code && "font-mono text-sm",
       run.blank &&
         "rounded-sm bg-accent box-decoration-clone px-1 font-semibold text-accent-foreground outline-1 outline-input outline-dashed",
     );

@@ -45,7 +45,7 @@ export function LookPicker({ saved }: { saved: Look }) {
   return (
     <div className="space-y-6">
       <fieldset>
-        <legend className="mb-3 font-medium">
+        <legend className="mb-3 font-semibold">
           <Say k="look.color" />
         </legend>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -54,7 +54,7 @@ export function LookPicker({ saved }: { saved: Look }) {
             <label
               key={theme}
               data-theme={theme}
-              className="flex cursor-pointer flex-col gap-3 rounded-xl border border-border bg-background p-3 text-foreground outline-offset-2 outline-ring has-checked:border-primary has-checked:ring-2 has-checked:ring-primary has-focus-visible:outline-3"
+              className="flex cursor-pointer flex-col gap-3 rounded-xl border border-border bg-background p-3 text-foreground outline-offset-2 outline-ring has-checked:border-foreground has-checked:ring-2 has-checked:ring-foreground has-focus-visible:outline-3"
             >
               <input
                 type="radio"
@@ -63,11 +63,11 @@ export function LookPicker({ saved }: { saved: Look }) {
                 checked={look.theme === theme}
                 onChange={() => pick({ ...look, theme })}
               />
-              <span aria-hidden className="flex h-12 gap-1.5">
-                <span className="flex-1 rounded-md bg-primary" />
-                <span className="w-1/4 rounded-md bg-accent" />
+              <span aria-hidden className="flex h-12 gap-2">
+                <span className="flex-1 rounded-sm bg-primary" />
+                <span className="w-1/4 rounded-sm bg-accent" />
               </span>
-              <span className="text-sm leading-tight font-medium">
+              <span className="text-sm leading-tight font-semibold">
                 <Say k={`theme.${theme}`} />
               </span>
             </label>
@@ -76,14 +76,14 @@ export function LookPicker({ saved }: { saved: Look }) {
       </fieldset>
 
       <fieldset>
-        <legend className="mb-3 font-medium">
+        <legend className="mb-3 font-semibold">
           <Say k="look.mode" />
         </legend>
         <div className="grid gap-2 sm:grid-cols-3">
           {(Object.keys(MODE_NAMES) as Mode[]).map((mode) => (
             <label
               key={mode}
-              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border bg-card px-4 outline-offset-2 outline-ring has-checked:border-primary has-checked:bg-accent has-checked:text-accent-foreground has-focus-visible:outline-3"
+              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border bg-card px-4 outline-offset-2 outline-ring has-checked:border-input has-checked:bg-accent has-checked:text-accent-foreground has-focus-visible:outline-3"
             >
               <input
                 type="radio"

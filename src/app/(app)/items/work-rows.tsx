@@ -26,7 +26,7 @@ export function WorkRows({
             href={`/items/${id}`}
             className="block min-h-11 rounded-lg px-2 py-3 hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground"
           >
-            <span className="block text-lg leading-snug font-medium break-words">
+            <span className="block text-xl leading-snug font-semibold break-words">
               {title}
             </span>
             {space && <span className="block break-words opacity-80">{space}</span>}

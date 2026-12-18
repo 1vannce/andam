@@ -62,7 +62,7 @@ const SpaceListBones = () => (
     <div className="space-y-2">
       <Bone className="w-48" />
       <div className="flex gap-2">
-        <Bone className="h-11 flex-1 rounded-[12px]" />
+        <Bone className="h-11 flex-1 rounded-lg" />
         <ButtonBone />
       </div>
     </div>
@@ -101,7 +101,7 @@ async function SpaceList() {
       )}
       {archived.length > 0 && (
         <details>
-          <summary className="cursor-pointer rounded-lg py-2.5 font-medium text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring">
+          <summary className="cursor-pointer rounded-lg py-3 font-semibold text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring">
             <Say k="common.archivedCount" args={[archived.length]} />
           </summary>
           <ul className="divide-y divide-border border-y border-border">

@@ -54,7 +54,7 @@ export function NavLinks({ pathname }: { pathname?: string }) {
                 href={href}
                 aria-current={here ? "page" : current ? "true" : undefined}
                 className={cn(
-                  "flex min-h-15 flex-col items-center justify-center gap-1 text-center text-xs font-medium text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset md:rounded-lg md:hover:bg-muted md:hover:text-foreground xl:min-h-11 xl:flex-row xl:justify-start xl:gap-3 xl:px-3 xl:text-base",
+                  "flex min-h-15 flex-col items-center justify-center gap-1 text-center text-xs font-semibold text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset md:rounded-lg md:hover:bg-muted md:hover:text-foreground xl:min-h-11 xl:flex-row xl:justify-start xl:gap-3 xl:px-3 xl:text-base",
                   current &&
                     "text-primary md:bg-accent md:text-accent-foreground md:hover:bg-accent md:hover:text-accent-foreground",
                 )}
