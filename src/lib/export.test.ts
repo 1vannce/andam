@@ -132,6 +132,22 @@ describe("Word", () => {
     expect(xml).toContain("$\\color{red}{x}$");
   });
 
+  test("keeps every word around formulas, and one not drawn on one line", async () => {
+    const blocks = readDocument("Speed is $v$, worked out below.\n\n$$\n\\color{red}{a}\n+ b\n$$\n\nDone.");
+    const xml = await readWord(await toWord(blocks, "a4"), "word/document.xml");
+    const text = [...xml.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(([, t]) => t).join("");
+    expect(text).toBe("Speed is $v$, worked out below.$$\\color{red}{a} + b$$Done.");
+  });
+
+  test("lowers a formula by its depth, and raises one that sits above the line", async () => {
+    const picture = (descent: number) =>
+      new Map([["inline:x", { svg: new Uint8Array(), png: new Uint8Array(PNG), width: 9, height: 9, descent }]]);
+    const xmlFor = async (descent: number) =>
+      readWord(await toWord(readDocument("$x$"), "a4", new Map(), picture(descent)), "word/document.xml");
+    expect(await xmlFor(2)).toContain('<w:position w:val="-2pt"/>');
+    expect(await xmlFor(-0.5)).toContain('<w:position w:val="0.5pt"/>');
+  });
+
   test("has the saved parts around every word of the text", async () => {
     const xml = readWord(await toWord(withSaved(), "a4"), "word/document.xml");
     const text = (await xml).replace(/<[^>]+>/g, "");
@@ -266,8 +282,18 @@ describe("PDF", () => {
     expect(loaded.toSorted()).toEqual([FONT_FILES.bold, FONT_FILES.regular].toSorted());
   });
 
+  test("draws boxes, bars, arrows and table rules", async () => {
+    const blocks = readDocument(
+      "$\\boxed{F = ma}$ $\\overline{AB}$ $\\overrightarrow{AB}$ $\\left|\\frac{a}{b}\\right|$\n\n$$\\begin{array}{|c:c|} \\hline a & b \\end{array}$$",
+    );
+    const formulas = drawFormulas(blocks);
+    expect(Object.keys(formulas)).toHaveLength(5);
+    const result = await toPdf(blocks, "a4", loadFont, new Map(), formulas);
+    expect(result.missing).toEqual([]);
+  });
+
   test("a formula that could not be drawn shows as typed", async () => {
-    const blocks = readDocument("Then $\\color{red}{x}$ and $$\\frac{1}{$$.");
+    const blocks = readDocument("Then $\\color{red}{x}$ and $$\\frac{1}{$$.\n\n$$\n\\color{red}{a}\n+ b\n$$");
     const result = await toPdf(blocks, "a4", loadFont, new Map(), drawFormulas(blocks));
     expect(result.missing).toEqual([]);
   });

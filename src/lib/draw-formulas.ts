@@ -26,8 +26,14 @@ import {
 // so nothing loads while drawing. Only these packages: no links (\href), no colors and no
 // HTML. A formula that MathJax cannot read is left out and shows as typed.
 
-// Longer than any real formula. Keeps one paste from tying up the server.
+// More than any real formula or page needs. Keeps one paste from tying up the server.
 const MAX_LENGTH = 4000;
+const MAX_FORMULAS = 1000;
+
+// Formulas drawn before, by key, the most recent last. Saved work is opened again and
+// again, and drawing is the slow part.
+const drawn = new Map<string, Formula | null>();
+const KEEP = 2000;
 
 let made: {
   adaptor: LiteAdaptor;
@@ -54,12 +60,21 @@ function mathJax() {
   return made;
 }
 
+// Past MAX_FORMULAS, the rest show as typed.
 export function drawFormulas(blocks: Block[]): Formulas {
   const formulas: Formulas = {};
+  const keys = new Set<string>();
   for (const run of formulaRuns(blocks)) {
     const key = formulaKey(run);
-    if (key in formulas || run.text.length > MAX_LENGTH) continue;
-    const formula = drawFormula(run.text, run.math === "display");
+    if (keys.has(key) || run.text.length > MAX_LENGTH) continue;
+    if (keys.size >= MAX_FORMULAS) break;
+    keys.add(key);
+    let formula = drawn.get(key);
+    if (formula === undefined) {
+      formula = drawFormula(run.text, run.math === "display") ?? null;
+      if (drawn.size >= KEEP) drawn.delete(drawn.keys().next().value!);
+    } else drawn.delete(key);
+    drawn.set(key, formula);
     if (formula) formulas[key] = formula;
   }
   return formulas;
@@ -68,10 +83,11 @@ export function drawFormulas(blocks: Block[]): Formulas {
 export function drawFormula(tex: string, display: boolean): Formula | undefined {
   const { adaptor, convert } = mathJax();
   try {
-    const svgs = adaptor.tags(convert(tex, display), "svg");
+    const container = convert(tex, display);
+    const svgs = adaptor.childNodes(container).filter((node) => adaptor.kind(node) === "svg");
     // More than one would be a formula broken into lines, and only part of it drawn.
     if (svgs.length !== 1) return undefined;
-    const svg = svgs[0];
+    const svg = svgs[0] as LiteElement;
     const box: number[] = String(adaptor.getAttribute(svg, "viewBox") ?? "")
       .split(/\s+/)
       .map(Number);
@@ -89,9 +105,19 @@ function readShape(adaptor: LiteAdaptor, node: LiteElement): Shape {
   if (adaptor.getAttribute(node, "data-mjx-error") !== undefined) {
     throw new Error("MathJax could not read the formula.");
   }
-  const attrs = Object.fromEntries(
+  const attrs: Record<string, string> = Object.fromEntries(
     adaptor.allAttributes(node).map(({ name, value }) => [name, value]),
   );
+  // MathJax gives these their look in its CSS, which is not on the page or in the files.
+  if ("data-frame" in attrs || "data-line" in attrs) {
+    attrs.fill = "none";
+    attrs["stroke-width"] = "70";
+  }
+  if (/\bmjx-dashed\b/.test(attrs.class ?? "")) attrs["stroke-dasharray"] = "140";
+  if (/\bmjx-dotted\b/.test(attrs.class ?? "")) {
+    attrs["stroke-dasharray"] = "0,140";
+    attrs["stroke-linecap"] = "round";
+  }
   const elements = adaptor
     .childNodes(node)
     .filter((child) => adaptor.kind(child) !== "#text") as LiteElement[];

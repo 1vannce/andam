@@ -6,7 +6,8 @@ import type { Block, Run } from "./document";
 // One shape of a formula, from MathJax's SVG. Only these kinds and these attributes are
 // kept, each checked, so a formula can never carry a link or a script.
 export type Shape = {
-  tag: "g" | "path" | "rect" | "line" | "text";
+  // An "svg" inside the formula stretches and cuts a shape, as for \overline.
+  tag: "svg" | "g" | "path" | "rect" | "line" | "text";
   attrs: Record<string, string>;
   children?: Shape[];
   // The letters of a "text" shape.
@@ -84,8 +85,12 @@ const VALUES: Record<string, RegExp> = {
   "font-weight": /^(?:normal|bold)$/,
   fill: /^(?:none|currentColor)$/,
   stroke: /^(?:none|currentColor)$/,
+  "stroke-dasharray": /^[\d.,\s]+$/,
+  "stroke-linecap": /^(?:butt|round|square)$/,
+  viewBox: /^-?[\d.]+(?:[\s,]+-?[\d.]+){3}$/,
+  preserveAspectRatio: /^(?:none|x(?:Min|Mid|Max)Y(?:Min|Mid|Max)(?: meet| slice)?)$/,
 };
-const TAGS = new Set<string>(["g", "path", "rect", "line", "text"]);
+const TAGS = new Set<string>(["svg", "g", "path", "rect", "line", "text"]);
 
 // Keeps a shape if it is one of the kinds above, with only the attributes above. Any
 // other kind means the formula is not drawn at all, rather than drawn wrong.

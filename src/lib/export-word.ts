@@ -238,9 +238,9 @@ export function wordDocument(
               transformation: { width: picture.width, height: picture.height },
               altText: { name: "Formula", description: run.text, title: "Formula" },
               // Its baseline on the line's, as on the page.
-              run: { position: `-${Number(picture.descent.toFixed(2))}pt` },
+              run: { position: `${Number((-picture.descent).toFixed(2))}pt` },
             })
-          : new TextRun({ text: typedMath(run), font: "Courier New" });
+          : new TextRun({ text: typedMath(run, true), font: "Courier New" });
         return [
           ...(own && i > 0 ? [new TextRun({ break: 1 })] : []),
           drawn,

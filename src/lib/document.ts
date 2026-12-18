@@ -45,6 +45,25 @@ const INLINE_MATH = /^\$(?!\s)((?:\\.|[^$\\\n])+?)(?<!\s)\$(?!\d)/;
 
 type MathToken = Tokens.Generic & { tex: string; display: boolean };
 
+const MATH_SPAN = /\$\$(?:\\.|[^$\\])+?\$\$|\$(?!\s)(?:\\.|[^$\\\n])+?(?<!\s)\$(?!\d)/g;
+
+// In a table row, a | inside a formula, as in $P(A|B)$, is not the end of a cell.
+// Markdown splits cells first, so it would cut the formula and drop the cells after
+// it. Each one is marked as \|, which Markdown turns back into | inside the cell.
+function withTablePipesInMath(text: string) {
+  if (!text.includes("$") || !text.includes("|")) return text;
+  return text
+    .split("\n")
+    .map((line) => {
+      const row = line.trim();
+      const outside = row.replace(MATH_SPAN, "");
+      const isRow = outside.includes("|") && (row.startsWith("|") || row.endsWith("|"));
+      if (!isRow) return line;
+      return line.replace(MATH_SPAN, (math) => math.replace(/(?<!\\)\|/g, "\\|"));
+    })
+    .join("\n");
+}
+
 const markdown = new Marked({
   gfm: true,
   extensions: [
@@ -101,7 +120,7 @@ const markdown = new Marked({
 });
 
 export function readDocument(text: string, templateKind?: string): Block[] {
-  const blocks = readBlocks(markdown.lexer(text));
+  const blocks = readBlocks(markdown.lexer(withTablePipesInMath(text)));
   return templateKind === "lab-worksheet" ? withWorksheetHeader(blocks) : blocks;
 }
 
@@ -283,15 +302,19 @@ const mathRun = ({ tex, display }: MathToken): Run => ({
   math: display ? "display" : "inline",
 });
 
-// The formula as the user typed it, with its $ signs. Shown when it cannot be drawn.
-export const typedMath = (run: Run) =>
-  run.math === "display" ? `$$${run.text}$$` : `$${run.text}$`;
+// The formula as the user typed it, with its $ signs. Shown when it cannot be drawn. In
+// a file it is one line, since it cannot wrap: `oneLine`.
+export const typedMath = (run: Run, oneLine = false) => {
+  const text = oneLine ? run.text.replace(/\s+/g, " ") : run.text;
+  return run.math === "display" ? `$$${text}$$` : `$${text}$`;
+};
 
 const STYLES = ["bold", "italic", "strike", "code", "sub", "sup"] as const;
 
 function joinRuns(runs: Run[]): Run[] {
   const joined: Run[] = [];
   for (const run of runs) {
+    if (!run.text) continue;
     const last = joined.at(-1);
     // Each formula stays a run of its own.
     if (run.math || last?.math) joined.push({ ...run });

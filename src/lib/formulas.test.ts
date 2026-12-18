@@ -52,6 +52,20 @@ describe("reading formulas", () => {
     expect(mathIn(text).map(([, tex]) => tex)).toEqual(["F", "m", "r", "a", "9.8\\ \\text{m/s}^2"]);
   });
 
+  test("a | inside a formula in a table does not end the cell", () => {
+    const [table] = readDocument("| Event | Chance |\n|---|---|\n| $P(A|B)$ | $0.3$ |");
+    if (table.type !== "table") throw new Error(`got ${table.type}`);
+    expect(table.rows).toEqual([
+      [[{ text: "P(A|B)", math: "inline" }], [{ text: "0.3", math: "inline" }]],
+    ]);
+    // Outside a table, nothing changes: \| is the double bar of a norm.
+    expect(mathIn("So $|x| \\le \\|v\\|$ | here")).toEqual([["inline", "|x| \\le \\|v\\|"]]);
+  });
+
+  test("leaves no empty runs next to a formula", () => {
+    expect(runsOf("$x$**").every((run) => run.text)).toBe(true);
+  });
+
   test("keeps every character of the formula", () => {
     const tex = "\\ce{CuSO4(aq) + Zn(s) -> ZnSO4(aq) + Cu(s)}";
     expect(plainText(runsOf(`Then $${tex}$.`))).toBe(`Then ${tex}.`);
@@ -69,6 +83,10 @@ describe("drawing formulas", () => {
     ["a crossed-out unit (cancel)", "5\\ \\cancel{\\text{km}}"],
     ["aligned steps (ams)", "\\begin{aligned} a &= b \\\\ c &= d \\end{aligned}"],
     ["letters outside the font", "\\text{Niño}"],
+    ["a box", "\\boxed{F = ma}"],
+    ["a bar and an arrow over letters", "\\overline{AB} + \\overrightarrow{AB} + \\underline{x}"],
+    ["tall bars", "\\left|\\frac{a}{b}\\right|"],
+    ["a table with rules", "\\begin{array}{|c:c|} \\hline a & b \\\\ \\hline \\end{array}"],
   ])("draws %s", (_case, tex) => {
     const formula = drawFormula(tex, true);
     expect(formula).toBeDefined();
@@ -101,6 +119,20 @@ describe("drawing formulas", () => {
     );
   });
 
+  test("rules and frames are outlines, as MathJax's own CSS makes them", () => {
+    const framed = formulaSvg(drawFormula("\\begin{array}{|c|} \\hline a \\\\ \\hline \\end{array}", false)!);
+    expect(framed).toMatch(/<rect[^>]* fill="none"[^>]* stroke-width="70"/);
+    const dashed = formulaSvg(drawFormula("\\begin{array}{c:c} a & b \\end{array}", false)!);
+    expect(dashed).toMatch(/<line[^>]* fill="none"[^>]* stroke-width="70"[^>]* stroke-dasharray="140"/);
+  });
+
+  test("draws a formula once, and again from memory", () => {
+    const blocks = readDocument("$\\frac{1}{3}$");
+    const [first] = Object.values(drawFormulas(blocks));
+    const [again] = Object.values(drawFormulas(blocks));
+    expect(again).toBe(first);
+  });
+
   test("the SVG has only shapes, in the text's color", () => {
     const svg = formulaSvg(drawFormula("\\ce{H2O} + \\cancel{x} + \\text{ñ}", false)!);
     expect(svg).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="[^"]+" width="[\d.]+em"/);
@@ -108,13 +140,17 @@ describe("drawing formulas", () => {
     for (const tag of svg.matchAll(/<(\w+)/g)) {
       expect(["svg", "g", "path", "rect", "line", "text"]).toContain(tag[1]);
     }
+    // A nested svg, for \overline, keeps only its box.
+    const nested = formulaSvg(drawFormula("\\overline{AB}", false)!);
+    expect(nested.match(/<svg/g)).toHaveLength(2);
+    expect(nested).not.toMatch(/href|on\w+=/);
     expect(svg).not.toMatch(/href|on\w+=|style="(?!vertical-align)/);
   });
 });
 
 describe("checking shapes", () => {
   test("refuses anything but shapes", () => {
-    for (const tag of ["script", "a", "foreignObject", "image", "use", "style"]) {
+    for (const tag of ["script", "a", "foreignObject", "image", "use", "style", "animate", "set"]) {
       expect(() => checkShape(tag, {}, [])).toThrow();
     }
   });

@@ -1,7 +1,13 @@
 import fontkit from "@pdf-lib/fontkit";
 import {
+  LineCapStyle,
   PDFDocument,
+  clip,
+  closePath,
   concatTransformationMatrix,
+  endPath,
+  lineTo,
+  moveTo,
   popGraphicsState,
   pushGraphicsState,
   rgb,
@@ -112,7 +118,7 @@ export async function toPdf(
     if (run.math) {
       const formula = formulas[formulaKey(run)];
       // Not drawn: shown as typed.
-      if (!formula) return pieces({ ...run, math: undefined, text: typedMath(run) }, size);
+      if (!formula) return pieces({ ...run, math: undefined, text: typedMath(run, true) }, size);
       const { width } = measure(formula);
       // Smaller when it is wider than the line, since it cannot break.
       const em = Math.min(size, room / width);
@@ -328,53 +334,92 @@ export async function toPdf(
       draw();
       page.pushOperators(popGraphicsState());
     };
-    const walk = (shape: Shape, outer: Matrix, lineWidth: number) => {
+    const onPage = (matrix: Matrix, px: number, py: number) => {
+      const [a, b, c, d, e, f] = multiply(toPage, matrix);
+      return [a * px + c * py + e, b * px + d * py + f] as const;
+    };
+
+    // What a shape takes from the shapes around it, as in SVG.
+    type Paint = { fill: boolean; stroke: boolean; width: number; dash: number[]; round: boolean };
+    const walk = (shape: Shape, outer: Matrix, inherited: Paint) => {
       const { attrs } = shape;
       const matrix = multiply(outer, readTransform(attrs.transform));
-      const stroke = numberOf(attrs["stroke-width"], lineWidth);
-      const filled = attrs.fill !== "none";
+      const paint: Paint = {
+        fill: attrs.fill ? attrs.fill !== "none" : inherited.fill,
+        stroke: attrs.stroke ? attrs.stroke !== "none" : inherited.stroke,
+        width: numberOf(attrs["stroke-width"], inherited.width),
+        dash: attrs["stroke-dasharray"]
+          ? attrs["stroke-dasharray"].split(/[\s,]+/).map(Number)
+          : inherited.dash,
+        round: attrs["stroke-linecap"] ? attrs["stroke-linecap"] === "round" : inherited.round,
+      };
+      const outline = paint.stroke && paint.width > 0;
+      const path = (d: string, fill = paint.fill) =>
+        at(matrix, () =>
+          page.drawSvgPath(d, {
+            x: 0,
+            y: 0,
+            color: fill ? BLACK : undefined,
+            borderColor: outline ? BLACK : undefined,
+            borderWidth: outline ? paint.width : undefined,
+            borderDashArray: outline && paint.dash.length > 0 ? paint.dash : undefined,
+            borderLineCap: paint.round ? LineCapStyle.Round : undefined,
+          }),
+        );
       switch (shape.tag) {
         case "g":
-          shape.children?.forEach((child) => walk(child, matrix, stroke));
+          shape.children?.forEach((child) => walk(child, matrix, paint));
           break;
+        case "svg": {
+          // Its box, cut to the size it is given, with the shapes inside stretched to fit.
+          const [bx, by] = [numberOf(attrs.x), numberOf(attrs.y)];
+          const [bw, bh] = [numberOf(attrs.width), numberOf(attrs.height)];
+          const [vx, vy, vw, vh] = (attrs.viewBox ?? `0 0 ${bw} ${bh}`).split(/[\s,]+/).map(Number);
+          if (!(bw > 0 && bh > 0 && vw > 0 && vh > 0)) break;
+          const stretch = attrs.preserveAspectRatio === "none";
+          const [sx, sy] = stretch
+            ? [bw / vw, bh / vh]
+            : [Math.min(bw / vw, bh / vh), Math.min(bw / vw, bh / vh)];
+          const inside: Matrix = [sx, 0, 0, sy, bx + (bw - vw * sx) / 2 - vx * sx, by + (bh - vh * sy) / 2 - vy * sy];
+          const corners = [
+            onPage(matrix, bx, by),
+            onPage(matrix, bx + bw, by),
+            onPage(matrix, bx + bw, by + bh),
+            onPage(matrix, bx, by + bh),
+          ];
+          page.pushOperators(
+            pushGraphicsState(),
+            moveTo(...corners[0]),
+            ...corners.slice(1).map((corner) => lineTo(...corner)),
+            closePath(),
+            clip(),
+            endPath(),
+          );
+          shape.children?.forEach((child) => walk(child, multiply(matrix, inside), paint));
+          page.pushOperators(popGraphicsState());
+          break;
+        }
         case "path":
-          if (attrs.d)
-            at(matrix, () =>
-              page.drawSvgPath(attrs.d, {
-                x: 0,
-                y: 0,
-                color: filled ? BLACK : undefined,
-              }),
-            );
+          if (attrs.d) path(attrs.d);
           break;
         case "rect": {
           const [rx, ry] = [numberOf(attrs.x), numberOf(attrs.y)];
           const [w, h] = [numberOf(attrs.width), numberOf(attrs.height)];
-          const d = `M${rx} ${ry}H${rx + w}V${ry + h}H${rx}Z`;
-          at(matrix, () =>
-            page.drawSvgPath(d, {
-              x: 0,
-              y: 0,
-              color: filled ? BLACK : undefined,
-            }),
-          );
+          path(`M${rx} ${ry}H${rx + w}V${ry + h}H${rx}Z`);
           break;
         }
-        case "line": {
-          const d = `M${numberOf(attrs.x1)} ${numberOf(attrs.y1)}L${numberOf(attrs.x2)} ${numberOf(attrs.y2)}`;
-          at(matrix, () =>
-            page.drawSvgPath(d, {
-              x: 0,
-              y: 0,
-              borderColor: BLACK,
-              borderWidth: Math.max(stroke, 1),
-            }),
-          );
+        case "line":
+          // A line has nothing to fill.
+          if (outline) {
+            path(
+              `M${numberOf(attrs.x1)} ${numberOf(attrs.y1)}L${numberOf(attrs.x2)} ${numberOf(attrs.y2)}`,
+              false,
+            );
+          }
           break;
-        }
         case "text": {
           const text = clean(shape.text ?? "");
-          if (!text) break;
+          if (!text || !paint.fill) break;
           const italic = attrs["font-style"] === "italic";
           const bold = attrs["font-weight"] === "bold";
           const main =
@@ -396,7 +441,9 @@ export async function toPdf(
         }
       }
     };
-    formula.shapes.forEach((shape) => walk(shape, IDENTITY, 0));
+    // MathJax's outer group says to fill, with no outline.
+    const start: Paint = { fill: true, stroke: false, width: 0, dash: [], round: false };
+    formula.shapes.forEach((shape) => walk(shape, IDENTITY, start));
   }
 
   function drawBlocks(list: Block[], left: number, tight = false) {
@@ -616,7 +663,7 @@ async function loadFonts(
     .flatMap((run) => {
       if (!run.math) return [run];
       const formula = formulas[formulaKey(run)];
-      return formula ? textIn(formula.shapes) : [{ text: typedMath(run) }];
+      return formula ? textIn(formula.shapes) : [{ text: typedMath(run, true) }];
     });
   const bold = (run: Run) => Boolean(run.bold || run.blank);
   const needed: FontName[] = ["regular"];
