@@ -3,12 +3,14 @@
 import { useRouter } from "next/navigation";
 import { useId, useLayoutEffect, useState } from "react";
 import { ErrorText } from "@/components/error-text";
+import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { store, useStored } from "@/lib/device-store";
 import { today } from "@/lib/day";
 import { useSave } from "@/lib/use-save";
+import { useText } from "@/lib/use-text";
 import { saveWork } from "../../../items/actions";
 
 // Takes the AI's answer back and saves it. Until then the text stays on this device,
@@ -34,6 +36,7 @@ export function SaveAnswer({
   const { pending, error, save } = useSave();
   const router = useRouter();
   const id = useId();
+  const t = useText();
   // The check is for this answer only: a new answer, or leaving the page, clears it.
   const [checkedFor, setCheckedFor] = useState<string>();
   useLayoutEffect(() => () => setCheckedFor(undefined), []);
@@ -64,21 +67,22 @@ export function SaveAnswer({
       }}
     >
       <div className="space-y-1">
-        <h2 className="text-xl font-semibold">Save the answer</h2>
+        <h2 className="text-xl font-semibold">
+          <Say k="answer.title" />
+        </h2>
         <p className="text-muted-foreground">
-          In the chat, use the copy button under the answer, so headings and tables
-          come along. Then paste it here.
+          <Say k="answer.text" />
         </p>
       </div>
       <div className="space-y-2">
         <label htmlFor={`${id}-title`} className="block font-medium">
-          Title
+          <Say k="work.title" />
         </label>
         <Input
           id={`${id}-title`}
           value={title}
           onChange={(event) => store(titleKey, event.target.value || null)}
-          placeholder="Example: Activity 4"
+          placeholder={t("answer.titleExample")}
           required
           maxLength={200}
           autoComplete="off"
@@ -86,7 +90,7 @@ export function SaveAnswer({
       </div>
       <div className="space-y-2">
         <label htmlFor={`${id}-answer`} className="block font-medium">
-          The answer
+          <Say k="answer.label" />
         </label>
         <Textarea
           id={`${id}-answer`}
@@ -106,14 +110,13 @@ export function SaveAnswer({
             className="mt-0.5 size-5 shrink-0 accent-primary"
           />
           <span>
-            I checked {results.join(", ")}: every value matches my own results, or
-            is still a blank.
+            <Say k="answer.checked" args={[results.join(", ")]} />
           </span>
         </label>
       )}
       <ErrorText>{error}</ErrorText>
       <Button type="submit" disabled={pending}>
-        {pending ? "Saving..." : "Save"}
+        <Say k={pending ? "common.saving" : "common.save"} />
       </Button>
     </form>
   );

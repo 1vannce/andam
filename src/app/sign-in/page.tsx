@@ -8,7 +8,10 @@ export const metadata: Metadata = { title: "Sign in" };
 
 export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-between gap-12 px-6 py-12 sm:justify-center">
+    <main
+      lang="en"
+      className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-between gap-12 px-6 py-12 sm:justify-center"
+    >
       <div className="my-auto space-y-8 sm:my-0">
         <Sheets animate className="size-28 text-primary sm:size-36" />
         <div className="space-y-3">

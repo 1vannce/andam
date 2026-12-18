@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageTitle } from "@/components/page-title";
 import { ButtonBone, RowBones, Skeleton } from "@/components/skeleton";
+import { Say } from "@/components/say";
 import { queryAsUser } from "@/db";
 import { spaces } from "@/db/schema";
 import { TaskList } from "./task-list";
@@ -12,7 +13,9 @@ export const metadata: Metadata = { title: "Tasks" };
 export default function TasksPage() {
   return (
     <div className="space-y-8">
-      <PageTitle>Tasks</PageTitle>
+      <PageTitle>
+        <Say k="nav.tasks" />
+      </PageTitle>
       <Suspense
         fallback={
           <Skeleton className="lg:mr-[26rem]">

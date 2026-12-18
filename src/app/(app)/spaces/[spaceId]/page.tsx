@@ -12,9 +12,11 @@ import {
   Skeleton,
   TitleBones,
 } from "@/components/skeleton";
+import { Say } from "@/components/say";
 import { queryAsUser } from "@/db";
 import { items, spaces, tasks } from "@/db/schema";
 import { readDetails } from "@/lib/saved-details";
+import type { PlainKey } from "@/lib/text";
 import { readSavedLabels } from "@/lib/saved-labels";
 import { FileRows } from "../../files/file-rows";
 import { UploadFiles } from "../../files/upload-files";
@@ -29,7 +31,9 @@ type Props = PageProps<"/spaces/[spaceId]">;
 export default function SpacePage({ params }: Props) {
   return (
     <div className="space-y-4">
-      <BackLink href="/spaces">All Spaces</BackLink>
+      <BackLink href="/spaces">
+        <Say k="spaces.all" />
+      </BackLink>
       <Suspense
         fallback={
           <Skeleton>
@@ -84,22 +88,26 @@ async function Space({ params }: Pick<Props, "params">) {
     <div key={spaceId} className="space-y-10">
       <div className="space-y-2 break-words">
         <PageTitle>{space.name}</PageTitle>
-        {space.archivedAt && <p className="text-muted-foreground">Archived</p>}
+        {space.archivedAt && (
+          <p className="text-muted-foreground">
+            <Say k="common.archived" />
+          </p>
+        )}
       </div>
-      <Section title="Saved work">
+      <Section title="nav.items">
         {work.length > 0 ? (
           <WorkRows rows={work} />
         ) : (
           <p className="text-muted-foreground">
-            None yet. Pick this Space when you fill in a template, then save the answer.
+            <Say k="spaces.noWork" />
           </p>
         )}
       </Section>
-      <Section title="Files">
+      <Section title="spaces.files">
         {files.length > 0 && <FileRows files={files} />}
         <UploadFiles spaceId={spaceId} />
       </Section>
-      <Section title="Tasks">
+      <Section title="nav.tasks">
         <TaskList
           spaceId={spaceId}
           tasks={spaceTasks}
@@ -111,9 +119,9 @@ async function Space({ params }: Pick<Props, "params">) {
         />
       </Section>
       {labels.length > 0 && (
-        <Section title="Saved details">
+        <Section title="details.title">
           <p className="text-muted-foreground">
-            For work in this Space only. Leave one empty to use the one in Settings.
+            <Say k="spaces.detailsText" />
           </p>
           <SavedDetailsForm
             labels={labels}
@@ -127,9 +135,11 @@ async function Space({ params }: Pick<Props, "params">) {
   );
 }
 
-const Section = ({ title, children }: { title: string; children: ReactNode }) => (
+const Section = ({ title, children }: { title: PlainKey; children: ReactNode }) => (
   <section className="space-y-4">
-    <h2 className="text-xl font-semibold">{title}</h2>
+    <h2 className="text-xl font-semibold">
+      <Say k={title} />
+    </h2>
     {children}
   </section>
 );

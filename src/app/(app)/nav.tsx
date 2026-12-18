@@ -9,29 +9,39 @@ import {
   ListChecksIcon,
   SettingsIcon,
 } from "lucide-react";
+import { Say } from "@/components/say";
+import type { PlainKey } from "@/lib/text";
+import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
 
 // `under` is the start of the other addresses that belong to the link.
-const LINKS = [
-  { href: "/", under: "/fill/", label: "Home", icon: HouseIcon },
-  { href: "/spaces", under: "/spaces/", label: "Spaces", icon: FolderIcon },
+const LINKS: {
+  href: string;
+  under?: string;
+  label: PlainKey;
+  icon: typeof HouseIcon;
+  className?: string;
+}[] = [
+  { href: "/", under: "/fill/", label: "nav.home", icon: HouseIcon },
+  { href: "/spaces", under: "/spaces/", label: "nav.spaces", icon: FolderIcon },
   // A phone has room for four. There, Home leads to saved work.
   {
     href: "/items",
     under: "/items/",
-    label: "Saved work",
+    label: "nav.items",
     icon: FileTextIcon,
     className: "max-md:hidden",
   },
-  { href: "/tasks", label: "Tasks", icon: ListChecksIcon },
-  { href: "/settings", label: "Settings", icon: SettingsIcon },
+  { href: "/tasks", label: "nav.tasks", icon: ListChecksIcon },
+  { href: "/settings", label: "nav.settings", icon: SettingsIcon },
 ];
 
 // Within thumb reach at the bottom of a phone, in the side menu from 768 px.
 export function NavLinks({ pathname }: { pathname?: string }) {
+  const t = useText();
   return (
     <nav
-      aria-label="Main"
+      aria-label={t("nav.main")}
       className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:static md:w-full md:border-0 md:bg-transparent md:pb-0"
     >
       <ul className="mx-auto flex max-w-md md:flex-col md:gap-1">
@@ -50,7 +60,7 @@ export function NavLinks({ pathname }: { pathname?: string }) {
                 )}
               >
                 <Icon aria-hidden className="size-6 xl:size-5" />
-                {label}
+                <Say k={label} />
               </Link>
             </li>
           );

@@ -2,6 +2,7 @@
 
 import { signOut } from "@/app/auth/actions";
 import { ErrorText } from "@/components/error-text";
+import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 import { clearDrafts } from "@/lib/device-store";
 import { useSave } from "@/lib/use-save";
@@ -30,7 +31,7 @@ export function SignOutButton({
           });
         }}
       >
-        {pending ? "Signing out..." : "Sign out"}
+        <Say k={pending ? "signOut.busy" : "signOut.start"} />
       </Button>
       <ErrorText>{error}</ErrorText>
     </div>

@@ -1,18 +1,22 @@
 "use client";
 
 import { PageTitle } from "@/components/page-title";
+import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 
 // Shown when a page cannot load, such as when the database cannot be reached.
 export default function ErrorPage({ retry }: { retry: () => void }) {
   return (
     <div className="flex flex-col items-start gap-4">
-      <PageTitle>This did not load</PageTitle>
+      <PageTitle>
+        <Say k="error.title" />
+      </PageTitle>
       <p className="text-muted-foreground">
-        Check your connection, then try again. What you typed is still on this
-        device.
+        <Say k="error.text" />
       </p>
-      <Button onClick={() => retry()}>Try again</Button>
+      <Button onClick={() => retry()}>
+        <Say k="error.retry" />
+      </Button>
     </div>
   );
 }

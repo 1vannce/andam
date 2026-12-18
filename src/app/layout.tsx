@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Schibsted_Grotesk } from "next/font/google";
+import { LANGUAGE_SCRIPT } from "@/lib/language";
 import { LOOK_SCRIPT } from "@/lib/look";
 import "./globals.css";
 
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  // LOOK_SCRIPT changes <html> before React starts, so React must accept the difference.
+  // These scripts change <html> before React starts, so React must accept the difference.
   return (
     <html
       lang="en"
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: LANGUAGE_SCRIPT }} />
       </head>
       <body className="flex min-h-dvh flex-col">{children}</body>
     </html>

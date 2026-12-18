@@ -1,16 +1,19 @@
 import Link from "next/link";
 import { PageTitle } from "@/components/page-title";
+import { Say } from "@/components/say";
 import { buttonVariants } from "@/components/ui/button";
 
 export function NotHere() {
   return (
     <div className="flex flex-col items-start gap-4">
-      <PageTitle>This page is not here</PageTitle>
+      <PageTitle>
+        <Say k="notHere.title" />
+      </PageTitle>
       <p className="text-muted-foreground">
-        The link may be old, or the item was removed.
+        <Say k="notHere.text" />
       </p>
       <Link href="/" className={buttonVariants()}>
-        Go home
+        <Say k="notHere.home" />
       </Link>
     </div>
   );

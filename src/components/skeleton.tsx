@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { STILL_LOADING } from "@/lib/still-loading";
+import { Say } from "@/components/say";
 import { cn } from "@/lib/utils";
 
 // What a page shows while its data loads: soft shapes in the place of the real parts.
@@ -16,11 +16,15 @@ export function Skeleton({
 }) {
   return (
     <div role="status" className={cn("skeleton space-y-4", className)}>
-      <span className="sr-only">Loading...</span>
+      <span className="sr-only">
+        <Say k="common.loading" />
+      </span>
       <div aria-hidden className="space-y-8">
         {children}
       </div>
-      <p className="skeleton-late text-muted-foreground">{STILL_LOADING.en}</p>
+      <p className="skeleton-late text-muted-foreground">
+        <Say k="common.stillLoading" />
+      </p>
     </div>
   );
 }

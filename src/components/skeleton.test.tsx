@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
-import { STILL_LOADING } from "@/lib/still-loading";
+import { TEXT } from "@/lib/text";
 import { Bone, Skeleton } from "./skeleton";
 
 test("a skeleton tells screen readers it is loading and hides its shapes from them", () => {
@@ -11,9 +11,14 @@ test("a skeleton tells screen readers it is loading and hides its shapes from th
     </Skeleton>,
   );
   expect(html).toMatch(/^<div role="status" class="skeleton /);
-  expect(html).toContain('<span class="sr-only">Loading...</span>');
+  expect(html).toContain('<span class="sr-only">');
   expect(html).toContain('<div aria-hidden="true" class="space-y-8"><div class="bone ');
-  expect(html).toContain(`<p class="skeleton-late text-muted-foreground">${STILL_LOADING.en}</p>`);
+  expect(html).toContain('<p class="skeleton-late text-muted-foreground">');
+  // Both lines are sent in every language.
+  for (const { "common.loading": loading, "common.stillLoading": late } of Object.values(TEXT)) {
+    expect(html).toContain(loading);
+    expect(html).toContain(late);
+  }
 });
 
 test("a bone can take another color", () => {

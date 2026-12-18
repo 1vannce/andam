@@ -18,6 +18,8 @@ import type { StoredSection } from "../lib/template-sections";
 
 export const THEMES = ["pink", "black-and-white", "lavender", "green"] as const;
 export const MODES = ["light", "dark", "system"] as const;
+// English, Bisaya (Cebuano) and Tagalog. See src/lib/language.ts.
+export const LANGUAGES = ["en", "ceb", "tl"] as const;
 export const TASK_STATUSES = ["todo", "doing", "done"] as const;
 // "work" is finished text the user saved. "file" is an upload in Storage.
 export const ITEM_KINDS = ["work", "file"] as const;
@@ -73,6 +75,9 @@ export const profiles = pgTable(
     name: text("name"),
     theme: text("theme", { enum: THEMES }).notNull().default("black-and-white"),
     mode: text("mode", { enum: MODES }).notNull().default("system"),
+    // App text shows in `language`. The AI also mixes in `languageMix` when it is set.
+    language: text("language", { enum: LANGUAGES }).notNull().default("en"),
+    languageMix: text("language_mix", { enum: LANGUAGES }),
     welcomeMessage: text("welcome_message"),
     // Used in every Space, unless the Space has its own.
     details: details(),
@@ -81,6 +86,13 @@ export const profiles = pgTable(
   (t) => [
     oneOf("profiles_theme_allowed", t.theme, THEMES),
     oneOf("profiles_mode_allowed", t.mode, MODES),
+    oneOf("profiles_language_allowed", t.language, LANGUAGES),
+    // Null passes a check, so no mix is allowed.
+    oneOf("profiles_language_mix_allowed", t.languageMix, LANGUAGES),
+    check(
+      "profiles_language_mix_differs",
+      sql`${t.languageMix} is distinct from ${t.language}`,
+    ),
     detailsAreAnObject("profiles", t.details),
     ...ownerPolicies("profiles", t.ownerId),
   ],

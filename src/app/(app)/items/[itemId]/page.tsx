@@ -6,6 +6,7 @@ import { z } from "zod";
 import { BackLink } from "@/components/back-link";
 import { DocumentView } from "@/components/document-view";
 import { Bone, ButtonBone, PaperBones, Skeleton, TitleBones } from "@/components/skeleton";
+import { Say } from "@/components/say";
 import { queryAsUser } from "@/db";
 import { items, spaces, templates } from "@/db/schema";
 import { readDocument } from "@/lib/document";
@@ -30,7 +31,9 @@ type Props = PageProps<"/items/[itemId]">;
 export default function ItemPage({ params }: Props) {
   return (
     <div className="space-y-4">
-      <BackLink href="/items">All saved work</BackLink>
+      <BackLink href="/items">
+        <Say k="items.all" />
+      </BackLink>
       <Suspense
         fallback={
           <Skeleton>

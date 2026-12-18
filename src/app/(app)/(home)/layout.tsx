@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { PageTitle } from "@/components/page-title";
 import { PaneLink } from "@/components/pane-link";
+import { Say } from "@/components/say";
 import { Panes } from "@/components/panes";
 import { SignOutButton } from "@/components/sign-out-button";
 import { CardBones, LIST_PANE, Skeleton, TitleBones } from "@/components/skeleton";
@@ -34,7 +35,9 @@ export default function HomeLayout({ children }: LayoutProps<"/">) {
                 </Suspense>
                 !
               </PageTitle>
-              <p className="text-lg text-muted-foreground">What are you making?</p>
+              <p className="text-lg text-muted-foreground">
+                <Say k="home.question" />
+              </p>
             </div>
             <Suspense
               fallback={
@@ -70,8 +73,8 @@ async function TemplateList() {
   if (list.length === 0) {
     return (
       <EmptyState
-        title="No templates yet"
-        example="A template keeps the format of one kind of task, such as a report with 5 parts. Yours are added when you sign in, so sign out and in again to get them."
+        title={<Say k="home.noTemplates" />}
+        example={<Say k="home.noTemplatesText" />}
       >
         <SignOutButton variant="default" />
       </EmptyState>

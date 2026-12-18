@@ -49,6 +49,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - While a part loads, its `Suspense` shows a `Skeleton` from `src/components/skeleton.tsx` shaped like the real part, never a "Loading..." line. The waits and the shine are CSS in `src/app/globals.css`.
 - Server actions that save go through `changeAsUser` in `src/lib/change-as-user.ts`. It checks the session, checks the input with Zod, and reports an ID that is not the user's own.
 - Colors: only the tokens in `src/app/globals.css`. `src/app/globals.test.ts` checks the contrast of all 8 looks. `src/lib/look.ts` is the only code that changes the look.
+- App text: every line is in `src/lib/text/` (`en.ts`, `ceb.ts`, `tl.ts`, same keys). Show visible text with `<Say>` (`src/components/say.tsx`), and use `useText` only for attributes, options and messages kept in state. Server messages stay in English; a new one needs a matching `msg.` line, word for word. `src/lib/language.ts` is the only code that changes the language. The language mix only changes the AI prompt.
 - Text typed into a template stays in the browser, through `src/lib/device-store.ts`. Anything private kept there must be removed by `clearDrafts` at sign-out.
 - Next.js keeps visited pages mounted but hidden. Reset short-lived messages when a page is hidden, and use `useId` for IDs. A hidden page is still in the DOM, so do not use `:has()` to find which page is open.
 - A new public file needs its exact path in `src/proxy.ts`. `src/proxy.test.ts` checks that every other page and file needs sign-in.
