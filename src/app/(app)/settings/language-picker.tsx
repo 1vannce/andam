@@ -60,7 +60,7 @@ export function LanguagePicker({ saved }: { saved: LanguageChoice }) {
               <input
                 type="radio"
                 name={`${id}-language`}
-                className="size-4 accent-primary outline-none"
+                className="size-4 accent-accent-foreground outline-none"
                 checked={choice.language === language}
                 onChange={() =>
                   pick({

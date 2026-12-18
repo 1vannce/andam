@@ -69,7 +69,10 @@ describe("the type, space and corner scales", () => {
   // A size or corner that has no token draws nothing, so it must not be written.
   const offScale = [
     /(?<![\w-])text-(lg|[45789]xl|\[\d)/,
-    /(?<![\w-])rounded(-[tblrse]{1,2})?-([234]xl|\[)/,
+    /(?<![\w-])rounded(-[tblrse]{1,2})?-(xs|[234]xl|\[)/,
+    /(?<![\w-])rounded(?![\w-])/,
+    // A gap in brackets, except the safe-area sums and the room for a form beside a list.
+    /(?<![\w-])-?(?:[pm][xytrblse]?|gap(?:-[xy])?|space-[xy])-\[(?!calc|env|26rem)/,
     /(?<![\w-])font-(thin|light|medium|black)(?![\w-])/,
   ];
   // 4, 8, 12, 16, 24, 32 and 48 px. `pb-32` is not a gap: it clears the bottom bar.

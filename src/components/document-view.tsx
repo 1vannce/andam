@@ -153,7 +153,7 @@ const Text = ({ runs, formulas }: { runs: Run[] } & Drawn) =>
       const formula = formulas[formulaKey(run)];
       if (!formula) {
         return (
-          <code key={i} className="font-mono text-sm">
+          <code key={i} className="font-mono">
             {typedMath(run)}
           </code>
         );
@@ -177,7 +177,7 @@ const Text = ({ runs, formulas }: { runs: Run[] } & Drawn) =>
       run.bold && "font-semibold",
       run.italic && "italic",
       run.strike && "line-through",
-      run.code && "font-mono text-sm",
+      run.code && "font-mono",
       run.blank &&
         "rounded-sm bg-accent box-decoration-clone px-1 font-semibold text-accent-foreground outline-1 outline-input outline-dashed",
     );

@@ -141,7 +141,7 @@ export function UploadFiles({ spaceId }: { spaceId: string }) {
                     aria-label={t("files.sendingNamed", upload.file.name)}
                     max={100}
                     value={upload.percent}
-                    className="h-2 min-w-0 flex-1 accent-primary"
+                    className="h-2 min-w-0 flex-1 accent-accent-foreground"
                   />
                   <span className="w-20 text-right text-muted-foreground tabular-nums">
                     {upload.percent < 100 ? `${upload.percent}%` : <Say k="common.saving" />}
