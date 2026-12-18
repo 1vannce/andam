@@ -1,14 +1,15 @@
 import { plainText, typedMath, type Align, type Block, type Run } from "@/lib/document";
 import { formulaKey, formulaSvg, type Formulas } from "@/lib/formulas";
 import { cn } from "@/lib/utils";
+import { Paper } from "./paper";
 
 // Shows saved work on the page, from the same blocks that the Word and PDF files use.
 // `formulas` are drawn on the server by src/lib/draw-formulas.ts.
 export function DocumentView({ blocks, formulas = {} }: { blocks: Block[]; formulas?: Formulas }) {
   return (
-    <div className="space-y-4 leading-relaxed break-words">
+    <Paper className="space-y-4 leading-relaxed break-words">
       <Blocks blocks={blocks} formulas={formulas} />
-    </div>
+    </Paper>
   );
 }
 
@@ -178,8 +179,9 @@ const Text = ({ runs, formulas }: { runs: Run[] } & Drawn) =>
       run.italic && "italic",
       run.strike && "line-through",
       run.code && "font-mono",
+      // Saved work does not keep which kind a blank is. Yellow, as in the Word and PDF files.
       run.blank &&
-        "rounded-sm bg-accent box-decoration-clone px-1 font-semibold text-accent-foreground outline-1 outline-input outline-dashed",
+        "rounded-sm bg-blank-file box-decoration-clone px-1 font-semibold text-foreground outline-1 outline-blank-file-line outline-dashed",
     );
     const Tag = run.blank ? "mark" : run.sub ? "sub" : run.sup ? "sup" : "span";
     return (

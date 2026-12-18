@@ -6,6 +6,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ErrorText } from "@/components/error-text";
 import { PageTitle } from "@/components/page-title";
+import { BLANK_BOX, Paper } from "@/components/paper";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -282,14 +283,15 @@ export function FillForm({ userId, language, template, spaces, missingDetails, f
         <h2 className="text-xl font-semibold">
           <Say k="fill.parts" />
         </h2>
-        <ol className="space-y-2">
+        {/* The format as the paper it makes. A part the AI leaves blank is a box. */}
+        <Paper as="ol" className="space-y-2">
           {template.sections.map(({ title, blank }, i) => (
             <li
               key={i}
               className={
                 blank
-                  ? "rounded-xl border border-dashed border-input px-4 py-3"
-                  : "rounded-xl bg-muted px-4 py-3"
+                  ? `rounded-md border-2 border-dashed px-4 py-3 ${BLANK_BOX[blank]}`
+                  : "px-4 py-3"
               }
             >
               <span className="font-semibold">
@@ -307,7 +309,7 @@ export function FillForm({ userId, language, template, spaces, missingDetails, f
               )}
             </li>
           ))}
-        </ol>
+        </Paper>
       </section>
     </div>
   );

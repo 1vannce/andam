@@ -25,6 +25,12 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-blank-saved: var(--blank-saved);
+  --color-blank-saved-line: var(--blank-saved-line);
+  --color-blank-file: var(--blank-file);
+  --color-blank-file-line: var(--blank-file-line);
+  --color-blank-result: var(--blank-result);
+  --color-blank-result-line: var(--blank-result-line);
 
   /* The only 4 corners: chips and tick boxes, sheets, buttons and fields, cards. */
   --radius-*: initial;
@@ -393,6 +399,38 @@
   .dog-ear:active:not(:has(button:active)),
   .dog-ear[aria-current="page"] {
     --fold: 30px;
+  }
+
+  /*
+   * A format or saved work drawn as paper (src/components/paper.tsx). The paper is
+   * white in every look, since that is what prints: inside it the colors are ink on
+   * white. Only the desk around it follows the look. A part left blank is a dashed
+   * box, one color per kind: saved details, her files, her own results.
+   */
+  .desk {
+    --desk: var(--muted);
+    background: var(--desk);
+  }
+  .paper {
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0 0);
+    --muted: oklch(0.96 0 0);
+    --muted-foreground: oklch(0.47 0 0);
+    --accent: oklch(0.925 0 0);
+    --accent-foreground: oklch(0.205 0 0);
+    --border: oklch(0.89 0 0);
+    --input: oklch(0.61 0 0);
+    --ring: oklch(0.4 0 0);
+    --blank-saved: oklch(0.975 0.012 260);
+    --blank-saved-line: oklch(0.76 0.086 258);
+    --blank-file: oklch(0.986 0.014 85);
+    --blank-file-line: oklch(0.83 0.111 85);
+    --blank-result: oklch(0.977 0.011 31);
+    --blank-result-line: oklch(0.763 0.099 30);
+    color-scheme: light;
+    background: var(--card);
+    color: var(--foreground);
   }
 }
 

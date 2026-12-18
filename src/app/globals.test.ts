@@ -161,3 +161,23 @@ describe.each(looks)("%s, %s", (_theme, mode, selector) => {
     expect(contrast(color[line], color.card)).toBeGreaterThanOrEqual(3);
   });
 });
+
+// The paper is the same white in every look, so it is checked once.
+describe("the paper", () => {
+  const color = colorsOf(".paper");
+  const surfaces = ["card", "muted", "blank-saved", "blank-file", "blank-result"];
+
+  test.each(surfaces)("ink and side notes are readable on %s", (surface) => {
+    expect(contrast(color.foreground, color[surface])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(color["muted-foreground"], color[surface])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test("the input and ring lines are visible on it", () => {
+    expect(contrast(color.input, color.card)).toBeGreaterThanOrEqual(3);
+    expect(contrast(color.ring, color.card)).toBeGreaterThanOrEqual(3);
+  });
+
+  test("it is white, whatever the look", () => {
+    expect(oklchOf(".paper").card).toEqual([1, 0, 0]);
+  });
+});
