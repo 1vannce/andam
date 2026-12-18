@@ -1,8 +1,9 @@
 "use client";
 
 import { FileDocIcon, FilePdfIcon } from "@phosphor-icons/react/ssr";
-import { useId, useLayoutEffect, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { ErrorText } from "@/components/error-text";
+import { FinishStamp } from "@/components/finish-stamp";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -42,6 +43,9 @@ export function Download({
   const [error, setError] = useState<string>();
   const [missing, setMissing] = useState<string[]>([]);
   const [photosFailed, setPhotosFailed] = useState(0);
+  // The last file made whole, for the "Andam na!" moment.
+  const [finished, setFinished] = useState<{ run: number; kind: Kind }>();
+  const runs = useRef(0);
   const id = useId();
   const t = useText();
 
@@ -51,6 +55,7 @@ export function Download({
       setError(undefined);
       setMissing([]);
       setPhotosFailed(0);
+      setFinished(undefined);
     },
     [],
   );
@@ -60,6 +65,7 @@ export function Download({
     setError(undefined);
     setMissing([]);
     setPhotosFailed(0);
+    setFinished(undefined);
     try {
       const [{ readDocument }, { placePhotos }, { withSavedParts }] = await Promise.all([
         import("@/lib/document"),
@@ -82,12 +88,15 @@ export function Download({
         ]);
         const pictures = await formulaPictures(formulas);
         saveToDevice(await toWord(blocks, paper, images, pictures), fileName(title, "docx"));
+        if (failed === 0) setFinished({ run: ++runs.current, kind });
       } else {
         const { toPdf } = await import("@/lib/export-pdf");
         const pdf = await toPdf(blocks, paper, loadFont, images, formulas);
         const file = new Blob([pdf.bytes], { type: "application/pdf" });
         saveToDevice(file, fileName(title, "pdf"));
         setMissing(pdf.missing);
+        // A file with a gap is not finished: the line below says what is missing.
+        if (failed === 0 && pdf.missing.length === 0) setFinished({ run: ++runs.current, kind });
       }
     } catch {
       setError(t("download.failed"));
@@ -133,6 +142,9 @@ export function Download({
           );
         })}
       </div>
+      <FinishStamp run={finished?.run ?? 0}>
+        {finished && <Say k="finish.download" args={[title, KINDS[finished.kind]]} />}
+      </FinishStamp>
       <ErrorText>{error}</ErrorText>
       <p role="status" className="text-muted-foreground empty:hidden">
         {missing.length > 0 && (

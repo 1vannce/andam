@@ -112,3 +112,18 @@ test("the tabs lead to Formats, and a format opens from there", async ({ home: p
   await expect(page.getByLabel("What is the task?")).toBeVisible();
   await expect(menu(page, "Home")).toHaveAttribute("aria-current", "true");
 });
+
+test("empty screens lead to the formats that fill them", async ({ home: page }) => {
+  // On a laptop, Home's empty side leads to the Formats page.
+  if ((page.viewportSize()?.width ?? 0) >= 1024) {
+    await page.getByRole("link", { name: "See your formats" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Formats" })).toBeVisible();
+  } else {
+    await expect(page.getByRole("link", { name: "See your formats" })).toBeHidden();
+  }
+
+  await page.goto("/items");
+  await page.getByRole("link", { name: "Pick a format" }).click();
+  await expect(page).toHaveURL("/");
+  await expect(page.getByRole("link", { name: /^Lab worksheet/ })).toBeVisible();
+});

@@ -60,19 +60,40 @@ test("a template becomes a prompt, and the answer is saved and downloaded", asyn
     await expect(page.getByText("The strips changed.")).toBeVisible();
   });
 
-  for (const [kind, ending, start] of [
-    ["Word", "docx", "PK"],
-    ["PDF", "pdf", "%PDF"],
-  ]) {
-    await test.step(`it downloads as ${kind}`, async () => {
+  // Counts the phone's buzzes.
+  await page.evaluate(() => {
+    const buzzes: number[] = [];
+    Object.assign(window, { buzzes });
+    navigator.vibrate = (length) => buzzes.push(Number(length)) > 0;
+  });
+  const buzzes = () => page.evaluate(() => (window as unknown as { buzzes: number[] }).buzzes);
+
+  for (const [kind, ending, start, motion] of [
+    ["Word", "docx", "PK", "no-preference"],
+    ["PDF", "pdf", "%PDF", "reduce"],
+  ] as const) {
+    await test.step(`it downloads as ${kind}, with reduced motion ${motion}`, async () => {
+      await page.emulateMedia({ reducedMotion: motion });
       const waiting = page.waitForEvent("download");
       await page.getByRole("button", { name: `Download ${kind} file` }).click();
       const download = await waiting;
       expect(download.suggestedFilename()).toBe(`Activity 4 Osmosis.${ending}`);
       const file = await readFile(await download.path());
       expect(file.subarray(0, start.length).toString()).toBe(start);
+      // The "Andam na!" moment: the stamp drops and the line says what is ready.
+      await expect(page.getByRole("status").filter({ hasText: "Andam na!" })).toHaveText(
+        `Andam na! Activity 4: Osmosis is ready as a ${kind} file.`,
+        { useInnerText: true },
+      );
+      await expect(page.locator(".finish-stamp")).toBeVisible();
+      // One buzz of 20 ms. With reduced motion, no buzz and no movement.
+      expect(await buzzes()).toEqual([20]);
+      if (motion === "reduce") {
+        expect(await page.locator(".finish-stamp").evaluate((stamp) => stamp.getAnimations().length)).toBe(0);
+      }
     });
   }
+  await page.emulateMedia({ reducedMotion: null });
 
   await test.step("it can be deleted, after asking once more", async () => {
     await page.getByRole("button", { name: "Delete" }).click();

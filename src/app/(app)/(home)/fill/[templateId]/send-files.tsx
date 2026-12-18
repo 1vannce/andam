@@ -3,6 +3,7 @@
 import { FilePdfIcon, PaperPlaneTiltIcon } from "@phosphor-icons/react/ssr";
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ErrorText } from "@/components/error-text";
+import { FinishStamp } from "@/components/finish-stamp";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 import { PAPER_KEY, useStored } from "@/lib/device-store";
@@ -40,6 +41,9 @@ export function SendFiles({
   const [busy, setBusy] = useState<"send" | "pdf">();
   const [note, setNote] = useState<string>();
   const [error, setError] = useState<string>();
+  // Counts the sends where every file went, for the "Andam na!" moment. 0 hides it.
+  const [finished, setFinished] = useState(0);
+  const runs = useRef(0);
   // A share sheet is open. A second one at the same time would fail.
   const sharing = useRef(false);
   const shareable = useSyncExternalStore(noChange, canShareFiles, () => false);
@@ -51,6 +55,7 @@ export function SendFiles({
     () => () => {
       setNote(undefined);
       setError(undefined);
+      setFinished(0);
     },
     [],
   );
@@ -63,12 +68,14 @@ export function SendFiles({
     setPicked(on ? [...picked, id] : picked.filter((other) => other !== id));
     setNote(undefined);
     setError(undefined);
+    setFinished(0);
   }
 
   async function send() {
     if (sharing.current) return;
     setNote(undefined);
     setError(undefined);
+    setFinished(0);
     if (!onSend()) return;
     let loaded = ready?.ids === ids ? ready.files : undefined;
     if (!loaded) {
@@ -96,6 +103,11 @@ export function SendFiles({
     sharing.current = true;
     try {
       await navigator.share(sent.length > 0 ? { text: prompt, files: sent } : { text: prompt });
+      // Everything went: the task is typed and every picked file is in the app.
+      if (sent.length > 0 && left.length === 0) {
+        setFinished(++runs.current);
+        return;
+      }
       setNote(
         sent.length > 0
           ? `${t("send.sent")}${attach}`
@@ -117,6 +129,7 @@ export function SendFiles({
   async function savePdf() {
     setNote(undefined);
     setError(undefined);
+    setFinished(0);
     setBusy("pdf");
     try {
       const { makeOnePdf } = await import("@/lib/send-files");
@@ -190,6 +203,7 @@ export function SendFiles({
           )}
         </div>
       )}
+      <FinishStamp run={finished}>{finished > 0 && <Say k="finish.sent" />}</FinishStamp>
       <ErrorText>{error}</ErrorText>
       <p role="status" className="text-muted-foreground empty:hidden">
         {note}

@@ -60,6 +60,7 @@ export const en = {
     "A format keeps the layout of one kind of task, such as a report with 5 parts. Yours are added when you sign in, so sign out and in again to get them.",
   "home.start": "Pick a format to start",
   "home.startText": "Your saved work will show here.",
+  "home.seeFormats": "See your formats",
   "home.seeAll": "See all",
   "home.open": "Open Andam",
   "common.save": "Save",
@@ -118,6 +119,7 @@ export const en = {
   "items.empty": "Wala pa. No saved work yet",
   "items.emptyText":
     "Pick a format on Home, copy the prompt into your AI chat, then paste the answer back and save it.",
+  "items.pickFormat": "Pick a format",
   "items.pick": "Pick a saved work to read, edit or download it here.",
   "items.all": "All saved work",
   "download.label": "Download",
@@ -130,6 +132,11 @@ export const en = {
     `The PDF cannot show ${characters} and has a box there. Use the Word file for those.`,
   "download.photosFailed": (count: number) =>
     `${count === 1 ? "1 photo" : `${count} photos`} did not load and ${count === 1 ? "has" : "have"} a yellow mark in the file. Check your connection and download again.`,
+  // The "Andam na!" moment, on a finished download or a full Send to AI.
+  "finish.download": (title: string, kind: string) =>
+    `Andam na! ${title} is ready as a ${kind} file.`,
+  "finish.sent":
+    "Andam na! Your files are in the AI app. The prompt is copied too, so paste it if the app left it out.",
   "paper.a4": "A4",
   "paper.short": "Short (8.5 x 11 in)",
   "work.detailsKept":
@@ -321,4 +328,8 @@ export const enPlain: Partial<Strings> = {
   "tasks.empty": "No tasks right now",
   "items.empty": "No saved work yet",
   "fill.copied": "Ready! Copied. Now paste it in your AI chat.",
+  "finish.download": (title: string, kind: string) =>
+    `Ready! ${title} is ready as a ${kind} file.`,
+  "finish.sent":
+    "Ready! Your files are in the AI app. The prompt is copied too, so paste it if the app left it out.",
 };
