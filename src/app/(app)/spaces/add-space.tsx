@@ -34,7 +34,7 @@ export function AddSpace() {
           autoComplete="off"
           className="bg-card"
         />
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" variant="outline" disabled={pending}>
           <Say k={pending ? "common.adding" : "spaces.add"} />
         </Button>
       </div>

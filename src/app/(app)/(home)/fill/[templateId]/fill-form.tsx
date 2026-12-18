@@ -155,7 +155,7 @@ export function FillForm({ userId, language, template, spaces, missingDetails, f
       )}
 
       <div className="space-y-2">
-        <div className="flex min-h-11 items-center justify-between gap-4">
+        <div className="flex min-h-12 items-center justify-between gap-4">
           <label htmlFor={`${id}-details`} className="font-semibold">
             <Say k="fill.task" />
           </label>
@@ -209,7 +209,12 @@ export function FillForm({ userId, language, template, spaces, missingDetails, f
       )}
 
       <div className="space-y-4">
-        <Button size="lg" className="w-full sm:w-auto" onClick={copyPrompt}>
+        {/* Once the answer can be saved, saving it is the main step. */}
+        <Button
+          variant={asked || answer ? "outline" : "default"}
+          className="w-full sm:w-auto"
+          onClick={copyPrompt}
+        >
           <CopyIcon aria-hidden data-icon="inline-start" />
           <Say k="fill.copy" />
         </Button>

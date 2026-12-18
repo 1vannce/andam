@@ -7,19 +7,23 @@ import { deleteFile } from "./actions";
 
 export function FileRows({ files }: { files: { id: string; title: string }[] }) {
   return (
-    <ul className="divide-y divide-border border-y border-border">
+    <ul className="space-y-3">
       {files.map(({ id, title }) => {
         const extension = extensionOf(title);
         const isImage = extension && FILE_TYPES[extension].startsWith("image/");
         const Icon = isImage ? ImageIcon : FileIcon;
         return (
-          <li key={id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+          // A file is a paper, so its card has a dog-ear. Room is left for the fold.
+          <li
+            key={id}
+            className="dog-ear flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-border bg-card py-2 pr-6 pl-3"
+          >
             {/* Not a `Link`: this goes to Storage, and must not load before it is tapped. */}
             <a
               href={`/files/${id}`}
               target="_blank"
               rel="noopener"
-              className="flex min-h-11 min-w-0 flex-1 basis-48 items-center gap-3 rounded-lg px-1 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
+              className="flex min-h-12 min-w-0 flex-1 basis-48 items-center gap-3 rounded-lg px-1 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
             >
               <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
               <span className="min-w-0 font-semibold break-words">{title}</span>

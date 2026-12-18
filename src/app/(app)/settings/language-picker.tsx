@@ -58,7 +58,7 @@ export function LanguagePicker({ saved }: { saved: LanguageChoice }) {
             <label
               key={language}
               lang={language}
-              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border bg-card px-4 outline-offset-2 outline-ring has-checked:border-input has-checked:bg-accent has-checked:text-accent-foreground has-focus-visible:outline-3"
+              className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-border bg-card px-4 outline-offset-2 outline-ring has-checked:border-input has-checked:bg-accent has-checked:text-accent-foreground has-focus-visible:outline-3"
             >
               <input
                 type="radio"

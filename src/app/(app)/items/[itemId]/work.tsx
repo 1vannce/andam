@@ -71,7 +71,7 @@ export function Work({
         {space && (
           <Link
             href={`/spaces/${space.id}`}
-            className="-mx-2 inline-flex min-h-11 max-w-full items-center rounded-lg px-2 text-muted-foreground underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
+            className="-mx-2 inline-flex min-h-12 max-w-full items-center rounded-lg px-2 text-muted-foreground underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
           >
             <span className="min-w-0">{space.name}</span>
           </Link>

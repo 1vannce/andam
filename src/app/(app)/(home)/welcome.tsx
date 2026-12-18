@@ -75,7 +75,6 @@ function WelcomeDialog({
           )}
         </p>
         <Button
-          size="lg"
           onClick={onClose}
           className="focus-visible:ring-accent-foreground"
         >

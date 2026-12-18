@@ -1,9 +1,11 @@
 "use client";
 
+import { useOptimistic } from "react";
 import { DeleteButton } from "@/components/delete-button";
 import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
 import type { SpaceChoice } from "@/components/space-select";
+import { TickBox } from "@/components/tick-box";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { TASK_STATUSES } from "@/db/schema";
@@ -38,6 +40,14 @@ export function TaskRow({
 }) {
   const { pending, error, save } = useSave();
   const t = useText();
+  // Shown at once, before the server has saved it.
+  const [status, showStatus] = useOptimistic(task.status);
+  const changeStatus = (next: TaskStatus) =>
+    save(() => {
+      showStatus(next);
+      return setTaskStatus({ id: task.id, status: next });
+    });
+  const done = status === "done";
 
   const space = showSpace && spaces.find(({ id }) => id === task.spaceId);
   const overdue = today !== undefined && isOverdue(task, today);
@@ -45,36 +55,48 @@ export function TaskRow({
     <li className="relative py-3">
       <div className={cn("space-y-2", editing && (beside ? "max-lg:hidden" : "hidden"))}>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <div className="min-w-0 flex-1 basis-48">
-            <p className="text-xl leading-snug font-semibold break-words">{task.title}</p>
-            <p className="flex flex-wrap gap-x-3 text-muted-foreground">
-              {task.dueDate && (
-                <span className={overdue ? "font-semibold text-destructive" : undefined}>
-                  <Say
-                    k={
-                      overdue
-                        ? "tasks.overdue"
-                        : task.dueDate === today
-                          ? "tasks.today"
-                          : "tasks.due"
-                    }
-                    args={[task.dueDate, today]}
-                  />
-                </span>
-              )}
-              {space && <span className="min-w-0 break-words">{space.name}</span>}
-            </p>
-          </div>
+          {/* The whole row is the tap area for the tick box, not only the box. */}
+          <label className="flex min-h-12 min-w-0 flex-1 basis-48 cursor-pointer items-start gap-3">
+            <TickBox
+              className="mt-1"
+              checked={done}
+              onChange={(event) => changeStatus(event.target.checked ? "done" : "todo")}
+            />
+            <span className="min-w-0">
+              <span
+                className={cn(
+                  "block text-xl leading-snug font-semibold break-words",
+                  done && "text-muted-foreground line-through",
+                )}
+              >
+                {task.title}
+              </span>
+              <span className="flex flex-wrap gap-x-3 text-muted-foreground">
+                {task.dueDate && (
+                  <span className={overdue ? "font-semibold text-destructive" : undefined}>
+                    <Say
+                      k={
+                        overdue
+                          ? "tasks.overdue"
+                          : task.dueDate === today
+                            ? "tasks.today"
+                            : "tasks.due"
+                      }
+                      args={[task.dueDate, today]}
+                    />
+                  </span>
+                )}
+                {space && <span className="min-w-0 break-words">{space.name}</span>}
+              </span>
+            </span>
+          </label>
           <div className="flex items-center">
             <NativeSelect
               aria-label={t("tasks.statusOf", task.title)}
               className="w-28 rounded-lg bg-card"
-              value={task.status}
+              value={status}
               disabled={pending}
-              onChange={(event) => {
-                const status = event.target.value as TaskStatus;
-                save(() => setTaskStatus({ id: task.id, status }));
-              }}
+              onChange={(event) => changeStatus(event.target.value as TaskStatus)}
             >
               {TASK_STATUSES.map((status) => (
                 <NativeSelectOption key={status} value={status}>

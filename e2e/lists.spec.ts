@@ -32,6 +32,14 @@ test("a task can be added, finished and deleted", async ({ home: page }) => {
   await expect(page.getByText("Finish the worksheet")).toBeVisible();
   await expect(page.getByText(/^Overdue: /)).toBeVisible();
 
+  // The whole row ticks it, not only the box.
+  await page.getByText("Finish the worksheet").click();
+  await expect(page.getByText("Everything is done.")).toBeVisible();
+  await page.getByText("Done (1)").click();
+  const tick = page.getByRole("checkbox", { name: /^Finish the worksheet/ });
+  await expect(tick).toBeChecked();
+  await tick.uncheck();
+  await expect(page.getByText("Everything is done.")).toBeHidden();
   await page.getByLabel("Status of Finish the worksheet").selectOption("Done");
   await expect(page.getByText("Everything is done.")).toBeVisible();
   await page.getByText("Done (1)").click();

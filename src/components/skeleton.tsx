@@ -90,7 +90,7 @@ export function RowBones({
             <Bone className={cn("h-7", WIDTHS[i % WIDTHS.length])} />
             {sub && <Bone className="h-4 w-1/3" />}
           </div>
-          {end && <Bone className="h-11 w-28 shrink-0 rounded-lg" />}
+          {end && <Bone className="h-13 w-28 shrink-0 rounded-lg" />}
         </div>
       ))}
     </div>
@@ -102,14 +102,14 @@ export function FieldBones({ tall = false }: { tall?: boolean }) {
   return (
     <div className="space-y-2">
       <Bone className="w-32" />
-      <Bone className={cn("rounded-lg", tall ? "h-40" : "h-11")} />
+      <Bone className={cn("rounded-lg", tall ? "h-40" : "h-13")} />
     </div>
   );
 }
 
 // A button.
 export function ButtonBone({ className }: { className?: string }) {
-  return <Bone className={cn("h-11 w-32 rounded-lg", className)} />;
+  return <Bone className={cn("h-13 w-32 rounded-lg", className)} />;
 }
 
 // A section: its heading, then what is in it.

@@ -152,7 +152,7 @@ export function SendFiles({
       <ul className="space-y-1">
         {files.map(({ id, title }) => (
           <li key={id}>
-            <label className="flex min-h-11 items-center gap-3 break-all">
+            <label className="flex min-h-12 items-center gap-3 break-all">
               <input
                 type="checkbox"
                 checked={picked.includes(id)}
@@ -167,7 +167,12 @@ export function SendFiles({
       {chosen.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {shareable && (
-            <Button className="max-sm:w-full" disabled={busy !== undefined} onClick={send}>
+            <Button
+              variant="outline"
+              className="max-sm:w-full"
+              disabled={busy !== undefined}
+              onClick={send}
+            >
               <SendIcon aria-hidden data-icon="inline-start" />
               <Say k={busy === "send" ? "send.getting" : "send.toApp"} />
             </Button>

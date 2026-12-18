@@ -6,15 +6,34 @@ const css = readFileSync("src/app/globals.css", "utf8");
 
 type Color = [red: number, green: number, blue: number];
 
-// The colors in the rule whose selector list ends with `selector`.
-function colorsOf(selector: string): Record<string, Color> {
+type Oklch = [lightness: number, chroma: number, hue: number];
+
+// The colors, as written, in the rule whose selector list ends with `selector`.
+function oklchOf(selector: string): Record<string, Oklch> {
   const start = css.indexOf(`${selector} {`);
   if (start < 0) throw new Error(`No rule for ${selector}`);
   const block = css.slice(start, css.indexOf("}", start));
   return Object.fromEntries(
     [...block.matchAll(/--([\w-]+): oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)/g)].map(
-      ([, name, l, c, h]) => [name, toLinearRgb(+l, +c, +h)],
+      ([, name, l, c, h]) => [name, [+l, +c, +h]],
     ),
+  );
+}
+
+const colorsOf = (selector: string): Record<string, Color> =>
+  Object.fromEntries(
+    Object.entries(oklchOf(selector)).map(([name, value]) => [name, toLinearRgb(...value)]),
+  );
+
+// `color-mix(in oklch, top share%, below)`. A gray has no hue, so it takes the other's.
+function mix(top: Oklch, below: Oklch, share: number): Color {
+  const hue = (one: Oklch, other: Oklch) => (one[1] === 0 ? other[2] : one[2]);
+  const [h1, h2] = [hue(top, below), hue(below, top)];
+  const turn = ((h2 - h1 + 540) % 360) - 180;
+  return toLinearRgb(
+    top[0] * share + below[0] * (1 - share),
+    top[1] * share + below[1] * (1 - share),
+    h1 + turn * (1 - share),
   );
 }
 
@@ -114,6 +133,14 @@ describe.each(looks)("%s, %s", (_theme, mode, selector) => {
     ["destructive", "card"],
   ])("%s text is readable on %s", (text, surface) => {
     expect(contrast(color[text], color[surface])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // The main button: primary text on primary mixed into the card, 12% when hovered.
+  // See src/components/ui/button.tsx.
+  test.each([0.1, 0.12])("the main button is readable on a %s tint", (share) => {
+    const raw = oklchOf(selector);
+    const tint = mix(raw.primary, raw.card, share);
+    expect(contrast(color.primary, tint)).toBeGreaterThanOrEqual(4.5);
   });
 
   test("a destructive button is readable, also when hovered", () => {
