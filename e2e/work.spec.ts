@@ -4,7 +4,7 @@ import { expect, menu, signIn, test } from "./fixtures";
 
 async function saveAnswer(page: Page, title: string, answer: string) {
   await page.getByRole("link", { name: /^Lab worksheet/ }).click();
-  await page.getByLabel("Space (optional)").selectOption("Sample Biology");
+  await page.getByLabel("Subject (optional)").selectOption("Sample Biology");
   await page.getByLabel("What is the task?").fill("Osmosis in potato strips");
   await page.getByRole("button", { name: "Copy prompt" }).click();
   await page.getByLabel("Title").fill(title);
@@ -130,7 +130,7 @@ test("saved details are typed once and drawn in the work's header", async ({
     await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
     await expect(program).toHaveValue("Sample Program");
 
-    await menu(page, "Spaces").click();
+    await menu(page, "Subjects").click();
     await page.getByRole("link", { name: "Sample Biology" }).click();
     const course = page.getByRole("textbox", { name: "Course", exact: true });
     await expect(course).toHaveAttribute("placeholder", "Not saved in Settings");
@@ -142,7 +142,7 @@ test("saved details are typed once and drawn in the work's header", async ({
 
   await test.step("the fill page says which are still missing", async () => {
     await page.getByRole("link", { name: /^Lab worksheet/ }).click();
-    await page.getByLabel("Space (optional)").selectOption("Sample Biology");
+    await page.getByLabel("Subject (optional)").selectOption("Sample Biology");
     const note = page.getByText(/^Not saved yet:/);
     await expect(note).toContainText("Name of Student");
     await expect(note).not.toContainText("Program");

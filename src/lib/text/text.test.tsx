@@ -16,6 +16,16 @@ describe("app text", () => {
     }
   });
 
+  test("says subjects and formats, never Spaces or templates", () => {
+    for (const strings of Object.values(TEXT)) {
+      for (const line of Object.values(strings)) {
+        const fill = line as string | ((...args: unknown[]) => string);
+        const text = typeof fill === "function" ? fill("x", "x") : fill;
+        expect(text).not.toMatch(/\bspaces?\b|\btemplates?\b/i);
+      }
+    }
+  });
+
   test("fills in counts and names", () => {
     expect(say("en", "files.added", 1)).toBe("1 file added.");
     expect(say("en", "files.added", 3)).toBe("3 files added.");

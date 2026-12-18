@@ -7,7 +7,7 @@ export const en = {
   "app.skip": "Skip to the page",
   "nav.main": "Main",
   "nav.home": "Home",
-  "nav.spaces": "Spaces",
+  "nav.spaces": "Subjects",
   "nav.items": "Saved work",
   "nav.tasks": "Tasks",
   "nav.settings": "Settings",
@@ -29,14 +29,14 @@ export const en = {
   "error.text":
     "Check your connection, then try again. What you typed is still on this device.",
   "error.retry": "Try again",
-  "space.optional": "Space (optional)",
-  "space.none": "No Space",
+  "space.optional": "Subject (optional)",
+  "space.none": "No subject",
   "space.archivedMark": " (archived)",
 
   // Guide
-  "guide.pickTitle": "Pick a template",
+  "guide.pickTitle": "Pick a format",
   "guide.pickText":
-    "Each one knows the format of one kind of task. Tap it on Home and type what the task is.",
+    "Each one knows the layout of one kind of task. Tap it on Home and type what the task is.",
   "guide.copyTitle": "Copy the prompt",
   "guide.copyText":
     "Paste it in your AI chat, and attach your photos or files there.",
@@ -50,11 +50,11 @@ export const en = {
   "guide.done": "Done",
 
   // Home
-  "home.question": "What are you making?",
-  "home.noTemplates": "No templates yet",
+  "home.question": "Andam na ka?",
+  "home.noTemplates": "No formats yet",
   "home.noTemplatesText":
-    "A template keeps the format of one kind of task, such as a report with 5 parts. Yours are added when you sign in, so sign out and in again to get them.",
-  "home.start": "Pick a template to start",
+    "A format keeps the layout of one kind of task, such as a report with 5 parts. Yours are added when you sign in, so sign out and in again to get them.",
+  "home.start": "Pick a format to start",
   "home.startText": "Your saved work will show here.",
   "home.seeAll": "See all",
   "home.open": "Open Andam",
@@ -67,12 +67,12 @@ export const en = {
 
   // Spaces
   "spaces.intro":
-    "One Space for each thing you work on, such as a subject or a project.",
-  "spaces.empty": "Wala pa. No Spaces yet",
-  "spaces.emptyText": "Example: Biology, or Thesis group.",
-  "spaces.pick": "Pick a Space to see its saved work, files and tasks here.",
-  "spaces.newName": "Name of the new Space",
-  "spaces.add": "Add Space",
+    "One subject for each thing you work on, such as a class or a project.",
+  "spaces.empty": "Wala pay subject",
+  "spaces.emptyText": "Add your first subject to keep its files in one place.",
+  "spaces.pick": "Pick a subject to see its saved work, files and tasks here.",
+  "spaces.newName": "Name of the new subject",
+  "spaces.add": "Add a subject",
   "spaces.rename": "Rename",
   "spaces.renameNamed": (name: string) => `Rename ${name}`,
   "spaces.archive": "Archive",
@@ -80,19 +80,21 @@ export const en = {
   "spaces.restore": "Restore",
   "spaces.restoreNamed": (name: string) => `Restore ${name}`,
   "spaces.newNameFor": (name: string) => `New name for ${name}`,
-  "spaces.all": "All Spaces",
+  "spaces.all": "All subjects",
   "spaces.noWork":
-    "None yet. Pick this Space when you fill in a template, then save the answer.",
+    "None yet. Pick this subject when you fill in a format, then save the answer.",
   "spaces.files": "Files",
   "spaces.detailsText":
-    "For work in this Space only. Leave one empty to use the one in Settings.",
+    "For work in this subject only. Leave one empty to use the one in Settings.",
 
   // Tasks
   "tasks.task": "Task",
   "tasks.dueOptional": "Due date (optional)",
   "tasks.add": "Add task",
-  "tasks.empty": "Wala pa. No tasks yet",
-  "tasks.emptyText": "Example: Finish the lab worksheet, due Friday.",
+  "tasks.empty": "Wala kay buluhaton karon",
+  "tasks.emptyText": "Enjoy the break.",
+  "tasks.emptySubject": "No tasks in this subject",
+  "tasks.emptySubjectText": "Tasks you add here show on this page.",
   "tasks.allDone": "Everything is done.",
   "tasks.doneCount": (count: number) => `Done (${count})`,
   "tasks.overdue": (date: string, today?: string) =>
@@ -111,7 +113,7 @@ export const en = {
   // Saved work
   "items.empty": "Wala pa. No saved work yet",
   "items.emptyText":
-    "Pick a template on Home, copy the prompt into your AI chat, then paste the answer back and save it.",
+    "Pick a format on Home, copy the prompt into your AI chat, then paste the answer back and save it.",
   "items.pick": "Pick a saved work to read, edit or download it here.",
   "items.all": "All saved work",
   "download.label": "Download",
@@ -138,21 +140,21 @@ export const en = {
   "work.marks":
     "# makes a heading, **two stars** make bold text, and - makes a list.",
   "work.addedToSpace": (file: string) =>
-    `${file} was added to the Space's files. Pick it from the list.`,
+    `${file} was added to the subject's files. Pick it from the list.`,
   "photos.title": "Your photos",
   "photos.needSpace":
-    "Put this work in a Space first, with Edit below. Your photos are kept in its files.",
+    "Put this work in a subject first, with Edit below. Your photos are kept in its files.",
   "photos.intro":
     "They go in as they are, at the end of each part, in the page, Word and PDF.",
   "photos.number": (n: number) => `photo ${n}`,
-  "photos.gone": "This photo was deleted from the Space's files.",
+  "photos.gone": "This photo was deleted from the subject's files.",
   "photos.captionFor": (name: string) => `Caption for ${name}`,
   "photos.captionExample": "Example: Figure 1. The set-up",
   "photos.takeOut": "Take out",
   "photos.takeOutNamed": (name: string, part: string) =>
     `Take ${name} out of ${part}`,
   "photos.addTo": (part: string) => `Add photos to ${part}`,
-  "photos.pickOne": "Or pick one already in this Space",
+  "photos.pickOne": "Or pick one already in this subject",
   "photos.choose": "Choose a photo",
   "photos.sending": (name: string, percent: number) =>
     `Sending ${name}: ${percent < 100 ? `${percent}%` : "saving..."}`,
@@ -175,7 +177,7 @@ export const en = {
   "details.fromSettings": (value: string) => `Settings: ${value}`,
   "details.notInSettings": "Not saved in Settings",
   "details.text":
-    "Andam puts these in your saved work, such as in a header, so you never type them in a task. A Space can have its own. The date is added for you.",
+    "Andam puts these in your saved work, such as in a header, so you never type them in a task. A subject can have its own. The date is added for you.",
 
   // Settings
   "settings.guide": "How Andam works",
@@ -205,7 +207,7 @@ export const en = {
   "install.signIn": "The installed app may ask you to sign in once more.",
 
   // New prompt
-  "fill.back": "All templates",
+  "fill.back": "All formats",
   "fill.task": "What is the task?",
   "fill.clear": "Clear",
   "fill.undoClear": "Undo clear",
@@ -242,7 +244,7 @@ export const en = {
   "answer.checked": (parts: string) =>
     `I checked ${parts}: every value matches my own results, or is still a blank.`,
   "send.title": "Files to send (optional)",
-  "send.fromSpace": "From this Space. Add more on its page.",
+  "send.fromSpace": "From this subject. Add more on its page.",
   "send.toApp": "Send to AI app",
   "send.getting": "Getting files ready...",
   "send.onePdf": "Save as one PDF",
@@ -275,7 +277,7 @@ export const en = {
   "msg.notSavedConnection": "Not saved. Check your connection and try again.",
   "msg.didNotWork":
     "That did not work. Check your connection and try again. If it keeps happening, reload the page.",
-  "msg.spaceName": "Type a name for the Space.",
+  "msg.spaceName": "Type a name for the subject.",
   "msg.spaceNameLength": "Use a name of 80 characters or fewer.",
   "msg.taskText": "Type what the task is.",
   "msg.taskLength": "Use 200 characters or fewer.",

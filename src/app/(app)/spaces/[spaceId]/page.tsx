@@ -24,7 +24,7 @@ import { WorkRows } from "../../items/work-rows";
 import { SavedDetailsForm } from "../../settings/saved-details-form";
 import { TaskList } from "../../tasks/task-list";
 
-export const metadata: Metadata = { title: "Space" };
+export const metadata: Metadata = { title: "Subject" };
 
 type Props = PageProps<"/spaces/[spaceId]">;
 

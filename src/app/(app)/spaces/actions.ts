@@ -9,7 +9,7 @@ import { detailsChangeSchema } from "@/lib/saved-details";
 const name = z
   .string()
   .trim()
-  .min(1, "Type a name for the Space.")
+  .min(1, "Type a name for the subject.")
   .max(80, "Use a name of 80 characters or fewer.");
 const id = z.uuid();
 const changed = { id: spaces.id };

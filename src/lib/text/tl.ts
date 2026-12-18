@@ -3,7 +3,7 @@ import type { Strings } from "./en";
 
 // All app text in Tagalog.
 // NEEDS CHECK: Clabelle checks this wording before it ships to anyone else.
-// Product words (Space, template, prompt, AI) stay in English, as in the design guide.
+// Product words (subject, format, prompt, AI) stay in English, as in the design guide.
 
 // Short names for dates, Sunday first.
 const DAYS: DayNames = {
@@ -16,7 +16,7 @@ export const tl: Strings = {
   "app.skip": "Pumunta sa page",
   "nav.main": "Main",
   "nav.home": "Home",
-  "nav.spaces": "Spaces",
+  "nav.spaces": "Subjects",
   "nav.items": "Naka-save na gawa",
   "nav.tasks": "Mga gawain",
   "nav.settings": "Settings",
@@ -38,14 +38,14 @@ export const tl: Strings = {
   "error.text":
     "Tingnan ang iyong connection, saka subukan ulit. Nasa device pa ang tinype mo.",
   "error.retry": "Subukan ulit",
-  "space.optional": "Space (kung gusto)",
-  "space.none": "Walang Space",
+  "space.optional": "Subject (kung gusto)",
+  "space.none": "Walang subject",
   "space.archivedMark": " (naka-archive)",
 
   // Guide
-  "guide.pickTitle": "Pumili ng template",
+  "guide.pickTitle": "Pumili ng format",
   "guide.pickText":
-    "Alam ng bawat isa ang format ng isang uri ng gawain. I-tap ito sa Home at i-type kung ano ang gawain.",
+    "Alam ng bawat isa ang ayos ng isang uri ng gawain. I-tap ito sa Home at i-type kung ano ang gawain.",
   "guide.copyTitle": "Kopyahin ang prompt",
   "guide.copyText":
     "I-paste ito sa iyong AI chat, at i-attach doon ang iyong mga litrato o file.",
@@ -59,11 +59,11 @@ export const tl: Strings = {
   "guide.done": "Tapos na",
 
   // Home
-  "home.question": "Ano ang gagawin mo?",
-  "home.noTemplates": "Wala pang template",
+  "home.question": "Handa ka na?",
+  "home.noTemplates": "Wala pang format",
   "home.noTemplatesText":
-    "Nagtatago ang template ng format ng isang uri ng gawain, gaya ng report na may 5 bahagi. Idinadagdag ang sa iyo pag nag-sign in ka, kaya mag-sign out at sign in ulit para makuha ang mga ito.",
-  "home.start": "Pumili ng template para magsimula",
+    "Nagtatago ang format ng ayos ng isang uri ng gawain, gaya ng report na may 5 bahagi. Idinadagdag ang sa iyo pag nag-sign in ka, kaya mag-sign out at sign in ulit para makuha ang mga ito.",
+  "home.start": "Pumili ng format para magsimula",
   "home.startText": "Dito lalabas ang iyong naka-save na gawa.",
   "home.seeAll": "Tingnan lahat",
   "home.open": "Buksan ang Andam",
@@ -76,13 +76,14 @@ export const tl: Strings = {
 
   // Spaces
   "spaces.intro":
-    "Isang Space sa bawat bagay na ginagawa mo, gaya ng subject o project.",
-  "spaces.empty": "Wala pa. Wala pang Space",
-  "spaces.emptyText": "Halimbawa: Biology, o Thesis group.",
+    "Isang subject sa bawat bagay na ginagawa mo, gaya ng klase o project.",
+  "spaces.empty": "Wala pang subject",
+  "spaces.emptyText":
+    "Idagdag ang una mong subject para nasa iisang lugar ang mga file nito.",
   "spaces.pick":
-    "Pumili ng Space para makita dito ang naka-save na gawa, mga file at gawain nito.",
-  "spaces.newName": "Pangalan ng bagong Space",
-  "spaces.add": "Magdagdag ng Space",
+    "Pumili ng subject para makita dito ang naka-save na gawa, mga file at gawain nito.",
+  "spaces.newName": "Pangalan ng bagong subject",
+  "spaces.add": "Magdagdag ng subject",
   "spaces.rename": "Palitan ang pangalan",
   "spaces.renameNamed": (name: string) => `Palitan ang pangalan ng ${name}`,
   "spaces.archive": "I-archive",
@@ -90,20 +91,21 @@ export const tl: Strings = {
   "spaces.restore": "Ibalik",
   "spaces.restoreNamed": (name: string) => `Ibalik ang ${name}`,
   "spaces.newNameFor": (name: string) => `Bagong pangalan ng ${name}`,
-  "spaces.all": "Lahat ng Spaces",
+  "spaces.all": "Lahat ng subjects",
   "spaces.noWork":
-    "Wala pa. Piliin ang Space na ito pag nagpuno ka ng template, saka i-save ang sagot.",
+    "Wala pa. Piliin ang subject na ito pag nagpuno ka ng format, saka i-save ang sagot.",
   "spaces.files": "Mga file",
   "spaces.detailsText":
-    "Para sa gawa sa Space na ito lang. Iwanang blangko para gamitin ang nasa Settings.",
+    "Para sa gawa sa subject na ito lang. Iwanang blangko para gamitin ang nasa Settings.",
 
   // Tasks
   "tasks.task": "Gawain",
   "tasks.dueOptional": "Deadline (kung gusto)",
   "tasks.add": "Magdagdag ng gawain",
-  "tasks.empty": "Wala pa. Wala pang gawain",
-  "tasks.emptyText":
-    "Halimbawa: Tapusin ang lab worksheet, deadline sa Biyernes.",
+  "tasks.empty": "Wala kang gawain ngayon",
+  "tasks.emptyText": "Enjoy ang pahinga.",
+  "tasks.emptySubject": "Wala pang gawain sa subject na ito",
+  "tasks.emptySubjectText": "Lalabas sa page na ito ang idadagdag mo dito.",
   "tasks.allDone": "Tapos na lahat.",
   "tasks.doneCount": (count: number) => `Tapos na (${count})`,
   "tasks.overdue": (date: string, today?: string) =>
@@ -122,7 +124,7 @@ export const tl: Strings = {
   // Saved work
   "items.empty": "Wala pa. Wala pang naka-save na gawa",
   "items.emptyText":
-    "Pumili ng template sa Home, kopyahin ang prompt sa iyong AI chat, saka i-paste dito ang sagot at i-save.",
+    "Pumili ng format sa Home, kopyahin ang prompt sa iyong AI chat, saka i-paste dito ang sagot at i-save.",
   "items.pick":
     "Pumili ng naka-save na gawa para basahin, baguhin o i-download dito.",
   "items.all": "Lahat ng naka-save na gawa",
@@ -150,21 +152,21 @@ export const tl: Strings = {
   "work.marks":
     "Ang # ay gumagawa ng heading, ang **dalawang bituin** ay bold, at ang - ay listahan.",
   "work.addedToSpace": (file: string) =>
-    `Naidagdag ang ${file} sa mga file ng Space. Piliin ito sa listahan.`,
+    `Naidagdag ang ${file} sa mga file ng subject. Piliin ito sa listahan.`,
   "photos.title": "Iyong mga litrato",
   "photos.needSpace":
-    "Ilagay muna ang gawang ito sa isang Space, gamit ang Baguhin sa ibaba. Doon sa mga file nito itatago ang iyong mga litrato.",
+    "Ilagay muna ang gawang ito sa isang subject, gamit ang Baguhin sa ibaba. Doon sa mga file nito itatago ang iyong mga litrato.",
   "photos.intro":
     "Isinasama sila nang buo, sa dulo ng bawat bahagi, sa page, Word at PDF.",
   "photos.number": (n: number) => `litrato ${n}`,
-  "photos.gone": "Nabura na ang litratong ito sa mga file ng Space.",
+  "photos.gone": "Nabura na ang litratong ito sa mga file ng subject.",
   "photos.captionFor": (name: string) => `Caption ng ${name}`,
   "photos.captionExample": "Halimbawa: Figure 1. Ang set-up",
   "photos.takeOut": "Alisin",
   "photos.takeOutNamed": (name: string, part: string) =>
     `Alisin ang ${name} sa ${part}`,
   "photos.addTo": (part: string) => `Magdagdag ng litrato sa ${part}`,
-  "photos.pickOne": "O pumili ng isang nasa Space na ito",
+  "photos.pickOne": "O pumili ng isang nasa subject na ito",
   "photos.choose": "Pumili ng litrato",
   "photos.sending": (name: string, percent: number) =>
     `Ipinapadala ang ${name}: ${percent < 100 ? `${percent}%` : "sine-save..."}`,
@@ -187,7 +189,7 @@ export const tl: Strings = {
   "details.fromSettings": (value: string) => `Settings: ${value}`,
   "details.notInSettings": "Hindi naka-save sa Settings",
   "details.text":
-    "Inilalagay ito ng Andam sa iyong naka-save na gawa, gaya ng sa header, para hindi mo na i-type sa gawain. Puwedeng may sariling ganito ang isang Space. Kusang nilalagay ang petsa.",
+    "Inilalagay ito ng Andam sa iyong naka-save na gawa, gaya ng sa header, para hindi mo na i-type sa gawain. Puwedeng may sariling ganito ang isang subject. Kusang nilalagay ang petsa.",
 
   // Settings
   "settings.guide": "Paano gamitin ang Andam",
@@ -220,7 +222,7 @@ export const tl: Strings = {
     "Baka hilingin ng na-install na app na mag-sign in ka ulit.",
 
   // New prompt
-  "fill.back": "Lahat ng template",
+  "fill.back": "Lahat ng format",
   "fill.task": "Ano ang gawain?",
   "fill.clear": "Burahin",
   "fill.undoClear": "Ibalik",
@@ -259,7 +261,7 @@ export const tl: Strings = {
   "answer.checked": (parts: string) =>
     `Tiningnan ko ang ${parts}: tugma ang bawat value sa sarili kong resulta, o blangko pa.`,
   "send.title": "Mga file na ipapadala (kung gusto)",
-  "send.fromSpace": "Mula sa Space na ito. Magdagdag pa sa page nito.",
+  "send.fromSpace": "Mula sa subject na ito. Magdagdag pa sa page nito.",
   "send.toApp": "Ipadala sa AI app",
   "send.getting": "Inihahanda ang mga file...",
   "send.onePdf": "I-save bilang isang PDF",
@@ -293,7 +295,7 @@ export const tl: Strings = {
     "Hindi na-save. Tingnan ang iyong connection at subukan ulit.",
   "msg.didNotWork":
     "Hindi ito gumana. Tingnan ang iyong connection at subukan ulit. Kung paulit-ulit, i-reload ang page.",
-  "msg.spaceName": "I-type ang pangalan ng Space.",
+  "msg.spaceName": "I-type ang pangalan ng subject.",
   "msg.spaceNameLength": "Gumamit ng pangalang 80 letra o mas maikli.",
   "msg.taskText": "I-type kung ano ang gawain.",
   "msg.taskLength": "Gumamit ng 200 letra o mas maikli.",
