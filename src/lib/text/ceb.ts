@@ -19,6 +19,7 @@ export const ceb: Strings = {
   "nav.spaces": "Subjects",
   "nav.items": "Mga na-save",
   "nav.tasks": "Mga buluhaton",
+  "nav.formats": "Mga format",
   "nav.settings": "Settings",
 
   // Shared

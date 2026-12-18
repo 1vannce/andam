@@ -1,5 +1,5 @@
-import { asc } from "drizzle-orm";
-import { ChevronRightIcon } from "lucide-react";
+import { ChevronRightIcon, SettingsIcon } from "lucide-react";
+import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { PageTitle } from "@/components/page-title";
@@ -8,9 +8,11 @@ import { Say } from "@/components/say";
 import { Panes } from "@/components/panes";
 import { SignOutButton } from "@/components/sign-out-button";
 import { CardBones, LIST_PANE, Skeleton, TitleBones } from "@/components/skeleton";
+import { buttonVariants } from "@/components/ui/button";
 import { queryAsUser } from "@/db";
-import { templates } from "@/db/schema";
 import { firstName, getProfile } from "@/lib/profile";
+import { cn } from "@/lib/utils";
+import { listTemplates } from "../formats/list-templates";
 
 // Home is the list of templates. A picked one opens in ./fill.
 export default function HomeLayout({ children }: LayoutProps<"/">) {
@@ -27,17 +29,27 @@ export default function HomeLayout({ children }: LayoutProps<"/">) {
         stack
         list={
           <>
-            <div className="space-y-2">
-              <PageTitle>
-                <Say k="home.greeting" />
-                <Suspense>
-                  <Name />
-                </Suspense>
-                !
-              </PageTitle>
-              <p className="text-base text-muted-foreground">
-                <Say k="home.question" />
-              </p>
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0 space-y-2">
+                <PageTitle>
+                  <Say k="home.greeting" />
+                  <Suspense>
+                    <Name />
+                  </Suspense>
+                  !
+                </PageTitle>
+                <p className="text-base text-muted-foreground">
+                  <Say k="home.question" />
+                </p>
+              </div>
+              {/* The bottom bar has no room for Settings. From 768 px it is in the side menu. */}
+              <Link
+                href="/settings"
+                className={cn(buttonVariants({ variant: "outline" }), "md:hidden")}
+              >
+                <SettingsIcon aria-hidden data-icon="inline-start" />
+                <Say k="nav.settings" />
+              </Link>
             </div>
             <Suspense
               fallback={
@@ -63,12 +75,7 @@ async function Name() {
 }
 
 async function TemplateList() {
-  const list = await queryAsUser((tx) =>
-    tx.query.templates.findMany({
-      columns: { id: true, name: true, sections: true },
-      orderBy: asc(templates.name),
-    }),
-  );
+  const list = await queryAsUser(listTemplates);
 
   if (list.length === 0) {
     return (

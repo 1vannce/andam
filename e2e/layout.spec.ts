@@ -8,7 +8,8 @@ test("no screen scrolls sideways at any width", async ({ home: page }) => {
   await page.goto("/spaces");
   const space = await page.getByRole("link", { name: "Sample Biology" }).getAttribute("href");
 
-  for (const path of ["/", template!, "/spaces", space!, "/items", "/tasks", "/settings"]) {
+  const paths = ["/", template!, "/spaces", space!, "/items", "/tasks", "/formats", "/settings"];
+  for (const path of paths) {
     await page.goto(path);
     await expect(page.getByRole("heading").filter({ visible: true }).first()).toBeVisible();
     // Every skeleton has gone, so the page has loaded.

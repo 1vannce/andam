@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
-import { expect, menu, signIn, test } from "./fixtures";
+import { expect, menu, openSettings, signIn, test } from "./fixtures";
 
 async function saveAnswer(page: Page, title: string, answer: string) {
   await page.getByRole("link", { name: /^Lab worksheet/ }).click();
@@ -123,7 +123,7 @@ test("saved details are typed once and drawn in the work's header", async ({
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
 
   await test.step("one in Settings, one in a Space", async () => {
-    await menu(page, "Settings").click();
+    await openSettings(page);
     const program = page.getByRole("textbox", { name: "Program", exact: true });
     await program.fill("Sample Program");
     await page.getByRole("button", { name: "Save details" }).click();
