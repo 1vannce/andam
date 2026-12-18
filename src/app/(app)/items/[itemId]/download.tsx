@@ -9,6 +9,7 @@ import { PAPER_KEY, store, useStored } from "@/lib/device-store";
 import { PAPERS, fileName, type Paper } from "@/lib/paper";
 import type { PhotoPart } from "@/lib/photos";
 import type { SavedParts } from "@/lib/saved-details";
+import { saveToDevice } from "@/lib/save-to-device";
 import type { WorkPhoto } from "@/lib/work";
 
 const KINDS = { word: "Word", pdf: "PDF" } as const;
@@ -135,15 +136,4 @@ async function loadFont(file: string): Promise<ArrayBuffer> {
   // After the session ends, this answers with the sign-in page instead.
   if (!response.ok || response.redirected) throw new Error("The font did not load.");
   return response.arrayBuffer();
-}
-
-function saveToDevice(file: Blob, name: string) {
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(file);
-  link.download = name;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  // Not at once, since some phones read the file a little later.
-  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
 }

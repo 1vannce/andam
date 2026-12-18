@@ -1,4 +1,4 @@
-import { asc, eq, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -6,7 +6,7 @@ import { z } from "zod";
 import { BackLink } from "@/components/back-link";
 import { Loading } from "@/components/page-title";
 import { queryAsUser } from "@/db";
-import { spaces, templates } from "@/db/schema";
+import { items, spaces, templates } from "@/db/schema";
 import { mergeDetails, missingDetails, readDetails } from "@/lib/saved-details";
 import { requireUser } from "@/lib/session";
 import { readSections } from "@/lib/template-sections";
@@ -32,18 +32,44 @@ async function Fill({ params }: Pick<Props, "params">) {
   if (!id.success) notFound();
 
   const user = await requireUser();
-  const { template, activeSpaces, profile } = await queryAsUser(async (tx) => ({
-    template: await tx.query.templates.findFirst({
-      columns: { id: true, name: true, kind: true, sections: true, rules: true },
-      where: eq(templates.id, id.data),
-    }),
-    activeSpaces: await tx.query.spaces.findMany({
+  const { template, activeSpaces, profile, uploads } = await queryAsUser(async (tx) => {
+    const activeSpaces = await tx.query.spaces.findMany({
       columns: { id: true, name: true, details: true },
       where: isNull(spaces.archivedAt),
       orderBy: asc(spaces.name),
-    }),
-    profile: await tx.query.profiles.findFirst({ columns: { details: true } }),
-  }));
+    });
+    return {
+      template: await tx.query.templates.findFirst({
+        columns: { id: true, name: true, kind: true, sections: true, rules: true },
+        where: eq(templates.id, id.data),
+      }),
+      activeSpaces,
+      profile: await tx.query.profiles.findFirst({ columns: { details: true } }),
+      // The uploads of each Space, to send to the AI with the prompt.
+      uploads:
+        activeSpaces.length > 0
+          ? await tx
+              .select({
+                id: items.id,
+                title: items.title,
+                filePath: items.filePath,
+                spaceId: items.spaceId,
+              })
+              .from(items)
+              .where(
+                and(
+                  eq(items.kind, "file"),
+                  isNotNull(items.filePath),
+                  inArray(
+                    items.spaceId,
+                    activeSpaces.map(({ id }) => id),
+                  ),
+                ),
+              )
+              .orderBy(desc(items.createdAt))
+          : [],
+    };
+  });
   if (!template) notFound();
 
   const sections = readSections(template.kind, template.sections);
@@ -64,6 +90,14 @@ async function Fill({ params }: Pick<Props, "params">) {
       template={{ ...template, sections }}
       spaces={activeSpaces.map(({ id, name }) => ({ id, name }))}
       missingDetails={missing}
+      files={Object.fromEntries(
+        activeSpaces.map(({ id }) => [
+          id,
+          uploads.flatMap(({ spaceId, filePath, ...file }) =>
+            spaceId === id && filePath ? [{ ...file, filePath }] : [],
+          ),
+        ]),
+      )}
     />
   );
 }

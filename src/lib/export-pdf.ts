@@ -1,7 +1,7 @@
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { columnWidths, type Align, type Block, type Run } from "./document";
-import type { Paper } from "./paper";
+import { PAPER_SIZES as SIZES, type Paper } from "./paper";
 import { MISSING_PHOTO, fitPhoto, type PhotoImages } from "./photos";
 
 // Loaded only when a download starts. See src/app/(app)/items/download.tsx.
@@ -17,11 +17,6 @@ export const FONT_FILES: Record<FontName, string> = {
   symbols: "DejaVuSans.ttf",
 };
 
-// PDF measures in points: 72 to an inch.
-const SIZES: Record<Paper, [width: number, height: number]> = {
-  a4: [595.28, 841.89],
-  short: [612, 792],
-};
 const MARGIN = 72;
 const SIZE = 11;
 const LEADING = 1.4;
