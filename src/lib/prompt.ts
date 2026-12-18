@@ -1,10 +1,43 @@
+import type { Language, LanguageChoice } from "./language";
 import type { BlankKind, TemplateSection } from "./template-sections";
 
 export type PromptInput = {
   template: { name: string; sections: TemplateSection[]; rules: string[] };
   spaceName?: string;
   details: string;
+  // The language the AI writes and explains in. English when left out.
+  language?: LanguageChoice;
 };
+
+// Language names as the AI knows them.
+const AI_LANGUAGE_NAMES: Record<Language, string> = {
+  en: "English",
+  ceb: "Bisaya (Cebuano)",
+  tl: "Tagalog",
+};
+
+// The usual name of a mix, first language first.
+const MIX_NAMES: Partial<Record<`${Language}+${Language}`, string>> = {
+  "tl+en": "Taglish",
+  "en+tl": "Taglish",
+  "ceb+en": "Bislish",
+  "en+ceb": "Bislish",
+};
+
+// The prompt's own instructions stay in English, which every AI follows best. This
+// block asks for the answer in the user's language. Plain English needs no block.
+export function languageBlock({ language, languageMix }: LanguageChoice): string | null {
+  if (language === "en" && !languageMix) return null;
+  const main = AI_LANGUAGE_NAMES[language];
+  const how = languageMix
+    ? `Write and explain in a natural mix of ${main} and ${AI_LANGUAGE_NAMES[languageMix]}, mostly ${main}, the way people in the Philippines talk${MIX_NAMES[`${language}+${languageMix}`] ? ` (${MIX_NAMES[`${language}+${languageMix}`]})` : ""}.`
+    : `Write and explain in ${main}, in simple, everyday words.`;
+  return [
+    `## Language\n${how}`,
+    "Keep the part headings exactly as they are in the format. Keep technical terms, units, formulas and names as they are. Keep the word BLANK in the [BLANK: ...] markers in English.",
+    "If a rule above asks for a certain language, follow that rule for those parts.",
+  ].join(" ");
+}
 
 // What each part's line in the format says, by who fills it. Saved parts are not in
 // the format: the app draws them from the user's saved details.
@@ -17,7 +50,7 @@ const MARKS: Record<Exclude<BlankKind, "saved">, string> = {
 // Parts with a `blank` kind belong to the user: the AI leaves out saved parts, leaves
 // file parts empty, and copies the user's own data exactly into result parts. See
 // docs/formats.md, "Blank parts".
-export function buildPrompt({ template, spaceName, details }: PromptInput): string {
+export function buildPrompt({ template, spaceName, details, language }: PromptInput): string {
   const { name, sections, rules } = template;
   const titles = (kind: BlankKind) =>
     sections.filter((section) => section.blank === kind).map(({ title }) => title);
@@ -65,6 +98,7 @@ export function buildPrompt({ template, spaceName, details }: PromptInput): stri
       `## Format\nWrite these parts, in this order.\n${parts.join("\n")}`,
     rules.length > 0 && `## Rules\n${bullets(rules)}`,
     `## Blanks\n${bullets(blankRules)}`,
+    language && languageBlock(language),
     "## Writing\nUse Markdown for headings, lists and tables. Write formulas as plain text with signs such as x², ÷ and √, never as LaTeX code.",
     [
       "## Files\nI attach my photos or files in this chat. If one is missing or you cannot read it, ask me before you start.",

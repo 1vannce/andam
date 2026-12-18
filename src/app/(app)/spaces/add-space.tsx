@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { ErrorText } from "@/components/error-text";
+import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useSave } from "@/lib/use-save";
@@ -21,7 +22,7 @@ export function AddSpace() {
       }}
     >
       <label htmlFor={id} className="block font-medium">
-        Name of the new Space
+        <Say k="spaces.newName" />
       </label>
       <div className="flex gap-2">
         <Input
@@ -34,7 +35,7 @@ export function AddSpace() {
           className="bg-card"
         />
         <Button type="submit" disabled={pending}>
-          {pending ? "Adding..." : "Add Space"}
+          <Say k={pending ? "common.adding" : "spaces.add"} />
         </Button>
       </div>
       <ErrorText>{error}</ErrorText>

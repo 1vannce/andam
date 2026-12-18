@@ -2,12 +2,6 @@ import type { TASK_STATUSES } from "@/db/schema";
 
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 
-export const STATUS_NAMES: Record<TaskStatus, string> = {
-  todo: "To do",
-  doing: "Doing",
-  done: "Done",
-};
-
 // Dates are "2026-12-31" text, a day on the user's calendar with no time zone.
 // As text they also compare in the right order.
 export type Task = {
@@ -35,13 +29,24 @@ export const sortTasks = (tasks: Task[]): Task[] =>
       a.title.localeCompare(b.title),
   );
 
+// Short day and month names for Bisaya and Tagalog. Browsers do not all know these
+// languages, so the server and the browser could write the same date differently.
+export type DayNames = { days: readonly string[]; months: readonly string[] };
+
 // "Thu, Dec 31", with the year only when it is another one. UTC on both sides keeps the day.
-export function formatDay(date: string, today?: string): string {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
+// With `names`, the same shape in that language, such as "Huw, Dis 31".
+export function formatDay(date: string, today?: string, names?: DayNames): string {
+  const day = new Date(`${date}T00:00:00Z`);
+  const otherYear = today !== undefined && date.slice(0, 4) !== today.slice(0, 4);
+  if (names) {
+    const text = `${names.days[day.getUTCDay()]}, ${names.months[day.getUTCMonth()]} ${day.getUTCDate()}`;
+    return otherYear ? `${text}, ${day.getUTCFullYear()}` : text;
+  }
+  return day.toLocaleDateString("en-US", {
     timeZone: "UTC",
     weekday: "short",
     month: "short",
     day: "numeric",
-    year: today && date.slice(0, 4) !== today.slice(0, 4) ? "numeric" : undefined,
+    year: otherYear ? "numeric" : undefined,
   });
 }

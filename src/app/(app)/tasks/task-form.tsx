@@ -2,10 +2,12 @@
 
 import { useId, useState, type ReactNode } from "react";
 import { ErrorText } from "@/components/error-text";
+import { Say } from "@/components/say";
 import { SpaceSelect, type SpaceChoice } from "@/components/space-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { ChangeResult } from "@/lib/change-as-user";
+import type { PlainKey } from "@/lib/text";
 import { useSave } from "@/lib/use-save";
 import type { TaskFields } from "./actions";
 
@@ -20,7 +22,7 @@ export function TaskForm({
 }: {
   task: TaskFields;
   spaces: SpaceChoice[];
-  saveLabel: string;
+  saveLabel: PlainKey;
   action: (fields: TaskFields) => Promise<ChangeResult>;
   onClose: () => void;
   children?: ReactNode;
@@ -46,7 +48,7 @@ export function TaskForm({
     >
       <div className="space-y-2">
         <label htmlFor={`${id}-title`} className="block font-medium">
-          Task
+          <Say k="tasks.task" />
         </label>
         <Input
           id={`${id}-title`}
@@ -62,7 +64,7 @@ export function TaskForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="min-w-0 space-y-2">
           <label htmlFor={`${id}-due`} className="block font-medium">
-            Due date (optional)
+            <Say k="tasks.dueOptional" />
           </label>
           <Input
             id={`${id}-due`}
@@ -83,10 +85,10 @@ export function TaskForm({
       <ErrorText>{error}</ErrorText>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={pending}>
-          {pending ? "Saving..." : saveLabel}
+          <Say k={pending ? "common.saving" : saveLabel} />
         </Button>
         <Button variant="ghost" onClick={onClose}>
-          Cancel
+          <Say k="common.cancel" />
         </Button>
         {children}
       </div>

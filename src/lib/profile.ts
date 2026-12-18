@@ -10,7 +10,14 @@ export const firstName = (name: string | null | undefined): string | null =>
 export const getProfile = cache(() =>
   queryAsUser((tx) =>
     tx.query.profiles.findFirst({
-      columns: { name: true, theme: true, mode: true, welcomeMessage: true },
+      columns: {
+        name: true,
+        theme: true,
+        mode: true,
+        language: true,
+        languageMix: true,
+        welcomeMessage: true,
+      },
     }),
   ),
 );

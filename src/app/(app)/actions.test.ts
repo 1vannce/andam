@@ -12,7 +12,7 @@ import * as settingsActions from "./settings/actions";
 import * as spaceActions from "./spaces/actions";
 import * as taskActions from "./tasks/actions";
 
-const { saveDetails, saveLook } = settingsActions;
+const { saveDetails, saveLanguage, saveLook } = settingsActions;
 const { addSpace, archiveSpace, renameSpace, saveSpaceDetails } = spaceActions;
 const { deleteWork, editWork, saveWork, setWorkPhotos } = itemActions;
 const { addTask, deleteTask, editTask, setTaskStatus } = taskActions;
@@ -86,6 +86,51 @@ test("a database error is reported without its private details", async () => {
   expect(JSON.stringify(log.mock.calls)).not.toContain("secret");
   expect(refresh).not.toHaveBeenCalled();
   log.mockRestore();
+});
+
+describe("language", () => {
+  const languageOf = async (user: { id: string }) => {
+    const [row] = await db
+      .select({ language: profiles.language, languageMix: profiles.languageMix })
+      .from(profiles)
+      .where(eq(profiles.ownerId, user.id));
+    return row;
+  };
+  const english = { language: "en", languageMix: null };
+
+  test("starts as English with no mix", async () => {
+    expect(await languageOf(ana)).toEqual(english);
+  });
+
+  test("is saved to the user's own profile only", async () => {
+    expect(await saveLanguage({ language: "tl", languageMix: "en" })).toEqual({});
+    expect(await languageOf(ana)).toEqual({ language: "tl", languageMix: "en" });
+    expect(await languageOf(ben)).toEqual(english);
+    expect(await saveLanguage({ language: "ceb", languageMix: null })).toEqual({});
+    expect(await languageOf(ana)).toEqual({ language: "ceb", languageMix: null });
+  });
+
+  test("must be one of the known ones", async () => {
+    expect(await saveLanguage({ language: "fr", languageMix: null } as never)).toEqual(REFUSED);
+    expect(await saveLanguage({ language: "en", languageMix: "fr" } as never)).toEqual(REFUSED);
+    expect(await languageOf(ana)).toEqual(english);
+  });
+
+  test("cannot mix a language with itself", async () => {
+    expect(await saveLanguage({ language: "tl", languageMix: "tl" })).toEqual({
+      error: "Pick a second language that is not the same as the first.",
+    });
+    expect(await languageOf(ana)).toEqual(english);
+  });
+
+  test("the database refuses a mix of a language with itself too", async () => {
+    await expect(
+      db
+        .update(profiles)
+        .set({ language: "ceb", languageMix: "ceb" })
+        .where(eq(profiles.ownerId, ana.id)),
+    ).rejects.toThrow();
+  });
 });
 
 describe("theme", () => {

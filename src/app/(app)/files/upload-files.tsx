@@ -2,8 +2,10 @@
 
 import { UploadIcon } from "lucide-react";
 import { useId, useLayoutEffect, useRef, useState } from "react";
+import { Say, SayMessage } from "@/components/say";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EXTENSIONS, FILE_TYPES } from "@/lib/files";
+import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
 import { uploadFile } from "./upload-file";
 
@@ -29,6 +31,7 @@ export function UploadFiles({ spaceId }: { spaceId: string }) {
   const nextId = useRef(0);
   const queue = useRef<Promise<void>>(Promise.resolve());
   const inputId = useId();
+  const t = useText();
 
   // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
   // Files that are still being sent stay.
@@ -76,7 +79,7 @@ export function UploadFiles({ spaceId }: { spaceId: string }) {
           )}
         >
           <UploadIcon aria-hidden data-icon="inline-start" />
-          Add files
+          <Say k="files.add" />
           <input
             type="file"
             multiple
@@ -91,7 +94,7 @@ export function UploadFiles({ spaceId }: { spaceId: string }) {
           />
         </label>
         <p id={inputId} className="text-sm text-muted-foreground">
-          Photos, PDF, Word or PowerPoint, up to 25 MB each.
+          <Say k="files.types" />
         </p>
       </div>
 
@@ -103,43 +106,45 @@ export function UploadFiles({ spaceId }: { spaceId: string }) {
               {upload.error ? (
                 <>
                   <p role="alert" className="text-destructive">
-                    {upload.error}
+                    <SayMessage message={upload.error} />
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {upload.canRetry && (
                       <Button
                         variant="outline"
-                        aria-label={`Try again: ${upload.file.name}`}
+                        aria-label={t("files.retryNamed", upload.file.name)}
                         onClick={() => {
                           change(upload.id, { error: undefined });
                           send(upload);
                         }}
                       >
-                        Try again
+                        <Say k="error.retry" />
                       </Button>
                     )}
                     <Button
                       variant="ghost"
                       className={upload.canRetry ? undefined : "-ml-4"}
-                      aria-label={`Close the message about ${upload.file.name}`}
+                      aria-label={t("files.closeNamed", upload.file.name)}
                       onClick={() => remove(upload.id)}
                     >
-                      Close
+                      <Say k="files.close" />
                     </Button>
                   </div>
                 </>
               ) : upload.percent === undefined ? (
-                <p className="text-muted-foreground">Waiting</p>
+                <p className="text-muted-foreground">
+                  <Say k="files.waiting" />
+                </p>
               ) : (
                 <div className="flex items-center gap-3">
                   <progress
-                    aria-label={`Sending ${upload.file.name}`}
+                    aria-label={t("files.sendingNamed", upload.file.name)}
                     max={100}
                     value={upload.percent}
                     className="h-2 min-w-0 flex-1 accent-primary"
                   />
                   <span className="w-20 text-right text-muted-foreground tabular-nums">
-                    {upload.percent < 100 ? `${upload.percent}%` : "Saving..."}
+                    {upload.percent < 100 ? `${upload.percent}%` : <Say k="common.saving" />}
                   </span>
                 </div>
               )}
@@ -148,7 +153,7 @@ export function UploadFiles({ spaceId }: { spaceId: string }) {
         </ul>
       )}
       <p role="status" className="font-medium empty:hidden">
-        {added > 0 && (added === 1 ? "1 file added." : `${added} files added.`)}
+        {added > 0 && <Say k="files.added" args={[added]} />}
       </p>
     </div>
   );

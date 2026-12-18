@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
+import { Say } from "@/components/say";
 import { Sheets } from "@/components/sheets";
 import { Button } from "@/components/ui/button";
 import { store, useStored, welcomeKey } from "@/lib/device-store";
@@ -78,7 +79,7 @@ function WelcomeDialog({
           onClick={onClose}
           className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 focus-visible:ring-primary-foreground dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90 dark:focus-visible:ring-accent-foreground"
         >
-          Open Andam
+          <Say k="home.open" />
         </Button>
       </div>
     </dialog>

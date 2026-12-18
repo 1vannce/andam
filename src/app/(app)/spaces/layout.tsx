@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { Loading, PageTitle } from "@/components/page-title";
 import { Panes } from "@/components/panes";
+import { Say } from "@/components/say";
 import { queryAsUser } from "@/db";
 import { spaces } from "@/db/schema";
 import { AddSpace } from "./add-space";
@@ -15,9 +16,11 @@ export default function SpacesLayout({ children }: LayoutProps<"/spaces">) {
         list={
           <>
             <div className="space-y-2">
-              <PageTitle>Spaces</PageTitle>
+              <PageTitle>
+                <Say k="nav.spaces" />
+              </PageTitle>
               <p className="text-muted-foreground">
-                One Space for each thing you work on, such as a subject or a project.
+                <Say k="spaces.intro" />
               </p>
             </div>
             <Suspense fallback={<Loading />}>
@@ -46,8 +49,8 @@ async function SpaceList() {
     <>
       {active.length === 0 ? (
         <EmptyState
-          title="Wala pa. No Spaces yet"
-          example="Example: Biology, or Thesis group."
+          title={<Say k="spaces.empty" />}
+          example={<Say k="spaces.emptyText" />}
         >
           <AddSpace />
         </EmptyState>
@@ -64,7 +67,7 @@ async function SpaceList() {
       {archived.length > 0 && (
         <details>
           <summary className="cursor-pointer rounded-lg py-2.5 font-medium text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring">
-            Archived ({archived.length})
+            <Say k="common.archivedCount" args={[archived.length]} />
           </summary>
           <ul className="divide-y divide-border border-y border-border">
             {archived.map((space) => (

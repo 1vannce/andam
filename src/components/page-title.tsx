@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Say } from "@/components/say";
 
 export function PageTitle({ children }: { children: ReactNode }) {
   return (
@@ -9,5 +10,9 @@ export function PageTitle({ children }: { children: ReactNode }) {
 }
 
 export function Loading() {
-  return <p className="text-muted-foreground">Loading...</p>;
+  return (
+    <p className="text-muted-foreground">
+      <Say k="common.loading" />
+    </p>
+  );
 }

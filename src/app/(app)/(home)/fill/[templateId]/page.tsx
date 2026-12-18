@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { z } from "zod";
 import { BackLink } from "@/components/back-link";
 import { Loading } from "@/components/page-title";
+import { Say } from "@/components/say";
 import { queryAsUser } from "@/db";
 import { items, spaces, templates } from "@/db/schema";
 import { extensionOf } from "@/lib/files";
@@ -20,7 +21,9 @@ type Props = PageProps<"/fill/[templateId]">;
 export default function FillPage({ params }: Props) {
   return (
     <div className="space-y-4">
-      <BackLink href="/">All templates</BackLink>
+      <BackLink href="/">
+        <Say k="fill.back" />
+      </BackLink>
       <Suspense fallback={<Loading />}>
         <Fill params={params} />
       </Suspense>
@@ -45,7 +48,9 @@ async function Fill({ params }: Pick<Props, "params">) {
         where: eq(templates.id, id.data),
       }),
       activeSpaces,
-      profile: await tx.query.profiles.findFirst({ columns: { details: true } }),
+      profile: await tx.query.profiles.findFirst({
+        columns: { details: true, language: true, languageMix: true },
+      }),
       // The uploads of each Space, to send to the AI with the prompt.
       uploads:
         activeSpaces.length > 0
@@ -88,6 +93,10 @@ async function Fill({ params }: Pick<Props, "params">) {
     <FillForm
       key={template.id}
       userId={user.id}
+      language={{
+        language: profile?.language ?? "en",
+        languageMix: profile?.languageMix ?? null,
+      }}
       template={{ ...template, sections }}
       spaces={activeSpaces.map(({ id, name }) => ({ id, name }))}
       missingDetails={missing}

@@ -2,8 +2,9 @@
 
 import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
-import { MODES, THEMES, profiles } from "@/db/schema";
+import { LANGUAGES, MODES, THEMES, profiles } from "@/db/schema";
 import { changeAsUser } from "@/lib/change-as-user";
+import type { LanguageChoice } from "@/lib/language";
 import type { Look } from "@/lib/look";
 import { detailsChangeSchema } from "@/lib/saved-details";
 
@@ -14,6 +15,26 @@ export async function saveLook(input: Look) {
     tx
       .update(profiles)
       .set(look)
+      .where(eq(profiles.ownerId, ownerId))
+      .returning({ ownerId: profiles.ownerId }),
+  );
+}
+
+const languageSchema = z
+  .object({
+    language: z.enum(LANGUAGES),
+    languageMix: z.enum(LANGUAGES).nullable(),
+  })
+  .refine(({ language, languageMix }) => language !== languageMix, {
+    message: "Pick a second language that is not the same as the first.",
+  });
+
+// The language of the app text, and the second language the AI may mix in.
+export async function saveLanguage(input: LanguageChoice) {
+  return changeAsUser(languageSchema, input, (tx, choice, ownerId) =>
+    tx
+      .update(profiles)
+      .set(choice)
       .where(eq(profiles.ownerId, ownerId))
       .returning({ ownerId: profiles.ownerId }),
   );
