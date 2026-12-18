@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Paper } from "@/components/paper";
 import { Say } from "@/components/say";
 import { cn } from "@/lib/utils";
 
@@ -125,7 +126,7 @@ export function SectionBones({ children }: { children: ReactNode }) {
 // A format as paper: its header, then each part's heading and lines.
 export function PaperBones({ parts = 3 }: { parts?: number }) {
   return (
-    <div className="space-y-6 rounded-md border border-border bg-card p-4 sm:p-6">
+    <Paper className="space-y-6">
       <div className="flex flex-col items-center gap-2">
         <Bone className="h-6 w-1/2" />
         <Bone className="h-4 w-1/3" />
@@ -138,6 +139,6 @@ export function PaperBones({ parts = 3 }: { parts?: number }) {
           <Bone className="w-3/4" />
         </div>
       ))}
-    </div>
+    </Paper>
   );
 }
