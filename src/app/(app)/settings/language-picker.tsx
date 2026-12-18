@@ -19,6 +19,8 @@ import { saveLanguage } from "./actions";
 
 export function LanguagePicker({ saved }: { saved: LanguageChoice }) {
   const [choice, setChoice] = useState(saved);
+  // Which control was used last, so a failed save is reported beside it.
+  const [fromMix, setFromMix] = useState(false);
   const { error, save } = useSave();
   const lastSaved = useRef(saved);
   const lastPick = useRef(saved);
@@ -27,6 +29,7 @@ export function LanguagePicker({ saved }: { saved: LanguageChoice }) {
 
   function pick(next: LanguageChoice) {
     lastPick.current = next;
+    setFromMix(next.language === choice.language);
     setChoice(next);
     showLanguage(next.language);
     save(() => saveLanguage(next), {
@@ -79,6 +82,8 @@ export function LanguagePicker({ saved }: { saved: LanguageChoice }) {
         </div>
       </fieldset>
 
+      <ErrorText>{fromMix ? null : error}</ErrorText>
+
       {/* The mix only changes the copied prompt, so it has its own heading. */}
       <div className="space-y-4 pt-6">
         <h2 className="text-xl font-semibold">
@@ -123,7 +128,7 @@ export function LanguagePicker({ saved }: { saved: LanguageChoice }) {
         </div>
       </div>
 
-      <ErrorText>{error}</ErrorText>
+      <ErrorText>{fromMix ? error : null}</ErrorText>
     </div>
   );
 }

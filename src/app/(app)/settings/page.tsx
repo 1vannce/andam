@@ -119,7 +119,7 @@ const LanguageBones = () => (
       </div>
     </div>
     <div className="space-y-4 pt-6">
-      <Bone className="w-32" />
+      <Bone className="h-7 w-32" />
       <div className="sm:w-72">
         <FieldBones />
       </div>
