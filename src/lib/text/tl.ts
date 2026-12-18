@@ -149,8 +149,7 @@ export const tl: Strings = {
   "work.text": "Laman",
   "work.marks":
     "Ang # ay gumagawa ng heading, ang **dalawang bituin** ay bold, at ang - ay listahan.",
-  "work.addedToSpace":
-    (file: string) =>
+  "work.addedToSpace": (file: string) =>
     `Naidagdag ang ${file} sa mga file ng subject. Piliin ito sa listahan.`,
   "photos.title": "Iyong mga litrato",
   "photos.needSpace":

@@ -137,8 +137,7 @@ export const en = {
   "work.text": "Text",
   "work.marks":
     "# makes a heading, **two stars** make bold text, and - makes a list.",
-  "work.addedToSpace":
-    (file: string) =>
+  "work.addedToSpace": (file: string) =>
     `${file} was added to the subject's files. Pick it from the list.`,
   "photos.title": "Your photos",
   "photos.needSpace":

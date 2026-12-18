@@ -149,8 +149,7 @@ export const ceb: Strings = {
   "work.text": "Sulod",
   "work.marks":
     "Ang # himoon nga heading, ang **duha ka bituon** himoon nga bold, ug ang - himoon nga lista.",
-  "work.addedToSpace":
-    (file: string) =>
+  "work.addedToSpace": (file: string) =>
     `Nadugang ang ${file} sa mga file sa subject. Pilia kini sa lista.`,
   "photos.title": "Imong mga litrato",
   "photos.needSpace":
