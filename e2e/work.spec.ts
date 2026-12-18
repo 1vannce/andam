@@ -9,12 +9,17 @@ async function saveAnswer(page: Page, title: string, answer: string) {
   await page.getByRole("button", { name: "Copy prompt" }).click();
   await page.getByLabel("Title").fill(title);
   await page.getByLabel("The answer").fill(answer);
-  // The lab worksheet's data tables are her own results: Save waits for her check.
+  // The lab worksheet's data tables are the user's own results: Save waits for a check.
   const save = page.getByRole("button", { name: "Save", exact: true });
   const checked = page.getByLabel(/^I checked Data tables/);
   await save.click();
   // The browser stops the form and moves to the box that is missing.
   await expect(checked).toBeFocused();
+  await checked.check();
+  // The check is for one answer: changing it asks again.
+  await page.getByLabel("The answer").fill(`${answer}\n`);
+  await expect(checked).not.toBeChecked();
+  await page.getByLabel("The answer").fill(answer);
   await checked.check();
   await save.click();
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();

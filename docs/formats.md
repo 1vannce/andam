@@ -8,7 +8,7 @@ For every format: never make up lab readings, observations or results. Mark a bl
 
 Each part the AI must not write has one of three kinds (`blank` in `seed/templates.json`):
 
-- **saved:** details that stay the same, such as the header, letterhead, footer and "Prepared by". The AI writes only each label with a marked blank. The user's saved details fill them.
+- **saved:** details that stay the same, such as the header, letterhead, footer and "Prepared by". The AI writes only each label, with the detail the user typed in the task or a marked blank. The user's saved details fill the blanks.
 - **file:** the user's own photos, scans or documents, such as lab documentation. The AI writes only the heading and a marked blank. The photos go in as they are, with captions.
 - **result:** the user's own data, readings and answers, such as lab data tables. The AI copies them exactly from the photo or file the user attaches, and leaves a marked blank if they are not attached or cannot be read. The user checks them before saving.
 

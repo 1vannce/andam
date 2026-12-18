@@ -21,7 +21,7 @@ type Props = {
 
 // What each part the AI leaves blank means for the user.
 const BLANK_NOTES: Record<BlankKind, string> = {
-  saved: "Your saved details. The AI writes only the labels.",
+  saved: "Your own details. The AI uses only what you type in the task, else it leaves a blank.",
   file: "Your own photos go here. The AI leaves it blank.",
   result: "Your own results. Attach a photo of them, and the AI copies them exactly.",
 };
@@ -66,10 +66,12 @@ export function FillForm({ userId, template, spaces }: Props) {
   );
 
   const prompt = buildPrompt({ template, spaceName: space?.name, details });
-  // Parts the AI copies from her own data. She checks them before saving.
-  const results = template.sections
-    .filter(({ blank }) => blank === "result")
-    .map(({ title }) => title);
+  // Parts the AI copies from the user's own data, checked before saving.
+  const titles = (kind: BlankKind) =>
+    template.sections.filter(({ blank }) => blank === kind).map(({ title }) => title);
+  const results = titles("result");
+  // The user's own photos go in later, so they stay out of the chat.
+  const photos = titles("file");
 
   function change(key: string, value: string) {
     store(key, value || null);
@@ -193,6 +195,8 @@ export function FillForm({ userId, template, spaces }: Props) {
               the prompt.
               {results.length > 0 &&
                 ` If your results for ${results.join(", ")} are ready, attach a photo of them too.`}
+              {photos.length > 0 &&
+                ` Your photos for ${photos.join(", ")} are not needed in the chat.`}
             </p>
           )}
         </div>

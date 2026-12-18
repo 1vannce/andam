@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId } from "react";
+import { useId, useLayoutEffect, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,7 +23,7 @@ export function SaveAnswer({
   titleKey: string;
   answerKey: string;
   templateKind: string;
-  // Parts the AI copied from her own results. Saving needs her check first.
+  // Parts the AI copied from the user's own results. Saving needs a check first.
   results: string[];
   spaceId: string | null;
   onSaved: () => void;
@@ -33,6 +33,9 @@ export function SaveAnswer({
   const { pending, error, save } = useSave();
   const router = useRouter();
   const id = useId();
+  // The check is for this answer only: a new answer, or leaving the page, clears it.
+  const [checkedFor, setCheckedFor] = useState<string>();
+  useLayoutEffect(() => () => setCheckedFor(undefined), []);
 
   async function saveAnswer() {
     const result = await saveWork({ title, text: answer, templateKind, spaceId });
@@ -91,6 +94,8 @@ export function SaveAnswer({
           <input
             type="checkbox"
             required
+            checked={checkedFor === answer}
+            onChange={(event) => setCheckedFor(event.target.checked ? answer : undefined)}
             className="mt-0.5 size-5 shrink-0 accent-primary"
           />
           <span>

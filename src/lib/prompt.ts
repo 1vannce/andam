@@ -34,7 +34,7 @@ export function buildPrompt({ template, spaceName, details }: PromptInput): stri
   const blankRules = [
     ...(saved.length > 0
       ? [
-          `These parts hold my saved details: ${saved.map(({ title, fields }) => `${title} (${fields.join(", ")})`).join("; ")}. Write only the labels in parentheses, each with a marked blank after it, such as "${saved[0].fields[0]}: [BLANK: ${saved[0].fields[0]}]". Never guess them.`,
+          `These parts hold my saved details: ${saved.map(({ title, fields }) => `${title} (${fields.join(", ")})`).join("; ")}. Write only the labels in parentheses, each with the detail I typed in my task, or a marked blank such as "${saved[0].fields[0]}: [BLANK: ${saved[0].fields[0]}]" when I did not type it. Never guess them.`,
         ]
       : []),
     ...(files.length > 0
@@ -61,7 +61,15 @@ export function buildPrompt({ template, spaceName, details }: PromptInput): stri
     rules.length > 0 && `## Rules\n${bullets(rules)}`,
     `## Blanks\n${bullets(blankRules)}`,
     "## Writing\nUse Markdown for headings, lists and tables. Write formulas as plain text with signs such as x², ÷ and √, never as LaTeX code.",
-    `## Files\nI attach my photos or files in this chat. If one is missing or you cannot read it, ask me before you start.${results.length > 0 ? ` My results for ${results.join(", ")} may not be ready yet. If they are not attached, leave those parts blank as above, without asking.` : ""}`,
+    [
+      "## Files\nI attach my photos or files in this chat. If one is missing or you cannot read it, ask me before you start.",
+      files.length > 0 &&
+        `I add the photos for ${files.join(", ")} myself, so they are not attached here. Do not ask for them.`,
+      results.length > 0 &&
+        `My results for ${results.join(", ")} may not be ready yet. If they are not attached, leave those parts blank as above, without asking.`,
+    ]
+      .filter(Boolean)
+      .join(" "),
   ];
   return blocks.filter(Boolean).join("\n\n");
 }

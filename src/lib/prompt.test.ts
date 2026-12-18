@@ -78,16 +78,23 @@ describe("the lab worksheet prompt", () => {
     expect(prompt).toContain(
       "These parts hold my saved details: Header (Program, Course, Name of Student, Name of Instructor, Year & Section, Date, A.Y., Sem).",
     );
-    expect(prompt).toContain('such as "Program: [BLANK: Program]". Never guess them.');
-  });
-
-  test("leaves the figures and documentation for her own photos", () => {
+    // Until the app fills saved details, a detail typed in the task is used.
     expect(prompt).toContain(
-      "My own photos go in these parts: Figures, Documentation. Keep the heading and write [BLANK: photo of what goes here]. Never describe, draw or make up a picture.",
+      'each with the detail I typed in my task, or a marked blank such as "Program: [BLANK: Program]" when I did not type it. Never guess them.',
     );
   });
 
-  test("copies her data tables exactly, or leaves them blank", () => {
+  test("leaves the figures and documentation for the user's own photos", () => {
+    expect(prompt).toContain(
+      "My own photos go in these parts: Figures, Documentation. Keep the heading and write [BLANK: photo of what goes here]. Never describe, draw or make up a picture.",
+    );
+    // The AI must not wait for photos that never come to the chat.
+    expect(prompt).toContain(
+      "I add the photos for Figures, Documentation myself, so they are not attached here. Do not ask for them.",
+    );
+  });
+
+  test("copies the data tables exactly, or leaves them blank", () => {
     expect(prompt).toContain(
       "Copy my own results into these parts exactly as they are in the photo or file I attach: Data tables. Copy every number, unit and word as written. Do not round, fix, convert, fill a gap or add a row. If I did not attach them, or you cannot read a value, keep the heading and any empty table, and write [BLANK: what is missing] there.",
     );
@@ -101,7 +108,9 @@ describe("the lab worksheet prompt", () => {
 test("a template with no blank parts says nothing about saved details, photos or results", () => {
   const template = starterTemplates.find((t) => t.kind === "physics-solution")!;
   const prompt = buildPrompt({ template, details: DETAILS });
-  expect(prompt).not.toMatch(/saved details|My own photos|Copy my own results|LEAVE BLANK|COPY EXACTLY/);
+  expect(prompt).not.toMatch(
+    /saved details|My own photos|Copy my own results|LEAVE BLANK|COPY EXACTLY|I add the photos/,
+  );
   expect(prompt).toContain("Never make up readings, observations or results");
 });
 
