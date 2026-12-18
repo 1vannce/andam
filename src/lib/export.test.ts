@@ -3,6 +3,7 @@ import { inflateRawSync } from "node:zlib";
 import { PDFDict, PDFDocument, PDFName, type PDFRawStream } from "pdf-lib";
 import { describe, expect, test } from "vitest";
 import { readDocument } from "./document";
+import { drawFormulas } from "./draw-formulas";
 import { FONT_FILES, toPdf } from "./export-pdf";
 import { toWord } from "./export-word";
 import { placePhotos, type PhotoImage } from "./photos";
@@ -49,6 +50,19 @@ const withPhotos = () =>
       { part: "Documentation", fileId: IDS[1], caption: "Day 2" },
     ],
   );
+
+// Formulas of the kinds the prompt asks for.
+const MATH = [
+  "Speed is $v = \\frac{d}{t}$, so $t = 2\\ \\text{s}$.",
+  "$$\n\\begin{aligned} F &= ma \\\\ &= (2)(9.8) \\end{aligned}\n$$",
+  "- Then $\\ce{2H2 + O2 -> 2H2O}$ and $\\dv{x}{t}$, with $\\text{Niño}$.",
+  "| Quantity | Value |\n|---|---|\n| $a$ | $9.8\\ \\text{m/s}^2$ |",
+].join("\n\n");
+// A 1 by 1 pixel PNG.
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+  "base64",
+);
 
 const SYMBOLS = "Niña ₱5 αβγΔΩπ 25 °C H₂O m² v₀ 10⁻³ × ÷ ± ≈ ≤ ≥ √ → ½ “quoted” –";
 
@@ -99,6 +113,39 @@ describe("Word", () => {
     )!;
     expect(first).not.toContain('"single"');
     expect(second).not.toContain('"none"');
+  });
+
+  test("draws each formula as a picture on the text's baseline, or as typed", async () => {
+    const blocks = readDocument("Speed $v = \\frac{d}{t}$ and $\\color{red}{x}$.");
+    const pictures = new Map([
+      [
+        "inline:v = \\frac{d}{t}",
+        { svg: new TextEncoder().encode("<svg/>"), png: new Uint8Array(PNG), width: 40, height: 30, descent: 3.5 },
+      ],
+    ]);
+    const blob = await toWord(blocks, "a4", new Map(), pictures);
+    const xml = await readWord(blob, "word/document.xml");
+    expect(xml).toContain("svgBlip");
+    expect(xml).toMatch(/<w:position w:val="-3.5pt"\/>/);
+    expect(xml).toContain('descr="v = \\frac{d}{t}"');
+    // Not drawn on the server: shown as the user typed it.
+    expect(xml).toContain("$\\color{red}{x}$");
+  });
+
+  test("keeps every word around formulas, and one not drawn on one line", async () => {
+    const blocks = readDocument("Speed is $v$, worked out below.\n\n$$\n\\color{red}{a}\n+ b\n$$\n\nDone.");
+    const xml = await readWord(await toWord(blocks, "a4"), "word/document.xml");
+    const text = [...xml.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(([, t]) => t).join("");
+    expect(text).toBe("Speed is $v$, worked out below.$$\\color{red}{a} + b$$Done.");
+  });
+
+  test("lowers a formula by its depth, and raises one that sits above the line", async () => {
+    const picture = (descent: number) =>
+      new Map([["inline:x", { svg: new Uint8Array(), png: new Uint8Array(PNG), width: 9, height: 9, descent }]]);
+    const xmlFor = async (descent: number) =>
+      readWord(await toWord(readDocument("$x$"), "a4", new Map(), picture(descent)), "word/document.xml");
+    expect(await xmlFor(2)).toContain('<w:position w:val="-2pt"/>');
+    expect(await xmlFor(-0.5)).toContain('<w:position w:val="0.5pt"/>');
   });
 
   test("has the saved parts around every word of the text", async () => {
@@ -220,6 +267,46 @@ describe("PDF", () => {
     const pdf = await toPdf(withSaved(), "a4", loadFont);
     expect(pdf.missing).toEqual([]);
     expect((await PDFDocument.load(pdf.bytes)).getPageCount()).toBe(1);
+  });
+
+  test("draws formulas with only the fonts the text needs", async () => {
+    const loaded: string[] = [];
+    const watch = (file: string) => {
+      loaded.push(file);
+      return loadFont(file);
+    };
+    const blocks = readDocument(MATH);
+    const result = await toPdf(blocks, "a4", watch, new Map(), drawFormulas(blocks));
+    expect(result.missing).toEqual([]);
+    // Bold only for the table's column names.
+    expect(loaded.toSorted()).toEqual([FONT_FILES.bold, FONT_FILES.regular].toSorted());
+  });
+
+  test("draws boxes, bars, arrows and table rules", async () => {
+    const blocks = readDocument(
+      "$\\boxed{F = ma}$ $\\overline{AB}$ $\\overrightarrow{AB}$ $\\left|\\frac{a}{b}\\right|$\n\n$$\\begin{array}{|c:c|} \\hline a & b \\end{array}$$",
+    );
+    const formulas = drawFormulas(blocks);
+    expect(Object.keys(formulas)).toHaveLength(5);
+    const result = await toPdf(blocks, "a4", loadFont, new Map(), formulas);
+    expect(result.missing).toEqual([]);
+  });
+
+  test("a formula that could not be drawn shows as typed", async () => {
+    const blocks = readDocument("Then $\\color{red}{x}$ and $$\\frac{1}{$$.\n\n$$\n\\color{red}{a}\n+ b\n$$");
+    const result = await toPdf(blocks, "a4", loadFont, new Map(), drawFormulas(blocks));
+    expect(result.missing).toEqual([]);
+  });
+
+  test("tall formulas get taller lines", async () => {
+    const tall = "\\dfrac{\\dfrac{a}{b}}{\\dfrac{c}{d}}";
+    const pagesWith = async (line: string) => {
+      const blocks = readDocument(Array(25).fill(line).join("\n\n"));
+      const pdf = await toPdf(blocks, "a4", loadFont, new Map(), drawFormulas(blocks));
+      return (await PDFDocument.load(pdf.bytes)).getPageCount();
+    };
+    expect(await pagesWith("So a/b over c/d.")).toBe(1);
+    expect(await pagesWith(`So $${tall}$.`)).toBeGreaterThan(1);
   });
 
   test("an empty document still opens", async () => {

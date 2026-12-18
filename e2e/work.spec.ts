@@ -51,6 +51,7 @@ test("a template becomes a prompt, and the answer is saved and downloaded", asyn
     expect(prompt).toContain("For: Sample Biology\nOsmosis in potato strips");
     expect(prompt).toContain("Data tables (COPY EXACTLY, my own results go here)");
     expect(prompt).toContain("Never make up readings");
+    expect(prompt).toContain("Write every formula, value with a unit and chemical formula in LaTeX");
   });
 
   await test.step("the saved work keeps its layout and its blanks", async () => {
@@ -79,6 +80,39 @@ test("a template becomes a prompt, and the answer is saved and downloaded", asyn
     await page.goto("/items");
     await expect(page.getByRole("heading", { level: 1, name: "Saved work" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Activity 4/ })).toHaveCount(0);
+  });
+});
+
+test("formulas are drawn on the page and in both files", async ({ home: page }) => {
+  await saveAnswer(
+    page,
+    "Activity 5: Speed",
+    [
+      "# Results",
+      "Speed is $v = \\frac{d}{t}$ and the reaction is $\\ce{2H2 + O2 -> 2H2O}$.",
+      "$$\na = 9.8\\ \\text{m/s}^2\n$$",
+      "Not allowed: $\\color{red}{x}$.",
+    ].join("\n\n"),
+  );
+
+  await test.step("each formula is a picture named by its LaTeX", async () => {
+    await expect(page.getByRole("img", { name: "v = \\frac{d}{t}" })).toBeVisible();
+    await expect(page.getByRole("img", { name: "\\ce{2H2 + O2 -> 2H2O}" })).toBeVisible();
+    await expect(page.getByRole("img", { name: "a = 9.8\\ \\text{m/s}^2" })).toBeVisible();
+    // One MathJax may not draw is shown as typed, never dropped.
+    await expect(page.getByText("$\\color{red}{x}$")).toBeVisible();
+  });
+
+  await test.step("Word gets each formula as a picture, PDF as shapes", async () => {
+    for (const [kind, check] of [
+      ["Word", (file: Buffer) => expect(file.toString("latin1")).toMatch(/word\/media\/[^/]+\.svg/)],
+      ["PDF", (file: Buffer) => expect(file.subarray(0, 4).toString()).toBe("%PDF")],
+    ] as const) {
+      const waiting = page.waitForEvent("download");
+      await page.getByRole("button", { name: `Download ${kind} file` }).click();
+      check(await readFile(await (await waiting).path()));
+      await expect(page.getByText("The file was not made.")).toHaveCount(0);
+    }
   });
 });
 

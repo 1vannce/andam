@@ -21,7 +21,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Project
 
 - Purpose: Andam is a private study and work app. You save the format rules of a task once as a template, fill it in, and copy one ready prompt into an AI chat.
-- Stack: Next.js 16 (App Router), TypeScript, React 19, Tailwind CSS 4, shadcn on Base UI with lucide icons, Supabase (Postgres, Auth), Drizzle with `postgres`, Zod, `marked`, `docx`, `pdf-lib` with `@pdf-lib/fontkit`, Vitest with PGlite, Playwright. Planned, not installed yet: GSAP. Install it in the PR that first uses it.
+- Stack: Next.js 16 (App Router), TypeScript, React 19, Tailwind CSS 4, shadcn on Base UI with lucide icons, Supabase (Postgres, Auth), Drizzle with `postgres`, Zod, `marked`, `docx`, `pdf-lib` with `@pdf-lib/fontkit`, MathJax 4 (server only), Vitest with PGlite, Playwright. Planned, not installed yet: GSAP. Install it in the PR that first uses it.
 - Environment: Node 24 in CI. Env var names are in `.env.example`.
 
 ## Commands
@@ -45,6 +45,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Access: `checkAccess` in `src/lib/access.ts` is the only place that decides who gets in. `src/proxy.ts` runs it on every request except its public paths. Protected pages and actions also call `requireUser`.
 - Uploads: the browser sends files straight to Storage (`src/app/(app)/files/`). Keep the file and its `items` row together, with the helpers in `src/lib/uploads.ts`. The types and size are in `src/lib/files.ts` and in the bucket, and a test compares them.
 - Saved work is the pasted text, kept as it is. `src/lib/document.ts` reads its Markdown into blocks, and the page, Word and PDF all draw those. A change there must never add, fill in or drop words. Load `docx` and `pdf-lib` only with `import()` when a download starts.
+- Formulas: LaTeX between $ signs in saved work is drawn on the server by `src/lib/draw-formulas.ts`, with MathJax's TeX font and only the ams, physics, mhchem and cancel packages. The page, PDF and Word draw the same shapes, and only the shapes and attributes that `src/lib/formulas.ts` allows reach the page. A formula MathJax cannot draw shows as typed.
 - Lists with a detail page use `Panes` in their `layout.tsx`: side by side from 1024 px, one at a time below.
 - While a part loads, its `Suspense` shows a `Skeleton` from `src/components/skeleton.tsx` shaped like the real part, never a "Loading..." line. The waits and the shine are CSS in `src/app/globals.css`.
 - Server actions that save go through `changeAsUser` in `src/lib/change-as-user.ts`. It checks the session, checks the input with Zod, and reports an ID that is not the user's own.

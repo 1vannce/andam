@@ -99,7 +99,16 @@ export function buildPrompt({ template, spaceName, details, language }: PromptIn
     rules.length > 0 && `## Rules\n${bullets(rules)}`,
     `## Blanks\n${bullets(blankRules)}`,
     language && languageBlock(language),
-    "## Writing\nUse Markdown for headings, lists and tables. Write formulas as plain text with signs such as x², ÷ and √, never as LaTeX code.",
+    // The app draws the LaTeX with MathJax (src/lib/draw-formulas.ts), with only the
+    // packages named here. MathJax has no \SI or \qty for units.
+    [
+      "## Writing",
+      "Use Markdown for headings, lists and tables.",
+      "Write every formula, value with a unit and chemical formula in LaTeX: between $ signs inside a sentence, as in $v = \\frac{d}{t}$, or between $$ signs on a line of its own for a longer one. Never use \\( \\) or \\[ \\].",
+      "Write units as text, as in $9.8\\ \\text{m/s}^2$, never with \\SI or \\qty. Write chemistry with \\ce, as in $\\ce{2H2 + O2 -> 2H2O}$.",
+      "You may use the amsmath, physics and cancel packages, as in \\begin{aligned}, \\dv{x}{t}, \\vb{F} and \\cancel{\\text{km}}. Use nothing else, such as \\color or \\href.",
+      "Write a dollar sign for money as \\$.",
+    ].join("\n"),
     [
       "## Files\nI attach my photos or files in this chat. If one is missing or you cannot read it, ask me before you start.",
       files.length > 0 &&

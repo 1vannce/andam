@@ -1,17 +1,21 @@
-import { plainText, type Align, type Block, type Run } from "@/lib/document";
+import { plainText, typedMath, type Align, type Block, type Run } from "@/lib/document";
+import { formulaKey, formulaSvg, type Formulas } from "@/lib/formulas";
 import { cn } from "@/lib/utils";
 
 // Shows saved work on the page, from the same blocks that the Word and PDF files use.
-export function DocumentView({ blocks }: { blocks: Block[] }) {
+// `formulas` are drawn on the server by src/lib/draw-formulas.ts.
+export function DocumentView({ blocks, formulas = {} }: { blocks: Block[]; formulas?: Formulas }) {
   return (
     <div className="space-y-4 leading-relaxed break-words">
-      <Blocks blocks={blocks} />
+      <Blocks blocks={blocks} formulas={formulas} />
     </div>
   );
 }
 
-const Blocks = ({ blocks }: { blocks: Block[] }) =>
-  blocks.map((block, i) => <BlockView key={i} block={block} />);
+type Drawn = { formulas: Formulas };
+
+const Blocks = ({ blocks, formulas }: { blocks: Block[] } & Drawn) =>
+  blocks.map((block, i) => <BlockView key={i} block={block} formulas={formulas} />);
 
 const ALIGN: Record<Align, string> = {
   left: "text-left",
@@ -19,7 +23,7 @@ const ALIGN: Record<Align, string> = {
   right: "text-right",
 };
 
-function BlockView({ block }: { block: Block }) {
+function BlockView({ block, formulas }: { block: Block } & Drawn) {
   switch (block.type) {
     case "heading": {
       // The page's own title is the only h1.
@@ -31,14 +35,14 @@ function BlockView({ block }: { block: Block }) {
             block.level === 1 ? "text-2xl" : block.level === 2 ? "text-xl" : "text-lg",
           )}
         >
-          <Text runs={block.runs} />
+          <Text runs={block.runs} formulas={formulas} />
         </Heading>
       );
     }
     case "paragraph":
       return (
         <p className="whitespace-pre-line">
-          <Text runs={block.runs} />
+          <Text runs={block.runs} formulas={formulas} />
         </p>
       );
     case "list": {
@@ -57,7 +61,7 @@ function BlockView({ block }: { block: Block }) {
               }
               className="space-y-1.5"
             >
-              <Blocks blocks={item.blocks} />
+              <Blocks blocks={item.blocks} formulas={formulas} />
             </li>
           ))}
         </List>
@@ -85,7 +89,7 @@ function BlockView({ block }: { block: Block }) {
                         ALIGN[block.align[x] ?? "left"],
                       )}
                     >
-                      <Text runs={cell} />
+                      <Text runs={cell} formulas={formulas} />
                     </th>
                   ))}
                 </tr>
@@ -103,7 +107,7 @@ function BlockView({ block }: { block: Block }) {
                         ALIGN[block.align[x] ?? "left"],
                       )}
                     >
-                      <Text runs={cell} />
+                      <Text runs={cell} formulas={formulas} />
                     </td>
                   ))}
                 </tr>
@@ -115,7 +119,7 @@ function BlockView({ block }: { block: Block }) {
     case "quote":
       return (
         <blockquote className="space-y-3 border-l-4 border-border pl-4">
-          <Blocks blocks={block.blocks} />
+          <Blocks blocks={block.blocks} formulas={formulas} />
         </blockquote>
       );
     case "code":
@@ -135,7 +139,7 @@ function BlockView({ block }: { block: Block }) {
           />
           {block.caption.length > 0 && (
             <figcaption>
-              <Text runs={block.caption} />
+              <Text runs={block.caption} formulas={formulas} />
             </figcaption>
           )}
         </figure>
@@ -143,8 +147,32 @@ function BlockView({ block }: { block: Block }) {
   }
 }
 
-const Text = ({ runs }: { runs: Run[] }) =>
+const Text = ({ runs, formulas }: { runs: Run[] } & Drawn) =>
   runs.map((run, i) => {
+    if (run.math) {
+      const formula = formulas[formulaKey(run)];
+      if (!formula) {
+        return (
+          <code key={i} className="font-mono text-[0.9em]">
+            {typedMath(run)}
+          </code>
+        );
+      }
+      return (
+        <span
+          key={i}
+          role="img"
+          aria-label={run.text}
+          // Tailwind makes every svg a block. A formula sits in the line.
+          className={cn(
+            "[&>svg]:inline",
+            run.math === "display" && "my-1 block overflow-x-auto overflow-y-hidden py-1 text-center",
+          )}
+          // Built from MathJax's shapes, each checked in src/lib/formulas.ts.
+          dangerouslySetInnerHTML={{ __html: formulaSvg(formula) }}
+        />
+      );
+    }
     const className = cn(
       run.bold && "font-semibold",
       run.italic && "italic",

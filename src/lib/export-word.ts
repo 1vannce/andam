@@ -13,7 +13,9 @@ import {
   TextRun,
   type IParagraphOptions,
 } from "docx";
-import { columnWidths, type Align, type Block, type Run } from "./document";
+import { columnWidths, typedMath, type Align, type Block, type Run } from "./document";
+import type { FormulaPictures } from "./formula-image";
+import { formulaKey } from "./formulas";
 import type { Paper } from "./paper";
 import { MISSING_PHOTO, fitPhoto, type PhotoImages } from "./photos";
 
@@ -47,8 +49,9 @@ export function toWord(
   blocks: Block[],
   paper: Paper,
   images: PhotoImages = new Map(),
+  formulas: FormulaPictures = new Map(),
 ): Promise<Blob> {
-  return Packer.toBlob(wordDocument(blocks, paper, images));
+  return Packer.toBlob(wordDocument(blocks, paper, images, formulas));
 }
 
 // Word sizes a picture in pixels at 96 to an inch: 15 twips each.
@@ -58,6 +61,7 @@ export function wordDocument(
   blocks: Block[],
   paper: Paper,
   images: PhotoImages = new Map(),
+  formulas: FormulaPictures = new Map(),
 ): Document {
   // Each numbered list gets its own numbering, so it starts at its own number.
   const numbering: { reference: string; start: number; mark: string; level: number }[] = [];
@@ -210,6 +214,56 @@ export function wordDocument(
     });
   }
 
+  function paragraph(runs: Run[], options: IParagraphOptions = {}) {
+    // A formula on a line of its own is centered.
+    const display = runs.length === 1 && runs[0].math === "display";
+    return new Paragraph({
+      ...(display && { alignment: AlignmentType.CENTER }),
+      ...options,
+      children: textRuns(runs),
+    });
+  }
+
+  function textRuns(runs: Run[]) {
+    return runs.flatMap((run, i) => {
+      if (run.math) {
+        const picture = formulas.get(formulaKey(run));
+        // A formula on its own line in the middle of a paragraph.
+        const own = run.math === "display" && runs.length > 1;
+        const drawn = picture
+          ? new ImageRun({
+              type: "svg",
+              data: picture.svg,
+              fallback: { type: "png", data: picture.png },
+              transformation: { width: picture.width, height: picture.height },
+              altText: { name: "Formula", description: run.text, title: "Formula" },
+              // Its baseline on the line's, as on the page.
+              run: { position: `${Number((-picture.descent).toFixed(2))}pt` },
+            })
+          : new TextRun({ text: typedMath(run, true), font: "Courier New" });
+        return [
+          ...(own && i > 0 ? [new TextRun({ break: 1 })] : []),
+          drawn,
+          ...(own && i < runs.length - 1 ? [new TextRun({ break: 1 })] : []),
+        ];
+      }
+      return run.text.split("\n").map(
+        (text, n) =>
+          new TextRun({
+            text,
+            break: n > 0 ? 1 : undefined,
+            bold: run.bold || run.blank,
+            italics: run.italic,
+            strike: run.strike,
+            subScript: run.sub,
+            superScript: run.sup,
+            font: run.code ? "Courier New" : undefined,
+            highlight: run.blank ? "yellow" : undefined,
+          }),
+      );
+    });
+  }
+
   const heading = (size: number) => ({
     run: { font: FONT, size, bold: true, color: "000000" },
     paragraph: { spacing: { before: 240, after: 120 } },
@@ -248,24 +302,3 @@ export function wordDocument(
     ],
   });
 }
-
-const paragraph = (runs: Run[], options: IParagraphOptions = {}) =>
-  new Paragraph({ ...options, children: textRuns(runs) });
-
-const textRuns = (runs: Run[]) =>
-  runs.flatMap((run) =>
-    run.text.split("\n").map(
-      (text, i) =>
-        new TextRun({
-          text,
-          break: i > 0 ? 1 : undefined,
-          bold: run.bold || run.blank,
-          italics: run.italic,
-          strike: run.strike,
-          subScript: run.sub,
-          superScript: run.sup,
-          font: run.code ? "Courier New" : undefined,
-          highlight: run.blank ? "yellow" : undefined,
-        }),
-    ),
-  );
