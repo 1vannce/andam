@@ -62,35 +62,31 @@
     ]
   },
   {
-    "name": "Physics problem solution",
-    "kind": "physics-solution",
+    "name": "Calculations",
+    "kind": "calculations",
     "sections": [
       {
         "title": "Given",
         "instructions": "List the given values with their symbols and units."
       },
       {
-        "title": "Asked",
-        "instructions": "State what the problem asks for."
-      },
-      {
-        "title": "Derivation",
-        "instructions": "Skip this step unless the sheet asks for it."
+        "title": "What is asked",
+        "instructions": "State what the problem asks for, with its symbol and unit."
       },
       {
         "title": "Formula",
         "instructions": "Write the formula this problem uses."
       },
       {
-        "title": "Substitution",
-        "instructions": "Put the given values into the formula, with units."
+        "title": "Derivation",
+        "instructions": "Show how the formula is rearranged to find what is asked. Skip this step when nothing needs rearranging."
       },
       {
         "title": "Solution",
-        "instructions": "Show the working, with units in every step."
+        "instructions": "Put the given values into the formula, with units, then show the working, with units in every step."
       },
       {
-        "title": "Final Answer",
+        "title": "Answer",
         "instructions": "Write the answer in bold, with its unit."
       }
     ],

@@ -65,15 +65,23 @@ test("the templates match docs/formats.md", () => {
 
   expect(templates.map((t) => t.kind)).toEqual([
     "lab-worksheet",
-    "physics-solution",
+    "calculations",
     "lesson-plan",
     "module",
+  ]);
+  expect(templates[1].sections.map((s) => s.title)).toEqual([
+    "Given",
+    "What is asked",
+    "Formula",
+    "Derivation",
+    "Solution",
+    "Answer",
   ]);
   for (const template of templates) {
     for (const rule of template.rules) expect(formats).toContain(plain(rule));
     for (const { title } of template.sections) {
       // These two formats label their parts with a colon.
-      const hasColon = ["lab-worksheet", "physics-solution"].includes(template.kind);
+      const hasColon = ["lab-worksheet", "calculations"].includes(template.kind);
       const label = hasColon ? `${title}:` : title;
       expect(formats).toContain(plain(label));
     }
@@ -144,7 +152,7 @@ test("each template marks the parts only the user can supply, by kind", () => {
       ["Data tables", "result"],
       ["Documentation", "file"],
     ],
-    "physics-solution": [],
+    "calculations": [],
     "lesson-plan": [
       ["Letterhead and footer", "saved"],
       ["Prepared by", "saved"],

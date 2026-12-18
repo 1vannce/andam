@@ -72,4 +72,4 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## References
 
-- Format rules for the lab worksheet, physics solution, lesson plan and module templates: `docs/formats.md`
+- Format rules for the lab worksheet, calculations, lesson plan and module templates: `docs/formats.md`
