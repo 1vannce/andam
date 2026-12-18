@@ -18,6 +18,7 @@ import { Download } from "./download";
 import { WorkPhotos } from "./work-photos";
 
 type Props = {
+  // `templateKind` is set when the text has the AI's own lab worksheet header to lay out.
   work: WorkFields & { id: string; templateKind?: string };
   spaces: SpaceChoice[];
 };
@@ -81,21 +82,25 @@ export function Work({
       />
       {missingDetails && (
         <p className="text-muted-foreground">
-          {missingDetails.length > 0
-            ? `Not saved yet: ${missingDetails.join(", ")}. They show as yellow blanks. `
-            : "Parts such as the header come from your saved details. "}
-          <Link href="/settings#saved-details" className="underline underline-offset-4">
-            Change them in Settings
-          </Link>
-          {space && (
+          {missingDetails.length === 0 ? (
+            "Parts such as the header use your saved details from the day you saved this."
+          ) : (
             <>
-              {" or in "}
-              <Link href={`/spaces/${space.id}`} className="underline underline-offset-4">
-                {space.name}
+              {`Not saved yet: ${missingDetails.join(", ")}. They show as yellow blanks. `}
+              <Link href="/settings#saved-details" className="underline underline-offset-4">
+                Add them in Settings
               </Link>
+              {space && (
+                <>
+                  {" or in "}
+                  <Link href={`/spaces/${space.id}`} className="underline underline-offset-4">
+                    {space.name}
+                  </Link>
+                </>
+              )}
+              .
             </>
           )}
-          .
         </p>
       )}
       <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">{children}</div>

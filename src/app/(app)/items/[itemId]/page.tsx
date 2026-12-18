@@ -17,6 +17,7 @@ import {
   mergeDetails,
   missingDetails,
   readDetails,
+  withSavedParts,
 } from "@/lib/saved-details";
 import { readSections } from "@/lib/template-sections";
 import { PHOTO_EXTENSIONS, readWork } from "@/lib/work";
@@ -98,16 +99,22 @@ async function Item({ params }: Pick<Props, "params">) {
     title,
     photos: blank === "file",
   }));
-  // Older work has the AI's own header and blanks in its text, so nothing is added.
+  // Older work has the AI's own header and blanks in its text, so nothing is added, and
+  // its lab worksheet header is read from the text. Newer work gets the app's.
   const hasSaved = savedOn !== undefined && sections.some(({ blank }) => blank === "saved");
-  const details = mergeDetails(readDetails(profile?.details), readDetails(space?.details));
+  const textKind = savedOn === undefined ? templateKind : undefined;
+  // The details kept when it was saved. One that was empty then uses today's.
+  const details = {
+    ...mergeDetails(readDetails(profile?.details), readDetails(space?.details)),
+    ...work.details,
+  };
   const saved = hasSaved ? drawSavedParts(sections, details, savedOn) : NO_SAVED_PARTS;
   const present = new Set(placedFiles.map(({ id }) => id));
   const photos = work.photos.filter(({ fileId }) => present.has(fileId));
   return (
     <Work
       key={item.id}
-      work={{ id: item.id, title: item.title, spaceId: item.spaceId, text, templateKind }}
+      work={{ id: item.id, title: item.title, spaceId: item.spaceId, text, templateKind: textKind }}
       spaces={allSpaces.map(({ id, name, archivedAt }) => ({
         id,
         name,
@@ -125,11 +132,7 @@ async function Item({ params }: Pick<Props, "params">) {
       missingDetails={hasSaved ? missingDetails(sections, details) : null}
     >
       <DocumentView
-        blocks={[
-          ...saved.top,
-          ...placePhotos(readDocument(text, templateKind), parts, photos),
-          ...saved.bottom,
-        ]}
+        blocks={withSavedParts(placePhotos(readDocument(text, textKind), parts, photos), saved)}
       />
     </Work>
   );

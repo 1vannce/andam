@@ -144,3 +144,27 @@ test("works with no Space, no parts, no rules and no blanks", () => {
   expect(prompt).toContain("## My task\nWrite it.\n\n## Blanks");
   expect(prompt).not.toMatch(/For:|## Format|## Rules|Leave these parts|undefined|false/);
 });
+
+test("a template of saved parts only has no empty format", () => {
+  const template = {
+    name: "Cover page",
+    sections: [
+      { title: "Cover", instructions: "x", blank: "saved" as const, fields: ["Name"] },
+    ],
+    rules: [],
+  };
+  const prompt = buildPrompt({ template, details: "Make it." });
+  expect(prompt).not.toContain("## Format");
+  expect(prompt).toContain("The app adds these parts itself, from my saved details: Cover (Name).");
+});
+
+test("asks for blanks only outside the parts the app adds", () => {
+  const withSaved = starterTemplates.find((t) => t.kind === "lab-worksheet")!;
+  const without = starterTemplates.find((t) => t.kind === "physics-solution")!;
+  expect(buildPrompt({ template: withSaved, details: DETAILS })).toContain(
+    "Do the same for any other detail you do not have, outside the parts the app adds.",
+  );
+  expect(buildPrompt({ template: without, details: DETAILS })).toContain(
+    "Do the same for any other detail you do not have, such as a name or a date.",
+  );
+});

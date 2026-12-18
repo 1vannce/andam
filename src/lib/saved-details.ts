@@ -71,7 +71,11 @@ export const missingDetails = (sections: TemplateSection[], details: Details) =>
 export const daySchema = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .refine((day) => !Number.isNaN(Date.parse(day)));
+  // A day that does not exist, such as February 31, would move to another one.
+  .refine((day) => {
+    const time = Date.parse(day);
+    return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === day;
+  });
 
 // What the app draws before and after the saved text.
 export type SavedParts = { top: Block[]; bottom: Block[] };

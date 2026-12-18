@@ -53,13 +53,15 @@ export function buildPrompt({ template, spaceName, details }: PromptInput): stri
       : []),
     "Never make up readings, observations or results, not even as a simulation, an example or a sample value. Use only what I typed here or attached.",
     "If another part needs a reading, an observation or a result that I did not give, write [BLANK: what is missing] there too.",
-    "Do the same for any other detail you do not have, such as a name or a date.",
+    saved.length > 0
+      ? "Do the same for any other detail you do not have, outside the parts the app adds."
+      : "Do the same for any other detail you do not have, such as a name or a date.",
   ];
 
   const blocks = [
     `Make this for me: ${name}. Follow the format, the rules and the blanks below exactly. Where they say "the user", they mean me.`,
     `## My task\n${spaceName ? `For: ${spaceName}\n` : ""}${details.trim()}`,
-    sections.length > 0 &&
+    parts.length > 0 &&
       `## Format\nWrite these parts, in this order.\n${parts.join("\n")}`,
     rules.length > 0 && `## Rules\n${bullets(rules)}`,
     `## Blanks\n${bullets(blankRules)}`,

@@ -90,9 +90,11 @@ test("saved details are typed once and drawn in the work's header", async ({
 
   await test.step("one in Settings, one in a Space", async () => {
     await menu(page, "Settings").click();
-    await page.getByRole("textbox", { name: "Program", exact: true }).fill("Sample Program");
+    const program = page.getByRole("textbox", { name: "Program", exact: true });
+    await program.fill("Sample Program");
     await page.getByRole("button", { name: "Save details" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
+    await expect(program).toHaveValue("Sample Program");
 
     await menu(page, "Spaces").click();
     await page.getByRole("link", { name: "Sample Biology" }).click();

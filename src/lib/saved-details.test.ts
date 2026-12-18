@@ -4,6 +4,7 @@ import { templatesFileSchema } from "@/db/starter-data";
 import { formatDay, today } from "./day";
 import { plainText, type Block, type Run } from "./document";
 import {
+  daySchema,
   drawSavedParts,
   mergeDetails,
   missingDetails,
@@ -30,12 +31,12 @@ const outline = (blocks: Block[]) =>
 
 describe("the lab worksheet header", () => {
   const details = {
-    Program: "BSEd Science",
-    "Name of Student": "Ana Cruz",
-    "Year & Section": "3-1",
-    "A.Y.": "2026-2027",
-    Course: "Biology 1",
-    Sem: "1st",
+    Program: "Sample Program",
+    "Name of Student": "Sample Student",
+    "Year & Section": "Sample Section",
+    "A.Y.": "Sample Year",
+    Course: "Sample Course",
+    Sem: "Sample Sem",
   };
   const { top, bottom } = drawSavedParts(sectionsOf("lab-worksheet"), details, "2026-12-18");
 
@@ -44,10 +45,10 @@ describe("the lab worksheet header", () => {
     expect(top).toHaveLength(1);
     expect(top[0]).toMatchObject({ type: "table", header: null, borders: false });
     expect(outline(top)).toEqual([
-      "Program: BSEd Science | Course: Biology 1",
-      "Name of Student: Ana Cruz | Name of Instructor: {[BLANK: Name of Instructor]}",
-      "Year & Section: 3-1 | Date: December 18, 2026",
-      "A.Y.: 2026-2027 | Sem: 1st",
+      "Program: Sample Program | Course: Sample Course",
+      "Name of Student: Sample Student | Name of Instructor: {[BLANK: Name of Instructor]}",
+      "Year & Section: Sample Section | Date: December 18, 2026",
+      "A.Y.: Sample Year | Sem: Sample Sem",
     ]);
   });
 });
@@ -57,15 +58,15 @@ describe("the lesson plan", () => {
 
   test("has the letterhead at the top, then Prepared by and the footer at the end", () => {
     const details = {
-      Letterhead: "College of Education\nCebu",
+      Letterhead: "Sample College\nSample City",
       Footer: "Page footer",
       "Group number": "3",
-      Members: "Ana\nBen",
+      Members: "Sample One\nSample Two",
     };
     const { top, bottom } = drawSavedParts(sections, details, "2026-12-18");
-    expect(outline(top)).toEqual(["College of Education\nCebu"]);
+    expect(outline(top)).toEqual(["Sample College\nSample City"]);
     expect(outline(bottom)).toEqual([
-      "Prepared by:\nGroup number: 3\nMembers: Ana\nBen",
+      "Prepared by:\nGroup number: 3\nMembers: Sample One\nSample Two",
       "Page footer",
     ]);
     expect((bottom[0] as { runs: Run[] }).runs[0]).toEqual({ text: "Prepared by:", bold: true });
@@ -89,7 +90,7 @@ test("a template with no saved parts draws nothing", () => {
 });
 
 test("a detail is drawn as typed, with only the outer spaces taken off", () => {
-  const value = '  Ana "Cruz" <b>\\ 100%  ';
+  const value = '  Sample "Name" <b>\\ 100%  ';
   const { top } = drawSavedParts(sectionsOf("lab-worksheet"), { Program: value }, "2026-12-18");
   const table = top[0] as Extract<Block, { type: "table" }>;
   expect(plainText(table.rows[0][0])).toBe(`Program: ${value.trim()}`);
@@ -123,22 +124,29 @@ describe("labels", () => {
 });
 
 test("a Space's own detail takes the place of the profile's", () => {
-  expect(mergeDetails({ Course: "A", Sem: "1st" }, { Course: "B" })).toEqual({
+  expect(mergeDetails({ Course: "A", Sem: "Sample Sem" }, { Course: "B" })).toEqual({
     Course: "B",
-    Sem: "1st",
+    Sem: "Sample Sem",
   });
-  expect(mergeDetails({ Sem: "1st" })).toEqual({ Sem: "1st" });
+  expect(mergeDetails({ Sem: "Sample Sem" })).toEqual({ Sem: "Sample Sem" });
 });
 
 test("reading from the database keeps only text values", () => {
-  expect(readDetails({ Program: "BSEd", Sem: "", Year: 3, x: null })).toEqual({
-    Program: "BSEd",
+  expect(readDetails({ Program: "Sample Program", Sem: "", Year: 3, x: null })).toEqual({
+    Program: "Sample Program",
   });
   expect(readDetails(null)).toEqual({});
   expect(readDetails(["x"])).toEqual({});
 });
 
 describe("days", () => {
+  test("only real days are taken", () => {
+    expect(daySchema.safeParse("2028-02-29").success).toBe(true);
+    for (const day of ["2026-02-31", "2026-02-29", "2026-13-01", "2026-1-5", ""]) {
+      expect(daySchema.safeParse(day).success, day).toBe(false);
+    }
+  });
+
   test("read as a calendar day, whatever the time zone", () => {
     expect(formatDay("2026-01-01")).toBe("January 1, 2026");
     expect(formatDay("2026-12-31")).toBe("December 31, 2026");

@@ -4,10 +4,10 @@ import { randomUUID } from "node:crypto";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { items } from "@/db/schema";
+import { items, profiles, spaces } from "@/db/schema";
 import { changeAsUser, type ChangeResult } from "@/lib/change-as-user";
 import { extensionOf } from "@/lib/files";
-import { daySchema } from "@/lib/saved-details";
+import { daySchema, mergeDetails, readDetails } from "@/lib/saved-details";
 import {
   MAX_CAPTION_LENGTH,
   MAX_PHOTOS,
@@ -40,7 +40,8 @@ const fields = z.object({
 const isWork = (id: string) => and(eq(items.id, id), eq(items.kind, "work"));
 const changed = { id: items.id };
 
-// `savedOn` is the day on the user's device. The saved details are drawn with it.
+// `savedOn` is the day on the user's device. The saved details of that day are kept
+// with the work, so a change in Settings next term does not change older work.
 export async function saveWork(
   input: WorkFields & { templateKind: string; savedOn: string },
 ): Promise<ChangeResult & { id?: string }> {
@@ -48,8 +49,16 @@ export async function saveWork(
   const result = await changeAsUser(
     fields.extend({ templateKind: z.string().max(80), savedOn: daySchema }),
     input,
-    (tx, { title, spaceId, text, templateKind, savedOn }, ownerId) =>
-      tx
+    async (tx, { title, spaceId, text, templateKind, savedOn }, ownerId) => {
+      const [profile] = await tx
+        .select({ details: profiles.details })
+        .from(profiles)
+        .where(eq(profiles.ownerId, ownerId));
+      const [space] = spaceId
+        ? await tx.select({ details: spaces.details }).from(spaces).where(eq(spaces.id, spaceId))
+        : [];
+      const details = mergeDetails(readDetails(profile?.details), readDetails(space?.details));
+      return tx
         .insert(items)
         .values({
           id,
@@ -57,9 +66,10 @@ export async function saveWork(
           spaceId,
           kind: "work",
           title,
-          content: { text, templateKind, savedOn },
+          content: { text, templateKind, savedOn, details },
         })
-        .returning(changed),
+        .returning(changed);
+    },
   );
   return result.error ? result : { id };
 }

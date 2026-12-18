@@ -53,15 +53,15 @@ export function Download({
     setMissing([]);
     setPhotosFailed(0);
     try {
-      const [{ readDocument }, { placePhotos }] = await Promise.all([
+      const [{ readDocument }, { placePhotos }, { withSavedParts }] = await Promise.all([
         import("@/lib/document"),
         import("@/lib/photos"),
+        import("@/lib/saved-details"),
       ]);
-      const blocks = [
-        ...saved.top,
-        ...placePhotos(readDocument(text, templateKind), parts, photos),
-        ...saved.bottom,
-      ];
+      const blocks = withSavedParts(
+        placePhotos(readDocument(text, templateKind), parts, photos),
+        saved,
+      );
       const { images, failed } =
         photos.length > 0
           ? await (await import("@/lib/photo-image")).loadPhotos(photos.map((p) => p.fileId))

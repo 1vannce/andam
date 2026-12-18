@@ -25,9 +25,9 @@ export function SavedDetailsForm({
   spaceId?: string;
   fromSettings?: Record<string, string>;
 }) {
-  const [values, setValues] = useState(() =>
-    Object.fromEntries(labels.map((label) => [label, saved[label] ?? ""])),
-  );
+  // Only what the user typed here. The rest shows what is saved.
+  const [typed, setTyped] = useState<Record<string, string>>({});
+  const valueOf = (label: string) => typed[label] ?? saved[label] ?? "";
   const [done, setDone] = useState(false);
   const { pending, error, save } = useSave();
   const id = useId();
@@ -41,12 +41,20 @@ export function SavedDetailsForm({
       onSubmit={(event) => {
         event.preventDefault();
         setDone(false);
+        // Only the details changed here, so a page left open elsewhere cannot clear
+        // the ones saved since.
+        const details = typed;
         save(
           () =>
             spaceId
-              ? saveSpaceDetails({ id: spaceId, details: values })
-              : saveDetails({ details: values }),
-          { onSaved: () => setDone(true) },
+              ? saveSpaceDetails({ id: spaceId, details })
+              : saveDetails({ details }),
+          {
+            onSaved: () => {
+              setTyped({});
+              setDone(true);
+            },
+          },
         );
       }}
     >
@@ -58,9 +66,9 @@ export function SavedDetailsForm({
             </label>
             <Textarea
               id={`${id}-${i}`}
-              value={values[label]}
+              value={valueOf(label)}
               onChange={(event) => {
-                setValues({ ...values, [label]: event.target.value });
+                setTyped({ ...typed, [label]: event.target.value });
                 setDone(false);
               }}
               placeholder={fromSettings && placeholder(fromSettings[label])}

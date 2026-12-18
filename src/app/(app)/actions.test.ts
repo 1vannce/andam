@@ -130,32 +130,32 @@ describe("saved details", () => {
   };
 
   test("are saved to the user's own profile, and only the ones sent change", async () => {
-    expect(await saveDetails({ details: { Program: " BSEd ", Sem: "1st" } })).toEqual({});
-    expect(await saveDetails({ details: { Sem: "2nd", "Year & Section": "3-1" } })).toEqual({});
+    expect(await saveDetails({ details: { Program: " Sample Program ", Sem: "1st" } })).toEqual({});
+    expect(await saveDetails({ details: { Sem: "2nd", "Year & Section": "Sample Section" } })).toEqual({});
     expect(await profileDetails(ana)).toEqual({
-      Program: "BSEd",
+      Program: "Sample Program",
       Sem: "2nd",
-      "Year & Section": "3-1",
+      "Year & Section": "Sample Section",
     });
     expect(await profileDetails(ben)).toEqual({});
   });
 
   test("an empty value takes the detail out", async () => {
-    await saveDetails({ details: { Program: "BSEd", Sem: "1st" } });
+    await saveDetails({ details: { Program: "Sample Program", Sem: "1st" } });
     expect(await saveDetails({ details: { Program: " \n " } })).toEqual({});
     expect(await profileDetails(ana)).toEqual({ Sem: "1st" });
   });
 
   test("keep their lines, quotes and signs as typed", async () => {
-    const value = "Ana \"Cruz\"\nBen O'Neil \\ 100%";
+    const value = 'Sample "One"\nSample O\'Two \\\\ 100%';
     await saveDetails({ details: { Members: value } });
     expect(await profileDetails(ana)).toEqual({ Members: value });
   });
 
   test("a Space has its own, and only its owner can change them", async () => {
     const id = await spaceFor(ana);
-    expect(await saveSpaceDetails({ id, details: { Course: "Bio 1" } })).toEqual({});
-    expect(await spaceDetails(id)).toEqual({ Course: "Bio 1" });
+    expect(await saveSpaceDetails({ id, details: { Course: "Sample Course" } })).toEqual({});
+    expect(await spaceDetails(id)).toEqual({ Course: "Sample Course" });
     expect(await profileDetails(ana)).toEqual({});
 
     const bens = await spaceFor(ben);
@@ -339,6 +339,23 @@ describe("saved work", () => {
     expect(refresh).toHaveBeenCalledTimes(3);
   });
 
+  test("keeps the saved details of that day, the Space's before the profile's", async () => {
+    await db
+      .update(profiles)
+      .set({ details: { Program: "Sample Program", Sem: "Sample Sem" } })
+      .where(eq(profiles.ownerId, ana.id));
+    const [space] = await db
+      .insert(spaces)
+      .values({ ownerId: ana.id, name: "Biology", details: { Sem: "Space Sem" } })
+      .returning();
+    await saveWork({ ...answer, spaceId: space.id });
+    // A change in Settings later does not reach work saved before it.
+    await saveDetails({ details: { Program: "Next Program" } });
+    expect(await workOf(ana)).toMatchObject([
+      { content: { details: { Program: "Sample Program", Sem: "Space Sem" } } },
+    ]);
+  });
+
   test("the text is saved exactly as it was pasted", async () => {
     const text = "  1. Niña\u0303 \t25 °C\n\n\n* x *  \n";
     await saveWork({ ...answer, text });
@@ -353,6 +370,7 @@ describe("saved work", () => {
     ["a Space that is not an ID", { spaceId: "x" }],
     ["no day", { savedOn: "" }],
     ["a day that is not a day", { savedOn: "2026-13-40" }],
+    ["a day that does not exist", { savedOn: "2026-02-31" }],
   ])("%s is refused", async (_case, wrong) => {
     expect(await saveWork({ ...answer, ...wrong })).toEqual(REFUSED);
     expect(await workOf(ana)).toEqual([]);
@@ -404,6 +422,7 @@ describe("saved work", () => {
         templateKind: "lab-worksheet",
         photos: [placed(one, "Day 1"), placed(two)],
         savedOn: "2026-12-18",
+        details: {},
       });
 
       // Editing the text keeps the photos.

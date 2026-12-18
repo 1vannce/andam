@@ -133,3 +133,10 @@ test("saved work from before photos reads with none", () => {
   expect(readWork({ text: "Hi", templateKind: "module" }).photos).toEqual([]);
   expect(readWork({ text: "Hi", photos: "broken" }).photos).toEqual([]);
 });
+
+test("saved work from before saved details reads with none", () => {
+  const old = readWork({ text: "Hi" });
+  expect(old.savedOn).toBeUndefined();
+  expect(old.details).toEqual({});
+  expect(readWork({ text: "Hi", details: "broken" }).details).toEqual({});
+});
