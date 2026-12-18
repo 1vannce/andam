@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Loading, PageTitle } from "@/components/page-title";
+import { PageTitle } from "@/components/page-title";
+import { Bone, FieldBones, SectionBones, Skeleton } from "@/components/skeleton";
 import { Say } from "@/components/say";
 import { SignOutButton } from "@/components/sign-out-button";
 import { queryAsUser } from "@/db";
@@ -25,7 +26,13 @@ export default function SettingsPage() {
         <h2 className="text-xl font-semibold">
           <Say k="language.title" />
         </h2>
-        <Suspense fallback={<Loading />}>
+        <Suspense
+          fallback={
+            <Skeleton>
+              <LanguageBones />
+            </Skeleton>
+          }
+        >
           <SavedLanguage />
         </Suspense>
       </section>
@@ -33,11 +40,29 @@ export default function SettingsPage() {
         <h2 className="text-xl font-semibold">
           <Say k="look.title" />
         </h2>
-        <Suspense fallback={<Loading />}>
+        <Suspense
+          fallback={
+            <Skeleton>
+              <LookBones />
+            </Skeleton>
+          }
+        >
           <SavedLook />
         </Suspense>
       </section>
-      <Suspense fallback={<Loading />}>
+      <Suspense
+        fallback={
+          <Skeleton>
+            <SectionBones>
+              <Bone className="w-full" />
+              <div className="grid gap-4 lg:grid-cols-2">
+                <FieldBones />
+                <FieldBones />
+              </div>
+            </SectionBones>
+          </Skeleton>
+        }
+      >
         <SavedDetails />
       </Suspense>
       <section className="space-y-5">
@@ -67,7 +92,13 @@ export default function SettingsPage() {
         <h2 className="text-xl font-semibold">
           <Say k="settings.account" />
         </h2>
-        <Suspense fallback={<Loading />}>
+        <Suspense
+          fallback={
+            <Skeleton>
+              <Bone className="w-64 max-w-full" />
+            </Skeleton>
+          }
+        >
           <Email />
         </Suspense>
         <SignOutButton />
@@ -75,6 +106,45 @@ export default function SettingsPage() {
     </div>
   );
 }
+
+// The 3 languages, then the one to mix in.
+const LanguageBones = () => (
+  <div className="space-y-6">
+    <div className="space-y-3">
+      <Bone className="w-32" />
+      <div className="grid gap-2 sm:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <Bone key={i} className="h-11 rounded-[12px]" />
+        ))}
+      </div>
+    </div>
+    <div className="sm:w-72">
+      <FieldBones />
+    </div>
+  </div>
+);
+
+// The 4 theme tiles, then light or dark.
+const LookBones = () => (
+  <div className="space-y-6">
+    <div className="space-y-3">
+      <Bone className="w-16" />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <Bone key={i} className="h-24 rounded-[12px]" />
+        ))}
+      </div>
+    </div>
+    <div className="space-y-3">
+      <Bone className="w-28" />
+      <div className="grid gap-2 sm:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <Bone key={i} className="h-11 rounded-[12px]" />
+        ))}
+      </div>
+    </div>
+  </div>
+);
 
 async function Email() {
   const user = await requireUser();

@@ -23,6 +23,7 @@ export const ceb: Strings = {
 
   // Shared
   "common.loading": "Nag-load...",
+  "common.stillLoading": "Kadiyot lang...",
   "common.back": "Balik",
   "delete.start": "Papasa",
   "delete.sure": "Oo, papasa",

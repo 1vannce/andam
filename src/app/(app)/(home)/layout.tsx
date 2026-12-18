@@ -2,11 +2,12 @@ import { asc } from "drizzle-orm";
 import { ChevronRightIcon } from "lucide-react";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
-import { Loading, PageTitle } from "@/components/page-title";
+import { PageTitle } from "@/components/page-title";
 import { PaneLink } from "@/components/pane-link";
 import { Say } from "@/components/say";
 import { Panes } from "@/components/panes";
 import { SignOutButton } from "@/components/sign-out-button";
+import { CardBones, LIST_PANE, Skeleton, TitleBones } from "@/components/skeleton";
 import { queryAsUser } from "@/db";
 import { templates } from "@/db/schema";
 import { firstName, getProfile } from "@/lib/profile";
@@ -14,7 +15,14 @@ import { firstName, getProfile } from "@/lib/profile";
 // Home is the list of templates. A picked one opens in ./fill.
 export default function HomeLayout({ children }: LayoutProps<"/">) {
   return (
-    <Suspense fallback={<Loading />}>
+    <Suspense
+      fallback={
+        <Skeleton className={LIST_PANE}>
+          <TitleBones line />
+          <CardBones />
+        </Skeleton>
+      }
+    >
       <Panes
         stack
         list={
@@ -31,7 +39,13 @@ export default function HomeLayout({ children }: LayoutProps<"/">) {
                 <Say k="home.question" />
               </p>
             </div>
-            <Suspense fallback={<Loading />}>
+            <Suspense
+              fallback={
+                <Skeleton>
+                  <CardBones />
+                </Skeleton>
+              }
+            >
               <TemplateList />
             </Suspense>
           </>

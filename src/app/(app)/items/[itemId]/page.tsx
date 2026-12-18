@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { z } from "zod";
 import { BackLink } from "@/components/back-link";
 import { DocumentView } from "@/components/document-view";
-import { Loading } from "@/components/page-title";
+import { Bone, ButtonBone, PaperBones, Skeleton, TitleBones } from "@/components/skeleton";
 import { Say } from "@/components/say";
 import { queryAsUser } from "@/db";
 import { items, spaces, templates } from "@/db/schema";
@@ -34,7 +34,18 @@ export default function ItemPage({ params }: Props) {
       <BackLink href="/items">
         <Say k="items.all" />
       </BackLink>
-      <Suspense fallback={<Loading />}>
+      <Suspense
+        fallback={
+          <Skeleton>
+            <div className="space-y-2">
+              <TitleBones />
+              <Bone className="w-32" />
+            </div>
+            <ButtonBone className="w-40" />
+            <PaperBones />
+          </Skeleton>
+        }
+      >
         <Item params={params} />
       </Suspense>
     </div>

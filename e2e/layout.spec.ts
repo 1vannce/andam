@@ -11,7 +11,8 @@ test("no screen scrolls sideways at any width", async ({ home: page }) => {
   for (const path of ["/", template!, "/spaces", space!, "/items", "/tasks", "/settings"]) {
     await page.goto(path);
     await expect(page.getByRole("heading").filter({ visible: true }).first()).toBeVisible();
-    await expect(page.getByText("Loading...").filter({ visible: true })).toHaveCount(0);
+    // Every skeleton has gone, so the page has loaded.
+    await expect(page.locator(".skeleton")).toHaveCount(0);
     for (const width of [375, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 800 });
       const extra = await page.evaluate(
@@ -37,7 +38,15 @@ test("a laptop shows a list and what was picked side by side", async ({ home: pa
 });
 
 test("reduced motion stops every effect", async ({ page, nextStudent }) => {
-  const running = () => page.evaluate(() => document.getAnimations().length);
+  // A skeleton's wait before it shows (skeleton-wait) is not motion, so it is not counted.
+  const running = () =>
+    page.evaluate(
+      () =>
+        document
+          .getAnimations()
+          .filter((animation) => (animation as CSSAnimation).animationName !== "skeleton-wait")
+          .length,
+    );
 
   await page.goto("/sign-in");
   await expect.poll(running, "the effect shows without the setting").toBeGreaterThan(0);

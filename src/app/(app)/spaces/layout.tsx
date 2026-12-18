@@ -1,8 +1,16 @@
 import { asc } from "drizzle-orm";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
-import { Loading, PageTitle } from "@/components/page-title";
+import { PageTitle } from "@/components/page-title";
 import { Panes } from "@/components/panes";
+import {
+  Bone,
+  ButtonBone,
+  LIST_PANE,
+  RowBones,
+  Skeleton,
+  TitleBones,
+} from "@/components/skeleton";
 import { Say } from "@/components/say";
 import { queryAsUser } from "@/db";
 import { spaces } from "@/db/schema";
@@ -11,7 +19,14 @@ import { SpaceRow } from "./space-row";
 
 export default function SpacesLayout({ children }: LayoutProps<"/spaces">) {
   return (
-    <Suspense fallback={<Loading />}>
+    <Suspense
+      fallback={
+        <Skeleton className={LIST_PANE}>
+          <TitleBones line />
+          <SpaceListBones />
+        </Skeleton>
+      }
+    >
       <Panes
         list={
           <>
@@ -23,7 +38,13 @@ export default function SpacesLayout({ children }: LayoutProps<"/spaces">) {
                 <Say k="spaces.intro" />
               </p>
             </div>
-            <Suspense fallback={<Loading />}>
+            <Suspense
+              fallback={
+                <Skeleton>
+                  <SpaceListBones />
+                </Skeleton>
+              }
+            >
               <SpaceList />
             </Suspense>
           </>
@@ -34,6 +55,20 @@ export default function SpacesLayout({ children }: LayoutProps<"/spaces">) {
     </Suspense>
   );
 }
+
+// The box to add a Space, then the list of them.
+const SpaceListBones = () => (
+  <>
+    <div className="space-y-2">
+      <Bone className="w-48" />
+      <div className="flex gap-2">
+        <Bone className="h-11 flex-1 rounded-[12px]" />
+        <ButtonBone />
+      </div>
+    </div>
+    <RowBones />
+  </>
+);
 
 async function SpaceList() {
   const all = await queryAsUser((tx) =>

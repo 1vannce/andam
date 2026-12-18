@@ -14,6 +14,7 @@ export const en = {
 
   // Shared
   "common.loading": "Loading...",
+  "common.stillLoading": "Still loading...",
   "common.back": "Back",
   "delete.start": "Delete",
   "delete.sure": "Yes, delete it",
