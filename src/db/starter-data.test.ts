@@ -51,15 +51,13 @@ test("the right email claims the data as its own rows", async () => {
     ["Sample Biology", "subject"],
     ["Sample Physics", "subject"],
   ]);
-  expect(rows.templates.map((t) => t.kind)).toEqual([
-    "lab-worksheet",
-    "calculations",
-    "lesson-plan",
-    "module",
-    "dlp-5e",
-  ]);
-  expect(rows.templates[0].sections).toEqual(starterTemplates[0].sections);
-  expect(rows.templates[0].rules).toEqual(starterTemplates[0].rules);
+  // Rows come back in no set order.
+  expect(rows.templates.map((t) => t.kind).sort()).toEqual(
+    ["lab-worksheet", "calculations", "lesson-plan", "module", "dlp-5e"].sort(),
+  );
+  const lab = rows.templates.find((t) => t.kind === "lab-worksheet")!;
+  expect(lab.sections).toEqual(starterTemplates[0].sections);
+  expect(lab.rules).toEqual(starterTemplates[0].rules);
 });
 
 test("another email gets an empty profile and leaves the data waiting", async () => {

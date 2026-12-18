@@ -104,7 +104,7 @@ A daily lesson plan (DLP) built on the 5E model. It sits beside the semi-detaile
 - **Elaborate:** use the heading "Elaborate". Have the learners use the concept in a new situation or in daily life.
 - **Evaluate:** use the heading "Evaluate". Write a short quiz, then its answer key.
 - The five phases are fixed sections, in this order: Engage, Explore, Explain, Elaborate, Evaluate.
-- In each phase, write what the teacher does and what the learners do, in short paragraphs.
+- From Engage to Elaborate, write what the teacher does and what the learners do, in short paragraphs.
 - Activities are face-to-face unless told otherwise.
 
 ## ILAW daily lesson plan (not yet a template)

@@ -117,9 +117,9 @@ test("the templates match docs/formats.md", () => {
   }
 });
 
-test("the lesson plan and the module keep their parts in order", () => {
+test("the lesson plans and the module keep their parts in order", () => {
   const { templates } = readSeedFiles(folder);
-  const [plan, module_] = ["lesson-plan", "module"].map(
+  const [plan, module_, dlp] = ["lesson-plan", "module", "dlp-5e"].map(
     (kind) => templates.find((t) => t.kind === kind)!,
   );
   expect(plan.sections.map((s) => s.title)).toEqual([
@@ -139,6 +139,14 @@ test("the lesson plan and the module keep their parts in order", () => {
     "Lesson Proper",
     "Post-test",
     "Answer Keys",
+  ]);
+  expect(dlp.sections.map((s) => s.title)).toEqual([
+    "Header",
+    "Engage",
+    "Explore",
+    "Explain",
+    "Elaborate",
+    "Evaluate",
   ]);
 });
 
