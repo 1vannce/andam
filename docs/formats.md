@@ -1,6 +1,6 @@
 # Format rules
 
-Rules for the four starting templates. This file holds rules only: no names, grades, answers or samples. Anything about a real user (name, school, section, instructor, group members) is data that the user fills in.
+Rules for the five starting templates. This file holds rules only: no names, grades, answers or samples. Anything about a real user (name, school, section, instructor, group members) is data that the user fills in.
 
 For every format: never make up lab readings, observations or results. Mark a blank for the user to fill.
 
@@ -18,6 +18,7 @@ Each part the AI must not write has one of three kinds (`blank` in `seed/templat
 | Calculations | none | none | none |
 | Lesson plan | Letterhead and footer, Prepared by | none | none |
 | Module | none | none | none |
+| Daily lesson plan (5E) | Header | none | none |
 
 ## 1. Lab worksheet
 
@@ -91,3 +92,21 @@ For any problem with numbers, such as physics or chemistry. It replaces the 7-st
 - **Assessment (optional):** at the end of the Lesson Proper, before the post-test.
 - **Answer keys:** may use tables.
 - **References:** none per lesson. All go at the end of the whole compilation.
+
+## 5. Daily lesson plan (5E)
+
+A daily lesson plan (DLP) built on the 5E model. It sits beside the semi-detailed lesson plan.
+
+- **Header:** above the lesson title, two columns, no visible borders: Name, Section, Subject, Teacher. The app draws it from the user's saved details.
+- **Engage:** use the heading "Engage". Open with a short activity or question that catches the learners' interest and links to what they already know.
+- **Explore:** use the heading "Explore". Give the learners an activity to investigate the topic, with its steps and materials.
+- **Explain:** use the heading "Explain". Discuss what the learners found, then explain the concept and its key terms.
+- **Elaborate:** use the heading "Elaborate". Have the learners use the concept in a new situation or in daily life.
+- **Evaluate:** use the heading "Evaluate". Write a short quiz, then its answer key.
+- The five phases are fixed sections, in this order: Engage, Explore, Explain, Elaborate, Evaluate.
+- In each phase, write what the teacher does and what the learners do, in short paragraphs.
+- Activities are face-to-face unless told otherwise.
+
+## ILAW daily lesson plan (not yet a template)
+
+The ILAW DLP's parts are not known yet. It gets its own template once they are, beside the two lesson plans above.

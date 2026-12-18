@@ -68,6 +68,7 @@ test("the templates match docs/formats.md", () => {
     "calculations",
     "lesson-plan",
     "module",
+    "dlp-5e",
   ]);
   expect(templates[1].sections.map((s) => s.title)).toEqual([
     "Given",
@@ -91,7 +92,11 @@ test("the templates match docs/formats.md", () => {
   expect(formats).toContain(plain(dataTables!.instructions));
 
   // The other way around: every line of the format reaches the template.
-  const headings = { "lesson-plan": "## 3. Lesson plan", module: "## 4. Module" };
+  const headings = {
+    "lesson-plan": "## 3. Lesson plan",
+    module: "## 4. Module",
+    "dlp-5e": "## 5. Daily lesson plan",
+  };
   for (const [kind, heading] of Object.entries(headings)) {
     const { sections, rules } = templates.find((t) => t.kind === kind)!;
     const all = plain(
@@ -158,6 +163,7 @@ test("each template marks the parts only the user can supply, by kind", () => {
       ["Prepared by", "saved"],
     ],
     module: [],
+    "dlp-5e": [["Header", "saved"]],
   });
 
   // The lab header's labels are the ones the worksheet header is drawn from.

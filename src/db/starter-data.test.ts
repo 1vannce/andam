@@ -56,6 +56,7 @@ test("the right email claims the data as its own rows", async () => {
     "calculations",
     "lesson-plan",
     "module",
+    "dlp-5e",
   ]);
   expect(rows.templates[0].sections).toEqual(starterTemplates[0].sections);
   expect(rows.templates[0].rules).toEqual(starterTemplates[0].rules);
@@ -90,7 +91,7 @@ test("data is claimed once: later and repeated sign-ins change nothing", async (
 
   const rows = await ownRows(user.id);
   expect(rows.spaces).toHaveLength(2);
-  expect(rows.templates).toHaveLength(4);
+  expect(rows.templates).toHaveLength(starterTemplates.length);
   expect(rows.profiles[0].name).toBe("My own name");
 
   // A second account with the same email does not get a copy.
@@ -161,7 +162,7 @@ test("running the seed twice makes no duplicates and keeps claimed data", async 
   await setUpAccount(db, user);
   const rows = await ownRows(user.id);
   expect(rows.spaces).toHaveLength(2);
-  expect(rows.templates).toHaveLength(4);
+  expect(rows.templates).toHaveLength(starterTemplates.length);
   expect(rows.profiles[0].name).toBe("Sample");
 
   // The unclaimed person gets the newer data.
@@ -182,7 +183,7 @@ test("a claimed account gets only the kinds of template it does not have", async
       .set({ name: "My own worksheet", rules: ["My own rule"] })
       .where(eq(templates.kind, "lab-worksheet")),
   );
-  // Someone else who has all four must not count as this user having them.
+  // Someone else who has all of them must not count as this user having them.
   await saveStarterData(db, [person("full@example.com")], starterTemplates);
   const full = await addUser(db, "full@example.com");
   await setUpAccount(db, full);
@@ -199,13 +200,13 @@ test("a claimed account gets only the kinds of template it does not have", async
   expect(await saveStarterData(db, edited, starterTemplates)).toEqual({
     saved: 0,
     alreadyClaimed: 1,
-    templatesAdded: 2,
+    templatesAdded: starterTemplates.length - 2,
   });
   const after = await ownRows(user.id);
   expect(after.profiles).toEqual(before.profiles);
   expect(after.spaces).toEqual(before.spaces);
   // The rows that were there are the same in every column.
-  expect(after.templates).toHaveLength(4);
+  expect(after.templates).toHaveLength(starterTemplates.length);
   expect(after.templates).toEqual(expect.arrayContaining(before.templates));
   const added = after.templates.filter(
     ({ id }) => !before.templates.some((template) => template.id === id),
@@ -240,8 +241,9 @@ test("an account that is not claimed yet gets the new templates at first sign-in
   });
   const user = await addUser(db, "later@example.com");
   await setUpAccount(db, user);
-  expect((await ownRows(user.id)).templates.map((t) => t.kind)).toEqual(
-    starterTemplates.map((t) => t.kind),
+  // Rows come back in no set order.
+  expect((await ownRows(user.id)).templates.map((t) => t.kind).sort()).toEqual(
+    starterTemplates.map((t) => t.kind).sort(),
   );
 });
 
@@ -295,7 +297,10 @@ test("starter data saved before blank kinds still claims, in the new shape", asy
   const user = await addUser(db, email);
   await setUpAccount(db, user);
   const rows = await ownRows(user.id);
-  expect(rows.templates.map(({ kind, sections }) => ({ kind, sections }))).toEqual(
-    starterTemplates.map(({ kind, sections }) => ({ kind, sections })),
-  );
+  // Rows come back in no set order.
+  const byKind = (list: { kind: string; sections: unknown }[]) =>
+    list
+      .map(({ kind, sections }) => ({ kind, sections }))
+      .sort((a, b) => a.kind.localeCompare(b.kind));
+  expect(byKind(rows.templates)).toEqual(byKind(starterTemplates));
 });
