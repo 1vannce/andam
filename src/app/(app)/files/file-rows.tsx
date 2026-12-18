@@ -1,6 +1,6 @@
 "use client";
 
-import { FileIcon, ImageIcon } from "lucide-react";
+import { FileIcon, ImageIcon } from "@phosphor-icons/react/ssr";
 import { DeleteButton } from "@/components/delete-button";
 import { FILE_TYPES, extensionOf } from "@/lib/files";
 import { deleteFile } from "./actions";

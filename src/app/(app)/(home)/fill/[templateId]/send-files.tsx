@@ -1,6 +1,6 @@
 "use client";
 
-import { FileDownIcon, SendIcon } from "lucide-react";
+import { FilePdfIcon, PaperPlaneTiltIcon } from "@phosphor-icons/react/ssr";
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
@@ -173,7 +173,7 @@ export function SendFiles({
               disabled={busy !== undefined}
               onClick={send}
             >
-              <SendIcon aria-hidden data-icon="inline-start" />
+              <PaperPlaneTiltIcon aria-hidden data-icon="inline-start" />
               <Say k={busy === "send" ? "send.getting" : "send.toApp"} />
             </Button>
           )}
@@ -184,7 +184,7 @@ export function SendFiles({
               disabled={busy !== undefined}
               onClick={savePdf}
             >
-              <FileDownIcon aria-hidden data-icon="inline-start" />
+              <FilePdfIcon aria-hidden data-icon="inline-start" />
               <Say k={busy === "pdf" ? "download.making" : "send.onePdf"} />
             </Button>
           )}

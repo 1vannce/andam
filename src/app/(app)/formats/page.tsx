@@ -1,4 +1,4 @@
-import { ChevronRightIcon } from "lucide-react";
+import { CaretRightIcon } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -65,7 +65,7 @@ async function FormatList() {
                 {template.sections.map((section) => section.title).join(", ")}
               </span>
             </span>
-            <ChevronRightIcon aria-hidden className="size-6 shrink-0 text-muted-foreground" />
+            <CaretRightIcon aria-hidden className="size-6 shrink-0 text-muted-foreground" />
           </Link>
         </li>
       ))}

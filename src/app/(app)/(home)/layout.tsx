@@ -1,4 +1,4 @@
-import { ChevronRightIcon, SettingsIcon } from "lucide-react";
+import { CaretRightIcon, GearSixIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
@@ -45,7 +45,7 @@ export default function HomeLayout({ children }: LayoutProps<"/">) {
                 href="/settings"
                 className={cn(buttonVariants({ variant: "outline" }), "md:hidden")}
               >
-                <SettingsIcon aria-hidden data-icon="inline-start" />
+                <GearSixIcon aria-hidden data-icon="inline-start" />
                 <Say k="nav.settings" />
               </Link>
             </div>
@@ -101,7 +101,7 @@ async function TemplateList() {
                 {template.sections.map((section) => section.title).join(", ")}
               </span>
             </span>
-            <ChevronRightIcon aria-hidden className="size-6 shrink-0 text-muted-foreground" />
+            <CaretRightIcon aria-hidden className="size-6 shrink-0 text-muted-foreground" />
           </PaneLink>
         </li>
       ))}

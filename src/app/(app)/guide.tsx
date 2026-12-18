@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardPasteIcon, CopyIcon, FileTextIcon } from "lucide-react";
+import { ClipboardTextIcon, CopyIcon, FileTextIcon } from "@phosphor-icons/react/ssr";
 import { useEffect, useId, useRef, useState } from "react";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
@@ -19,7 +19,7 @@ const STEPS: { icon: typeof FileTextIcon; title: PlainKey; text: PlainKey }[] = 
     text: "guide.copyText",
   },
   {
-    icon: ClipboardPasteIcon,
+    icon: ClipboardTextIcon,
     title: "guide.saveTitle",
     text: "guide.saveText",
   },

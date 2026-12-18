@@ -1,6 +1,6 @@
 "use client";
 
-import { ImagePlusIcon } from "lucide-react";
+import { CameraIcon } from "@phosphor-icons/react/ssr";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
@@ -217,7 +217,7 @@ export function WorkPhotos({
                   sending && "pointer-events-none opacity-50",
                 )}
               >
-                <ImagePlusIcon aria-hidden data-icon="inline-start" />
+                <CameraIcon aria-hidden data-icon="inline-start" />
                 <Say k="photos.addTo" args={[part]} />
                 <input
                   type="file"
