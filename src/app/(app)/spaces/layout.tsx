@@ -1,8 +1,17 @@
 import { asc } from "drizzle-orm";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
-import { Loading, PageTitle } from "@/components/page-title";
+import { PageTitle } from "@/components/page-title";
 import { Panes } from "@/components/panes";
+import {
+  Bone,
+  ButtonBone,
+  LIST_PANE,
+  RowBones,
+  Skeleton,
+  TitleBones,
+} from "@/components/skeleton";
+import { Say } from "@/components/say";
 import { queryAsUser } from "@/db";
 import { spaces } from "@/db/schema";
 import { AddSpace } from "./add-space";
@@ -10,17 +19,32 @@ import { SpaceRow } from "./space-row";
 
 export default function SpacesLayout({ children }: LayoutProps<"/spaces">) {
   return (
-    <Suspense fallback={<Loading />}>
+    <Suspense
+      fallback={
+        <Skeleton className={LIST_PANE}>
+          <TitleBones line />
+          <SpaceListBones />
+        </Skeleton>
+      }
+    >
       <Panes
         list={
           <>
             <div className="space-y-2">
-              <PageTitle>Spaces</PageTitle>
+              <PageTitle>
+                <Say k="nav.spaces" />
+              </PageTitle>
               <p className="text-muted-foreground">
-                One Space for each thing you work on, such as a subject or a project.
+                <Say k="spaces.intro" />
               </p>
             </div>
-            <Suspense fallback={<Loading />}>
+            <Suspense
+              fallback={
+                <Skeleton>
+                  <SpaceListBones />
+                </Skeleton>
+              }
+            >
               <SpaceList />
             </Suspense>
           </>
@@ -31,6 +55,20 @@ export default function SpacesLayout({ children }: LayoutProps<"/spaces">) {
     </Suspense>
   );
 }
+
+// The box to add a Space, then the list of them.
+const SpaceListBones = () => (
+  <>
+    <div className="space-y-2">
+      <Bone className="w-48" />
+      <div className="flex gap-2">
+        <Bone className="h-11 flex-1 rounded-[12px]" />
+        <ButtonBone />
+      </div>
+    </div>
+    <RowBones />
+  </>
+);
 
 async function SpaceList() {
   const all = await queryAsUser((tx) =>
@@ -46,8 +84,8 @@ async function SpaceList() {
     <>
       {active.length === 0 ? (
         <EmptyState
-          title="Wala pa. No Spaces yet"
-          example="Example: Biology, or Thesis group."
+          title={<Say k="spaces.empty" />}
+          example={<Say k="spaces.emptyText" />}
         >
           <AddSpace />
         </EmptyState>
@@ -64,7 +102,7 @@ async function SpaceList() {
       {archived.length > 0 && (
         <details>
           <summary className="cursor-pointer rounded-lg py-2.5 font-medium text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring">
-            Archived ({archived.length})
+            <Say k="common.archivedCount" args={[archived.length]} />
           </summary>
           <ul className="divide-y divide-border border-y border-border">
             {archived.map((space) => (

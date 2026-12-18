@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Say } from "@/components/say";
 
 export const metadata: Metadata = { title: "Spaces" };
 
@@ -6,7 +7,7 @@ export const metadata: Metadata = { title: "Spaces" };
 export default function SpacesPage() {
   return (
     <p className="rounded-2xl bg-muted p-6 text-muted-foreground">
-      Pick a Space to see its saved work, files and tasks here.
+      <Say k="spaces.pick" />
     </p>
   );
 }

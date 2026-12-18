@@ -2,17 +2,14 @@
 
 import { DeleteButton } from "@/components/delete-button";
 import { ErrorText } from "@/components/error-text";
+import { Say } from "@/components/say";
 import type { SpaceChoice } from "@/components/space-select";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import {
-  STATUS_NAMES,
-  formatDay,
-  isOverdue,
-  type Task,
-  type TaskStatus,
-} from "@/lib/tasks";
+import { TASK_STATUSES } from "@/db/schema";
+import { isOverdue, type Task, type TaskStatus } from "@/lib/tasks";
 import { useSave } from "@/lib/use-save";
+import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
 import { deleteTask, editTask, setTaskStatus } from "./actions";
 import { TaskForm } from "./task-form";
@@ -40,6 +37,7 @@ export function TaskRow({
   onClose: () => void;
 }) {
   const { pending, error, save } = useSave();
+  const t = useText();
 
   const space = showSpace && spaces.find(({ id }) => id === task.spaceId);
   const overdue = today !== undefined && isOverdue(task, today);
@@ -52,8 +50,16 @@ export function TaskRow({
             <p className="flex flex-wrap gap-x-3 text-muted-foreground">
               {task.dueDate && (
                 <span className={overdue ? "font-semibold text-destructive" : undefined}>
-                  {overdue ? "Overdue: " : task.dueDate === today ? "Today: " : "Due "}
-                  {formatDay(task.dueDate, today)}
+                  <Say
+                    k={
+                      overdue
+                        ? "tasks.overdue"
+                        : task.dueDate === today
+                          ? "tasks.today"
+                          : "tasks.due"
+                    }
+                    args={[task.dueDate, today]}
+                  />
                 </span>
               )}
               {space && <span className="min-w-0 break-words">{space.name}</span>}
@@ -61,7 +67,7 @@ export function TaskRow({
           </div>
           <div className="flex items-center">
             <NativeSelect
-              aria-label={`Status of ${task.title}`}
+              aria-label={t("tasks.statusOf", task.title)}
               className="w-28 rounded-lg bg-card"
               value={task.status}
               disabled={pending}
@@ -70,20 +76,20 @@ export function TaskRow({
                 save(() => setTaskStatus({ id: task.id, status }));
               }}
             >
-              {Object.entries(STATUS_NAMES).map(([status, name]) => (
+              {TASK_STATUSES.map((status) => (
                 <NativeSelectOption key={status} value={status}>
-                  {name}
+                  {t(`status.${status}`)}
                 </NativeSelectOption>
               ))}
             </NativeSelect>
             <Button
               variant="ghost"
               className="px-3"
-              aria-label={`Edit ${task.title}`}
+              aria-label={t("tasks.editNamed", task.title)}
               aria-expanded={beside ? editing : undefined}
               onClick={onEdit}
             >
-              Edit
+              <Say k="tasks.edit" />
             </Button>
           </div>
         </div>
@@ -94,7 +100,7 @@ export function TaskRow({
           <TaskForm
             task={task}
             spaces={spaces}
-            saveLabel="Save"
+            saveLabel="common.save"
             action={(fields) => editTask({ ...fields, id: task.id })}
             onClose={onClose}
           >

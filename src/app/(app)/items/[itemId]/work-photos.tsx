@@ -3,10 +3,12 @@
 import { ImagePlusIcon } from "lucide-react";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { ErrorText } from "@/components/error-text";
+import { Say } from "@/components/say";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { FILE_TYPES, extensionOf } from "@/lib/files";
+import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
 import { MAX_CAPTION_LENGTH, PHOTO_EXTENSIONS, type WorkPhoto } from "@/lib/work";
 import { uploadFile } from "../../files/upload-file";
@@ -51,6 +53,7 @@ export function WorkPhotos({
   const [sending, setSending] = useState<{ part: string; name: string; percent: number }>();
   const queue = useRef<Promise<void>>(Promise.resolve());
   const id = useId();
+  const t = useText();
 
   // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
   useLayoutEffect(() => () => setError(undefined), []);
@@ -96,7 +99,7 @@ export function WorkPhotos({
       }
       // The file was saved, but its ID was lost on the way. It is in the Space's files.
       if (!result.id) {
-        setError(`${file.name} was added to the Space's files. Pick it from the list.`);
+        setError(t("work.addedToSpace", file.name));
         break;
       }
       save([...latest.current, { part, fileId: result.id, caption: "" }]);
@@ -107,10 +110,11 @@ export function WorkPhotos({
   if (!spaceId) {
     return (
       <section className="space-y-2">
-        <h2 className="text-xl font-semibold">Your photos</h2>
+        <h2 className="text-xl font-semibold">
+          <Say k="photos.title" />
+        </h2>
         <p className="text-muted-foreground">
-          Put this work in a Space first, with Edit below. Your photos are kept in its
-          files.
+          <Say k="photos.needSpace" />
         </p>
       </section>
     );
@@ -121,10 +125,10 @@ export function WorkPhotos({
     <section aria-labelledby={`${id}-title`} className="space-y-6">
       <div className="space-y-1">
         <h2 id={`${id}-title`} className="text-xl font-semibold">
-          Your photos
+          <Say k="photos.title" />
         </h2>
         <p className="text-muted-foreground">
-          They go in as they are, at the end of each part, in the page, Word and PDF.
+          <Say k="photos.intro" />
         </p>
       </div>
 
@@ -141,7 +145,7 @@ export function WorkPhotos({
             {inPart.length > 0 && (
               <ul className="space-y-3">
                 {inPart.map(({ photo, index }, n) => {
-                  const name = titles.get(photo.fileId) ?? `photo ${n + 1}`;
+                  const name = titles.get(photo.fileId) ?? t("photos.number", n + 1);
                   const gone = missing.includes(photo.fileId);
                   return (
                     <li
@@ -150,7 +154,7 @@ export function WorkPhotos({
                     >
                       {gone ? (
                         <p className="min-w-0 flex-1 basis-48 text-destructive">
-                          This photo was deleted from the Space&apos;s files.
+                          <Say k="photos.gone" />
                         </p>
                       ) : (
                         <>
@@ -167,13 +171,13 @@ export function WorkPhotos({
                               htmlFor={`${id}-caption-${index}`}
                               className="block text-sm font-medium break-words"
                             >
-                              Caption for {name}
+                              <Say k="photos.captionFor" args={[name]} />
                             </label>
                             <Input
                               id={`${id}-caption-${index}`}
                               value={photo.caption}
                               maxLength={MAX_CAPTION_LENGTH}
-                              placeholder="Example: Figure 1. The set-up"
+                              placeholder={t("photos.captionExample")}
                               autoComplete="off"
                               className="bg-card"
                               onChange={(event) =>
@@ -194,10 +198,10 @@ export function WorkPhotos({
                       )}
                       <Button
                         variant="ghost"
-                        aria-label={`Take ${name} out of ${part}`}
+                        aria-label={t("photos.takeOutNamed", name, part)}
                         onClick={() => save(latest.current.filter((_, i) => i !== index))}
                       >
-                        Take out
+                        <Say k="photos.takeOut" />
                       </Button>
                     </li>
                   );
@@ -214,7 +218,7 @@ export function WorkPhotos({
                 )}
               >
                 <ImagePlusIcon aria-hidden data-icon="inline-start" />
-                Add photos to {part}
+                <Say k="photos.addTo" args={[part]} />
                 <input
                   type="file"
                   multiple
@@ -231,7 +235,7 @@ export function WorkPhotos({
               {choices.length > 0 && (
                 <div className="space-y-2 max-sm:w-full">
                   <label htmlFor={`${id}-pick-${part}`} className="block text-sm font-medium">
-                    Or pick one already in this Space
+                    <Say k="photos.pickOne" />
                   </label>
                   <NativeSelect
                     id={`${id}-pick-${part}`}
@@ -246,7 +250,7 @@ export function WorkPhotos({
                       }
                     }}
                   >
-                    <NativeSelectOption value="">Choose a photo</NativeSelectOption>
+                    <NativeSelectOption value="">{t("photos.choose")}</NativeSelectOption>
                     {choices.map(({ id, title }) => (
                       <NativeSelectOption key={id} value={id}>
                         {title}
@@ -258,7 +262,7 @@ export function WorkPhotos({
             </div>
             {sending?.part === part && (
               <p role="status" className="text-muted-foreground break-words">
-                Sending {sending.name}: {sending.percent < 100 ? `${sending.percent}%` : "saving..."}
+                <Say k="photos.sending" args={[sending.name, sending.percent]} />
               </p>
             )}
           </div>
@@ -266,7 +270,7 @@ export function WorkPhotos({
       })}
 
       <p role="status" className="text-sm text-muted-foreground empty:hidden">
-        {saving && "Saving..."}
+        {saving && <Say k="common.saving" />}
       </p>
       <ErrorText>{error}</ErrorText>
     </section>

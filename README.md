@@ -2,16 +2,22 @@
 
 A private study and work app. Andam is Bisaya for "ready".
 
-Save the format rules of a task once as a template, fill it in, and copy one ready prompt into any AI chat.
+Pick a template that holds a task's format rules, fill it in, and send one ready prompt to any AI chat, such as ChatGPT, Gemini or Claude.
 
 What works now:
 
-- **Home:** pick a template, type the task, and tap "Copy prompt". Then paste it into any AI chat.
-- **Saved work:** paste the AI's answer back and save it. Read, edit or delete it later, or download it as a Word or PDF file on A4 or Short (8.5 x 11 in) paper. Parts marked `[BLANK: ...]` stay easy to see. A download changes only the layout, never the words.
-- **Spaces:** one for each thing you work on, with its saved work, files and tasks. Archive and restore them.
-- **Files:** add photos, PDF, Word and PowerPoint files to a Space, up to 25 MB each.
-- **Tasks:** a simple list with due dates.
-- **Settings:** four themes (light, dark or follow the device), the short guide, install help and sign-out.
+- **Home.** Pick a template, choose a Space if you want, and type the task. Tap "Copy prompt" and paste it into an AI chat.
+- **Send to AI.** When the Space has files, tick the ones to send. On a device that can share files, "Send to AI app" opens the Share menu with the prompt and the files, and you pick the AI app. It also copies the prompt, since some apps drop it. "Save as one PDF" joins the chosen photos and PDFs into one file that you attach in the chat yourself.
+- **Templates.** Five come with the app: lab worksheet, calculations, semi-detailed lesson plan, module and daily lesson plan (5E). Their rules are in [docs/formats.md](docs/formats.md).
+- **Blank parts.** The lab worksheet and both lesson plans mark the parts the AI does not write. Saved details, such as a header or "Prepared by", come from Settings. A Space's own details come first. Your own photos go in on the saved work page. The AI copies your own results, such as a data table, from a photo or file you attach, and you confirm them before you save.
+- **Saved work.** Paste the AI's answer back and save it. Read, edit or delete it later, or download it as a Word or PDF file on A4 or Short paper, which is 8.5 by 11 inches. The page, the Word file and the PDF all show your saved details and photos. Parts marked `[BLANK: ...]` stay easy to see. A download changes only the layout, never the words.
+- **Photos.** In a part that holds your own photos, pick photos from the work's Space or upload new JPG, PNG or WebP files, and add captions. The work must be in a Space first.
+- **Spaces.** Make one for each thing you work on, with its saved work, files, tasks and its own saved details. Archive and restore them.
+- **Files.** Add photos, PDF, Word and PowerPoint files to a Space, up to 25 MB each.
+- **Tasks.** Keep a simple list with due dates.
+- **Settings.** Pick one of four color themes, then light, dark or the same as the device. Settings also holds your saved details, the short guide, install help and sign-out.
+
+Not built yet: showing math written in LaTeX as equations, simple notes, and an ILAW lesson plan template.
 
 What you type into a template, and an answer you have not saved yet, stay in that browser only. They are removed when you clear them, save the answer or sign out.
 
@@ -28,8 +34,8 @@ In Supabase, go to Authentication > URL Configuration and add `http://localhost:
 
 ## Install it on a phone
 
-- **iPhone:** open it in Safari, tap Share, then Add to Home Screen.
-- **Android:** open it in Chrome, tap the three dots, then Install app or Add to Home screen.
+- **iPhone.** Open it in Safari, tap Share, then Add to Home Screen.
+- **Android.** Open it in Chrome, tap the three dots, then Install app or Add to Home screen.
 
 The phone needs an https address, so this works on a deployed copy. There is no service worker, so nothing private is cached, and the app needs a connection.
 
@@ -51,7 +57,7 @@ npm run db:seed
 
 The migrations also make a private Storage bucket named `uploads`: 25 MB per file, and only images, PDF, Word and PowerPoint. Its rules are in `drizzle/0004_uploads.sql`. Each user reaches only the folder named with their own user ID, and only if the app made a profile for them.
 
-The browser sends a file straight to Storage, then the app saves its row in `items`. When that fails halfway, the app deletes the file. If even that fails, such as when the phone goes offline, the file is deleted at that user's next upload that starts an hour or more later. So do not put files in the bucket by hand: a file with no row is deleted the same way.
+The browser sends a file straight to Storage, then the app saves its row in `items`. When that fails halfway, the app deletes the file. If even that fails, such as when the phone goes offline, the file is deleted at that user's next upload that starts an hour or more later. So do not put files in the bucket by hand. A file with no row is deleted the same way.
 
 A file opens through a private link that works for 5 minutes.
 
@@ -70,7 +76,7 @@ Supabase Free has no automatic backups, so run this often:
 npm run db:export
 ```
 
-It saves every row to `andam-exports` in your home folder, in a new file named with the date and time (UTC). The file holds private data, so keep it out of any repo. **It saves rows, not uploaded files.** To back those up, download the `uploads` bucket in Supabase.
+It saves every row to `andam-exports` in your home folder, in a new file named with the date and time in UTC. The file holds private data, so keep it out of any repo. **It saves rows, not uploaded files.** To back those up, download the `uploads` bucket in Supabase.
 
 ## Check it
 

@@ -4,7 +4,14 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { BackLink } from "@/components/back-link";
-import { Loading } from "@/components/page-title";
+import {
+  Bone,
+  FieldBones,
+  SectionBones,
+  Skeleton,
+  TitleBones,
+} from "@/components/skeleton";
+import { Say } from "@/components/say";
 import { queryAsUser } from "@/db";
 import { items, spaces, templates } from "@/db/schema";
 import { extensionOf } from "@/lib/files";
@@ -20,8 +27,29 @@ type Props = PageProps<"/fill/[templateId]">;
 export default function FillPage({ params }: Props) {
   return (
     <div className="space-y-4">
-      <BackLink href="/">All templates</BackLink>
-      <Suspense fallback={<Loading />}>
+      <BackLink href="/">
+        <Say k="fill.back" />
+      </BackLink>
+      <Suspense
+        fallback={
+          <Skeleton>
+            <TitleBones />
+            <div className="sm:w-72">
+              <FieldBones />
+            </div>
+            <FieldBones tall />
+            <Bone className="h-13 w-full rounded-[12px] sm:w-56" />
+            <SectionBones>
+              {/* The parts of the format, one line each. */}
+              <div className="space-y-2">
+                {[0, 1, 2, 3].map((i) => (
+                  <Bone key={i} className="h-12 rounded-[12px]" />
+                ))}
+              </div>
+            </SectionBones>
+          </Skeleton>
+        }
+      >
         <Fill params={params} />
       </Suspense>
     </div>
@@ -45,7 +73,9 @@ async function Fill({ params }: Pick<Props, "params">) {
         where: eq(templates.id, id.data),
       }),
       activeSpaces,
-      profile: await tx.query.profiles.findFirst({ columns: { details: true } }),
+      profile: await tx.query.profiles.findFirst({
+        columns: { details: true, language: true, languageMix: true },
+      }),
       // The uploads of each Space, to send to the AI with the prompt.
       uploads:
         activeSpaces.length > 0
@@ -88,6 +118,10 @@ async function Fill({ params }: Pick<Props, "params">) {
     <FillForm
       key={template.id}
       userId={user.id}
+      language={{
+        language: profile?.language ?? "en",
+        languageMix: profile?.languageMix ?? null,
+      }}
       template={{ ...template, sections }}
       spaces={activeSpaces.map(({ id, name }) => ({ id, name }))}
       missingDetails={missing}

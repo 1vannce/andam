@@ -6,8 +6,8 @@ export function EmptyState({
   example,
   children,
 }: {
-  title: string;
-  example: string;
+  title: ReactNode;
+  example: ReactNode;
   children?: ReactNode;
 }) {
   return (

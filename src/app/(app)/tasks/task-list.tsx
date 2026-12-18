@@ -3,6 +3,7 @@
 import { PlusIcon } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import { EmptyState } from "@/components/empty-state";
+import { Say } from "@/components/say";
 import type { SpaceChoice } from "@/components/space-select";
 import { Button } from "@/components/ui/button";
 import { localDate, sortTasks, type Task } from "@/lib/tasks";
@@ -67,7 +68,7 @@ export function TaskList({
   const addButton = (
     <Button onClick={() => setOpen("new")}>
       <PlusIcon aria-hidden data-icon="inline-start" />
-      Add task
+      <Say k="tasks.add" />
     </Button>
   );
 
@@ -77,8 +78,8 @@ export function TaskList({
         <div className={cn(adding && (beside ? "max-lg:hidden" : "hidden"))}>
           {tasks.length === 0 ? (
             <EmptyState
-              title="Wala pa. No tasks yet"
-              example="Example: Finish the lab worksheet, due Friday."
+              title={<Say k="tasks.empty" />}
+              example={<Say k="tasks.emptyText" />}
             >
               {addButton}
             </EmptyState>
@@ -91,7 +92,7 @@ export function TaskList({
             <TaskForm
               task={{ title: "", dueDate: null, spaceId }}
               spaces={spaces}
-              saveLabel="Add task"
+              saveLabel="tasks.add"
               action={addTask}
               onClose={close}
             />
@@ -100,12 +101,14 @@ export function TaskList({
       </div>
       {unfinished.length > 0 && rows(unfinished)}
       {unfinished.length === 0 && done.length > 0 && (
-        <p className="text-lg text-muted-foreground">Everything is done.</p>
+        <p className="text-lg text-muted-foreground">
+          <Say k="tasks.allDone" />
+        </p>
       )}
       {done.length > 0 && (
         <details>
           <summary className="cursor-pointer rounded-lg py-2.5 font-medium text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring">
-            Done ({done.length})
+            <Say k="tasks.doneCount" args={[done.length]} />
           </summary>
           {rows(done)}
         </details>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { Say } from "@/components/say";
 import { Sheets } from "@/components/sheets";
 import { getProfile } from "@/lib/profile";
 import { AccountLook } from "./account-look";
@@ -13,7 +14,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         href="#main"
         className="sr-only rounded-lg bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-20"
       >
-        Skip to the page
+        <Say k="app.skip" />
       </a>
       {/* A top bar on a phone, a side menu from 768 px. */}
       <header className="flex w-full items-center justify-between px-5 pt-[calc(env(safe-area-inset-top)+0.75rem)] md:sticky md:top-0 md:h-dvh md:w-24 md:shrink-0 md:flex-col md:justify-start md:gap-6 md:overflow-y-auto md:border-r md:border-border md:bg-card md:px-2 md:py-5 xl:w-56 xl:items-stretch xl:px-4">
@@ -43,6 +44,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
 async function SavedLook() {
   const profile = await getProfile();
   return profile ? (
-    <AccountLook look={{ theme: profile.theme, mode: profile.mode }} />
+    <AccountLook
+      look={{ theme: profile.theme, mode: profile.mode }}
+      language={profile.language}
+    />
   ) : null;
 }

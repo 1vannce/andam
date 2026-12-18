@@ -12,3 +12,12 @@ test("home page greets and asks what to make, before any data loads", () => {
   expect(html).toContain("Kumusta");
   expect(html).toContain("What are you making?");
 });
+
+test("home page shows card shapes, not a Loading line, while the formats load", () => {
+  const html = renderToStaticMarkup(
+    <HomeLayout params={Promise.resolve({})}>{null}</HomeLayout>,
+  );
+  expect(html).toContain('role="status"');
+  expect(html).toContain("rounded-[16px] border border-border bg-card");
+  expect(html).not.toContain('<p class="text-muted-foreground">');
+});

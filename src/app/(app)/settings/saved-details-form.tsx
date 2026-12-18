@@ -2,9 +2,11 @@
 
 import { useId, useLayoutEffect, useState } from "react";
 import { ErrorText } from "@/components/error-text";
+import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useSave } from "@/lib/use-save";
+import { useText } from "@/lib/use-text";
 import { saveSpaceDetails } from "../spaces/actions";
 import { saveDetails } from "./actions";
 
@@ -31,6 +33,7 @@ export function SavedDetailsForm({
   const [done, setDone] = useState(false);
   const { pending, error, save } = useSave();
   const id = useId();
+  const t = useText();
 
   // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
   useLayoutEffect(() => () => setDone(false), []);
@@ -71,7 +74,12 @@ export function SavedDetailsForm({
                 setTyped({ ...typed, [label]: event.target.value });
                 setDone(false);
               }}
-              placeholder={fromSettings && placeholder(fromSettings[label])}
+              placeholder={
+                fromSettings &&
+                (fromSettings[label]
+                  ? t("details.fromSettings", fromSettings[label])
+                  : t("details.notInSettings"))
+              }
               maxLength={MAX_DETAIL_LENGTH}
               rows={1}
               autoComplete="off"
@@ -83,16 +91,12 @@ export function SavedDetailsForm({
       <ErrorText>{error}</ErrorText>
       <div className="flex flex-wrap items-center gap-4">
         <Button type="submit" disabled={pending}>
-          {pending ? "Saving..." : "Save details"}
+          <Say k={pending ? "common.saving" : "details.save"} />
         </Button>
         <p role="status" className="text-muted-foreground empty:hidden">
-          {done && "Saved."}
+          {done && <Say k="details.saved" />}
         </p>
       </div>
     </form>
   );
 }
-
-// In a Space, what an empty detail uses instead.
-const placeholder = (fromSettings: string | undefined) =>
-  fromSettings ? `Settings: ${fromSettings}` : "Not saved in Settings";

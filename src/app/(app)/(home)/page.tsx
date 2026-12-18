@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
+import { Say } from "@/components/say";
 import { queryAsUser } from "@/db";
 import { getProfile } from "@/lib/profile";
 import { requireUser } from "@/lib/session";
@@ -29,8 +30,8 @@ async function RecentWork() {
     return (
       <div className="max-lg:hidden">
         <EmptyState
-          title="Pick a template to start"
-          example="Your saved work will show here."
+          title={<Say k="home.start" />}
+          example={<Say k="home.startText" />}
         />
       </div>
     );
@@ -38,12 +39,14 @@ async function RecentWork() {
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-xl font-semibold">Saved work</h2>
+        <h2 className="text-xl font-semibold">
+          <Say k="nav.items" />
+        </h2>
         <Link
           href="/items"
           className="-mr-2 inline-flex min-h-11 items-center rounded-lg px-2 font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
         >
-          See all
+          <Say k="home.seeAll" />
         </Link>
       </div>
       <WorkRows rows={rows} />

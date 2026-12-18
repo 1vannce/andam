@@ -3,12 +3,14 @@
 import { FileDownIcon, SendIcon } from "lucide-react";
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ErrorText } from "@/components/error-text";
+import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 import { PAPER_KEY, useStored } from "@/lib/device-store";
 import { fitsInPdf } from "@/lib/files";
 import { fileName } from "@/lib/paper";
 import { saveToDevice } from "@/lib/save-to-device";
 import type { SendFile } from "@/lib/send-files";
+import { useText } from "@/lib/use-text";
 
 // Phones that can hand files to another app, such as an AI chat app.
 const canShareFiles = () =>
@@ -42,6 +44,7 @@ export function SendFiles({
   const sharing = useRef(false);
   const shareable = useSyncExternalStore(noChange, canShareFiles, () => false);
   const paper = useStored(PAPER_KEY) === "short" ? "short" : "a4";
+  const t = useText();
 
   // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
   useLayoutEffect(
@@ -74,15 +77,13 @@ export function SendFiles({
         const { loadFiles } = await import("@/lib/send-files");
         const result = await loadFiles(chosen);
         if (result.failed.length > 0) {
-          setError(
-            `These did not load: ${result.failed.join(", ")}. Check your connection and try again.`,
-          );
+          setError(t("send.notLoaded", result.failed.join(", ")));
           return;
         }
         loaded = result.files;
         setReady({ ids, files: loaded });
       } catch {
-        setError("Your files did not load. Check your connection and try again.");
+        setError(t("send.filesFailed"));
         return;
       } finally {
         setBusy(undefined);
@@ -91,23 +92,23 @@ export function SendFiles({
     // Apps take only some kinds of files. The rest are attached by hand.
     const sent = loaded.filter((file) => navigator.canShare({ files: [file] }));
     const left = loaded.filter((file) => !sent.includes(file)).map(({ name }) => name);
-    const attach = left.length > 0 ? ` Attach these in the chat yourself: ${left.join(", ")}.` : "";
+    const attach = left.length > 0 ? ` ${t("send.attachYourself", left.join(", "))}` : "";
     sharing.current = true;
     try {
       await navigator.share(sent.length > 0 ? { text: prompt, files: sent } : { text: prompt });
       setNote(
         sent.length > 0
-          ? `Sent. The prompt is copied too, so paste it if the app left it out.${attach}`
-          : `Only the prompt was sent, since this phone cannot share these files.${attach}`,
+          ? `${t("send.sent")}${attach}`
+          : `${t("send.onlyPrompt")}${attach}`,
       );
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
       // Loading took too long for the browser to count it as the same tap.
       if (error instanceof DOMException && error.name === "NotAllowedError") {
-        setNote("Your files are ready. Tap Send to AI app once more.");
+        setNote(t("send.tapAgain"));
         return;
       }
-      setError("Sending did not work. Copy the prompt and attach your files in the chat.");
+      setError(t("send.failed"));
     } finally {
       sharing.current = false;
     }
@@ -125,17 +126,16 @@ export function SendFiles({
       }
       setNote(
         [
-          pdf.pages > 0 ? "Saved. Attach the PDF in your AI chat." : "No PDF was saved.",
-          pdf.failed > 0 &&
-            `${pdf.failed === 1 ? "1 file" : `${pdf.failed} files`} did not load or could not be read, so ${pdf.failed === 1 ? "it is" : "they are"} not in it.`,
+          t(pdf.pages > 0 ? "send.pdfSaved" : "send.noPdf"),
+          pdf.failed > 0 && t("send.pdfFailed", pdf.failed),
           notInPdf.length > 0 &&
-            `Attach these in the chat yourself: ${notInPdf.map((file) => file.title).join(", ")}.`,
+            t("send.attachYourself", notInPdf.map((file) => file.title).join(", ")),
         ]
           .filter(Boolean)
           .join(" "),
       );
     } catch {
-      setError("The PDF was not made. Check your connection and try again.");
+      setError(t("send.pdfNotMade"));
     }
     setBusy(undefined);
   }
@@ -143,8 +143,12 @@ export function SendFiles({
   if (files.length === 0) return null;
   return (
     <fieldset className="space-y-3">
-      <legend className="font-medium">Files to send (optional)</legend>
-      <p className="text-sm text-muted-foreground">From this Space. Add more on its page.</p>
+      <legend className="font-medium">
+        <Say k="send.title" />
+      </legend>
+      <p className="text-sm text-muted-foreground">
+        <Say k="send.fromSpace" />
+      </p>
       <ul className="space-y-1">
         {files.map(({ id, title }) => (
           <li key={id}>
@@ -165,7 +169,7 @@ export function SendFiles({
           {shareable && (
             <Button className="max-sm:w-full" disabled={busy !== undefined} onClick={send}>
               <SendIcon aria-hidden data-icon="inline-start" />
-              {busy === "send" ? "Getting files ready..." : "Send to AI app"}
+              <Say k={busy === "send" ? "send.getting" : "send.toApp"} />
             </Button>
           )}
           {chosen.length > notInPdf.length && (
@@ -176,7 +180,7 @@ export function SendFiles({
               onClick={savePdf}
             >
               <FileDownIcon aria-hidden data-icon="inline-start" />
-              {busy === "pdf" ? "Making..." : "Save as one PDF"}
+              <Say k={busy === "pdf" ? "download.making" : "send.onePdf"} />
             </Button>
           )}
         </div>

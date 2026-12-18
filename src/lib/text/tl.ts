@@ -1,0 +1,321 @@
+import { type DayNames, formatDay } from "@/lib/tasks";
+import type { Strings } from "./en";
+
+// All app text in Tagalog.
+// NEEDS CHECK: Clabelle checks this wording before it ships to anyone else.
+// Product words (Space, template, prompt, AI) stay in English, as in the design guide.
+
+// Short names for dates, Sunday first.
+const DAYS: DayNames = {
+  days: ["Lin", "Lun", "Mar", "Miy", "Huw", "Biy", "Sab"],
+  months: ["Ene", "Peb", "Mar", "Abr", "May", "Hun", "Hul", "Ago", "Set", "Okt", "Nob", "Dis"],
+};
+
+export const tl: Strings = {
+  // App shell
+  "app.skip": "Pumunta sa page",
+  "nav.main": "Main",
+  "nav.home": "Home",
+  "nav.spaces": "Spaces",
+  "nav.items": "Naka-save na gawa",
+  "nav.tasks": "Mga gawain",
+  "nav.settings": "Settings",
+
+  // Shared
+  "common.loading": "Naglo-load...",
+  "common.stillLoading": "Sandali lang...",
+  "common.back": "Bumalik",
+  "delete.start": "Burahin",
+  "delete.sure": "Oo, burahin",
+  "delete.busy": "Binubura...",
+  "delete.named": (label: string, name: string) => `${label}: ${name}`,
+  "signOut.start": "Mag-sign out",
+  "signOut.busy": "Nagsa-sign out...",
+  "notHere.title": "Wala ang page na ito",
+  "notHere.text": "Baka luma na ang link, o natanggal na ang item.",
+  "notHere.home": "Bumalik sa Home",
+  "error.title": "Hindi ito nag-load",
+  "error.text":
+    "Tingnan ang iyong connection, saka subukan ulit. Nasa device pa ang tinype mo.",
+  "error.retry": "Subukan ulit",
+  "space.optional": "Space (kung gusto)",
+  "space.none": "Walang Space",
+  "space.archivedMark": " (naka-archive)",
+
+  // Guide
+  "guide.pickTitle": "Pumili ng template",
+  "guide.pickText":
+    "Alam ng bawat isa ang format ng isang uri ng gawain. I-tap ito sa Home at i-type kung ano ang gawain.",
+  "guide.copyTitle": "Kopyahin ang prompt",
+  "guide.copyText":
+    "I-paste ito sa iyong AI chat, at i-attach doon ang iyong mga litrato o file.",
+  "guide.saveTitle": "I-save ang sagot",
+  "guide.saveText":
+    "I-paste dito ang sagot at i-save. Saka i-download bilang Word o PDF, at ikaw na ang magpupuno sa mga bahaging may BLANK.",
+  "guide.show": "Ipakita ang gabay",
+  "guide.step": (step: number, total: number) => `Hakbang ${step} sa ${total}`,
+  "guide.skip": "Laktawan",
+  "guide.next": "Susunod",
+  "guide.done": "Tapos na",
+
+  // Home
+  "home.question": "Ano ang gagawin mo?",
+  "home.noTemplates": "Wala pang template",
+  "home.noTemplatesText":
+    "Nagtatago ang template ng format ng isang uri ng gawain, gaya ng report na may 5 bahagi. Idinadagdag ang sa iyo pag nag-sign in ka, kaya mag-sign out at sign in ulit para makuha ang mga ito.",
+  "home.start": "Pumili ng template para magsimula",
+  "home.startText": "Dito lalabas ang iyong naka-save na gawa.",
+  "home.seeAll": "Tingnan lahat",
+  "home.open": "Buksan ang Andam",
+  "common.save": "I-save",
+  "common.saving": "Sine-save...",
+  "common.cancel": "Huwag na",
+  "common.adding": "Idinadagdag...",
+  "common.archived": "Naka-archive",
+  "common.archivedCount": (count: number) => `Naka-archive (${count})`,
+
+  // Spaces
+  "spaces.intro":
+    "Isang Space sa bawat bagay na ginagawa mo, gaya ng subject o project.",
+  "spaces.empty": "Wala pa. Wala pang Space",
+  "spaces.emptyText": "Halimbawa: Biology, o Thesis group.",
+  "spaces.pick":
+    "Pumili ng Space para makita dito ang naka-save na gawa, mga file at gawain nito.",
+  "spaces.newName": "Pangalan ng bagong Space",
+  "spaces.add": "Magdagdag ng Space",
+  "spaces.rename": "Palitan ang pangalan",
+  "spaces.renameNamed": (name: string) => `Palitan ang pangalan ng ${name}`,
+  "spaces.archive": "I-archive",
+  "spaces.archiveNamed": (name: string) => `I-archive ang ${name}`,
+  "spaces.restore": "Ibalik",
+  "spaces.restoreNamed": (name: string) => `Ibalik ang ${name}`,
+  "spaces.newNameFor": (name: string) => `Bagong pangalan ng ${name}`,
+  "spaces.all": "Lahat ng Spaces",
+  "spaces.noWork":
+    "Wala pa. Piliin ang Space na ito pag nagpuno ka ng template, saka i-save ang sagot.",
+  "spaces.files": "Mga file",
+  "spaces.detailsText":
+    "Para sa gawa sa Space na ito lang. Iwanang blangko para gamitin ang nasa Settings.",
+
+  // Tasks
+  "tasks.task": "Gawain",
+  "tasks.dueOptional": "Deadline (kung gusto)",
+  "tasks.add": "Magdagdag ng gawain",
+  "tasks.empty": "Wala pa. Wala pang gawain",
+  "tasks.emptyText":
+    "Halimbawa: Tapusin ang lab worksheet, deadline sa Biyernes.",
+  "tasks.allDone": "Tapos na lahat.",
+  "tasks.doneCount": (count: number) => `Tapos na (${count})`,
+  "tasks.overdue": (date: string, today?: string) =>
+    `Lampas na: ${formatDay(date, today, DAYS)}`,
+  "tasks.today": (date: string, today?: string) =>
+    `Ngayon: ${formatDay(date, today, DAYS)}`,
+  "tasks.due": (date: string, today?: string) =>
+    `Deadline ${formatDay(date, today, DAYS)}`,
+  "tasks.statusOf": (title: string) => `Status ng ${title}`,
+  "tasks.edit": "Baguhin",
+  "tasks.editNamed": (title: string) => `Baguhin ang ${title}`,
+  "status.todo": "Gagawin",
+  "status.doing": "Ginagawa",
+  "status.done": "Tapos na",
+
+  // Saved work
+  "items.empty": "Wala pa. Wala pang naka-save na gawa",
+  "items.emptyText":
+    "Pumili ng template sa Home, kopyahin ang prompt sa iyong AI chat, saka i-paste dito ang sagot at i-save.",
+  "items.pick":
+    "Pumili ng naka-save na gawa para basahin, baguhin o i-download dito.",
+  "items.all": "Lahat ng naka-save na gawa",
+  "download.label": "I-download",
+  "download.paper": "Papel",
+  "download.kind": (kind: string) => `I-download ang ${kind} file`,
+  "download.making": "Ginagawa...",
+  "download.failed":
+    "Hindi nagawa ang file. Tingnan ang iyong connection at subukan ulit. Kung paulit-ulit, i-reload ang page.",
+  "download.missing": (characters: string) =>
+    `Hindi maipakita ng PDF ang ${characters} at kahon ang lalabas. Gamitin ang Word file para dito.`,
+  "download.photosFailed": (count: number) =>
+    `${count === 1 ? "1 litrato" : `${count} litrato`} ang hindi nag-load at may dilaw na marka sa file. Tingnan ang iyong connection at i-download ulit.`,
+  "paper.a4": "A4",
+  "paper.short": "Short (8.5 x 11 in)",
+  "work.detailsKept":
+    "Ang mga bahagi gaya ng header ay gumagamit ng iyong saved details noong araw na sinave mo ito.",
+  "work.notSaved": (labels: string) =>
+    `Hindi pa naka-save: ${labels}. Dilaw na blangko ang lalabas.`,
+  "work.addInSettings": "Idagdag sa Settings",
+  "work.orIn": " o sa ",
+  "work.editTitle": "Baguhin ang naka-save na gawa",
+  "work.title": "Pamagat",
+  "work.text": "Laman",
+  "work.marks":
+    "Ang # ay gumagawa ng heading, ang **dalawang bituin** ay bold, at ang - ay listahan.",
+  "work.addedToSpace": (file: string) =>
+    `Naidagdag ang ${file} sa mga file ng Space. Piliin ito sa listahan.`,
+  "photos.title": "Iyong mga litrato",
+  "photos.needSpace":
+    "Ilagay muna ang gawang ito sa isang Space, gamit ang Baguhin sa ibaba. Doon sa mga file nito itatago ang iyong mga litrato.",
+  "photos.intro":
+    "Isinasama sila nang buo, sa dulo ng bawat bahagi, sa page, Word at PDF.",
+  "photos.number": (n: number) => `litrato ${n}`,
+  "photos.gone": "Nabura na ang litratong ito sa mga file ng Space.",
+  "photos.captionFor": (name: string) => `Caption ng ${name}`,
+  "photos.captionExample": "Halimbawa: Figure 1. Ang set-up",
+  "photos.takeOut": "Alisin",
+  "photos.takeOutNamed": (name: string, part: string) =>
+    `Alisin ang ${name} sa ${part}`,
+  "photos.addTo": (part: string) => `Magdagdag ng litrato sa ${part}`,
+  "photos.pickOne": "O pumili ng isang nasa Space na ito",
+  "photos.choose": "Pumili ng litrato",
+  "photos.sending": (name: string, percent: number) =>
+    `Ipinapadala ang ${name}: ${percent < 100 ? `${percent}%` : "sine-save..."}`,
+
+  // Files
+  "files.add": "Magdagdag ng file",
+  "files.types": "Litrato, PDF, Word o PowerPoint, hanggang 25 MB bawat isa.",
+  "files.retryNamed": (name: string) => `Subukan ulit: ${name}`,
+  "files.close": "Isara",
+  "files.closeNamed": (name: string) => `Isara ang mensahe tungkol sa ${name}`,
+  "files.waiting": "Naghihintay",
+  "files.sendingNamed": (name: string) => `Ipinapadala ang ${name}`,
+  "files.added": (count: number) =>
+    count === 1 ? "1 file ang naidagdag." : `${count} file ang naidagdag.`,
+
+  // Saved details
+  "details.title": "Saved details",
+  "details.save": "I-save ang details",
+  "details.saved": "Na-save na.",
+  "details.fromSettings": (value: string) => `Settings: ${value}`,
+  "details.notInSettings": "Hindi naka-save sa Settings",
+  "details.text":
+    "Inilalagay ito ng Andam sa iyong naka-save na gawa, gaya ng sa header, para hindi mo na i-type sa gawain. Puwedeng may sariling ganito ang isang Space. Kusang nilalagay ang petsa.",
+
+  // Settings
+  "settings.guide": "Paano gamitin ang Andam",
+  "settings.account": "Account",
+  "settings.signedInAs": (email: string) => `Naka-sign in bilang ${email}`,
+  "language.title": "Wika",
+  "language.main": "Wika ng app",
+  "language.mix": "Ihalo ang pangalawang wika (sa AI help lang)",
+  "language.noMix": "Walang halo",
+  "language.mixWith": (main: string, mix: string) =>
+    `${main} na may halong ${mix}`,
+  "language.mixNote":
+    "Magpapaliwanag ang AI sa halo ng dalawa, gaya ng Taglish. Mananatili sa unang wika ang mga button at menu.",
+  "look.title": "Theme",
+  "look.color": "Kulay",
+  "look.mode": "Light o dark",
+  "theme.pink": "Pink",
+  "theme.black-and-white": "Itim at puti",
+  "theme.lavender": "Lavender",
+  "theme.green": "Berde",
+  "mode.light": "Light",
+  "mode.dark": "Dark",
+  "mode.system": "Sundin ang device",
+  "install.title": "I-install sa iyong phone",
+  "install.iphone":
+    "buksan ang Andam sa Safari, i-tap ang Share, saka Add to Home Screen.",
+  "install.android":
+    "buksan ang Andam sa Chrome, i-tap ang tatlong tuldok, saka Install app o Add to Home screen.",
+  "install.signIn":
+    "Baka hilingin ng na-install na app na mag-sign in ka ulit.",
+
+  // New prompt
+  "fill.back": "Lahat ng template",
+  "fill.task": "Ano ang gawain?",
+  "fill.clear": "Burahin",
+  "fill.undoClear": "Ibalik",
+  "fill.taskExample":
+    "Halimbawa: Gawin ang Activity 4 mula sa litratong i-a-attach ko. Sagutin ang bawat tanong sa simpleng Tagalog.",
+  "fill.kept":
+    "Sa device na ito lang itatago, hanggang burahin mo o mag-sign out ka.",
+  "fill.typeTask": "I-type muna kung ano ang gawain.",
+  "fill.filesTitle": (template: string) => `${template} files`,
+  "fill.copy": "Kopyahin ang prompt",
+  "fill.copied": "Andam na! Nakopya na. I-paste na sa iyong AI chat.",
+  "fill.blocked":
+    "Hinarang ng iyong browser ang pagkopya. Napili na ang prompt sa ibaba, kaya kopyahin mo ito nang mano-mano.",
+  "fill.attach":
+    "I-attach din sa chat ang iyong mga litrato o file. Hindi sila kasama sa prompt.",
+  "fill.attachResults": (parts: string) =>
+    `Kung handa na ang resulta mo para sa ${parts}, i-attach din ang litrato nito.`,
+  "fill.photosNotNeeded": (parts: string) =>
+    `Hindi kailangan sa chat ang iyong mga litrato para sa ${parts}.`,
+  "fill.prompt": "Iyong prompt",
+  "fill.parts": "Mga bahagi ng format na ito",
+  "fill.blankSaved":
+    "Dito pupunta ang iyong saved details. Hindi ito isusulat ng AI, kaya hindi mo na kailangang i-type.",
+  "fill.blankFile":
+    "Dito pupunta ang sarili mong mga litrato. Iiwan itong blangko ng AI.",
+  "fill.blankResult":
+    "Sarili mong resulta. I-attach ang litrato nito, at kokopyahin ito ng AI nang eksakto.",
+  "fill.notSaved": (labels: string) => `Hindi pa naka-save: ${labels}.`,
+  "fill.addInSettings": "Idagdag sa Settings",
+  "fill.changeInSettings": "Baguhin sa Settings",
+  "answer.title": "I-save ang sagot",
+  "answer.text":
+    "Sa chat, gamitin ang copy button sa ilalim ng sagot, para kasama ang mga heading at table. Saka i-paste dito.",
+  "answer.label": "Ang sagot",
+  "answer.titleExample": "Halimbawa: Activity 4",
+  "answer.checked": (parts: string) =>
+    `Tiningnan ko ang ${parts}: tugma ang bawat value sa sarili kong resulta, o blangko pa.`,
+  "send.title": "Mga file na ipapadala (kung gusto)",
+  "send.fromSpace": "Mula sa Space na ito. Magdagdag pa sa page nito.",
+  "send.toApp": "Ipadala sa AI app",
+  "send.getting": "Inihahanda ang mga file...",
+  "send.onePdf": "I-save bilang isang PDF",
+  "send.notLoaded": (names: string) =>
+    `Hindi nag-load ang mga ito: ${names}. Tingnan ang iyong connection at subukan ulit.`,
+  "send.filesFailed":
+    "Hindi nag-load ang iyong mga file. Tingnan ang iyong connection at subukan ulit.",
+  "send.attachYourself": (names: string) =>
+    `Ikaw na ang mag-attach nito sa chat: ${names}.`,
+  "send.sent":
+    "Naipadala na. Nakopya rin ang prompt, kaya i-paste kung hindi ito naisama ng app.",
+  "send.onlyPrompt":
+    "Prompt lang ang naipadala, dahil hindi kayang ipadala ng phone na ito ang mga file na ito.",
+  "send.tapAgain":
+    "Handa na ang iyong mga file. I-tap ulit ang Ipadala sa AI app.",
+  "send.failed":
+    "Hindi natuloy ang pagpapadala. Kopyahin ang prompt at i-attach ang iyong mga file sa chat.",
+  "send.pdfSaved": "Na-save na. I-attach ang PDF sa iyong AI chat.",
+  "send.noPdf": "Walang PDF na na-save.",
+  "send.pdfFailed": (count: number) =>
+    count === 1
+      ? "1 file ang hindi nag-load o hindi mabasa, kaya hindi ito kasama."
+      : `${count} file ang hindi nag-load o hindi mabasa, kaya hindi sila kasama.`,
+  "send.pdfNotMade":
+    "Hindi nagawa ang PDF. Tingnan ang iyong connection at subukan ulit.",
+
+  // Messages from the server
+  "msg.gone": "Wala na ito dito. I-reload ang page.",
+  "msg.notSaved": "Hindi na-save. Pakisubukan ulit.",
+  "msg.notSavedConnection":
+    "Hindi na-save. Tingnan ang iyong connection at subukan ulit.",
+  "msg.didNotWork":
+    "Hindi ito gumana. Tingnan ang iyong connection at subukan ulit. Kung paulit-ulit, i-reload ang page.",
+  "msg.spaceName": "I-type ang pangalan ng Space.",
+  "msg.spaceNameLength": "Gumamit ng pangalang 80 letra o mas maikli.",
+  "msg.taskText": "I-type kung ano ang gawain.",
+  "msg.taskLength": "Gumamit ng 200 letra o mas maikli.",
+  "msg.pickDate": "Pumili ng petsa sa kalendaryo.",
+  "msg.title": "I-type ang pamagat.",
+  "msg.titleLength": "Gumamit ng pamagat na 200 letra o mas maikli.",
+  "msg.pasteWork": "I-paste muna ang tapos na gawa.",
+  "msg.workLength":
+    "Masyado itong mahaba. Gumamit ng 200,000 letra o mas maikli.",
+  "msg.captionLength": "Gumamit ng caption na 300 letra o mas maikli.",
+  "msg.tooManyPhotos": "Gumamit ng 40 litrato o mas kaunti.",
+  "msg.detailLength": "Gumamit ng 2000 letra o mas maikli sa bawat detail.",
+  "msg.tooManyDetails": "Masyadong maraming details.",
+  "msg.mixSame": "Pumili ng pangalawang wika na iba sa una.",
+  "msg.fileNotAdded": "Hindi maidaragdag ang file na ito.",
+  "msg.uploadNotStarted": "Hindi nagsimula ang upload. Pakisubukan ulit.",
+  "msg.fileType":
+    "Hindi maidaragdag ang uri na ito. Gumamit ng litrato, PDF, Word o PowerPoint file.",
+  "msg.fileEmpty": "Walang laman ang file na ito.",
+  "msg.fileTooBig": "Lampas 25 MB ang file na ito. Gumamit ng mas maliit.",
+  "msg.notAdded": "Hindi naidagdag. Pakisubukan ulit.",
+  "msg.notAddedConnection":
+    "Hindi naidagdag. Tingnan ang iyong connection at subukan ulit.",
+  "msg.usePhoto": "gumamit ng JPG, PNG o WebP na litrato.",
+};

@@ -4,6 +4,7 @@ import type { NextRequest } from "next/server";
 import { prepareAccount } from "@/db";
 import { describeError } from "@/db/describe-error";
 import { checkAccess } from "@/lib/access";
+import { LANGUAGE_COOKIE, LANGUAGE_COOKIE_MAX_AGE } from "@/lib/language";
 import { LOOK_COOKIE, LOOK_COOKIE_MAX_AGE, lookValue } from "@/lib/look";
 import { getProfile } from "@/lib/profile";
 import { createSessionClient } from "@/lib/session";
@@ -40,7 +41,7 @@ async function finishSignIn(code: string | null): Promise<string> {
   return "/";
 }
 
-// Gives this device the account's look, so the first page already has the right colors.
+// Gives this device the account's look and language, so the first page already has them.
 async function rememberLook() {
   try {
     const profile = await getProfile();
@@ -50,8 +51,13 @@ async function rememberLook() {
       maxAge: LOOK_COOKIE_MAX_AGE,
       sameSite: "lax",
     });
+    (await cookies()).set(LANGUAGE_COOKIE, profile.language, {
+      path: "/",
+      maxAge: LANGUAGE_COOKIE_MAX_AGE,
+      sameSite: "lax",
+    });
   } catch (error) {
     // Not worth a failed sign-in: the first page sets the look again.
-    console.error("The theme was not read.", describeError(error));
+    console.error("The theme and language were not read.", describeError(error));
   }
 }

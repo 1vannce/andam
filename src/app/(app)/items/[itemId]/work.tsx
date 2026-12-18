@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { DeleteButton } from "@/components/delete-button";
 import { ErrorText } from "@/components/error-text";
 import { PageTitle } from "@/components/page-title";
+import { Say } from "@/components/say";
 import { SpaceSelect, type SpaceChoice } from "@/components/space-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -88,16 +89,16 @@ export function Work({
       {missingDetails && (
         <p className="text-muted-foreground">
           {missingDetails.length === 0 ? (
-            "Parts such as the header use your saved details from the day you saved this."
+            <Say k="work.detailsKept" />
           ) : (
             <>
-              {`Not saved yet: ${missingDetails.join(", ")}. They show as yellow blanks. `}
+              <Say k="work.notSaved" args={[missingDetails.join(", ")]} />{" "}
               <Link href="/settings#saved-details" className="underline underline-offset-4">
-                Add them in Settings
+                <Say k="work.addInSettings" />
               </Link>
               {space && (
                 <>
-                  {" or in "}
+                  <Say k="work.orIn" />
                   <Link href={`/spaces/${space.id}`} className="underline underline-offset-4">
                     {space.name}
                   </Link>
@@ -122,7 +123,7 @@ export function Work({
       )}
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={() => setEditing(true)}>
-          Edit
+          <Say k="tasks.edit" />
         </Button>
         <DeleteButton action={() => deleteWork({ id: work.id })} />
       </div>
@@ -153,10 +154,12 @@ function WorkForm({ work, spaces, onClose }: Props & { onClose: () => void }) {
         save(() => editWork({ id: work.id, title, text, spaceId }), { onSaved: onClose });
       }}
     >
-      <PageTitle>Edit saved work</PageTitle>
+      <PageTitle>
+        <Say k="work.editTitle" />
+      </PageTitle>
       <div className="space-y-2">
         <label htmlFor={`${id}-title`} className="block font-medium">
-          Title
+          <Say k="work.title" />
         </label>
         <Input
           id={`${id}-title`}
@@ -177,7 +180,7 @@ function WorkForm({ work, spaces, onClose }: Props & { onClose: () => void }) {
       />
       <div className="space-y-2">
         <label htmlFor={`${id}-text`} className="block font-medium">
-          Text
+          <Say k="work.text" />
         </label>
         <Textarea
           id={`${id}-text`}
@@ -188,16 +191,16 @@ function WorkForm({ work, spaces, onClose }: Props & { onClose: () => void }) {
           className="field-sizing-fixed h-[60dvh] bg-card leading-relaxed"
         />
         <p id={`${id}-marks`} className="text-sm text-muted-foreground">
-          # makes a heading, **two stars** make bold text, and - makes a list.
+          <Say k="work.marks" />
         </p>
       </div>
       <ErrorText>{error}</ErrorText>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={pending}>
-          {pending ? "Saving..." : "Save"}
+          <Say k={pending ? "common.saving" : "common.save"} />
         </Button>
         <Button variant="ghost" onClick={onClose}>
-          Cancel
+          <Say k="common.cancel" />
         </Button>
       </div>
     </form>
