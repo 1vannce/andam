@@ -59,7 +59,8 @@ export const ceb: Strings = {
   "guide.done": "Human na",
 
   // Home
-  "home.greeting": "Kumusta",
+  "home.greeting": (name: string) =>
+    name ? `Kumusta, ${name}!` : "Kumusta!",
   "home.question": "Andam na ka?",
   "home.noTemplates": "Wala pay format",
   "home.noTemplatesText":
@@ -199,7 +200,10 @@ export const ceb: Strings = {
   "language.title": "Pinulongan",
   "language.main": "Pinulongan sa app",
   "language.answers": "Mga tubag sa AI",
-  "language.mix": "Giunsa pagpasabot sa AI",
+  "language.touches": "Bisaya touches",
+  "language.touchesNote":
+    "Pipila ka linya sa Bisaya, sama sa \"Andam na!\" inig kopya nimo og prompt. Kung off, mogawas sila sa pinulongan sa app.",
+  "language.mix": "Isagol og ikaduhang pinulongan",
   "language.noMix": "Walay sagol",
   "language.mixWith": (main: string, mix: string) =>
     `${main} nga sagol og ${mix}`,

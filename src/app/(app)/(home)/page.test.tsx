@@ -11,6 +11,7 @@ test("home page greets and asks what to make, before any data loads", () => {
   );
   expect(html).toContain("Kumusta");
   expect(html).toContain("Andam na ka?");
+  expect(html).toContain("Hi!");
 });
 
 test("home page shows card shapes, not a Loading line, while the formats load", () => {

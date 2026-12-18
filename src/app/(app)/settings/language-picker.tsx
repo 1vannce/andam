@@ -11,13 +11,20 @@ import { LANGUAGES } from "@/db/schema";
 import {
   LANGUAGE_NAMES,
   showLanguage,
+  showTouches,
   type LanguageChoice,
 } from "@/lib/language";
 import { useSave } from "@/lib/use-save";
 import { useText } from "@/lib/use-text";
-import { saveLanguage } from "./actions";
+import { saveLanguage, saveTouches } from "./actions";
 
-export function LanguagePicker({ saved }: { saved: LanguageChoice }) {
+export function LanguagePicker({
+  saved,
+  savedTouches,
+}: {
+  saved: LanguageChoice;
+  savedTouches: boolean;
+}) {
   const [choice, setChoice] = useState(saved);
   // Which control was used last, so a failed save is reported beside it.
   const [fromMix, setFromMix] = useState(false);
@@ -84,6 +91,8 @@ export function LanguagePicker({ saved }: { saved: LanguageChoice }) {
 
       <ErrorText>{fromMix ? null : error}</ErrorText>
 
+      <BisayaTouches saved={savedTouches} />
+
       {/* The mix only changes the copied prompt, so it has its own heading. */}
       <div className="space-y-4 pt-6">
         <h2 className="text-xl font-semibold">
@@ -129,6 +138,53 @@ export function LanguagePicker({ saved }: { saved: LanguageChoice }) {
       </div>
 
       <ErrorText>{fromMix ? error : null}</ErrorText>
+    </div>
+  );
+}
+
+// Its own save, so a failed one is reported beside it and undoes only it.
+function BisayaTouches({ saved }: { saved: boolean }) {
+  const [on, setOn] = useState(saved);
+  const { error, save } = useSave();
+  const lastSaved = useRef(saved);
+  const lastPick = useRef(saved);
+  const id = useId();
+
+  function pick(next: boolean) {
+    lastPick.current = next;
+    setOn(next);
+    showTouches(next);
+    save(() => saveTouches({ bisayaTouches: next }), {
+      onSaved: () => {
+        lastSaved.current = next;
+      },
+      // Go back to what the account has, unless a newer pick is on its way.
+      onFailed: () => {
+        setTimeout(() => {
+          if (lastPick.current !== next) return;
+          setOn(lastSaved.current);
+          showTouches(lastSaved.current);
+        });
+      },
+    });
+  }
+
+  return (
+    <div className="space-y-1">
+      <label className="flex min-h-11 items-center gap-3 font-semibold">
+        <input
+          type="checkbox"
+          checked={on}
+          aria-describedby={`${id}-note`}
+          onChange={(event) => pick(event.target.checked)}
+          className="size-5 shrink-0 accent-primary"
+        />
+        <Say k="language.touches" />
+      </label>
+      <p id={`${id}-note`} className="pl-8 text-sm text-muted-foreground">
+        <Say k="language.touchesNote" />
+      </p>
+      <ErrorText>{error}</ErrorText>
     </div>
   );
 }

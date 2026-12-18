@@ -1,0 +1,1 @@
+ALTER TABLE "profiles" ADD COLUMN "bisaya_touches" boolean DEFAULT true NOT NULL;

@@ -1,11 +1,18 @@
-import type { Language } from "@/lib/language";
+import { languageOf, type Language, type Wording } from "@/lib/language";
 import { ceb } from "./ceb";
-import { en, type Strings } from "./en";
-import { tl } from "./tl";
+import { en, enPlain, type Strings } from "./en";
+import { tl, tlPlain } from "./tl";
 
 // All app text, by language. English is the source: add a line there first, and
 // TypeScript asks for it in the others.
 export const TEXT: Record<Language, Strings> = { en, ceb, tl };
+
+// Lines that read differently with "Bisaya touches" off. Bisaya reads the same.
+export const PLAIN: Record<Language, Partial<Strings>> = {
+  en: enPlain,
+  ceb: {},
+  tl: tlPlain,
+};
 
 export type { Strings };
 export type TextKey = keyof Strings;
@@ -17,11 +24,13 @@ export type TextArgs<K extends TextKey> = Strings[K] extends (
   : [];
 
 export function say<K extends TextKey>(
-  language: Language,
+  wording: Wording,
   key: K,
   ...args: TextArgs<K>
 ): string {
-  const line = TEXT[language][key] as string | ((...args: unknown[]) => string);
+  const language = languageOf(wording);
+  const line = ((wording !== language && PLAIN[language][key]) ||
+    TEXT[language][key]) as string | ((...args: unknown[]) => string);
   return typeof line === "function" ? line(...args) : line;
 }
 
@@ -31,19 +40,19 @@ export type PlainKey = {
 }[TextKey];
 
 // Server messages are written in English (lines that start with "msg." in ./en.ts).
-// This finds a message's line and gives it in `language`. A message can start with
+// This finds a message's line and gives it in `wording`. A message can start with
 // a file name, as in "notes.pdf: This file is empty." Unknown text stays as it is.
-export function translateMessage(language: Language, message: string): string {
-  if (language === "en") return message;
+export function translateMessage(wording: Wording, message: string): string {
+  if (languageOf(wording) === "en") return message;
   const key = MESSAGE_KEYS.get(message);
-  if (key) return say(language, key);
+  if (key) return say(wording, key);
   for (
     let at = message.indexOf(": ");
     at >= 0;
     at = message.indexOf(": ", at + 1)
   ) {
     const rest = MESSAGE_KEYS.get(message.slice(at + 2));
-    if (rest) return `${message.slice(0, at)}: ${say(language, rest)}`;
+    if (rest) return `${message.slice(0, at)}: ${say(wording, rest)}`;
   }
   return message;
 }
