@@ -1,0 +1,62 @@
+import { readFileSync } from "node:fs";
+import { expect, test } from "vitest";
+import { templatesFileSchema } from "@/db/starter-data";
+import { readSections, sectionSchema, storedSectionSchema } from "./template-sections";
+
+const starterTemplates = templatesFileSchema.parse(
+  JSON.parse(readFileSync("seed/templates.json", "utf8")),
+);
+const lab = starterTemplates.find((t) => t.kind === "lab-worksheet")!;
+
+test("parts in the new shape are read as they are", () => {
+  expect(readSections("lab-worksheet", lab.sections)).toEqual(lab.sections);
+});
+
+test("old parts of a starter kind read as the starter part with the same title", () => {
+  // A lab worksheet saved before blank kinds: the header was the AI's, and the data
+  // tables were blank with older instructions.
+  const old = [
+    { title: "Header", instructions: "Old header rule.", leaveBlank: false },
+    { title: "Data tables", instructions: "Always leave them blank.", leaveBlank: true },
+    { title: "Body", instructions: "Old body rule.", leaveBlank: false },
+  ];
+  const byTitle = (title: string) => lab.sections.find((s) => s.title === title);
+  expect(readSections("lab-worksheet", old)).toEqual([
+    byTitle("Header"),
+    byTitle("Data tables"),
+    byTitle("Body"),
+  ]);
+  expect(readSections("lab-worksheet", old).map((s) => s.blank)).toEqual([
+    "saved",
+    "result",
+    undefined,
+  ]);
+});
+
+test("other old parts keep their text, and a part the user filled becomes a result", () => {
+  const old = [
+    { title: "My data", instructions: "Leave it.", leaveBlank: true },
+    { title: "Essay", instructions: "Write it.", leaveBlank: false },
+  ];
+  // An unknown kind, and a starter kind with a title it does not have.
+  for (const kind of ["letter", "lab-worksheet"]) {
+    expect(readSections(kind, old)).toEqual([
+      { title: "My data", instructions: "Leave it.", blank: "result" },
+      { title: "Essay", instructions: "Write it." },
+    ]);
+  }
+});
+
+test("a saved part needs its labels, and other kinds take none", () => {
+  const part = { title: "Header", instructions: "Labels only." };
+  expect(sectionSchema.safeParse({ ...part, blank: "saved" }).success).toBe(false);
+  expect(sectionSchema.safeParse({ ...part, blank: "saved", fields: [] }).success).toBe(false);
+  expect(sectionSchema.safeParse({ ...part, blank: "file", fields: ["A"] }).success).toBe(false);
+  expect(sectionSchema.safeParse({ ...part, blank: "other" }).success).toBe(false);
+  expect(sectionSchema.safeParse({ ...part, blank: "saved", fields: ["A"] }).success).toBe(true);
+});
+
+test("a part cannot mix the old and new shapes", () => {
+  const part = { title: "Data", instructions: "Copy it.", blank: "result", leaveBlank: true };
+  expect(storedSectionSchema.safeParse(part).success).toBe(false);
+});

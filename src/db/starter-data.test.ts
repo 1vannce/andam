@@ -278,3 +278,24 @@ test("the export has every table and every user's rows", async () => {
   expect(rows.profiles).toHaveLength(await db.$count(profiles));
   expect(rows.profiles.length).toBeGreaterThan(1);
 });
+
+test("starter data saved before blank kinds still claims, in the new shape", async () => {
+  // How the seed stored parts before blank kinds: only `leaveBlank`.
+  const oldTemplates = starterTemplates.map((template) => ({
+    ...template,
+    sections: template.sections.map(({ title, instructions, blank }) => ({
+      title,
+      instructions,
+      leaveBlank: blank === "result" || blank === "file",
+    })),
+  }));
+  const { email, ...rest } = person("old-shape@example.com");
+  await db.insert(starterData).values({ email, data: { ...rest, templates: oldTemplates } });
+
+  const user = await addUser(db, email);
+  await setUpAccount(db, user);
+  const rows = await ownRows(user.id);
+  expect(rows.templates.map(({ kind, sections }) => ({ kind, sections }))).toEqual(
+    starterTemplates.map(({ kind, sections }) => ({ kind, sections })),
+  );
+});

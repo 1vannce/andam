@@ -14,6 +14,7 @@ import {
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { authUid, authUsers, authenticatedRole } from "drizzle-orm/supabase";
+import type { StoredSection } from "../lib/template-sections";
 
 export const THEMES = ["pink", "black-and-white", "lavender", "green"] as const;
 export const MODES = ["light", "dark", "system"] as const;
@@ -21,12 +22,8 @@ export const TASK_STATUSES = ["todo", "doing", "done"] as const;
 // "work" is finished text the user saved. "file" is an upload in Storage.
 export const ITEM_KINDS = ["work", "file"] as const;
 
-// One part of a template. `leaveBlank` marks a part that only the user may fill.
-export type TemplateSection = {
-  title: string;
-  instructions: string;
-  leaveBlank: boolean;
-};
+// Template parts may still be in the old shape. Read them with `readSections`.
+export type { StoredSection, TemplateSection } from "../lib/template-sections";
 
 const ownerId = () =>
   uuid("owner_id")
@@ -107,7 +104,7 @@ export const templates = pgTable(
     ownerId: ownerId(),
     name: text("name").notNull(),
     kind: text("kind").notNull(),
-    sections: jsonb("sections").$type<TemplateSection[]>().notNull(),
+    sections: jsonb("sections").$type<StoredSection[]>().notNull(),
     rules: jsonb("rules").$type<string[]>().notNull(),
     ...timestamps,
   },

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { templatesFileSchema } from "@/db/starter-data";
 import { buildPrompt } from "./prompt";
+import { readSections } from "./template-sections";
 
 const starterTemplates = templatesFileSchema.parse(
   JSON.parse(readFileSync("seed/templates.json", "utf8")),
@@ -35,16 +36,26 @@ describe.each(starterTemplates.map((t) => [t.name, t] as const))(
       for (const rule of template.rules) expect(prompt).toContain(`- ${rule}\n`);
     });
 
-    test("marks only the user's own parts as blank", () => {
+    test("marks only the user's own parts, each by its kind", () => {
       const marked = prompt
         .split("\n")
-        .filter((line) => /^\d+\. .*\(LEAVE BLANK/.test(line));
-      expect(marked).toHaveLength(
-        template.sections.filter((section) => section.leaveBlank).length,
-      );
-      for (const { title, leaveBlank } of template.sections) {
-        expect(marked.some((line) => line.includes(`. ${title} (`))).toBe(leaveBlank);
+        .filter((line) => /^\d+\. .*\((LEAVE BLANK|COPY EXACTLY)/.test(line));
+      expect(marked).toHaveLength(template.sections.filter((s) => s.blank).length);
+      const marks = {
+        saved: " (LEAVE BLANK, my saved details go here)",
+        file: " (LEAVE BLANK, my own photos go here)",
+        result: " (COPY EXACTLY, my own results go here)",
+      };
+      for (const [i, { title, blank }] of template.sections.entries()) {
+        const heading = `${i + 1}. ${title}`;
+        expect(prompt.split("\n")).toContain(blank ? heading + marks[blank] : heading);
       }
+    });
+
+    test("tells the AI to copy results only when the format has a result part", () => {
+      const hasResults = template.sections.some((s) => s.blank === "result");
+      expect(prompt.includes("Copy my own results into these parts exactly")).toBe(hasResults);
+      expect(prompt.includes("may not be ready yet")).toBe(hasResults);
     });
 
     test("never lets the AI make up results", () => {
@@ -59,10 +70,60 @@ describe.each(starterTemplates.map((t) => [t.name, t] as const))(
   },
 );
 
-test("the lab worksheet leaves the data tables blank", () => {
+describe("the lab worksheet prompt", () => {
   const template = starterTemplates.find((t) => t.kind === "lab-worksheet")!;
-  expect(buildPrompt({ template, details: DETAILS })).toContain(
-    "Leave these parts as marked blanks, even if you could fill them: Data tables, Documentation.",
+  const prompt = buildPrompt({ template, details: DETAILS });
+
+  test("asks for the header labels only, with marked blanks", () => {
+    expect(prompt).toContain(
+      "These parts hold my saved details: Header (Program, Course, Name of Student, Name of Instructor, Year & Section, Date, A.Y., Sem).",
+    );
+    // Until the app fills saved details, a detail typed in the task is used.
+    expect(prompt).toContain(
+      'each with the detail I typed in my task, or a marked blank such as "Program: [BLANK: Program]" when I did not type it. Never guess them.',
+    );
+  });
+
+  test("leaves the figures and documentation for the user's own photos", () => {
+    expect(prompt).toContain(
+      "My own photos go in these parts: Figures, Documentation. Keep the heading and write [BLANK: photo of what goes here]. Never describe, draw or make up a picture.",
+    );
+    // The AI must not wait for photos that never come to the chat.
+    expect(prompt).toContain(
+      "I add the photos for Figures, Documentation myself, so they are not attached here. Do not ask for them.",
+    );
+  });
+
+  test("copies the data tables exactly, or leaves them blank", () => {
+    expect(prompt).toContain(
+      "Copy my own results into these parts exactly as they are in the photo or file I attach: Data tables. Copy every number, unit and word as written. Do not round, fix, convert, fill a gap or add a row. If I did not attach them, or you cannot read a value, keep the heading and any empty table, and write [BLANK: what is missing] there.",
+    );
+    expect(prompt).toContain("uses only the values copied there");
+    expect(prompt).toContain(
+      "My results for Data tables may not be ready yet. If they are not attached, leave those parts blank as above, without asking.",
+    );
+  });
+});
+
+test("a template with no blank parts says nothing about saved details, photos or results", () => {
+  const template = starterTemplates.find((t) => t.kind === "physics-solution")!;
+  const prompt = buildPrompt({ template, details: DETAILS });
+  expect(prompt).not.toMatch(
+    /saved details|My own photos|Copy my own results|LEAVE BLANK|COPY EXACTLY|I add the photos/,
+  );
+  expect(prompt).toContain("Never make up readings, observations or results");
+});
+
+test("old template rows, once read, get the same prompt as the starter template", () => {
+  const template = starterTemplates.find((t) => t.kind === "lab-worksheet")!;
+  const old = template.sections.map(({ title, instructions, blank }) => ({
+    title,
+    instructions,
+    leaveBlank: Boolean(blank),
+  }));
+  const read = { ...template, sections: readSections(template.kind, old) };
+  expect(buildPrompt({ template: read, details: DETAILS })).toBe(
+    buildPrompt({ template, details: DETAILS }),
   );
 });
 

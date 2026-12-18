@@ -1,6 +1,7 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { normalizeEmail } from "../lib/allowlist";
+import { readSections, storedSectionSchema } from "../lib/template-sections";
 import { switchToUser, type Db, type Tx } from "./as-user";
 import {
   MODES,
@@ -11,18 +12,19 @@ import {
   templates,
 } from "./schema";
 
-const templateSchema = z.strictObject({
-  name: z.string().min(1),
-  kind: z.string().min(1),
-  sections: z.array(
-    z.strictObject({
-      title: z.string().min(1),
-      instructions: z.string().min(1),
-      leaveBlank: z.boolean(),
-    }),
-  ),
-  rules: z.array(z.string().min(1)),
-});
+// Starter data saved before blank kinds still has parts in the old shape. They are
+// read into the new shape here, so a first sign-in claims them as new rows.
+const templateSchema = z
+  .strictObject({
+    name: z.string().min(1),
+    kind: z.string().min(1),
+    sections: z.array(storedSectionSchema),
+    rules: z.array(z.string().min(1)),
+  })
+  .transform((template) => ({
+    ...template,
+    sections: readSections(template.kind, template.sections),
+  }));
 
 const personSchema = z.strictObject({
   email: z.string().transform(normalizeEmail).pipe(z.email()),
