@@ -1,6 +1,26 @@
 import fontkit from "@pdf-lib/fontkit";
-import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
-import { columnWidths, type Align, type Block, type Run } from "./document";
+import {
+  PDFDocument,
+  concatTransformationMatrix,
+  popGraphicsState,
+  pushGraphicsState,
+  rgb,
+  type PDFFont,
+  type PDFPage,
+} from "pdf-lib";
+import { columnWidths, typedMath, type Align, type Block, type Run } from "./document";
+import {
+  IDENTITY,
+  formulaKey,
+  measure,
+  multiply,
+  numberOf,
+  readTransform,
+  type Formula,
+  type Formulas,
+  type Matrix,
+  type Shape,
+} from "./formulas";
 import { PAPER_SIZES as SIZES, type Paper } from "./paper";
 import { MISSING_PHOTO, fitPhoto, type PhotoImages } from "./photos";
 
@@ -35,8 +55,22 @@ type Piece = {
   width: number;
   rise: number;
   run: Run;
+  // A formula, drawn this many points to the em.
+  formula?: { shapes: Formula; em: number };
 };
-type Line = { pieces: Piece[]; width: number; size: number };
+// `above` and `below`: room a tall formula needs past the usual line, in points.
+type Line = {
+  pieces: Piece[];
+  width: number;
+  size: number;
+  above: number;
+  below: number;
+  center?: boolean;
+};
+
+// The usual line: 1.05 of the size above the baseline, and the rest of LEADING below.
+const ABOVE = 1.05;
+const lineHeight = (line: Line) => line.size * LEADING + line.above + line.below;
 
 export type PdfResult = {
   bytes: Uint8Array<ArrayBuffer>;
@@ -49,11 +83,12 @@ export async function toPdf(
   paper: Paper,
   loadFont: (file: string) => Promise<ArrayBuffer>,
   images: PhotoImages = new Map(),
+  formulas: Formulas = {},
 ): Promise<PdfResult> {
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
   const hasImage = (fileId: string) => images.has(fileId);
-  const fonts = await loadFonts(pdf, blocks, loadFont, hasImage);
+  const fonts = await loadFonts(pdf, blocks, loadFont, hasImage, formulas);
   const missing = new Set<string>();
 
   const [pageWidth, pageHeight] = SIZES[paper];
@@ -73,7 +108,26 @@ export async function toPdf(
     if (y < pageHeight - MARGIN) y -= height;
   };
 
-  function pieces(run: Run, size: number): Piece[] {
+  function pieces(run: Run, size: number, room = Infinity): Piece[] {
+    if (run.math) {
+      const formula = formulas[formulaKey(run)];
+      // Not drawn: shown as typed.
+      if (!formula) return pieces({ ...run, math: undefined, text: typedMath(run) }, size);
+      const { width } = measure(formula);
+      // Smaller when it is wider than the line, since it cannot break.
+      const em = Math.min(size, room / width);
+      return [
+        {
+          text: "",
+          font: fonts.regular.font,
+          size,
+          width: width * em,
+          rise: 0,
+          run,
+          formula: { shapes: formula, em },
+        },
+      ];
+    }
     const bold = run.bold || run.blank;
     const main = bold
       ? run.italic
@@ -107,16 +161,34 @@ export async function toPdf(
   // Breaks text into lines. Spaces may hang off the end of a line.
   function wrap(runs: Run[], width: number, size = SIZE): Line[] {
     const lines: Line[] = [];
-    let line: Line = { pieces: [], width: 0, size };
+    const empty = (): Line => ({
+      pieces: [],
+      width: 0,
+      size,
+      above: 0,
+      below: 0,
+    });
+    let line = empty();
     let word: Piece[] = [];
     let wordWidth = 0;
 
     const endLine = () => {
-      while (line.pieces.length > 1 && !line.pieces.at(-1)!.text.trim()) {
+      while (
+        line.pieces.length > 1 &&
+        !line.pieces.at(-1)!.formula &&
+        !line.pieces.at(-1)!.text.trim()
+      ) {
         line.width -= line.pieces.pop()!.width;
       }
+      // Room for formulas taller or deeper than the letters, with a little space.
+      for (const { formula } of line.pieces) {
+        if (!formula) continue;
+        const { ascent, descent } = measure(formula.shapes);
+        line.above = Math.max(line.above, (ascent + 0.15) * formula.em - ABOVE * size);
+        line.below = Math.max(line.below, (descent + 0.15) * formula.em - (LEADING - ABOVE) * size);
+      }
       lines.push(line);
-      line = { pieces: [], width: 0, size };
+      line = empty();
     };
     const put = (piece: Piece) => {
       line.pieces.push(piece);
@@ -129,6 +201,11 @@ export async function toPdf(
       else {
         // Too long for any line, such as a web address: break it where it fits.
         for (const piece of word) {
+          if (piece.formula) {
+            if (line.width + piece.width > width && line.pieces.length > 0) endLine();
+            put(piece);
+            continue;
+          }
           for (const char of piece.text) {
             const charWidth = piece.font.widthOfTextAtSize(char, piece.size);
             if (line.width + charWidth > width && line.pieces.length > 0) endLine();
@@ -141,6 +218,22 @@ export async function toPdf(
     };
 
     for (const run of runs) {
+      if (run.math === "display" && formulas[formulaKey(run)]) {
+        // On a line of its own, in the middle.
+        endWord();
+        if (line.pieces.length > 0) endLine();
+        pieces(run, size, width).forEach(put);
+        line.center = true;
+        endLine();
+        continue;
+      }
+      if (run.math) {
+        for (const piece of pieces(run, size, width)) {
+          word.push(piece);
+          wordWidth += piece.width;
+        }
+        continue;
+      }
       for (const part of run.text.split(/(\n| +)/).filter(Boolean)) {
         if (part === "\n") {
           endWord();
@@ -157,15 +250,17 @@ export async function toPdf(
       }
     }
     endWord();
-    endLine();
+    // A paragraph that ends with a formula on its own line has nothing after it.
+    if (line.pieces.length > 0 || lines.length === 0) endLine();
     return lines;
   }
 
   function drawLine(line: Line, left: number, width: number, align: Align, top: number) {
+    const place = line.center ? "center" : align;
     let x =
       left +
-      (align === "right" ? width - line.width : align === "center" ? (width - line.width) / 2 : 0);
-    const base = top - line.size * 1.05;
+      (place === "right" ? width - line.width : place === "center" ? (width - line.width) / 2 : 0);
+    const base = top - line.size * ABOVE - line.above;
     // All the marks first, so none covers the letter before it.
     let markX = x;
     for (const piece of line.pieces) {
@@ -181,6 +276,7 @@ export async function toPdf(
       markX += piece.width;
     }
     for (const piece of line.pieces) {
+      if (piece.formula) drawFormula(piece.formula.shapes, x, base, piece.formula.em);
       if (piece.text.trim()) {
         page.drawText(piece.text, {
           x,
@@ -205,16 +301,102 @@ export async function toPdf(
   const contentRight = pageWidth - MARGIN;
 
   function drawText(runs: Run[], left: number, size = SIZE) {
-    const height = size * LEADING;
     const width = contentRight - left;
     const lines = wrap(runs, width, size);
+    const heights = lines.map(lineHeight);
     // Two lines stay together, so a page never starts or ends with one line alone.
-    if (lines.length > 1) makeRoom(2 * height);
+    if (lines.length > 1) makeRoom(heights[0] + heights[1]);
     lines.forEach((line, i) => {
-      makeRoom(i === lines.length - 2 ? 2 * height : height);
+      makeRoom(i === lines.length - 2 ? heights[i] + heights[i + 1] : heights[i]);
       drawLine(line, left, width, "left", y);
-      y -= height;
+      y -= heights[i];
     });
+  }
+
+  // A formula's shapes, from MathJax's SVG, with its left end on the baseline at (x, base).
+  function drawFormula(formula: Formula, x: number, base: number, em: number) {
+    const s = em / 1000;
+    // SVG points down and PDF up: this turns the SVG's units into the page's.
+    const toPage: Matrix = [s, 0, 0, -s, x - s * formula.box[0], base];
+    // pdf-lib turns paths and text the other way up, so they are turned back first.
+    const flip: Matrix = [1, 0, 0, -1, 0, 0];
+    const at = (matrix: Matrix, draw: () => void) => {
+      page.pushOperators(
+        pushGraphicsState(),
+        concatTransformationMatrix(...multiply(multiply(toPage, matrix), flip)),
+      );
+      draw();
+      page.pushOperators(popGraphicsState());
+    };
+    const walk = (shape: Shape, outer: Matrix, lineWidth: number) => {
+      const { attrs } = shape;
+      const matrix = multiply(outer, readTransform(attrs.transform));
+      const stroke = numberOf(attrs["stroke-width"], lineWidth);
+      const filled = attrs.fill !== "none";
+      switch (shape.tag) {
+        case "g":
+          shape.children?.forEach((child) => walk(child, matrix, stroke));
+          break;
+        case "path":
+          if (attrs.d)
+            at(matrix, () =>
+              page.drawSvgPath(attrs.d, {
+                x: 0,
+                y: 0,
+                color: filled ? BLACK : undefined,
+              }),
+            );
+          break;
+        case "rect": {
+          const [rx, ry] = [numberOf(attrs.x), numberOf(attrs.y)];
+          const [w, h] = [numberOf(attrs.width), numberOf(attrs.height)];
+          const d = `M${rx} ${ry}H${rx + w}V${ry + h}H${rx}Z`;
+          at(matrix, () =>
+            page.drawSvgPath(d, {
+              x: 0,
+              y: 0,
+              color: filled ? BLACK : undefined,
+            }),
+          );
+          break;
+        }
+        case "line": {
+          const d = `M${numberOf(attrs.x1)} ${numberOf(attrs.y1)}L${numberOf(attrs.x2)} ${numberOf(attrs.y2)}`;
+          at(matrix, () =>
+            page.drawSvgPath(d, {
+              x: 0,
+              y: 0,
+              borderColor: BLACK,
+              borderWidth: Math.max(stroke, 1),
+            }),
+          );
+          break;
+        }
+        case "text": {
+          const text = clean(shape.text ?? "");
+          if (!text) break;
+          const italic = attrs["font-style"] === "italic";
+          const bold = attrs["font-weight"] === "bold";
+          const main =
+            (bold ? (italic ? fonts.boldItalic : fonts.bold) : italic ? fonts.italic : undefined) ??
+            fonts.regular;
+          const font = [...text].every((char) => main.has(char.codePointAt(0)!))
+            ? main
+            : (fonts.symbols ?? main);
+          for (const char of text) if (!font.has(char.codePointAt(0)!)) missing.add(char);
+          at(matrix, () =>
+            page.drawText(text, {
+              x: numberOf(attrs.x),
+              y: -numberOf(attrs.y),
+              size: numberOf(attrs["font-size"], 1000),
+              font: font.font,
+              color: BLACK,
+            }),
+          );
+        }
+      }
+    };
+    formula.shapes.forEach((shape) => walk(shape, IDENTITY, 0));
   }
 
   function drawBlocks(list: Block[], left: number, tight = false) {
@@ -257,7 +439,13 @@ export async function toPdf(
           block.items.forEach((item, n) => {
             if (n > 0) gap(3);
             makeRoom(2 * SIZE * LEADING);
-            drawLine(labels[n], left, indent, "left", y);
+            // Level with the first line's baseline, which a tall formula pushes down.
+            const first = item.blocks[0];
+            const lower =
+              first?.type === "paragraph"
+                ? (wrap(first.runs, contentRight - left - indent)[0]?.above ?? 0)
+                : 0;
+            drawLine(labels[n], left, indent, "left", y - lower);
             if (item.blocks.length === 0) y -= SIZE * LEADING;
             drawBlocks(item.blocks, left + indent, true);
           });
@@ -304,12 +492,11 @@ export async function toPdf(
   }
 
   function drawCentered(runs: Run[], left: number) {
-    const height = SIZE * LEADING;
     const width = contentRight - left;
     for (const line of wrap(runs, width)) {
-      makeRoom(height);
+      makeRoom(lineHeight(line));
       drawLine(line, left, width, "center", y);
-      y -= height;
+      y -= lineHeight(line);
     }
   }
 
@@ -329,8 +516,17 @@ export async function toPdf(
       ),
     );
 
+    const tallest = (row: Line[][]) => Math.max(...row.map((lines) => lines.length));
+    // Each line of a row is as tall as that line in its tallest cell, as with a formula.
+    const heightsOf = (row: Line[][]) =>
+      Array.from({ length: tallest(row) }, (_, i) =>
+        Math.max(height, ...row.map((lines) => (lines[i] ? lineHeight(lines[i]) : 0))),
+      );
+    const sum = (list: number[]) => list.reduce((total, next) => total + next, 0);
+
     const drawRow = (row: Line[][], from: number, to: number) => {
-      const rowHeight = (to - from) * height + 2 * CELL;
+      const heights = heightsOf(row);
+      const rowHeight = sum(heights.slice(from, to)) + 2 * CELL;
       let x = left;
       row.forEach((lines, column) => {
         const width = widths[column];
@@ -350,7 +546,7 @@ export async function toPdf(
             x + CELL,
             width - 2 * CELL,
             table.align[column] ?? "left",
-            y - CELL - i * height,
+            y - CELL - sum(heights.slice(from, from + i)),
           );
         });
         x += width;
@@ -358,27 +554,29 @@ export async function toPdf(
       y -= rowHeight;
     };
 
-    const tallest = (row: Line[][]) => Math.max(...row.map((lines) => lines.length));
-    const fits = (count: number) => y - (count * height + 2 * CELL) >= bottom;
+    const fits = (linesHeight: number) => y - (linesHeight + 2 * CELL) >= bottom;
     const wholePage = pageHeight - 2 * MARGIN;
 
     cells.forEach((row, n) => {
-      const count = tallest(row);
+      const heights = heightsOf(row);
+      const count = heights.length;
       const header = table.header && n > 0 ? cells[0] : undefined;
-      const headerHeight = header ? tallest(header) * height + 2 * CELL : 0;
+      const headerHeight = header ? sum(heightsOf(header)) + 2 * CELL : 0;
       const startPage = () => {
         newPage();
         // The column names again, as Word does, unless they fill the page.
         if (header && headerHeight < wholePage / 3) drawRow(header, 0, tallest(header));
       };
       // Keep the names of the columns with the first row.
-      const withNext = table.header && n === 0 && cells[1] ? tallest(cells[1]) + 1 : 0;
-      if (!fits(count + Math.min(withNext, 4)) && y < pageHeight - MARGIN) startPage();
+      const withNext =
+        table.header && n === 0 && cells[1] ? sum(heightsOf(cells[1]).slice(0, 3)) + height : 0;
+      if (!fits(sum(heights) + withNext) && y < pageHeight - MARGIN) startPage();
 
       let from = 0;
       while (from < count) {
-        const space = Math.max(1, Math.floor((y - bottom - 2 * CELL) / height));
-        const to = Math.min(count, from + space);
+        // As many lines as fit, and at least one.
+        let to = from + 1;
+        while (to < count && fits(sum(heights.slice(from, to + 1)))) to++;
         drawRow(row, from, to);
         from = to;
         if (from < count) startPage();
@@ -400,6 +598,7 @@ async function loadFonts(
   blocks: Block[],
   loadFont: (file: string) => Promise<ArrayBuffer>,
   hasImage: (fileId: string) => boolean,
+  formulas: Formulas,
 ): Promise<Record<"regular", LoadedFont> & Partial<Record<FontName, LoadedFont>>> {
   const load = async (name: FontName): Promise<LoadedFont> => {
     const font = await pdf.embedFont(await loadFont(FONT_FILES[name]), {
@@ -411,7 +610,14 @@ async function loadFonts(
     return { font, has: (code) => codes.has(code) };
   };
 
-  const runs = blocks.flatMap((block) => runsIn(cleanBlock(block), hasImage));
+  // A formula needs the letters MathJax left as text, or else what the user typed.
+  const runs = blocks
+    .flatMap((block) => runsIn(cleanBlock(block), hasImage))
+    .flatMap((run) => {
+      if (!run.math) return [run];
+      const formula = formulas[formulaKey(run)];
+      return formula ? textIn(formula.shapes) : [{ text: typedMath(run) }];
+    });
   const bold = (run: Run) => Boolean(run.bold || run.blank);
   const needed: FontName[] = ["regular"];
   if (runs.some((run) => bold(run) && !run.italic)) needed.push("bold");
@@ -431,6 +637,13 @@ async function loadFonts(
   }
   return { ...fonts, regular };
 }
+
+// The letters MathJax could not draw as shapes, such as "ñ" in \text{}.
+const textIn = (shapes: Shape[]): Run[] =>
+  shapes.flatMap((shape) => [
+    ...(shape.text ? [{ text: shape.text, italic: shape.attrs["font-style"] === "italic" }] : []),
+    ...textIn(shape.children ?? []),
+  ]);
 
 // Headings and column names are drawn bold, so they count as bold here.
 function runsIn(block: Block, hasImage: (fileId: string) => boolean): Run[] {
@@ -468,7 +681,9 @@ const clean = (text: string) =>
     .replace(/[\u200b-\u200f\u2060\ufe0e\ufe0f\ufeff\u00ad]/g, "");
 
 function cleanBlock(block: Block): Block {
-  const runs = (list: Run[]) => list.map((run) => ({ ...run, text: clean(run.text) }));
+  // A formula is kept exactly, since its text finds its drawing.
+  const runs = (list: Run[]) =>
+    list.map((run) => (run.math ? run : { ...run, text: clean(run.text) }));
   switch (block.type) {
     case "heading":
     case "paragraph":

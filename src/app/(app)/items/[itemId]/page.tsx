@@ -9,6 +9,7 @@ import { Loading } from "@/components/page-title";
 import { queryAsUser } from "@/db";
 import { items, spaces, templates } from "@/db/schema";
 import { readDocument } from "@/lib/document";
+import { drawFormulas } from "@/lib/draw-formulas";
 import { extensionOf } from "@/lib/files";
 import { placePhotos, type PhotoPart } from "@/lib/photos";
 import {
@@ -111,6 +112,8 @@ async function Item({ params }: Pick<Props, "params">) {
   const saved = hasSaved ? drawSavedParts(sections, details, savedOn) : NO_SAVED_PARTS;
   const present = new Set(placedFiles.map(({ id }) => id));
   const photos = work.photos.filter(({ fileId }) => present.has(fileId));
+  const blocks = withSavedParts(placePhotos(readDocument(text, textKind), parts, photos), saved);
+  const formulas = drawFormulas(blocks);
   return (
     <Work
       key={item.id}
@@ -130,10 +133,9 @@ async function Item({ params }: Pick<Props, "params">) {
         .map(({ id, title }) => ({ id, title }))}
       saved={saved}
       missingDetails={hasSaved ? missingDetails(sections, details) : null}
+      formulas={formulas}
     >
-      <DocumentView
-        blocks={withSavedParts(placePhotos(readDocument(text, textKind), parts, photos), saved)}
-      />
+      <DocumentView blocks={blocks} formulas={formulas} />
     </Work>
   );
 }

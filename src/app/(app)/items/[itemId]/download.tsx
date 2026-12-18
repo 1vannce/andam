@@ -8,6 +8,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { PAPER_KEY, store, useStored } from "@/lib/device-store";
 import { PAPERS, fileName, type Paper } from "@/lib/paper";
 import type { PhotoPart } from "@/lib/photos";
+import type { Formulas } from "@/lib/formulas";
 import type { SavedParts } from "@/lib/saved-details";
 import { saveToDevice } from "@/lib/save-to-device";
 import type { WorkPhoto } from "@/lib/work";
@@ -23,6 +24,7 @@ export function Download({
   parts,
   photos,
   saved,
+  formulas,
 }: {
   title: string;
   text: string;
@@ -30,6 +32,7 @@ export function Download({
   parts: PhotoPart[];
   photos: WorkPhoto[];
   saved: SavedParts;
+  formulas: Formulas;
 }) {
   const paper: Paper = useStored(PAPER_KEY) === "short" ? "short" : "a4";
   const [making, setMaking] = useState<Kind>();
@@ -69,11 +72,15 @@ export function Download({
           : { images: new Map(), failed: 0 };
       setPhotosFailed(failed);
       if (kind === "word") {
-        const { toWord } = await import("@/lib/export-word");
-        saveToDevice(await toWord(blocks, paper, images), fileName(title, "docx"));
+        const [{ toWord }, { formulaPictures }] = await Promise.all([
+          import("@/lib/export-word"),
+          import("@/lib/formula-image"),
+        ]);
+        const pictures = await formulaPictures(formulas);
+        saveToDevice(await toWord(blocks, paper, images, pictures), fileName(title, "docx"));
       } else {
         const { toPdf } = await import("@/lib/export-pdf");
-        const pdf = await toPdf(blocks, paper, loadFont, images);
+        const pdf = await toPdf(blocks, paper, loadFont, images, formulas);
         const file = new Blob([pdf.bytes], { type: "application/pdf" });
         saveToDevice(file, fileName(title, "pdf"));
         setMissing(pdf.missing);

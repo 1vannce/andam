@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { PhotoPart } from "@/lib/photos";
+import type { Formulas } from "@/lib/formulas";
 import type { SavedParts } from "@/lib/saved-details";
 import { useSave } from "@/lib/use-save";
 import type { WorkPhoto } from "@/lib/work";
@@ -37,6 +38,8 @@ type SavedProps = {
   saved: SavedParts;
   // Saved details the parts need that have no value yet. Null: the work has no saved parts.
   missingDetails: string[] | null;
+  // The formulas in the text, drawn on the server, for the files.
+  formulas: Formulas;
 };
 
 // One saved work: read, download, edit or delete it. `children` is its text, laid out.
@@ -49,6 +52,7 @@ export function Work({
   spacePhotos,
   saved,
   missingDetails,
+  formulas,
   children,
 }: Props & PhotoProps & SavedProps & { children: ReactNode }) {
   const [editing, setEditing] = useState(false);
@@ -79,6 +83,7 @@ export function Work({
         parts={parts}
         photos={current.filter(({ fileId }) => !missing.includes(fileId))}
         saved={saved}
+        formulas={formulas}
       />
       {missingDetails && (
         <p className="text-muted-foreground">

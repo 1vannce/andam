@@ -15,6 +15,9 @@ export type Run = {
   sup?: boolean;
   // A [BLANK: ...] mark that the user still has to fill.
   blank?: boolean;
+  // A formula: `text` is its LaTeX, as typed between $ signs ("inline") or $$ signs
+  // ("display", on a line of its own). src/lib/formulas.ts draws it.
+  math?: "inline" | "display";
 };
 export type Align = "left" | "center" | "right";
 export type ListItem = { label: string; blocks: Block[] };
@@ -35,8 +38,48 @@ export type Block =
   // One of the user's own photos, placed by src/lib/photos.ts, never read from the text.
   | { type: "photo"; fileId: string; caption: Run[] };
 
+// "$$...$$" or "$...$". A single $ opens only before a non-space, and closes only after
+// one and before a non-digit, so "$5 to $10" stays money. "\$" is a plain $.
+const DISPLAY_MATH = /^\$\$((?:\\[\s\S]|[^$\\])+?)\$\$/;
+const INLINE_MATH = /^\$(?!\s)((?:\\.|[^$\\\n])+?)(?<!\s)\$(?!\d)/;
+
+type MathToken = Tokens.Generic & { tex: string; display: boolean };
+
 const markdown = new Marked({
   gfm: true,
+  extensions: [
+    {
+      // A formula on lines of its own. Read first, so nothing in it is read as Markdown.
+      name: "math",
+      level: "block",
+      start: (src) => /^ {0,3}\$\$/m.exec(src)?.index,
+      tokenizer(src) {
+        const found = /^ {0,3}\$\$((?:\\[\s\S]|[^$\\])+?)\$\$ *(?:\n|$)/.exec(src);
+        if (!found?.[1].trim()) return undefined;
+        return {
+          type: "math",
+          raw: found[0],
+          tex: found[1].trim(),
+          display: true,
+        };
+      },
+    },
+    {
+      name: "math",
+      level: "inline",
+      start: (src) => (src.indexOf("$") >= 0 ? src.indexOf("$") : undefined),
+      tokenizer(src) {
+        const found = DISPLAY_MATH.exec(src) ?? INLINE_MATH.exec(src);
+        if (!found?.[1].trim()) return undefined;
+        return {
+          type: "math",
+          raw: found[0],
+          tex: found[1].trim(),
+          display: src.startsWith("$$"),
+        };
+      },
+    },
+  ],
   // A new line in the text stays a new line.
   breaks: true,
   tokenizer: {
@@ -90,6 +133,8 @@ function readBlock(token: Tokens.Generic): Block[] {
       return /_{4,}/.test(token.raw)
         ? [{ type: "paragraph", runs: [{ text: token.raw.trim() }] }]
         : [{ type: "rule" }];
+    case "math":
+      return [{ type: "paragraph", runs: [mathRun(token as MathToken)] }];
     case "paragraph":
     case "text":
       return [
@@ -183,6 +228,9 @@ function collectRuns(tokens: Token[], outer: Style, runs: Run[]) {
       case "codespan":
         runs.push({ ...style, code: true, text: token.text });
         break;
+      case "math":
+        runs.push(mathRun(token as MathToken));
+        break;
       case "br":
         add("\n");
         break;
@@ -230,13 +278,24 @@ const ENTITIES: Record<string, string> = {
 const decode = (text: string) =>
   text.replace(/&(?:nbsp|amp|lt|gt|quot|#39);/g, (entity) => ENTITIES[entity]);
 
+const mathRun = ({ tex, display }: MathToken): Run => ({
+  text: tex,
+  math: display ? "display" : "inline",
+});
+
+// The formula as the user typed it, with its $ signs. Shown when it cannot be drawn.
+export const typedMath = (run: Run) =>
+  run.math === "display" ? `$$${run.text}$$` : `$${run.text}$`;
+
 const STYLES = ["bold", "italic", "strike", "code", "sub", "sup"] as const;
 
 function joinRuns(runs: Run[]): Run[] {
   const joined: Run[] = [];
   for (const run of runs) {
     const last = joined.at(-1);
-    if (last && STYLES.every((style) => Boolean(last[style]) === Boolean(run[style]))) {
+    // Each formula stays a run of its own.
+    if (run.math || last?.math) joined.push({ ...run });
+    else if (last && STYLES.every((style) => Boolean(last[style]) === Boolean(run[style]))) {
       last.text += run.text;
     } else if (run.text) joined.push({ ...run });
   }
@@ -247,10 +306,12 @@ const BLANK = /(\[BLANK\b[^\]]*\])/i;
 
 const markBlanks = (runs: Run[]): Run[] =>
   runs.flatMap((run) =>
-    run.text
-      .split(BLANK)
-      .filter(Boolean)
-      .map((text) => (BLANK.test(text) ? { ...run, text, blank: true } : { ...run, text })),
+    run.math
+      ? [run]
+      : run.text
+          .split(BLANK)
+          .filter(Boolean)
+          .map((text) => (BLANK.test(text) ? { ...run, text, blank: true } : { ...run, text })),
   );
 
 export const plainText = (runs: Run[]) => runs.map((run) => run.text).join("");
