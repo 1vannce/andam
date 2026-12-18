@@ -59,6 +59,7 @@ export const downloadName = (title: string, path: string) => {
 
 // What one PDF of the user's files can hold (src/lib/send-files.ts). Word, PowerPoint
 // and HEIC files are attached in the chat as they are.
-const PHOTOS: (Extension | undefined)[] = ["jpg", "jpeg", "png", "webp", "gif"];
-export const isPhoto = (path: string) => PHOTOS.includes(extensionOf(path));
-export const fitsInPdf = (path: string) => isPhoto(path) || extensionOf(path) === "pdf";
+const PHOTOS: (Extension | null)[] = ["jpg", "jpeg", "png", "webp", "gif"];
+export const isPhoto = (extension: Extension | null) => PHOTOS.includes(extension);
+export const fitsInPdf = (extension: Extension | null) =>
+  isPhoto(extension) || extension === "pdf";

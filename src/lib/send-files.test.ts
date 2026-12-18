@@ -1,8 +1,8 @@
 import { PDFDocument } from "pdf-lib";
-import { describe, expect, test } from "vitest";
-import { fitsInPdf, isPhoto } from "./files";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { extensionOf, fitsInPdf, isPhoto } from "./files";
 import { PAPER_SIZES } from "./paper";
-import { mergeToPdf } from "./send-files";
+import { loadFiles, makeOnePdf, mergeToPdf } from "./send-files";
 
 // A 4 by 3 pixel JPEG, the form src/lib/photo-image.ts makes in the browser.
 const JPEG = new Uint8Array(
@@ -36,19 +36,97 @@ describe("one PDF of the user's files", () => {
     ]);
   });
 
-  test("counts a PDF it cannot read and keeps the rest", async () => {
+  test("counts a part it cannot read and keeps the rest", async () => {
     const parts = [
       { pdf: new TextEncoder().encode("not a pdf") },
       { photo: { bytes: JPEG, width: 4, height: 3 } },
+      { photo: { bytes: new TextEncoder().encode("not a photo"), width: 4, height: 3 } },
     ];
-    const { bytes, failed } = await mergeToPdf(parts, "short");
-    expect(failed).toBe(1);
+    const { bytes, pages, failed } = await mergeToPdf(parts, "short");
+    expect(failed).toBe(2);
+    expect(pages).toBe(1);
     expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1);
+  });
+
+  test("has no pages when nothing could be read", async () => {
+    const { pages, failed } = await mergeToPdf([{ pdf: new Uint8Array([1, 2, 3]) }], "a4");
+    expect({ pages, failed }).toEqual({ pages: 0, failed: 1 });
+  });
+});
+
+describe("loading the user's files", () => {
+  const APP = "https://andam.example";
+  const STORAGE = "https://storage.example/uploads/file";
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  // `fetch` as the browser sees it: `/files/<id>` sends a signed-in user on to Storage.
+  function serve(
+    from: (id: string) => { url: string; ok?: boolean; body?: Uint8Array<ArrayBuffer> },
+  ) {
+    vi.stubGlobal("location", { origin: APP });
+    const fetched: string[] = [];
+    vi.stubGlobal("fetch", async (path: string) => {
+      fetched.push(path);
+      const { url, ok = true, body = new Uint8Array() } = from(path.split("/").at(-1)!);
+      return { ok, url, blob: async () => new Blob([body]) };
+    });
+    return fetched;
+  }
+
+  test("keeps each file's name and type", async () => {
+    serve(() => ({ url: STORAGE, body: new Uint8Array([1, 2]) }));
+    const { files, failed } = await loadFiles([
+      { id: "a", title: "Group notes", extension: "docx" },
+      { id: "b", title: "Manual.pdf", extension: "pdf" },
+    ]);
+    expect(failed).toEqual([]);
+    expect(files.map(({ name, type, size }) => ({ name, type, size }))).toEqual([
+      {
+        name: "Group notes.docx",
+        type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        size: 2,
+      },
+      { name: "Manual.pdf", type: "application/pdf", size: 2 },
+    ]);
+  });
+
+  test("never sends the sign-in page as a file after the session ends", async () => {
+    serve((id) => (id === "a" ? { url: `${APP}/sign-in` } : { url: STORAGE, ok: false }));
+    const { files, failed } = await loadFiles([
+      { id: "a", title: "Notes", extension: "docx" },
+      { id: "b", title: "Manual", extension: "pdf" },
+    ]);
+    expect(files).toEqual([]);
+    expect(failed).toEqual(["Notes", "Manual"]);
+  });
+
+  test("saves no PDF when none of the chosen files load, and skips Word files", async () => {
+    const fetched = serve(() => ({ url: `${APP}/sign-in` }));
+    const pdf = await makeOnePdf(
+      [
+        { id: "a", title: "Manual", extension: "pdf" },
+        { id: "b", title: "Notes", extension: "docx" },
+      ],
+      "a4",
+    );
+    expect({ pages: pdf.pages, failed: pdf.failed }).toEqual({ pages: 0, failed: 1 });
+    expect(fetched).toEqual(["/files/a"]);
+  });
+
+  test("joins the PDFs that load", async () => {
+    const pages = new Uint8Array(await pdfOf(3));
+    serve(() => ({ url: STORAGE, body: pages }));
+    const pdf = await makeOnePdf([{ id: "a", title: "Manual", extension: "pdf" }], "a4");
+    expect({ pages: pdf.pages, failed: pdf.failed }).toEqual({ pages: 3, failed: 0 });
   });
 });
 
 test("only photos and PDFs go into one PDF", () => {
-  expect(["a.JPG", "b.png", "c.webp", "d.gif", "e.pdf"].every(fitsInPdf)).toBe(true);
-  expect(["a.heic", "b.docx", "c.pptx", "d"].some(fitsInPdf)).toBe(false);
-  expect(isPhoto("e.pdf")).toBe(false);
+  const kind = (name: string) => extensionOf(name) ?? null;
+  expect(["a.JPG", "b.png", "c.webp", "d.gif", "e.pdf"].every((n) => fitsInPdf(kind(n)))).toBe(
+    true,
+  );
+  expect(["a.heic", "b.docx", "c.pptx", "d"].some((n) => fitsInPdf(kind(n)))).toBe(false);
+  expect(isPhoto("pdf")).toBe(false);
 });

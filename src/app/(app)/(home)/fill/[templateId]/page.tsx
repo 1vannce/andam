@@ -7,6 +7,7 @@ import { BackLink } from "@/components/back-link";
 import { Loading } from "@/components/page-title";
 import { queryAsUser } from "@/db";
 import { items, spaces, templates } from "@/db/schema";
+import { extensionOf } from "@/lib/files";
 import { mergeDetails, missingDetails, readDetails } from "@/lib/saved-details";
 import { requireUser } from "@/lib/session";
 import { readSections } from "@/lib/template-sections";
@@ -94,7 +95,9 @@ async function Fill({ params }: Pick<Props, "params">) {
         activeSpaces.map(({ id }) => [
           id,
           uploads.flatMap(({ spaceId, filePath, ...file }) =>
-            spaceId === id && filePath ? [{ ...file, filePath }] : [],
+            spaceId === id && filePath
+              ? [{ ...file, extension: extensionOf(filePath) ?? null }]
+              : [],
           ),
         ]),
       )}

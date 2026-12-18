@@ -96,12 +96,13 @@ export function FillForm({ userId, template, spaces, missingDetails, files }: Pr
     return false;
   }
 
-  // Before sending files: the prompt is copied too, since some apps leave it out.
-  async function beforeSend() {
+  // Before sending files: the prompt is copied too, since some apps leave it out. Not
+  // waited for, so the share sheet still opens within the tap.
+  function beforeSend() {
     if (!ready()) return false;
     setShowPrompt(true);
     store(askedKey, "1");
-    await navigator.clipboard.writeText(prompt).catch(() => {});
+    navigator.clipboard.writeText(prompt).catch(() => {});
     return true;
   }
 
