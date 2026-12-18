@@ -12,7 +12,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { draftKey, store, useStored } from "@/lib/device-store";
 import { buildPrompt, type PromptInput } from "@/lib/prompt";
 import type { BlankKind } from "@/lib/template-sections";
+import type { SendFile } from "@/lib/send-files";
 import { SaveAnswer } from "./save-answer";
+import { SendFiles } from "./send-files";
 
 type Props = {
   userId: string;
@@ -20,6 +22,8 @@ type Props = {
   spaces: { id: string; name: string }[];
   // Saved details the template needs that have no value yet, by Space ("" for none).
   missingDetails: Record<string, string[]>;
+  // Each Space's uploads, by Space.
+  files: Record<string, SendFile[]>;
 };
 
 // What each part the AI leaves blank means for the user.
@@ -29,7 +33,7 @@ const BLANK_NOTES: Record<BlankKind, string> = {
   result: "Your own results. Attach a photo of them, and the AI copies them exactly.",
 };
 
-export function FillForm({ userId, template, spaces, missingDetails }: Props) {
+export function FillForm({ userId, template, spaces, missingDetails, files }: Props) {
   const detailsKey = draftKey(userId, template.id, "details");
   const spaceKey = draftKey(userId, template.id, "space");
   const answerKey = draftKey(userId, template.id, "answer");
@@ -84,12 +88,26 @@ export function FillForm({ userId, template, spaces, missingDetails }: Props) {
     setCleared(undefined);
   }
 
+  // The task must be typed before the prompt is copied or sent.
+  function ready() {
+    if (details.trim()) return true;
+    setError("Type what the task is first.");
+    detailsField.current?.focus();
+    return false;
+  }
+
+  // Before sending files: the prompt is copied too, since some apps leave it out. Not
+  // waited for, so the share sheet still opens within the tap.
+  function beforeSend() {
+    if (!ready()) return false;
+    setShowPrompt(true);
+    store(askedKey, "1");
+    navigator.clipboard.writeText(prompt).catch(() => {});
+    return true;
+  }
+
   async function copyPrompt() {
-    if (!details.trim()) {
-      setError("Type what the task is first.");
-      detailsField.current?.focus();
-      return;
-    }
+    if (!ready()) return;
     // Put the prompt on the page now, so it can be selected if copying fails.
     flushSync(() => setShowPrompt(true));
     store(askedKey, "1");
@@ -172,6 +190,16 @@ export function FillForm({ userId, template, spaces, missingDetails }: Props) {
         </p>
         <ErrorText>{error}</ErrorText>
       </div>
+
+      {space && (
+        <SendFiles
+          key={space.id}
+          files={files[space.id] ?? []}
+          prompt={prompt}
+          title={`${template.name} files`}
+          onSend={beforeSend}
+        />
+      )}
 
       <div className="space-y-5">
         <Button size="lg" className="w-full sm:w-auto" onClick={copyPrompt}>
