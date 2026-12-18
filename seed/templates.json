@@ -188,5 +188,48 @@
       "Assessment (optional): at the end of the Lesson Proper, before the post-test.",
       "References: none per lesson. All go at the end of the whole compilation."
     ]
+  },
+  {
+    "name": "Daily lesson plan (5E)",
+    "kind": "dlp-5e",
+    "sections": [
+      {
+        "title": "Header",
+        "instructions": "Above the lesson title, two columns, no visible borders: Name, Section, Subject, Teacher. The app draws it from the user's saved details.",
+        "blank": "saved",
+        "fields": [
+          "Name",
+          "Section",
+          "Subject",
+          "Teacher"
+        ]
+      },
+      {
+        "title": "Engage",
+        "instructions": "Use the heading \"Engage\". Open with a short activity or question that catches the learners' interest and links to what they already know."
+      },
+      {
+        "title": "Explore",
+        "instructions": "Use the heading \"Explore\". Give the learners an activity to investigate the topic, with its steps and materials."
+      },
+      {
+        "title": "Explain",
+        "instructions": "Use the heading \"Explain\". Discuss what the learners found, then explain the concept and its key terms."
+      },
+      {
+        "title": "Elaborate",
+        "instructions": "Use the heading \"Elaborate\". Have the learners use the concept in a new situation or in daily life."
+      },
+      {
+        "title": "Evaluate",
+        "instructions": "Use the heading \"Evaluate\". Write a short quiz, then its answer key."
+      }
+    ],
+    "rules": [
+      "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+      "The five phases are fixed sections, in this order: Engage, Explore, Explain, Elaborate, Evaluate.",
+      "From Engage to Elaborate, write what the teacher does and what the learners do, in short paragraphs.",
+      "Activities are face-to-face unless told otherwise."
+    ]
   }
 ]
