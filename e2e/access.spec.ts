@@ -1,8 +1,8 @@
-import { expect, greeting, menu, signIn, test } from "./fixtures";
+import { expect, greeting, openSettings, signIn, test } from "./fixtures";
 import { OUTSIDER, WELCOME } from "./settings";
 
 test("a signed-out visitor only sees the sign-in page", async ({ page }) => {
-  for (const path of ["/", "/spaces", "/items", "/tasks", "/settings"]) {
+  for (const path of ["/", "/spaces", "/items", "/tasks", "/formats", "/settings"]) {
     await page.goto(path);
     await expect(page).toHaveURL("/sign-in");
   }
@@ -41,7 +41,7 @@ test("signing out ends the session and removes what was typed", async ({ home: p
   await page.reload();
   await expect(details).toHaveValue("My private draft");
 
-  await menu(page, "Settings").click();
+  await openSettings(page);
   await expect(page.getByText(/^Signed in as student\d+@example\.com$/)).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/sign-in");

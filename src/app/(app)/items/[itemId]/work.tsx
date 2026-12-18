@@ -109,7 +109,8 @@ export function Work({
           )}
         </p>
       )}
-      <div className="rounded-md border border-border bg-card p-4 sm:p-6">{children}</div>
+      {/* The saved work on its paper (src/components/document-view.tsx). */}
+      {children}
       {parts.some((part) => part.photos) && (
         <WorkPhotos
           workId={work.id}

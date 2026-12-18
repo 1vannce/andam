@@ -10,6 +10,7 @@ export const en = {
   "nav.spaces": "Subjects",
   "nav.items": "Saved work",
   "nav.tasks": "Tasks",
+  "nav.formats": "Formats",
   "nav.settings": "Settings",
 
   // Shared

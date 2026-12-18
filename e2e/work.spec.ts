@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
-import { expect, menu, signIn, test } from "./fixtures";
+import { expect, menu, openSettings, signIn, test } from "./fixtures";
 
 async function saveAnswer(page: Page, title: string, answer: string) {
   await page.getByRole("link", { name: /^Lab worksheet/ }).click();
@@ -77,7 +77,8 @@ test("a template becomes a prompt, and the answer is saved and downloaded", asyn
   await test.step("it can be deleted, after asking once more", async () => {
     await page.getByRole("button", { name: "Delete" }).click();
     await page.getByRole("button", { name: "Yes, delete it" }).click();
-    await page.goto("/items");
+    // Deleting goes to the list by itself. Going there first could race the delete.
+    await expect(page).toHaveURL("/items");
     await expect(page.getByRole("heading", { level: 1, name: "Saved work" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Activity 4/ })).toHaveCount(0);
   });
@@ -123,7 +124,7 @@ test("saved details are typed once and drawn in the work's header", async ({
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
 
   await test.step("one in Settings, one in a Space", async () => {
-    await menu(page, "Settings").click();
+    await openSettings(page);
     const program = page.getByRole("textbox", { name: "Program", exact: true });
     await program.fill("Sample Program");
     await page.getByRole("button", { name: "Save details" }).click();

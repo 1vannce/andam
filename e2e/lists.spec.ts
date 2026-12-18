@@ -1,4 +1,4 @@
-import { expect, menu, test } from "./fixtures";
+import { expect, menu, openSettings, test } from "./fixtures";
 import { FIRST_NAME } from "./settings";
 
 test("a Space can be added, renamed, archived and restored", async ({ home: page }) => {
@@ -52,7 +52,7 @@ test("a task can be added, finished and deleted", async ({ home: page }) => {
 });
 
 test("a new look is saved to the account", async ({ home: page }) => {
-  await menu(page, "Settings").click();
+  await openSettings(page);
   const look = page.locator("html");
   await expect(look).toHaveAttribute("data-theme", "pink");
 
@@ -71,7 +71,7 @@ test("a new look is saved to the account", async ({ home: page }) => {
 });
 
 test("the Bisaya touches can be turned off, on the account", async ({ home: page }) => {
-  await menu(page, "Settings").click();
+  await openSettings(page);
   const root = page.locator("html");
   await expect(root).toHaveAttribute("data-touches", "on");
 
@@ -94,4 +94,21 @@ test("the Bisaya touches can be turned off, on the account", async ({ home: page
   await page.reload();
   await expect(root).toHaveAttribute("data-touches", "off");
   await expect(page.getByRole("heading", { level: 1, name: `Hi, ${FIRST_NAME}!` })).toBeVisible();
+});
+
+test("the tabs lead to Formats, and a format opens from there", async ({ home: page }) => {
+  const tabs = ["Home", "Subjects", "Tasks", "Formats"];
+  // The side menu from 768 px keeps the rest below the four tabs.
+  const wide = (page.viewportSize()?.width ?? 0) >= 768;
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveText(
+    wide ? [...tabs, "Saved work", "Settings"] : tabs,
+    { useInnerText: true },
+  );
+
+  await menu(page, "Formats").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Formats" })).toBeVisible();
+  await page.getByRole("link", { name: /^Lab worksheet/ }).click();
+  await expect(page).toHaveURL(/\/fill\//);
+  await expect(page.getByLabel("What is the task?")).toBeVisible();
+  await expect(menu(page, "Home")).toHaveAttribute("aria-current", "true");
 });

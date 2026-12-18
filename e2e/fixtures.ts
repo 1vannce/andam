@@ -61,3 +61,10 @@ export async function signIn(page: Page, email: string) {
 // The menu: at the bottom of a phone, on the side of a laptop.
 export const menu = (page: Page, name: string) =>
   page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true });
+
+// A phone's bottom bar has room for four tabs. Settings is then in Home's header.
+export async function openSettings(page: Page) {
+  if ((page.viewportSize()?.width ?? 0) >= 768) return menu(page, "Settings").click();
+  await menu(page, "Home").click();
+  await page.getByRole("main").getByRole("link", { name: "Settings", exact: true }).click();
+}

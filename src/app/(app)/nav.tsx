@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  FileStackIcon,
   FileTextIcon,
   FolderIcon,
   HouseIcon,
@@ -14,26 +15,22 @@ import type { PlainKey } from "@/lib/text";
 import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
 
-// `under` is the start of the other addresses that belong to the link.
+// `under` is the start of the other addresses that belong to the link. `wide` links
+// show only in the side menu: a phone's bottom bar has room for four, and there Home
+// leads to saved work and Settings.
 const LINKS: {
   href: string;
   under?: string;
   label: PlainKey;
   icon: typeof HouseIcon;
-  className?: string;
+  wide?: boolean;
 }[] = [
   { href: "/", under: "/fill/", label: "nav.home", icon: HouseIcon },
   { href: "/spaces", under: "/spaces/", label: "nav.spaces", icon: FolderIcon },
-  // A phone has room for four. There, Home leads to saved work.
-  {
-    href: "/items",
-    under: "/items/",
-    label: "nav.items",
-    icon: FileTextIcon,
-    className: "max-md:hidden",
-  },
   { href: "/tasks", label: "nav.tasks", icon: ListChecksIcon },
-  { href: "/settings", label: "nav.settings", icon: SettingsIcon },
+  { href: "/formats", label: "nav.formats", icon: FileStackIcon },
+  { href: "/items", under: "/items/", label: "nav.items", icon: FileTextIcon, wide: true },
+  { href: "/settings", label: "nav.settings", icon: SettingsIcon, wide: true },
 ];
 
 // Within thumb reach at the bottom of a phone, in the side menu from 768 px.
@@ -45,11 +42,19 @@ export function NavLinks({ pathname }: { pathname?: string }) {
       className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:static md:w-full md:border-0 md:bg-transparent md:pb-0"
     >
       <ul className="mx-auto flex max-w-md md:flex-col md:gap-1">
-        {LINKS.map(({ href, under, label, icon: Icon, className }) => {
+        {LINKS.map(({ href, under, label, icon: Icon, wide }, i) => {
           const here = pathname === href;
           const current = here || Boolean(under && pathname?.startsWith(under));
           return (
-            <li key={href} className={cn("flex-1", className)}>
+            <li
+              key={href}
+              className={cn(
+                "flex-1",
+                wide && "max-md:hidden",
+                // A gap between the four tabs and the rest.
+                wide && !LINKS[i - 1].wide && "md:mt-4 md:border-t md:border-border md:pt-4",
+              )}
+            >
               <Link
                 href={href}
                 aria-current={here ? "page" : current ? "true" : undefined}
@@ -59,7 +64,15 @@ export function NavLinks({ pathname }: { pathname?: string }) {
                     "text-primary md:bg-accent md:text-accent-foreground md:hover:bg-accent md:hover:text-accent-foreground",
                 )}
               >
-                <Icon aria-hidden className="size-6 xl:size-5" />
+                {/* On a phone, the active tab has a soft pill behind its icon. */}
+                <span
+                  className={cn(
+                    "flex h-8 w-12 items-center justify-center rounded-lg md:contents",
+                    current && "bg-accent",
+                  )}
+                >
+                  <Icon aria-hidden className="size-6 xl:size-5" />
+                </span>
                 <Say k={label} />
               </Link>
             </li>

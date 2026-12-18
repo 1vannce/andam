@@ -19,6 +19,7 @@ export const tl: Strings = {
   "nav.spaces": "Subjects",
   "nav.items": "Mga naka-save",
   "nav.tasks": "Mga gawain",
+  "nav.formats": "Mga format",
   "nav.settings": "Settings",
 
   // Shared
