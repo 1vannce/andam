@@ -114,7 +114,7 @@ const LanguageBones = () => (
       <Bone className="w-32" />
       <div className="grid gap-2 sm:grid-cols-3">
         {[0, 1, 2].map((i) => (
-          <Bone key={i} className="h-11 rounded-lg" />
+          <Bone key={i} className="h-12 rounded-lg" />
         ))}
       </div>
     </div>
@@ -139,7 +139,7 @@ const LookBones = () => (
       <Bone className="w-28" />
       <div className="grid gap-2 sm:grid-cols-3">
         {[0, 1, 2].map((i) => (
-          <Bone key={i} className="h-11 rounded-lg" />
+          <Bone key={i} className="h-12 rounded-lg" />
         ))}
       </div>
     </div>

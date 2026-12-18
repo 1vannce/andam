@@ -117,6 +117,8 @@ export function Download({
         {(Object.keys(KINDS) as Kind[]).map((kind) => (
           <Button
             key={kind}
+            // One main button: PDF is what gets handed in.
+            variant={kind === "pdf" ? "default" : "outline"}
             className="max-sm:flex-1"
             disabled={making !== undefined}
             aria-label={t("download.kind", KINDS[kind])}

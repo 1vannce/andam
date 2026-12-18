@@ -301,8 +301,112 @@
   }
 }
 
+/*
+ * Ink stamp buttons (src/components/ui/button.tsx). The ink grows from the tap point
+ * over 0.35 s, the text turns to `--ink-text` with it, then both fade back.
+ * src/components/ink-stamp.tsx sets the tap point and `data-inked`.
+ */
+.ink-stamp {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.ink-stamp::before {
+  content: "";
+  position: absolute;
+  left: var(--ink-x, 50%);
+  top: var(--ink-y, 50%);
+  z-index: -1;
+  width: var(--ink-size, 200%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0);
+  pointer-events: none;
+}
+.ink-stamp[data-inked]::before {
+  animation: ink-spread 0.6s ease-out;
+}
+.ink-stamp[data-inked] {
+  animation: ink-text 0.6s ease-out;
+}
+@keyframes ink-spread {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0);
+  }
+  58% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes ink-text {
+  58% {
+    color: var(--ink-text);
+  }
+}
+
+/* The tick box (src/components/tick-box.tsx): the check draws itself in 0.3 s. */
+.tick path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+:checked + .tick path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.3s ease-out;
+}
+
+/*
+ * A dog-ear on papers only: format and file cards. The top-right corner is folded
+ * over, and folds further while the paper opens or is open beside the list.
+ * `--desk` is the color around the card.
+ */
+.dog-ear {
+  position: relative;
+}
+.dog-ear::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: var(--fold, 18px);
+  height: var(--fold, 18px);
+  border-bottom: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+  border-bottom-left-radius: var(--radius-sm);
+  background: linear-gradient(
+    to bottom left,
+    var(--desk, var(--background)) 50%,
+    var(--muted) 50%
+  );
+  pointer-events: none;
+  transition:
+    width 0.2s ease-out,
+    height 0.2s ease-out;
+}
+.dog-ear:active:not(:has(button:active)),
+.dog-ear[aria-current="page"] {
+  --fold: 30px;
+}
+
 /* Every effect has a still version. */
 @media (prefers-reduced-motion: reduce) {
+  /* No squeeze and no spreading ink: the button is inked at once while pressed. */
+  .ink-stamp:active {
+    scale: none !important;
+  }
+  .ink-stamp:active:not(:disabled)::before {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .ink-stamp:active:not(:disabled) {
+    color: var(--ink-text);
+  }
   *,
   ::before,
   ::after {

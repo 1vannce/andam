@@ -83,7 +83,7 @@ export function SavedDetailsForm({
               maxLength={MAX_DETAIL_LENGTH}
               rows={1}
               autoComplete="off"
-              className="min-h-11 bg-card"
+              className="min-h-12 bg-card"
             />
           </div>
         ))}

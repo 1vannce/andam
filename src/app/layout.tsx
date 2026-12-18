@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Schibsted_Grotesk } from "next/font/google";
+import { InkStamp } from "@/components/ink-stamp";
 import { LANGUAGE_SCRIPT } from "@/lib/language";
 import { LOOK_SCRIPT } from "@/lib/look";
 import "./globals.css";
@@ -27,7 +28,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: LANGUAGE_SCRIPT }} />
       </head>
-      <body className="flex min-h-dvh flex-col">{children}</body>
+      <body className="flex min-h-dvh flex-col">
+        {children}
+        <InkStamp />
+      </body>
     </html>
   );
 }

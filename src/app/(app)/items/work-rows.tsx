@@ -24,7 +24,7 @@ export function WorkRows({
         <li key={id}>
           <PaneLink
             href={`/items/${id}`}
-            className="block min-h-11 rounded-lg px-2 py-3 hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground"
+            className="block min-h-12 rounded-lg px-2 py-3 hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground"
           >
             <span className="block text-xl leading-snug font-semibold break-words">
               {title}

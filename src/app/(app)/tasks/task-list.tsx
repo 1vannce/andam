@@ -66,7 +66,8 @@ export function TaskList({
   );
   const adding = open === "new";
   const addButton = (
-    <Button onClick={() => setOpen("new")}>
+    // While a form is open, its Save is the main button.
+    <Button variant={open ? "outline" : "default"} onClick={() => setOpen("new")}>
       <PlusIcon aria-hidden data-icon="inline-start" />
       <Say k="tasks.add" />
     </Button>

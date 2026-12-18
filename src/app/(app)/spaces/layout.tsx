@@ -62,7 +62,7 @@ const SpaceListBones = () => (
     <div className="space-y-2">
       <Bone className="w-48" />
       <div className="flex gap-2">
-        <Bone className="h-11 flex-1 rounded-lg" />
+        <Bone className="h-13 flex-1 rounded-lg" />
         <ButtonBone />
       </div>
     </div>

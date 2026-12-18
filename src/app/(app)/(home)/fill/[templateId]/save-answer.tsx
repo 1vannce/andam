@@ -101,7 +101,7 @@ export function SaveAnswer({
         />
       </div>
       {results.length > 0 && (
-        <label className="flex min-h-11 items-start gap-3">
+        <label className="flex min-h-12 items-start gap-3">
           <input
             type="checkbox"
             required
