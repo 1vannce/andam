@@ -340,28 +340,37 @@ describe("saved work", () => {
       expect(await contentOf(id!)).toMatchObject({ text: "New", photos: [] });
     });
 
-    test("only the user's own photos can be placed, only in the user's own work", async () => {
+    test("another user's files, and files deleted since, are left out", async () => {
       const { id } = await saveWork(answer);
-      const bensWork = await db
-        .insert(items)
-        .values({ ownerId: ben.id, kind: "work", title: "Ben's" })
-        .returning()
-        .then(([row]) => row.id);
       const own = await upload(ana, "a.jpg");
-      for (const fileId of [
-        await upload(ben, "b.jpg"),
-        // Not a photo the files can show.
-        await upload(ana, "notes.pdf"),
-        await upload(ana, "photo.heic"),
+      const deleted = await upload(ana, "b.jpg");
+      await db.delete(items).where(eq(items.id, deleted));
+      const others = [
+        await upload(ben, "c.jpg"),
         // Saved work is not a file.
         id!,
         crypto.randomUUID(),
-      ]) {
-        const photos = [placed(own), placed(fileId)];
+      ];
+      const photos = [placed(own), placed(deleted), ...others.map((fileId) => placed(fileId))];
+      expect(await setWorkPhotos({ id: id!, photos })).toEqual({});
+      expect((await contentOf(id!))?.photos).toEqual([placed(own)]);
+    });
+
+    test("a file that is not a photo, or another user's work, is refused", async () => {
+      const { id } = await saveWork(answer);
+      const own = await upload(ana, "a.jpg");
+      // The Word and PDF files cannot show these.
+      for (const name of ["notes.pdf", "photo.heic"]) {
+        const photos = [placed(own), placed(await upload(ana, name))];
         expect(await setWorkPhotos({ id: id!, photos })).toEqual(GONE);
       }
-      expect(await setWorkPhotos({ id: bensWork, photos: [placed(own)] })).toEqual(GONE);
+      const [bens] = await db
+        .insert(items)
+        .values({ ownerId: ben.id, kind: "work", title: "Ben's" })
+        .returning();
+      expect(await setWorkPhotos({ id: bens.id, photos: [placed(own)] })).toEqual(GONE);
       expect((await contentOf(id!))?.photos).toBeUndefined();
+      expect((await workOf(ben))[0].content).toEqual({});
     });
 
     test.each([

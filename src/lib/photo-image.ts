@@ -12,9 +12,7 @@ async function loadPhoto(fileId: string): Promise<PhotoImage> {
   const response = await fetch(`/files/${fileId}`);
   if (!response.ok) throw new Error("The photo did not load.");
   // After the session ends, this is the sign-in page instead, and this throws.
-  const bitmap = await createImageBitmap(await response.blob(), {
-    imageOrientation: "from-image",
-  });
+  const bitmap = await decode(await response.blob());
   const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
   const width = Math.max(1, Math.round(bitmap.width * scale));
   const height = Math.max(1, Math.round(bitmap.height * scale));
@@ -32,6 +30,16 @@ async function loadPhoto(fileId: string): Promise<PhotoImage> {
   );
   if (!jpeg) throw new Error("The photo could not be drawn.");
   return { bytes: new Uint8Array(await jpeg.arrayBuffer()), width, height };
+}
+
+// Older browsers do not know "from-image" and throw. They turn photos by themselves.
+async function decode(file: Blob): Promise<ImageBitmap> {
+  try {
+    return await createImageBitmap(file, { imageOrientation: "from-image" });
+  } catch (error) {
+    if (!(error instanceof TypeError)) throw error;
+    return createImageBitmap(file);
+  }
 }
 
 // One at a time, so a phone does not hold many big photos at once. A photo that does

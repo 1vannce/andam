@@ -6,7 +6,7 @@ import { ErrorText } from "@/components/error-text";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { FILE_TYPES } from "@/lib/files";
+import { FILE_TYPES, extensionOf } from "@/lib/files";
 import { cn } from "@/lib/utils";
 import { MAX_CAPTION_LENGTH, PHOTO_EXTENSIONS, type WorkPhoto } from "@/lib/work";
 import { uploadFile } from "../../files/upload-file";
@@ -27,11 +27,21 @@ type Props = {
   missing: string[];
   // Photos already in the work's Space.
   spacePhotos: { id: string; title: string }[];
+  // Every change, saved or not yet, so a download has the newest captions.
+  onChange: (photos: WorkPhoto[]) => void;
 };
 
 // The user's own photos in the parts the AI left for them. They go in as they are,
 // with the user's own captions. Every change is saved at once.
-export function WorkPhotos({ workId, spaceId, parts, photos, missing, spacePhotos }: Props) {
+export function WorkPhotos({
+  workId,
+  spaceId,
+  parts,
+  photos,
+  missing,
+  spacePhotos,
+  onChange,
+}: Props) {
   const [list, setList] = useState(photos);
   // The newest list, also between renders, such as while photos upload.
   const latest = useRef(photos);
@@ -48,6 +58,7 @@ export function WorkPhotos({ workId, spaceId, parts, photos, missing, spacePhoto
   function update(next: WorkPhoto[]) {
     latest.current = next;
     setList(next);
+    onChange(next);
   }
 
   // Saves the whole list, one save after the other, so the last change wins.
@@ -70,6 +81,11 @@ export function WorkPhotos({ workId, spaceId, parts, photos, missing, spacePhoto
   async function upload(part: string, files: File[]) {
     if (!spaceId) return;
     for (const file of files) {
+      // A picker can still offer other files. Only these can go in the Word and PDF.
+      if (!PHOTO_EXTENSIONS.some((extension) => extension === extensionOf(file.name))) {
+        setError(`${file.name}: use a JPG, PNG or WebP photo.`);
+        break;
+      }
       setSending({ part, name: file.name, percent: 0 });
       const result = await uploadFile(file, spaceId, (percent) =>
         setSending({ part, name: file.name, percent }),

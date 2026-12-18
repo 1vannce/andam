@@ -95,21 +95,23 @@ export async function setWorkPhotos(input: { id: string; photos: WorkPhoto[] }) 
     z.object({ id: z.uuid(), photos }),
     input,
     async (tx, { id, photos }) => {
-      // Only the user's own uploads that are photos. Row level security hides the rest,
-      // so they count as missing, and nothing is saved.
+      // Only the user's own uploads. Row level security hides other users' files, so
+      // they are left out, as are files deleted since: the rest of the list still saves.
       const fileIds = [...new Set(photos.map(({ fileId }) => fileId))];
-      if (fileIds.length > 0) {
-        const files = await tx
-          .select({ path: items.filePath })
-          .from(items)
-          .where(and(inArray(items.id, fileIds), eq(items.kind, "file")));
-        if (files.length !== fileIds.length || !files.every(({ path }) => isPhoto(path))) {
-          return [];
-        }
-      }
+      const files =
+        fileIds.length > 0
+          ? await tx
+              .select({ id: items.id, path: items.filePath })
+              .from(items)
+              .where(and(inArray(items.id, fileIds), eq(items.kind, "file")))
+          : [];
+      // A file of the user's own that is not a photo is a mistake: nothing is saved.
+      if (!files.every(({ path }) => isPhoto(path))) return [];
+      const found = new Set(files.map((file) => file.id));
+      const kept = photos.filter(({ fileId }) => found.has(fileId));
       return tx
         .update(items)
-        .set({ content: sql`${items.content} || ${JSON.stringify({ photos })}::jsonb` })
+        .set({ content: sql`${items.content} || ${JSON.stringify({ photos: kept })}::jsonb` })
         .where(isWork(id))
         .returning(changed);
     },

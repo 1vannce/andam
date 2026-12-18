@@ -41,6 +41,8 @@ export function Work({
   children,
 }: Props & PhotoProps & { children: ReactNode }) {
   const [editing, setEditing] = useState(false);
+  // The photos as they are on the page now, captions being typed included.
+  const [current, setCurrent] = useState(photos);
   if (editing) {
     return <WorkForm work={work} spaces={spaces} onClose={() => setEditing(false)} />;
   }
@@ -64,7 +66,7 @@ export function Work({
         text={work.text}
         templateKind={work.templateKind}
         parts={parts}
-        photos={photos.filter(({ fileId }) => !missing.includes(fileId))}
+        photos={current.filter(({ fileId }) => !missing.includes(fileId))}
       />
       <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">{children}</div>
       {parts.some((part) => part.photos) && (
@@ -75,6 +77,7 @@ export function Work({
           photos={photos}
           missing={missing}
           spacePhotos={spacePhotos}
+          onChange={setCurrent}
         />
       )}
       <div className="flex flex-wrap gap-2">

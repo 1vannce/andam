@@ -4,8 +4,8 @@ import type { WorkPhoto } from "./work";
 // Places the user's own photos in saved work: each one goes at the end of the part it
 // belongs to, after the AI's text there, so every word of the text stays as it is.
 
-// "8. Documentation:", "VIII. Documentation" and "**Documentation**" all name the
-// part "Documentation".
+// "## 8. Documentation:", "6. Documentation", "VIII. Documentation" and
+// "**Documentation**" all name the part "Documentation".
 const partName = (text: string) =>
   text
     .trim()
@@ -15,8 +15,15 @@ const partName = (text: string) =>
     .replace(/\s+&\s+/g, " and ")
     .replace(/\s+/g, " ");
 
-// Where a part starts: a heading with its name, or a line that is only its name.
+// Where a part starts: a heading with its name, or a line that is only its name. A
+// numbered line, such as "6. Documentation:", is read as a list of one.
 function startsPart(block: Block, names: Set<string>): string | undefined {
+  if (block.type === "list") {
+    const [item, ...more] = block.items;
+    const [first, ...rest] = item?.blocks ?? [];
+    if (more.length > 0 || rest.length > 0 || first?.type !== "paragraph") return undefined;
+    return startsPart(first, names);
+  }
   if (block.type !== "heading" && block.type !== "paragraph") return undefined;
   const text = plainText(block.runs);
   if (block.type === "paragraph" && text.includes("\n")) return undefined;

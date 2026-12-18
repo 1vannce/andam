@@ -82,6 +82,22 @@ describe("placing photos", () => {
     ]);
   });
 
+  test("a part named by a numbered line, which reads as a list of one, is found too", () => {
+    const blocks = readDocument(
+      "6. Documentation:\n\n[BLANK: photo of the activity]\n\n7. Sources\n\nA book.",
+    );
+    expect(blocks[0].type).toBe("list");
+    const placed = placePhotos(blocks, LAB, [photo(1, "Documentation")]);
+    expect(outline(placed)).toEqual([
+      "list",
+      "[BLANK: photo of the activity]",
+      "photo 1: ",
+      "list",
+      "A book.",
+    ]);
+    expect(withoutPhotos(placed)).toEqual(blocks);
+  });
+
   test("a part the text never names gets its photos at the end, under its name", () => {
     const blocks = readDocument("# Activity 4\n\nAll done.");
     const placed = placePhotos(blocks, LAB, [photo(1, "Documentation", "Day 1")]);
