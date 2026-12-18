@@ -10,7 +10,7 @@ test("home page greets and asks what to make, before any data loads", () => {
     <HomeLayout params={Promise.resolve({})}>{null}</HomeLayout>,
   );
   expect(html).toContain("Kumusta");
-  expect(html).toContain("What are you making?");
+  expect(html).toContain("Andam na ka?");
 });
 
 test("home page shows card shapes, not a Loading line, while the formats load", () => {

@@ -276,7 +276,7 @@ export const en = {
   "msg.notSavedConnection": "Not saved. Check your connection and try again.",
   "msg.didNotWork":
     "That did not work. Check your connection and try again. If it keeps happening, reload the page.",
-  "msg.spaceName": "Type a name for the Space.",
+  "msg.spaceName": "Type a name for the subject.",
   "msg.spaceNameLength": "Use a name of 80 characters or fewer.",
   "msg.taskText": "Type what the task is.",
   "msg.taskLength": "Use 200 characters or fewer.",
