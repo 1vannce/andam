@@ -19,6 +19,8 @@ import { saveLanguage } from "./actions";
 
 export function LanguagePicker({ saved }: { saved: LanguageChoice }) {
   const [choice, setChoice] = useState(saved);
+  // Which control was used last, so a failed save is reported beside it.
+  const [fromMix, setFromMix] = useState(false);
   const { error, save } = useSave();
   const lastSaved = useRef(saved);
   const lastPick = useRef(saved);
@@ -27,6 +29,7 @@ export function LanguagePicker({ saved }: { saved: LanguageChoice }) {
 
   function pick(next: LanguageChoice) {
     lastPick.current = next;
+    setFromMix(next.language === choice.language);
     setChoice(next);
     showLanguage(next.language);
     save(() => saveLanguage(next), {
@@ -79,45 +82,53 @@ export function LanguagePicker({ saved }: { saved: LanguageChoice }) {
         </div>
       </fieldset>
 
-      <div className="space-y-2">
-        <label htmlFor={`${id}-mix`} className="block font-semibold">
-          <Say k="language.mix" />
-        </label>
-        <NativeSelect
-          id={`${id}-mix`}
-          className="w-full bg-card sm:w-72"
-          value={choice.languageMix ?? ""}
-          aria-describedby={`${id}-mix-note`}
-          onChange={(event) =>
-            pick({
-              ...choice,
-              languageMix:
-                LANGUAGES.find((language) => language === event.target.value) ??
-                null,
-            })
-          }
-        >
-          <NativeSelectOption value="">
-            {t("language.noMix")}
-          </NativeSelectOption>
-          {LANGUAGES.filter((language) => language !== choice.language).map(
-            (language) => (
-              <NativeSelectOption key={language} value={language}>
-                {t(
-                  "language.mixWith",
-                  LANGUAGE_NAMES[choice.language],
-                  LANGUAGE_NAMES[language],
-                )}
-              </NativeSelectOption>
-            ),
-          )}
-        </NativeSelect>
-        <p id={`${id}-mix-note`} className="text-sm text-muted-foreground">
-          <Say k="language.mixNote" />
-        </p>
+      <ErrorText>{fromMix ? null : error}</ErrorText>
+
+      {/* The mix only changes the copied prompt, so it has its own heading. */}
+      <div className="space-y-4 pt-6">
+        <h2 className="text-xl font-semibold">
+          <Say k="language.answers" />
+        </h2>
+        <div className="space-y-2">
+          <label htmlFor={`${id}-mix`} className="block font-semibold">
+            <Say k="language.mix" />
+          </label>
+          <NativeSelect
+            id={`${id}-mix`}
+            className="w-full bg-card sm:w-72"
+            value={choice.languageMix ?? ""}
+            aria-describedby={`${id}-mix-note`}
+            onChange={(event) =>
+              pick({
+                ...choice,
+                languageMix:
+                  LANGUAGES.find((language) => language === event.target.value) ??
+                  null,
+              })
+            }
+          >
+            <NativeSelectOption value="">
+              {t("language.noMix")}
+            </NativeSelectOption>
+            {LANGUAGES.filter((language) => language !== choice.language).map(
+              (language) => (
+                <NativeSelectOption key={language} value={language}>
+                  {t(
+                    "language.mixWith",
+                    LANGUAGE_NAMES[choice.language],
+                    LANGUAGE_NAMES[language],
+                  )}
+                </NativeSelectOption>
+              ),
+            )}
+          </NativeSelect>
+          <p id={`${id}-mix-note`} className="text-sm text-muted-foreground">
+            <Say k="language.mixNote" />
+          </p>
+        </div>
       </div>
 
-      <ErrorText>{error}</ErrorText>
+      <ErrorText>{fromMix ? error : null}</ErrorText>
     </div>
   );
 }

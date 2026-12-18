@@ -107,7 +107,7 @@ export default function SettingsPage() {
   );
 }
 
-// The 3 languages, then the one to mix in.
+// The 3 languages, then the AI heading and the one to mix in.
 const LanguageBones = () => (
   <div className="space-y-6">
     <div className="space-y-3">
@@ -118,8 +118,11 @@ const LanguageBones = () => (
         ))}
       </div>
     </div>
-    <div className="sm:w-72">
-      <FieldBones />
+    <div className="space-y-4 pt-6">
+      <Bone className="h-7 w-32" />
+      <div className="sm:w-72">
+        <FieldBones />
+      </div>
     </div>
   </div>
 );
