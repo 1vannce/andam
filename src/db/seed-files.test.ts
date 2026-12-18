@@ -79,7 +79,7 @@ test("the templates match docs/formats.md", () => {
     }
   }
   const dataTables = templates[0].sections.find((s) => s.title === "Data tables");
-  expect(dataTables?.leaveBlank).toBe(true);
+  expect(dataTables?.blank).toBe("result");
   expect(formats).toContain(plain(dataTables!.instructions));
 
   // The other way around: every line of the format reaches the template.
@@ -127,7 +127,61 @@ test("the lesson plan and the module keep their parts in order", () => {
     "Post-test",
     "Answer Keys",
   ]);
-  // Only the user can supply these.
-  const blanks = [...plan.sections, ...module_.sections].filter((s) => s.leaveBlank);
-  expect(blanks.map((s) => s.title)).toEqual(["Letterhead and footer", "Prepared by"]);
+});
+
+test("each template marks the parts only the user can supply, by kind", () => {
+  const { templates } = readSeedFiles(folder);
+  const blanks = Object.fromEntries(
+    templates.map(({ kind, sections }) => [
+      kind,
+      sections.flatMap(({ title, blank }) => (blank ? [[title, blank]] : [])),
+    ]),
+  );
+  expect(blanks).toEqual({
+    "lab-worksheet": [
+      ["Header", "saved"],
+      ["Figures", "file"],
+      ["Data tables", "result"],
+      ["Documentation", "file"],
+    ],
+    "physics-solution": [],
+    "lesson-plan": [
+      ["Letterhead and footer", "saved"],
+      ["Prepared by", "saved"],
+    ],
+    module: [],
+  });
+
+  // The lab header's labels are the ones the worksheet header is drawn from.
+  const header = templates[0].sections[0];
+  expect(header.blank === "saved" && header.fields).toEqual([
+    "Program",
+    "Course",
+    "Name of Student",
+    "Name of Instructor",
+    "Year & Section",
+    "Date",
+    "A.Y.",
+    "Sem",
+  ]);
+
+  // docs/formats.md lists the same kinds.
+  const table = readFileSync("docs/formats.md", "utf8").split("## Blank parts")[1];
+  for (const [kind, parts] of Object.entries(blanks)) {
+    const name = templates.find((t) => t.kind === kind)!.name;
+    // The table says "Lesson plan" for the "Semi-detailed lesson plan".
+    const row = table.split("\n").find((line) => {
+      const format = line.split("|")[1]?.trim().toLowerCase();
+      return line.startsWith("| ") && name.toLowerCase().endsWith(format);
+    });
+    expect(row, name).toBeDefined();
+    const cells = row!.split("|").slice(2, 5).map((cell) => cell.trim());
+    const listed = (blank: string) =>
+      parts.filter(([, b]) => b === blank).map(([title]) => title).join(", ") || "none";
+    expect(cells, name).toEqual([listed("saved"), listed("file"), listed("result")]);
+  }
+});
+
+test("the seed file is in the new shape, with no leaveBlank left", () => {
+  expect(readFileSync(join(folder, "templates.json"), "utf8")).not.toContain("leaveBlank");
 });

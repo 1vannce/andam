@@ -1,4 +1,4 @@
-import type { TemplateSection } from "@/db/schema";
+import type { BlankKind, TemplateSection } from "./template-sections";
 
 export type PromptInput = {
   template: { name: string; sections: TemplateSection[]; rules: string[] };
@@ -6,21 +6,46 @@ export type PromptInput = {
   details: string;
 };
 
+// What each part's line in the format says, by who fills it.
+const MARKS: Record<BlankKind, string> = {
+  saved: " (LEAVE BLANK, my saved details go here)",
+  file: " (LEAVE BLANK, my own photos go here)",
+  result: " (COPY EXACTLY, my own results go here)",
+};
+
 // Joins a template's parts and rules with the task into one prompt for any AI chat.
-// Parts with `leaveBlank` belong to the user, so the AI is told to leave them empty.
+// Parts with a `blank` kind belong to the user: the AI leaves them empty, or for
+// "result" copies the user's own data exactly. See docs/formats.md, "Blank parts".
 export function buildPrompt({ template, spaceName, details }: PromptInput): string {
   const { name, sections, rules } = template;
-  const blanks = sections.filter((section) => section.leaveBlank);
+  const titles = (kind: BlankKind) =>
+    sections.filter((section) => section.blank === kind).map(({ title }) => title);
+  const saved = sections.flatMap((section) =>
+    section.blank === "saved" ? [section] : [],
+  );
+  const files = titles("file");
+  const results = titles("result");
 
   const parts = sections.map(
-    ({ title, instructions, leaveBlank }, i) =>
-      `${i + 1}. ${title}${leaveBlank ? " (LEAVE BLANK, I fill this in myself)" : ""}\n   ${instructions}`,
+    ({ title, instructions, blank }, i) =>
+      `${i + 1}. ${title}${blank ? MARKS[blank] : ""}\n   ${instructions}`,
   );
 
   const blankRules = [
-    ...(blanks.length > 0
+    ...(saved.length > 0
       ? [
-          `Leave these parts as marked blanks, even if you could fill them: ${blanks.map((section) => section.title).join(", ")}. Keep the heading and any empty table, and write [BLANK: what goes here] where my own work goes.`,
+          `These parts hold my saved details: ${saved.map(({ title, fields }) => `${title} (${fields.join(", ")})`).join("; ")}. Write only the labels in parentheses, each with a marked blank after it, such as "${saved[0].fields[0]}: [BLANK: ${saved[0].fields[0]}]". Never guess them.`,
+        ]
+      : []),
+    ...(files.length > 0
+      ? [
+          `My own photos go in these parts: ${files.join(", ")}. Keep the heading and write [BLANK: photo of what goes here]. Never describe, draw or make up a picture.`,
+        ]
+      : []),
+    ...(results.length > 0
+      ? [
+          `Copy my own results into these parts exactly as they are in the photo or file I attach: ${results.join(", ")}. Copy every number, unit and word as written. Do not round, fix, convert, fill a gap or add a row. If I did not attach them, or you cannot read a value, keep the heading and any empty table, and write [BLANK: what is missing] there.`,
+          "Anything that uses my results, such as computations, answers or a conclusion, uses only the values copied there. Where they are missing, write [BLANK: needs my results] instead.",
         ]
       : []),
     "Never make up readings, observations or results, not even as a simulation, an example or a sample value. Use only what I typed here or attached.",
@@ -36,7 +61,7 @@ export function buildPrompt({ template, spaceName, details }: PromptInput): stri
     rules.length > 0 && `## Rules\n${bullets(rules)}`,
     `## Blanks\n${bullets(blankRules)}`,
     "## Writing\nUse Markdown for headings, lists and tables. Write formulas as plain text with signs such as x², ÷ and √, never as LaTeX code.",
-    "## Files\nI attach my photos or files in this chat. If one is missing or you cannot read it, ask me before you start.",
+    `## Files\nI attach my photos or files in this chat. If one is missing or you cannot read it, ask me before you start.${results.length > 0 ? ` My results for ${results.join(", ")} may not be ready yet. If they are not attached, leave those parts blank as above, without asking.` : ""}`,
   ];
   return blocks.filter(Boolean).join("\n\n");
 }

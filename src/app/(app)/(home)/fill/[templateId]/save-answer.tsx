@@ -16,12 +16,15 @@ export function SaveAnswer({
   titleKey,
   answerKey,
   templateKind,
+  results,
   spaceId,
   onSaved,
 }: {
   titleKey: string;
   answerKey: string;
   templateKind: string;
+  // Parts the AI copied from her own results. Saving needs her check first.
+  results: string[];
   spaceId: string | null;
   onSaved: () => void;
 }) {
@@ -83,6 +86,19 @@ export function SaveAnswer({
           className="field-sizing-fixed h-56"
         />
       </div>
+      {results.length > 0 && (
+        <label className="flex min-h-11 items-start gap-3">
+          <input
+            type="checkbox"
+            required
+            className="mt-0.5 size-5 shrink-0 accent-primary"
+          />
+          <span>
+            I checked {results.join(", ")}: every value matches my own results, or
+            is still a blank.
+          </span>
+        </label>
+      )}
       <ErrorText>{error}</ErrorText>
       <Button type="submit" disabled={pending}>
         {pending ? "Saving..." : "Save"}

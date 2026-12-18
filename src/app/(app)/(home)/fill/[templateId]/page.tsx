@@ -8,6 +8,7 @@ import { Loading } from "@/components/page-title";
 import { queryAsUser } from "@/db";
 import { spaces, templates } from "@/db/schema";
 import { requireUser } from "@/lib/session";
+import { readSections } from "@/lib/template-sections";
 import { FillForm } from "./fill-form";
 
 export const metadata: Metadata = { title: "New prompt" };
@@ -47,7 +48,7 @@ async function Fill({ params }: Pick<Props, "params">) {
     <FillForm
       key={template.id}
       userId={user.id}
-      template={template}
+      template={{ ...template, sections: readSections(template.kind, template.sections) }}
       spaces={activeSpaces}
     />
   );

@@ -10,12 +10,20 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea";
 import { draftKey, store, useStored } from "@/lib/device-store";
 import { buildPrompt, type PromptInput } from "@/lib/prompt";
+import type { BlankKind } from "@/lib/template-sections";
 import { SaveAnswer } from "./save-answer";
 
 type Props = {
   userId: string;
   template: PromptInput["template"] & { id: string; kind: string };
   spaces: { id: string; name: string }[];
+};
+
+// What each part the AI leaves blank means for the user.
+const BLANK_NOTES: Record<BlankKind, string> = {
+  saved: "Your saved details. The AI writes only the labels.",
+  file: "Your own photos go here. The AI leaves it blank.",
+  result: "Your own results. Attach a photo of them, and the AI copies them exactly.",
 };
 
 export function FillForm({ userId, template, spaces }: Props) {
@@ -58,6 +66,10 @@ export function FillForm({ userId, template, spaces }: Props) {
   );
 
   const prompt = buildPrompt({ template, spaceName: space?.name, details });
+  // Parts the AI copies from her own data. She checks them before saving.
+  const results = template.sections
+    .filter(({ blank }) => blank === "result")
+    .map(({ title }) => title);
 
   function change(key: string, value: string) {
     store(key, value || null);
@@ -179,6 +191,8 @@ export function FillForm({ userId, template, spaces }: Props) {
             <p className="rounded-xl bg-accent p-4 text-accent-foreground">
               Attach your photos or files in the chat too. They are not part of
               the prompt.
+              {results.length > 0 &&
+                ` If your results for ${results.join(", ")} are ready, attach a photo of them too.`}
             </p>
           )}
         </div>
@@ -204,6 +218,7 @@ export function FillForm({ userId, template, spaces }: Props) {
           titleKey={draftKey(userId, template.id, "title")}
           answerKey={answerKey}
           templateKind={template.kind}
+          results={results}
           spaceId={space?.id ?? null}
           onSaved={() => store(askedKey, null)}
         />
@@ -212,11 +227,11 @@ export function FillForm({ userId, template, spaces }: Props) {
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Parts in this format</h2>
         <ol className="space-y-2">
-          {template.sections.map(({ title, leaveBlank }, i) => (
+          {template.sections.map(({ title, blank }, i) => (
             <li
               key={i}
               className={
-                leaveBlank
+                blank
                   ? "rounded-lg border border-dashed border-input px-4 py-3"
                   : "rounded-lg bg-muted px-4 py-3"
               }
@@ -224,10 +239,8 @@ export function FillForm({ userId, template, spaces }: Props) {
               <span className="font-medium">
                 {i + 1}. {title}
               </span>
-              {leaveBlank && (
-                <span className="block text-muted-foreground">
-                  You fill this in later. The AI leaves it blank.
-                </span>
+              {blank && (
+                <span className="block text-muted-foreground">{BLANK_NOTES[blank]}</span>
               )}
             </li>
           ))}

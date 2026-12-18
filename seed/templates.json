@@ -5,48 +5,53 @@
     "sections": [
       {
         "title": "Header",
-        "instructions": "Above the worksheet title, two columns, no visible borders. Left: Program, Name of Student, Year & Section, A.Y. Right: Course, Name of Instructor, Date, Sem.",
-        "leaveBlank": false
+        "instructions": "Above the worksheet title, two columns, no visible borders. Left: Program, Name of Student, Year & Section, A.Y. Right: Course, Name of Instructor, Date, Sem. The user's saved details fill it.",
+        "blank": "saved",
+        "fields": [
+          "Program",
+          "Course",
+          "Name of Student",
+          "Name of Instructor",
+          "Year & Section",
+          "Date",
+          "A.Y.",
+          "Sem"
+        ]
       },
       {
         "title": "Body",
-        "instructions": "Follow the sections of the professor's worksheet, in order. Answer every required part.",
-        "leaveBlank": false
+        "instructions": "Follow the sections of the professor's worksheet, in order. Answer every required part."
       },
       {
         "title": "Figures",
-        "instructions": "Include the worksheet's illustrations, numbered Figure 1, 2, 3 and so on.",
-        "leaveBlank": false
+        "instructions": "The worksheet's illustrations, from the user's own pictures, numbered Figure 1, 2, 3 and so on.",
+        "blank": "file"
       },
       {
         "title": "Data tables",
-        "instructions": "Always leave them as marked blanks for the user to fill. Never fill them, not even with a labeled simulation.",
-        "leaveBlank": true
+        "instructions": "Copy the user's own results exactly from the photo or file the user attaches. If they are not attached, leave them as marked blanks for the user to fill. Never make up a value, not even with a labeled simulation.",
+        "blank": "result"
       },
       {
         "title": "Computations",
-        "instructions": "Show the formula, then the solution for each trial.",
-        "leaveBlank": false
+        "instructions": "Show the formula, then the solution for each trial."
       },
       {
         "title": "Guide questions and conclusion",
-        "instructions": "Full sentences that match the user's results. If the results are not filled in yet, leave these as marked blanks.",
-        "leaveBlank": false
+        "instructions": "Full sentences that match the user's results. If the results are not filled in yet, leave these as marked blanks."
       },
       {
         "title": "Safety precautions",
-        "instructions": "Include them if the rubric grades them.",
-        "leaveBlank": false
+        "instructions": "Include them if the rubric grades them."
       },
       {
         "title": "Documentation",
         "instructions": "The user's own photos or screenshots, with captions.",
-        "leaveBlank": true
+        "blank": "file"
       },
       {
         "title": "Sources",
-        "instructions": "Listed on the last page.",
-        "leaveBlank": false
+        "instructions": "Listed on the last page."
       }
     ],
     "rules": [
@@ -62,38 +67,31 @@
     "sections": [
       {
         "title": "Given",
-        "instructions": "List the given values with their symbols and units.",
-        "leaveBlank": false
+        "instructions": "List the given values with their symbols and units."
       },
       {
         "title": "Asked",
-        "instructions": "State what the problem asks for.",
-        "leaveBlank": false
+        "instructions": "State what the problem asks for."
       },
       {
         "title": "Derivation",
-        "instructions": "Skip this step unless the sheet asks for it.",
-        "leaveBlank": false
+        "instructions": "Skip this step unless the sheet asks for it."
       },
       {
         "title": "Formula",
-        "instructions": "Write the formula this problem uses.",
-        "leaveBlank": false
+        "instructions": "Write the formula this problem uses."
       },
       {
         "title": "Substitution",
-        "instructions": "Put the given values into the formula, with units.",
-        "leaveBlank": false
+        "instructions": "Put the given values into the formula, with units."
       },
       {
         "title": "Solution",
-        "instructions": "Show the working, with units in every step.",
-        "leaveBlank": false
+        "instructions": "Show the working, with units in every step."
       },
       {
         "title": "Final Answer",
-        "instructions": "Write the answer in bold, with its unit.",
-        "leaveBlank": false
+        "instructions": "Write the answer in bold, with its unit."
       }
     ],
     "rules": [
@@ -112,37 +110,40 @@
       {
         "title": "Letterhead and footer",
         "instructions": "Use the letterhead and footer of the user's college. The user supplies them. If they are missing, leave a marked placeholder.",
-        "leaveBlank": true
+        "blank": "saved",
+        "fields": [
+          "Letterhead",
+          "Footer"
+        ]
       },
       {
         "title": "Objectives",
-        "instructions": "Use the heading \"I. Objectives\".",
-        "leaveBlank": false
+        "instructions": "Use the heading \"I. Objectives\"."
       },
       {
         "title": "Subject Matter",
-        "instructions": "Use the heading \"II. Subject Matter\". Give the topic, references and materials.",
-        "leaveBlank": false
+        "instructions": "Use the heading \"II. Subject Matter\". Give the topic, references and materials."
       },
       {
         "title": "Procedure",
-        "instructions": "Use the heading \"III. Procedure\", with these four parts in order: A. Preparation (prayer, review, motivation), B. Presentation (lesson proper), C. Application, D. Generalization.",
-        "leaveBlank": false
+        "instructions": "Use the heading \"III. Procedure\", with these four parts in order: A. Preparation (prayer, review, motivation), B. Presentation (lesson proper), C. Application, D. Generalization."
       },
       {
         "title": "Evaluation",
-        "instructions": "Use the heading \"IV. Evaluation\". Write a 10-item quiz, then its answer key.",
-        "leaveBlank": false
+        "instructions": "Use the heading \"IV. Evaluation\". Write a 10-item quiz, then its answer key."
       },
       {
         "title": "Assignment",
-        "instructions": "Use the heading \"V. Assignment\".",
-        "leaveBlank": false
+        "instructions": "Use the heading \"V. Assignment\"."
       },
       {
         "title": "Prepared by",
         "instructions": "End with \"Prepared by:\", the group number and the members.",
-        "leaveBlank": true
+        "blank": "saved",
+        "fields": [
+          "Group number",
+          "Members"
+        ]
       }
     ],
     "rules": [
@@ -158,38 +159,31 @@
     "sections": [
       {
         "title": "Unit title",
-        "instructions": "Write the title of the unit.",
-        "leaveBlank": false
+        "instructions": "Write the title of the unit."
       },
       {
         "title": "Lesson title",
-        "instructions": "Write the title of this lesson.",
-        "leaveBlank": false
+        "instructions": "Write the title of this lesson."
       },
       {
         "title": "Learning Objectives",
-        "instructions": "Exactly one each for Head (cognitive), Heart (affective) and Hands (psychomotor).",
-        "leaveBlank": false
+        "instructions": "Exactly one each for Head (cognitive), Heart (affective) and Hands (psychomotor)."
       },
       {
         "title": "Pre-test / Introductory activity",
-        "instructions": "Write 15 items.",
-        "leaveBlank": false
+        "instructions": "Write 15 items."
       },
       {
         "title": "Lesson Proper",
-        "instructions": "Paragraph style. Avoid bullets and tables where possible. Bold the key terms.",
-        "leaveBlank": false
+        "instructions": "Paragraph style. Avoid bullets and tables where possible. Bold the key terms."
       },
       {
         "title": "Post-test",
-        "instructions": "Write 15 items.",
-        "leaveBlank": false
+        "instructions": "Write 15 items."
       },
       {
         "title": "Answer Keys",
-        "instructions": "Give the answers to the pre-test and the post-test. May use tables.",
-        "leaveBlank": false
+        "instructions": "Give the answers to the pre-test and the post-test. May use tables."
       }
     ],
     "rules": [

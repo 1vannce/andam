@@ -4,10 +4,25 @@ Rules for the four starting templates. This file holds rules only: no names, gra
 
 For every format: never make up lab readings, observations or results. Mark a blank for the user to fill.
 
+## Blank parts
+
+Each part the AI must not write has one of three kinds (`blank` in `seed/templates.json`):
+
+- **saved:** details that stay the same, such as the header, letterhead, footer and "Prepared by". The AI writes only each label with a marked blank. The user's saved details fill them.
+- **file:** the user's own photos, scans or documents, such as lab documentation. The AI writes only the heading and a marked blank. The photos go in as they are, with captions.
+- **result:** the user's own data, readings and answers, such as lab data tables. The AI copies them exactly from the photo or file the user attaches, and leaves a marked blank if they are not attached or cannot be read. The user checks them before saving.
+
+| Format | saved | file | result |
+|---|---|---|---|
+| Lab worksheet | Header | Figures, Documentation | Data tables |
+| Physics problem solution | none | none | none |
+| Lesson plan | Letterhead and footer, Prepared by | none | none |
+| Module | none | none | none |
+
 ## 1. Lab worksheet
 
 - **Output:** Word file (`.docx`), A4 or short bond paper. It is printed, the activity is done at home, and it is turned in with documentation.
-- **Header:** above the worksheet title, two columns, no visible borders:
+- **Header:** above the worksheet title, two columns, no visible borders. The user's saved details fill it:
 
   | Left | Right |
   |---|---|
@@ -17,8 +32,8 @@ For every format: never make up lab readings, observations or results. Mark a bl
   | A.Y. | Sem |
 
 - **Body:** follow the sections of the professor's worksheet, in order. Answer every required part.
-- **Figures:** include the worksheet's illustrations, numbered Figure 1, 2, 3 and so on.
-- **Data tables:** always leave them as marked blanks for the user to fill. Never fill them, not even with a labeled simulation.
+- **Figures:** the worksheet's illustrations, from the user's own pictures, numbered Figure 1, 2, 3 and so on.
+- **Data tables:** copy the user's own results exactly from the photo or file the user attaches. If they are not attached, leave them as marked blanks for the user to fill. Never make up a value, not even with a labeled simulation.
 - **Computations:** show the formula, then the solution for each trial.
 - **Guide questions and conclusion:** full sentences that match the user's results. If the results are not filled in yet, leave these as marked blanks.
 - **Safety precautions:** include them if the rubric grades them.
