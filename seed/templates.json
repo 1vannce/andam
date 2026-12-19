@@ -358,5 +358,64 @@
       "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
       "Write lines the way people speak: short sentences that are easy to say out loud."
     ]
+  },
+  {
+    "name": "Reviewer",
+    "kind": "reviewer",
+    "sections": [
+      {
+        "title": "Coverage",
+        "instructions": "Start with the subject and the topics the reviewer covers, as the title."
+      },
+      {
+        "title": "Key terms",
+        "instructions": "Use the heading \"Key terms\". Write each term in bold, then its meaning in one plain sentence."
+      },
+      {
+        "title": "Key points",
+        "instructions": "Use the heading \"Key points\". List the facts, steps and formulas most likely to come out in a test, grouped by topic, one short line each."
+      },
+      {
+        "title": "Practice questions",
+        "instructions": "Use the heading \"Practice questions\". Write ten questions, or the number the user asks for, of the kinds a test uses, such as multiple choice, true or false and identification."
+      },
+      {
+        "title": "Answer key",
+        "instructions": "Use the heading \"Answer key\". Give the answer to each practice question, numbered the same, with a one-line reason."
+      }
+    ],
+    "rules": [
+      "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+      "Work only from the module, slides or notes the user attaches or pastes. Add no topic they do not cover. If nothing is attached or pasted, ask for it instead of writing the reviewer."
+    ]
+  },
+  {
+    "name": "Quiz with answer key",
+    "kind": "quiz",
+    "sections": [
+      {
+        "title": "Title",
+        "instructions": "Start with the title, the topic and the total number of items."
+      },
+      {
+        "title": "Directions",
+        "instructions": "Use the heading \"Directions\". Say in one or two lines how to answer each type of item."
+      },
+      {
+        "title": "Test items",
+        "instructions": "Use the heading \"Test items\". Group the items by type, such as multiple choice, true or false and identification, and number them from 1 across all groups. Give each multiple choice item four choices, a to d."
+      },
+      {
+        "title": "Answer key",
+        "instructions": "Use the heading \"Answer key\". Give the answer to each item, numbered the same."
+      }
+    ],
+    "rules": [
+      "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+      "Use the number of items the user asks for, or 15 if they give none.",
+      "Every item has one clear correct answer, from what the user attaches, pastes or names as the topic.",
+      "If the user names only a topic, keep to its basics.",
+      "Put the answer key after all the items, never next to them."
+    ]
   }
 ]

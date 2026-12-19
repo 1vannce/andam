@@ -73,6 +73,8 @@ test("the templates match docs/formats.md", () => {
     "simple-notes",
     "letter",
     "script",
+    "reviewer",
+    "quiz",
   ]);
   expect(templates[1].sections.map((s) => s.title)).toEqual([
     "Given",
@@ -104,6 +106,8 @@ test("the templates match docs/formats.md", () => {
     "simple-notes": "## 7. Simple notes",
     letter: "## 8. Letter",
     script: "## 9. Script",
+    reviewer: "## 10. Reviewer",
+    quiz: "## 11. Quiz with answer key",
   };
   for (const [kind, heading] of Object.entries(headings)) {
     const { sections, rules } = templates.find((t) => t.kind === kind)!;
@@ -193,6 +197,23 @@ test("the lesson plans and the module keep their parts in order", () => {
     "Main part",
     "Closing",
   ]);
+  expect(
+    templates.find((t) => t.kind === "reviewer")!.sections.map((s) => s.title),
+  ).toEqual([
+    "Coverage",
+    "Key terms",
+    "Key points",
+    "Practice questions",
+    "Answer key",
+  ]);
+  expect(
+    templates.find((t) => t.kind === "quiz")!.sections.map((s) => s.title),
+  ).toEqual([
+    "Title",
+    "Directions",
+    "Test items",
+    "Answer key",
+  ]);
 });
 
 test("each template marks the parts only the user can supply, by kind", () => {
@@ -221,6 +242,8 @@ test("each template marks the parts only the user can supply, by kind", () => {
     "simple-notes": [],
     letter: [],
     script: [],
+    reviewer: [],
+    quiz: [],
   });
 
   // The lab header's labels are the ones the worksheet header is drawn from.
