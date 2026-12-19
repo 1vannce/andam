@@ -24,6 +24,9 @@ import { FillForm } from "./fill-form";
 
 export const metadata: Metadata = { title: "New prompt" };
 
+// AI help waits up to 55 seconds for an answer (src/lib/ai/groq.ts).
+export const maxDuration = 60;
+
 type Props = PageProps<"/fill/[templateId]">;
 
 export default function FillPage({ params }: Props) {

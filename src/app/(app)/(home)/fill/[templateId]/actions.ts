@@ -3,11 +3,11 @@
 import { eq } from "drizzle-orm";
 import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
-import { queryAsUser } from "@/db";
+import { queryAsUser, releaseAiTurn } from "@/db";
 import { describeError } from "@/db/describe-error";
 import { spaces, templates } from "@/db/schema";
 import { aiProvider, aiSettings } from "@/lib/ai";
-import { recordUse, startOfDay, usedToday } from "@/lib/ai/usage";
+import { reserveTurn, startOfDay } from "@/lib/ai/usage";
 import { buildPrompt } from "@/lib/prompt";
 import { requireUser } from "@/lib/session";
 import { readSections } from "@/lib/template-sections";
@@ -73,16 +73,29 @@ export async function writeWithAi(input: unknown): Promise<AiHelpResult> {
       profile: await tx.query.profiles.findFirst({
         columns: { language: true, languageMix: true },
       }),
-      used: await usedToday(tx, user.id, startOfDay(settings.timeZone)),
     }));
   } catch (error) {
     unstable_rethrow(error);
     console.error("AI help could not read the format.", describeError(error));
     return { error: MESSAGES.failed };
   }
-  const { template, space, profile, used } = loaded;
+  const { template, space, profile } = loaded;
   if (!template || (spaceId && !space)) return { error: MESSAGES.gone };
-  if (used >= settings.limit) return { error: MESSAGES.usedUp, left: 0 };
+
+  // The turn is taken before the AI is asked, so tries at the same moment cannot
+  // pass the limit together. A try that gets no answer gives it back.
+  let turn;
+  try {
+    turn = await queryAsUser((tx) =>
+      reserveTurn(tx, user.id, startOfDay(settings.timeZone), settings.limit),
+    );
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("AI help could not take a turn.", describeError(error));
+    return { error: MESSAGES.failed };
+  }
+  if (!turn) return { error: MESSAGES.usedUp, left: 0 };
+  const left = settings.limit - turn.used;
 
   const prompt = buildPrompt({
     template: {
@@ -100,17 +113,18 @@ export async function writeWithAi(input: unknown): Promise<AiHelpResult> {
   });
 
   const result = await provider.answer(prompt);
-  const left = settings.limit - used;
-  if (result.status === "busy") return { error: MESSAGES.busy, left };
-  if (result.status === "too-long") return { error: MESSAGES.tooLong, left };
-  if (result.status === "failed") return { error: MESSAGES.failed, left };
+  if (result.status === "ok") return { answer: result.text, cut: result.cut, left };
 
+  let back = left;
   try {
-    await queryAsUser((tx) => recordUse(tx, user.id));
+    await releaseAiTurn(turn.id);
+    back = left + 1;
   } catch (error) {
     unstable_rethrow(error);
-    // The answer is still given. A missed count only gives one more turn today.
-    console.error("An AI answer was not counted.", describeError(error));
+    // The try still counts. It costs one turn today, never more.
+    console.error("An AI turn was not given back.", describeError(error));
   }
-  return { answer: result.text, cut: result.cut, left: left - 1 };
+  if (result.status === "busy") return { error: MESSAGES.busy, left: back };
+  if (result.status === "too-long") return { error: MESSAGES.tooLong, left: back };
+  return { error: MESSAGES.failed, left: back };
 }

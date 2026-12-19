@@ -5,6 +5,7 @@ import { useId, useLayoutEffect, useState, useTransition } from "react";
 import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
+import { read, store, useStored } from "@/lib/device-store";
 import { writeWithAi } from "./actions";
 
 const CONNECTION =
@@ -21,7 +22,8 @@ export function AiHelp({
   initialLeft,
   limit,
   ready,
-  currentAnswer,
+  answerKey,
+  beforeKey,
   onAnswer,
 }: {
   templateId: string;
@@ -33,16 +35,18 @@ export function AiHelp({
   limit: number;
   // Checks that a task is typed, and shows the message if not.
   ready: () => boolean;
-  // What is in the answer box now. An AI answer takes its place, with a way back.
-  currentAnswer: string;
-  onAnswer: (answer: string) => void;
+  // Called when an answer came, after it is in the answer box.
+  onAnswer: () => void;
+  // Where the answer box keeps its text, and where the text it had before the AI's
+  // answer is kept, on this device, so it can be put back.
+  answerKey: string;
+  beforeKey: string;
 }) {
   const [pending, startTransition] = useTransition();
   const [left, setLeft] = useState(initialLeft);
   const [error, setError] = useState<string>();
   const [done, setDone] = useState<"done" | "cut">();
-  // The answer that was in the box before the AI's, so it can be put back.
-  const [replaced, setReplaced] = useState<string>();
+  const replaced = useStored(beforeKey);
   const id = useId();
 
   // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
@@ -50,7 +54,6 @@ export function AiHelp({
     () => () => {
       setError(undefined);
       setDone(undefined);
-      setReplaced(undefined);
     },
     [],
   );
@@ -59,15 +62,16 @@ export function AiHelp({
     if (!ready()) return;
     setError(undefined);
     setDone(undefined);
-    setReplaced(undefined);
-    const before = currentAnswer.trim() ? currentAnswer : undefined;
     startTransition(async () => {
       try {
         const result = await writeWithAi({ templateId, spaceId, details });
         if (result.left !== undefined) setLeft(result.left);
         if (result.answer) {
-          onAnswer(result.answer);
-          setReplaced(before);
+          // Read now, so text typed while the AI was writing is kept too.
+          const before = read(answerKey);
+          store(beforeKey, before?.trim() ? before : null);
+          store(answerKey, result.answer);
+          onAnswer();
           setDone(result.cut ? "cut" : "done");
         } else {
           setError(result.error);
@@ -124,8 +128,8 @@ export function AiHelp({
           variant="ghost"
           className="-ml-3 px-3"
           onClick={() => {
-            onAnswer(replaced);
-            setReplaced(undefined);
+            store(answerKey, replaced);
+            store(beforeKey, null);
             setDone(undefined);
           }}
         >

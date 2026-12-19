@@ -42,8 +42,9 @@ Access and data:
 
 - The user ID comes from the session, never from input
 - The plain database connection, which skips row level security, is used only in
-  `src/db/` and `scripts/`. `src/db/index.ts` offers app code two ways in:
-  `queryAsUser`, and `prepareAccount` for the sign-in callback. Flag any new one
+  `src/db/` and `scripts/`. `src/db/index.ts` offers app code three ways in:
+  `queryAsUser`, `prepareAccount` for the sign-in callback, and `releaseAiTurn`,
+  which gives back a turn of the daily AI limit. Flag any new one
 - Only `checkAccess` decides who gets in, and it never trusts `user_metadata` or
   `user.email`
 - A new public path in `src/proxy.ts` is an exact path, holds no user data, and the

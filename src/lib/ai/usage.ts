@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, eq, gte } from "drizzle-orm";
+import { and, count, eq, gte, sql } from "drizzle-orm";
 import type { Tx } from "@/db/as-user";
 import { aiRequests } from "@/db/schema";
 
@@ -33,7 +33,24 @@ export async function usedToday(tx: Tx, ownerId: string, since: Date): Promise<n
   return row?.used ?? 0;
 }
 
-// Counts one answer. Only answers that came back count, never a busy or failed try.
-export async function recordUse(tx: Tx, ownerId: string): Promise<void> {
-  await tx.insert(aiRequests).values({ ownerId });
+// Takes one of today's turns before the AI is asked, or returns null when none is
+// left. A lock on the user makes tries at the same moment wait for each other, so
+// they cannot all read the same count and pass the limit together.
+export async function reserveTurn(
+  tx: Tx,
+  ownerId: string,
+  since: Date,
+  limit: number,
+): Promise<{ id: string; used: number } | null> {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${ownerId}, 0))`);
+  const used = await usedToday(tx, ownerId, since);
+  if (used >= limit) return null;
+  // Written out, since the grant covers owner_id alone, and Drizzle would name
+  // every column, the ones left to their defaults too.
+  const result = (await tx.execute(
+    sql`insert into ${aiRequests} (owner_id) values (${ownerId}) returning id`,
+  )) as unknown as { id: string }[] | { rows: { id: string }[] };
+  // postgres.js gives the rows as an array, and PGlite, in tests, in `rows`.
+  const [turn] = Array.isArray(result) ? result : result.rows;
+  return { id: turn.id, used: used + 1 };
 }

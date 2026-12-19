@@ -27,8 +27,9 @@ export function groqProvider(
             model,
             messages: [{ role: "user", content: prompt }],
             max_completion_tokens: MAX_ANSWER_TOKENS,
-            // Less thinking leaves more of the minute's tokens for the answer.
-            reasoning_effort: "low",
+            // Less thinking leaves more of the minute's tokens for the answer. Only
+            // reasoning models take it; others refuse the request.
+            ...(model.startsWith("openai/gpt-oss") && { reasoning_effort: "low" }),
           }),
           signal: AbortSignal.timeout(TIMEOUT_MS),
         });

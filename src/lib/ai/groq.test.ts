@@ -21,6 +21,14 @@ test("sends the prompt to Groq's chat API with the key and the model", async () 
   });
 });
 
+test("asks for little thinking only from a reasoning model", async () => {
+  const send = vi.fn().mockResolvedValue(reply(200, answerOf("ok")));
+  await groqProvider("k", "openai/gpt-oss-120b", send).answer("p");
+  await groqProvider("k", "llama-3.3-70b-versatile", send).answer("p");
+  expect(JSON.parse(send.mock.calls[0][1].body).reasoning_effort).toBe("low");
+  expect(JSON.parse(send.mock.calls[1][1].body)).not.toHaveProperty("reasoning_effort");
+});
+
 test("says when the answer stopped before the end", async () => {
   const send = vi.fn().mockResolvedValue(reply(200, answerOf("Half", "length")));
   expect(await groqProvider("k", "m", send).answer("p")).toEqual({

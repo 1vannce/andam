@@ -15,7 +15,8 @@ export const PAPER_KEY = "andam:paper";
 const fallback = new Map<string, string>();
 const listeners = new Set<() => void>();
 
-function read(key: string): string | null {
+// The stored text now, for code that runs outside of render.
+export function read(key: string): string | null {
   try {
     return fallback.get(key) ?? localStorage.getItem(key);
   } catch {

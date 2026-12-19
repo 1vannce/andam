@@ -212,7 +212,8 @@ test("only signed-in users have grants, and only the ones needed", async () => {
   `)) as unknown as { rows: unknown[] };
   // A used turn of the daily AI limit can be counted, never taken back.
   const privileges: Record<string, string> = {
-    ai_requests: "INSERT,SELECT",
+    // INSERT is granted on owner_id alone, a column grant this list does not show.
+    ai_requests: "SELECT",
     profiles: "DELETE,SELECT,UPDATE",
   };
   expect(rows).toEqual(

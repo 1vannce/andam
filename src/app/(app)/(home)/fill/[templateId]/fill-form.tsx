@@ -58,6 +58,8 @@ export function FillForm({
   // Set when the prompt is copied, so the place for the answer is still there after
   // a visit to the chat app.
   const askedKey = draftKey(userId, template.id, "asked");
+  // The answer box's text from before AI help wrote in it, to put back.
+  const beforeKey = draftKey(userId, template.id, "answer-before-ai");
   const details = useStored(detailsKey) ?? "";
   const storedSpaceId = useStored(spaceKey);
   // The stored Space may be archived by now, so look it up in the current list.
@@ -288,11 +290,9 @@ export function FillForm({
           initialLeft={ai.left}
           limit={ai.limit}
           ready={ready}
-          currentAnswer={answer ?? ""}
-          onAnswer={(text) => {
-            store(answerKey, text);
-            store(askedKey, "1");
-          }}
+          answerKey={answerKey}
+          beforeKey={beforeKey}
+          onAnswer={() => store(askedKey, "1")}
         />
       )}
 
@@ -303,7 +303,10 @@ export function FillForm({
           templateKind={template.kind}
           results={results}
           spaceId={space?.id ?? null}
-          onSaved={() => store(askedKey, null)}
+          onSaved={() => {
+            store(askedKey, null);
+            store(beforeKey, null);
+          }}
         />
       )}
 

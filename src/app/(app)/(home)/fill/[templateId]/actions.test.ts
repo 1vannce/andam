@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
-import { queryAsUser } from "@/db";
+import { queryAsUser, releaseAiTurn } from "@/db";
+import { releaseTurn } from "@/db/ai-turns";
 import { asUser, type Db } from "@/db/as-user";
 import { aiRequests, profiles, spaces, templates } from "@/db/schema";
 import { addUser, createTestDb } from "@/db/test-db";
@@ -42,6 +43,7 @@ beforeEach(async () => {
     .returning();
   vi.mocked(requireUser).mockResolvedValue(ana);
   vi.mocked(queryAsUser).mockImplementation((query) => asUser(db, ana.id, query));
+  vi.mocked(releaseAiTurn).mockImplementation((id) => releaseTurn(db, ana.id, id));
   vi.mocked(aiSettings).mockReturnValue({ enabled: true, limit: 2, timeZone: "Asia/Manila" });
   vi.mocked(aiProvider).mockReturnValue({ name: "Fake", answer });
   answer.mockResolvedValue({ status: "ok", text: "1. A question", cut: false });
@@ -101,6 +103,12 @@ test.each([
   answer.mockResolvedValue({ status });
   expect(await ask()).toEqual({ error: expect.stringContaining(message), left: 2 });
   expect(await db.$count(aiRequests, eq(aiRequests.ownerId, ana.id))).toBe(0);
+});
+
+test("tries at the same moment get no more answers than the limit", async () => {
+  const results = await Promise.all([ask(), ask(), ask()]);
+  expect(results.filter((result) => result.answer)).toHaveLength(2);
+  expect(await db.$count(aiRequests, eq(aiRequests.ownerId, ana.id))).toBe(2);
 });
 
 test("is off with no provider, before it reads anything", async () => {
