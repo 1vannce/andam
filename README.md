@@ -9,7 +9,7 @@ What works now:
 - **Tabs.** A phone has four tabs at the bottom: Home, Subjects, Tasks and Formats. Settings is a button in Home's header. From 768 px a side menu shows the same four, then Saved work and Settings.
 - **Home.** Pick a format, choose a subject if you want, and type the task. Tap "Copy prompt" and paste it into an AI chat.
 - **Send to AI.** When the subject has files, tick the ones to send. On a device that can share files, "Send to AI app" opens the Share menu with the prompt and the files, and you pick the AI app. It also copies the prompt, since some apps drop it. "Save as one PDF" joins the chosen photos and PDFs into one file that you attach in the chat yourself.
-- **Formats.** Six come with the app: lab worksheet, calculations, semi-detailed lesson plan, module, daily lesson plan (5E) and lesson plan (ILAW). The Formats tab shows them all as papers. Their rules are in [docs/formats.md](docs/formats.md).
+- **Formats.** Seven come with the app: lab worksheet, calculations, semi-detailed lesson plan, module, daily lesson plan (5E), lesson plan (ILAW) and simple notes. Simple notes turn a module, slides or notes you attach or paste into short notes with plain explanations, examples and a quick check. The Formats tab shows them all as papers. Their rules are in [docs/formats.md](docs/formats.md).
 - **Blank parts.** The lab worksheet and the lesson plans mark the parts the AI does not write. Saved details, such as a header or "Prepared by", come from Settings. A subject's own details come first. Your own photos go in on the saved work page. The AI copies your own results, such as a data table, from a photo or file you attach, and you confirm them before you save.
 - **Saved work.** Paste the AI's answer back and save it. Read, edit or delete it later, or download it as a Word or PDF file on A4 or Short paper, which is 8.5 by 11 inches. The page, the Word file and the PDF all show your saved details and photos. Parts marked `[BLANK: ...]` stay easy to see. A download changes only the layout, never the words.
 - **Math.** The prompt asks the AI to write formulas in LaTeX between $ signs. Saved work draws them as real math on the page and in the PDF, and as pictures in Word. A formula that cannot be drawn shows as typed.
@@ -21,7 +21,7 @@ What works now:
 - **Andam na!** A finished Word or PDF download, or a Send to AI where every picked file went, gets a short stamp. With reduced motion on, the stamp just shows.
 - **Settings.** Pick one of four color themes, then light, dark or the same as the device. Settings also holds the language, your saved details, the short guide, install help and sign-out.
 
-Not built yet: simple notes and editing a format.
+Not built yet: editing a format.
 
 What you type into a template, and an answer you have not saved yet, stay in that browser only. They are removed when you clear them, save the answer or sign out.
 
