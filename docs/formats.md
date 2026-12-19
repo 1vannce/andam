@@ -1,6 +1,6 @@
 # Format rules
 
-Rules for the nine starting templates. This file holds rules only: no names, grades, answers or samples. Anything about a real user (name, school, section, instructor, group members) is data that the user fills in.
+Rules for the eleven starting templates. This file holds rules only: no names, grades, answers or samples. Anything about a real user (name, school, section, instructor, group members) is data that the user fills in.
 
 For every format: never make up lab readings, observations or results. Mark a blank for the user to fill.
 
@@ -23,6 +23,8 @@ Each part the AI must not write has one of three kinds (`blank` in `seed/templat
 | Simple notes | none | none | none |
 | Letter | none | none | none |
 | Script | none | none | none |
+| Reviewer | none | none | none |
+| Quiz with answer key | none | none | none |
 
 ## 1. Lab worksheet
 
@@ -157,3 +159,27 @@ A script to say out loud, such as a report, a role play, a video or a program.
 - **Main part:** use the heading "Main part". Write the lines in order, each on a new line that starts with the speaker and a colon. Put actions in brackets, such as [shows the next slide].
 - **Closing:** use the heading "Closing". Sum up the main points in two or three lines, then thank the audience.
 - Write lines the way people speak: short sentences that are easy to say out loud.
+
+## 10. Reviewer
+
+A reviewer for a test, made from a module, slides or notes the user attaches or pastes.
+
+- **Coverage:** start with the subject and the topics the reviewer covers, as the title.
+- **Key terms:** use the heading "Key terms". Write each term in bold, then its meaning in one plain sentence.
+- **Key points:** use the heading "Key points". List the facts, steps and formulas most likely to come out in a test, grouped by topic, one short line each.
+- **Practice questions:** use the heading "Practice questions". Write ten questions, or the number the user asks for, of the kinds a test uses, such as multiple choice, true or false and identification.
+- **Answer key:** use the heading "Answer key". Give the answer to each practice question, numbered the same, with a one-line reason.
+- Work only from the module, slides or notes the user attaches or pastes. Add no topic they do not cover. If nothing is attached or pasted, ask for it instead of writing the reviewer.
+
+## 11. Quiz with answer key
+
+A quiz or short test on a topic, with its answer key at the end.
+
+- **Title:** start with the title, the topic and the total number of items.
+- **Directions:** use the heading "Directions". Say in one or two lines how to answer each type of item.
+- **Test items:** use the heading "Test items". Group the items by type, such as multiple choice, true or false and identification, and number them from 1 across all groups. Give each multiple choice item four choices, a to d.
+- **Answer key:** use the heading "Answer key". Give the answer to each item, numbered the same.
+- Use the number of items the user asks for, or 15 if they give none.
+- Every item has one clear correct answer, from what the user attaches, pastes or names as the topic.
+- If the user names only a topic, keep to its basics.
+- Put the answer key after all the items, never next to them.
