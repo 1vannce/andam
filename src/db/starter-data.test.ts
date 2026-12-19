@@ -53,7 +53,14 @@ test("the right email claims the data as its own rows", async () => {
   ]);
   // Rows come back in no set order.
   expect(rows.templates.map((t) => t.kind).sort()).toEqual(
-    ["lab-worksheet", "calculations", "lesson-plan", "module", "dlp-5e"].sort(),
+    [
+      "lab-worksheet",
+      "calculations",
+      "lesson-plan",
+      "module",
+      "dlp-5e",
+      "lesson-plan-ilaw",
+    ].sort(),
   );
   const lab = rows.templates.find((t) => t.kind === "lab-worksheet")!;
   expect(lab.sections).toEqual(starterTemplates[0].sections);
