@@ -69,6 +69,7 @@ test("the templates match docs/formats.md", () => {
     "lesson-plan",
     "module",
     "dlp-5e",
+    "lesson-plan-ilaw",
   ]);
   expect(templates[1].sections.map((s) => s.title)).toEqual([
     "Given",
@@ -96,6 +97,7 @@ test("the templates match docs/formats.md", () => {
     "lesson-plan": "## 3. Lesson plan",
     module: "## 4. Module",
     "dlp-5e": "## 5. Daily lesson plan",
+    "lesson-plan-ilaw": "## 6. Lesson plan (ILAW)",
   };
   for (const [kind, heading] of Object.entries(headings)) {
     const { sections, rules } = templates.find((t) => t.kind === kind)!;
@@ -119,7 +121,12 @@ test("the templates match docs/formats.md", () => {
 
 test("the lesson plans and the module keep their parts in order", () => {
   const { templates } = readSeedFiles(folder);
-  const [plan, module_, dlp] = ["lesson-plan", "module", "dlp-5e"].map(
+  const [plan, module_, dlp, ilaw] = [
+    "lesson-plan",
+    "module",
+    "dlp-5e",
+    "lesson-plan-ilaw",
+  ].map(
     (kind) => templates.find((t) => t.kind === kind)!,
   );
   expect(plan.sections.map((s) => s.title)).toEqual([
@@ -148,6 +155,13 @@ test("the lesson plans and the module keep their parts in order", () => {
     "Elaborate",
     "Evaluate",
   ]);
+  expect(ilaw.sections.map((s) => s.title)).toEqual([
+    "Header",
+    "Intentions",
+    "Learning Experience",
+    "Assessing Learning",
+    "Ways Forward",
+  ]);
 });
 
 test("each template marks the parts only the user can supply, by kind", () => {
@@ -172,6 +186,7 @@ test("each template marks the parts only the user can supply, by kind", () => {
     ],
     module: [],
     "dlp-5e": [["Header", "saved"]],
+    "lesson-plan-ilaw": [["Header", "saved"]],
   });
 
   // The lab header's labels are the ones the worksheet header is drawn from.
