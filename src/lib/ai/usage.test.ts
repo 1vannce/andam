@@ -47,6 +47,8 @@ test("counts only the user's own turns since the start of the day", async () => 
   expect(await asUser(db, ana.id, (tx) => usedToday(tx, ben.id, since()))).toBe(0);
 });
 
+// PGlite runs one transaction at a time anyway, so this checks the count, not the
+// lock. The lock was checked by hand on Postgres 16: two tries at once ran in turn.
 test("gives no turn past the limit, even to tries at the same moment", async () => {
   const tries = await Promise.all([1, 2, 3, 4].map(() => reserve(ana, 2)));
   expect(tries.filter(Boolean)).toHaveLength(2);
