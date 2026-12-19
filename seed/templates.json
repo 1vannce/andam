@@ -301,5 +301,62 @@
       "Work only from the module, slides or notes the user attaches or pastes. Add no topic they do not cover. If nothing is attached or pasted, ask for it instead of writing notes.",
       "Keep it short: plain words, short sentences and no long paragraphs."
     ]
+  },
+  {
+    "name": "Letter",
+    "kind": "letter",
+    "sections": [
+      {
+        "title": "Heading",
+        "instructions": "Start with the date, then the recipient's name, title and office or school, each on its own line, with no heading."
+      },
+      {
+        "title": "Salutation",
+        "instructions": "Greet the recipient politely, such as \"Dear Ma'am:\", with no heading."
+      },
+      {
+        "title": "Body",
+        "instructions": "State the purpose in the first paragraph. Give the details and reasons in the next one or two, then say what is asked of the reader, and by when if the user gives a date."
+      },
+      {
+        "title": "Closing",
+        "instructions": "End with a complimentary close, such as \"Respectfully yours,\", then the sender's name, with their section or role below it."
+      }
+    ],
+    "rules": [
+      "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+      "The letter has no part headings. Write it as one letter, in short paragraphs.",
+      "Keep the tone polite and formal, and the letter to one page."
+    ]
+  },
+  {
+    "name": "Script",
+    "kind": "script",
+    "sections": [
+      {
+        "title": "Title",
+        "instructions": "Start with the title, then the purpose, and the time it should take when the user gives it."
+      },
+      {
+        "title": "Speakers",
+        "instructions": "Use the heading \"Speakers\". List each speaker or role, one line each. Use the names the user gives, or else Speaker 1, Speaker 2 and so on."
+      },
+      {
+        "title": "Opening",
+        "instructions": "Use the heading \"Opening\". Write a greeting and a short hook that says what it is about."
+      },
+      {
+        "title": "Main part",
+        "instructions": "Use the heading \"Main part\". Write the lines in order, each on a new line that starts with the speaker and a colon. Put actions in brackets, such as [shows the next slide]."
+      },
+      {
+        "title": "Closing",
+        "instructions": "Use the heading \"Closing\". Sum up the main points in two or three lines, then thank the audience."
+      }
+    ],
+    "rules": [
+      "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+      "Write lines the way people speak: short sentences that are easy to say out loud."
+    ]
   }
 ]
