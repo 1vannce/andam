@@ -115,7 +115,7 @@ A lesson plan built on DepEd's ILAW framework, which replaces DO 42 s. 2016 and 
 - **Header:** above the lesson title, two columns, no visible borders: Name, Section, Subject, Teacher. The app draws it from the user's saved details.
 - **Intentions:** use the heading "Intentions". State the clear learning objectives of the lesson, and the learning competency they come from when the user gives it.
 - **Learning Experience:** use the heading "Learning Experience". Describe the classroom activities in order, with what the teacher does and what the learners do. When the user asks for the 5E model, put Engage, Explore, Explain, Elaborate and Evaluate inside this part.
-- **Assessing Learning:** use the heading "Assessing Learning". Check how well the learners reached the Intentions. Write the assessment, then its answer key.
+- **Assessing Learning:** use the heading "Assessing Learning". Write an assessment that checks how well the learners reached the Intentions, then its answer key.
 - **Ways Forward:** use the heading "Ways Forward". Name what comes after the lesson: remediation or reteaching for learners who need it, and enrichment for those who are ready.
 - The four parts are fixed sections, in this order: Intentions, Learning Experience, Assessing Learning, Ways Forward.
 - Every part stays aligned with the Intentions.
