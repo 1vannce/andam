@@ -1,6 +1,6 @@
 # Format rules
 
-Rules for the seven starting templates. This file holds rules only: no names, grades, answers or samples. Anything about a real user (name, school, section, instructor, group members) is data that the user fills in.
+Rules for the nine starting templates. This file holds rules only: no names, grades, answers or samples. Anything about a real user (name, school, section, instructor, group members) is data that the user fills in.
 
 For every format: never make up lab readings, observations or results. Mark a blank for the user to fill.
 
@@ -21,6 +21,8 @@ Each part the AI must not write has one of three kinds (`blank` in `seed/templat
 | Daily lesson plan (5E) | Header | none | none |
 | Lesson plan (ILAW) | Header | none | none |
 | Simple notes | none | none | none |
+| Letter | none | none | none |
+| Script | none | none | none |
 
 ## 1. Lab worksheet
 
@@ -133,3 +135,25 @@ Short notes the user understands right away, made from a module, slides or notes
 - **Quick check:** use the heading "Quick check". Write three to five short questions on the key ideas, then their answers.
 - Work only from the module, slides or notes the user attaches or pastes. Add no topic they do not cover. If nothing is attached or pasted, ask for it instead of writing notes.
 - Keep it short: plain words, short sentences and no long paragraphs.
+
+## 8. Letter
+
+A formal letter, such as a request, a permission or an excuse letter. It reads as one letter, with no part headings.
+
+- **Date and recipient:** start with the date, then the recipient's name, title and office or school, each on its own line, with no heading.
+- **Salutation:** greet the recipient politely, such as "Dear Ma'am:" or "Dear Sir:" as the user names them, or "Dear Sir or Ma'am:" if they do not say, with no heading.
+- **Body:** state the purpose in the first paragraph. Give the details and reasons in the next one or two, then say what is asked of the reader, and by when if the user gives a date. No heading.
+- **Closing:** end with a complimentary close, such as "Respectfully yours,", then the sender's name, with their section or role below it, with no heading.
+- Do not write the part names (Date and recipient, Salutation, Body, Closing). Write it as one letter, in short paragraphs.
+- Keep the tone polite and formal, and the letter to one page.
+
+## 9. Script
+
+A script to say out loud, such as a report, a role play, a video or a program.
+
+- **Title:** start with the title, then the purpose, and the time it should take when the user gives it.
+- **Speakers:** use the heading "Speakers". List each speaker or role, one line each. Use the names the user gives, or else Speaker 1, Speaker 2 and so on.
+- **Opening:** use the heading "Opening". Write a greeting and a short hook that says what it is about.
+- **Main part:** use the heading "Main part". Write the lines in order, each on a new line that starts with the speaker and a colon. Put actions in brackets, such as [shows the next slide].
+- **Closing:** use the heading "Closing". Sum up the main points in two or three lines, then thank the audience.
+- Write lines the way people speak: short sentences that are easy to say out loud.
