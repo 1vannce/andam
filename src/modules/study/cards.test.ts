@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { readCards } from "./cards";
 
-test("reads each row of the Front and Back table as a card", () => {
+test("reads each row under the header as a card", () => {
   const text = [
     "# Cells",
     "",
@@ -18,11 +18,16 @@ test("reads each row of the Front and Back table as a card", () => {
   ]);
 });
 
+test("skips a header in any language, and takes the last two of more columns", () => {
+  const text = "| # | Atubangan | Likod |\n|-|-|-|\n| 1 | Atom | Gamay nga bahin |";
+  expect(readCards(text)).toEqual([{ front: "Atom", back: "Gamay nga bahin" }]);
+});
+
 test("keeps an escaped | inside a cell and skips rows with an empty side", () => {
-  const text = "| a \\| b | c |\n|  | no front |\n| no back | |\nplain line";
+  const text = "| F | B |\n|---|---|\n| a \\| b | c |\n|  | no front |\n| no back | |\nplain line";
   expect(readCards(text)).toEqual([{ front: "a | b", back: "c" }]);
 });
 
 test("finds no cards in text with no table", () => {
-  expect(readCards("Just notes.\n- one\n- two")).toEqual([]);
+  expect(readCards("Just notes.\n- one\n- two\n| not | a table |")).toEqual([]);
 });

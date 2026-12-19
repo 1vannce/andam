@@ -72,9 +72,9 @@ async function FormatList() {
   return (
     <div className="space-y-8">
       {groups.map((group) => (
-        <section key={group.id} aria-labelledby={`formats-${group.id}`} className="space-y-3">
+        <section key={group.id} className="space-y-3">
           <div className="space-y-1">
-            <h2 id={`formats-${group.id}`} className="text-xl font-semibold">
+            <h2 className="text-xl font-semibold">
               <Say k={group.title} />
             </h2>
             {group.about && (

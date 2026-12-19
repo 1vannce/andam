@@ -195,6 +195,7 @@ Cards to study from, made from a module, slides or notes the user attaches or pa
 - Write 20 cards, or the number the user asks for.
 - Work only from what the user attaches, pastes or names as the topic. Add nothing they do not cover.
 - Keep each side short enough to read in a few seconds, with no line breaks or | signs inside a cell.
+- Inside the cards, write formulas, units and chemical formulas as plain text, such as H2O or 9.8 m/s², with no $ signs.
 
 ## 13. Answer cleanup
 
