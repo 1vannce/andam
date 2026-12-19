@@ -270,5 +270,36 @@
       "Every part stays aligned with the Intentions.",
       "Activities are face-to-face unless told otherwise."
     ]
+  },
+  {
+    "name": "Simple notes",
+    "kind": "simple-notes",
+    "sections": [
+      {
+        "title": "Topic",
+        "instructions": "Start with the topic as the title, then one or two plain sentences on what it is about."
+      },
+      {
+        "title": "Key ideas",
+        "instructions": "Use the heading \"Key ideas\". List the main ideas of the user's module, slides or notes, one short line each, in the order they come."
+      },
+      {
+        "title": "Explained simply",
+        "instructions": "Use the heading \"Explained simply\". Explain each key idea in short, plain sentences, as to a classmate. Define each new term the first time it shows up."
+      },
+      {
+        "title": "Examples",
+        "instructions": "Use the heading \"Examples\". Give one everyday example for each key idea."
+      },
+      {
+        "title": "Quick check",
+        "instructions": "Use the heading \"Quick check\". Write three to five short questions on the key ideas, then their answers."
+      }
+    ],
+    "rules": [
+      "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+      "Work only from the module, slides or notes the user attaches or pastes. Add no topic they do not cover. If nothing is attached or pasted, ask for it instead of writing notes.",
+      "Keep it short: plain words, short sentences and no long paragraphs."
+    ]
   }
 ]

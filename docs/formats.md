@@ -1,6 +1,6 @@
 # Format rules
 
-Rules for the six starting templates. This file holds rules only: no names, grades, answers or samples. Anything about a real user (name, school, section, instructor, group members) is data that the user fills in.
+Rules for the seven starting templates. This file holds rules only: no names, grades, answers or samples. Anything about a real user (name, school, section, instructor, group members) is data that the user fills in.
 
 For every format: never make up lab readings, observations or results. Mark a blank for the user to fill.
 
@@ -20,6 +20,7 @@ Each part the AI must not write has one of three kinds (`blank` in `seed/templat
 | Module | none | none | none |
 | Daily lesson plan (5E) | Header | none | none |
 | Lesson plan (ILAW) | Header | none | none |
+| Simple notes | none | none | none |
 
 ## 1. Lab worksheet
 
@@ -120,3 +121,15 @@ A lesson plan built on DepEd's ILAW framework, which replaces DO 42 s. 2016 and 
 - The four parts are fixed sections, in this order: Intentions, Learning Experience, Assessing Learning, Ways Forward.
 - Every part stays aligned with the Intentions.
 - Activities are face-to-face unless told otherwise.
+
+## 7. Simple notes
+
+Short notes the user understands right away, made from a module, slides or notes they attach or paste. The user's own AI chat writes them, and the language setting decides how it explains.
+
+- **Topic:** start with the topic as the title, then one or two plain sentences on what it is about.
+- **Key ideas:** use the heading "Key ideas". List the main ideas of the user's module, slides or notes, one short line each, in the order they come.
+- **Explained simply:** use the heading "Explained simply". Explain each key idea in short, plain sentences, as to a classmate. Define each new term the first time it shows up.
+- **Examples:** use the heading "Examples". Give one everyday example for each key idea.
+- **Quick check:** use the heading "Quick check". Write three to five short questions on the key ideas, then their answers.
+- Work only from the module, slides or notes the user attaches or pastes. Add no topic they do not cover. If nothing is attached or pasted, ask for it instead of writing notes.
+- Keep it short: plain words, short sentences and no long paragraphs.
