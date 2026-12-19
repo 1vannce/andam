@@ -1,6 +1,6 @@
 # Format rules
 
-Rules for the eleven starting templates. This file holds rules only: no names, grades, answers or samples. Anything about a real user (name, school, section, instructor, group members) is data that the user fills in.
+Rules for the thirteen starting templates. This file holds rules only: no names, grades, answers or samples. Anything about a real user (name, school, section, instructor, group members) is data that the user fills in.
 
 For every format: never make up lab readings, observations or results. Mark a blank for the user to fill.
 
@@ -25,6 +25,8 @@ Each part the AI must not write has one of three kinds (`blank` in `seed/templat
 | Script | none | none | none |
 | Reviewer | none | none | none |
 | Quiz with answer key | none | none | none |
+| Flashcards | none | none | none |
+| Answer cleanup | none | none | none |
 
 ## 1. Lab worksheet
 
@@ -183,3 +185,23 @@ A quiz or short test on a topic, with its answer key at the end.
 - Every item has one clear correct answer, from what the user attaches, pastes or names as the topic.
 - If the user names only a topic, keep to its basics.
 - Put the answer key after all the items, never next to them.
+
+## 12. Flashcards
+
+Cards to study from, made from a module, slides or notes the user attaches or pastes, or a topic they name. Saved flashcards open as cards to flip.
+
+- **Topic:** start with the topic of the cards, as the title.
+- **Cards:** use the heading "Cards". Write one table with two columns, Front and Back. Front is a term or a short question, and Back is its answer in one or two plain sentences.
+- Write 20 cards, or the number the user asks for.
+- Work only from what the user attaches, pastes or names as the topic. Add nothing they do not cover.
+- Keep each side short enough to read in a few seconds, with no line breaks or | signs inside a cell.
+
+## 13. Answer cleanup
+
+The user's own answer, written better: correct grammar and clearer sentences, with every idea kept.
+
+- **Cleaned answer:** use the heading "Cleaned answer". Rewrite the user's own answer with correct grammar, spelling and punctuation, and clearer sentences. Keep every idea, fact and example they wrote, in their order, and add none.
+- **Changes:** use the heading "Changes". List the main changes in short lines, so the user can check them.
+- Change only how it is written, never what it says. If a fact looks wrong, keep it and say so under Changes.
+- Keep the user's language and tone, and about the same length.
+- Do not answer the task again or add new points. If the user pasted no answer, ask for it.

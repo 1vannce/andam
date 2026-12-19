@@ -8,6 +8,8 @@ import { Say } from "@/components/say";
 import { SignOutButton } from "@/components/sign-out-button";
 import { CardBones, Skeleton } from "@/components/skeleton";
 import { queryAsUser } from "@/db";
+import type { PlainKey } from "@/lib/text";
+import { MODULES, moduleOf } from "@/modules";
 import { listTemplates } from "./list-templates";
 
 export const metadata: Metadata = { title: "Formats" };
@@ -51,6 +53,44 @@ async function FormatList() {
       </EmptyState>
     );
   }
+  // Formats grouped by the module that holds them, then the rest.
+  const groups = [
+    ...MODULES.map((entry) => ({
+      id: entry.id,
+      title: entry.name,
+      about: entry.about as PlainKey | undefined,
+      list: list.filter(({ kind }) => entry.formats.includes(kind)),
+    })),
+    {
+      id: "more",
+      title: "module.more" as const,
+      about: undefined,
+      list: list.filter(({ kind }) => !moduleOf(kind)),
+    },
+  ].filter((group) => group.list.length > 0);
+
+  return (
+    <div className="space-y-8">
+      {groups.map((group) => (
+        <section key={group.id} aria-labelledby={`formats-${group.id}`} className="space-y-3">
+          <div className="space-y-1">
+            <h2 id={`formats-${group.id}`} className="text-xl font-semibold">
+              <Say k={group.title} />
+            </h2>
+            {group.about && (
+              <p className="text-muted-foreground">
+                <Say k={group.about} />
+              </p>
+            )}
+          </div>
+          <FormatCards list={group.list} />
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function FormatCards({ list }: { list: Awaited<ReturnType<typeof listTemplates>> }) {
   return (
     <ul className={GRID}>
       {list.map((template) => (

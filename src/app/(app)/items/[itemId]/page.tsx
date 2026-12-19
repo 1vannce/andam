@@ -23,6 +23,7 @@ import {
 } from "@/lib/saved-details";
 import { readSections } from "@/lib/template-sections";
 import { PHOTO_EXTENSIONS, readWork } from "@/lib/work";
+import { workViewFor } from "@/modules";
 import { Work } from "./work";
 
 export const metadata: Metadata = { title: "Saved work" };
@@ -149,6 +150,8 @@ async function Item({ params }: Pick<Props, "params">) {
       missingDetails={hasSaved ? missingDetails(sections, details) : null}
       formulas={formulas}
     >
+      {/* A module's way to use this work, such as flashcards to flip. */}
+      {workViewFor(templateKind)?.({ text })}
       <DocumentView blocks={blocks} formulas={formulas} />
     </Work>
   );
