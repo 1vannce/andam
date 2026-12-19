@@ -179,7 +179,7 @@ test("the lesson plans and the module keep their parts in order", () => {
   expect(
     templates.find((t) => t.kind === "letter")!.sections.map((s) => s.title),
   ).toEqual([
-    "Heading",
+    "Date and recipient",
     "Salutation",
     "Body",
     "Closing",

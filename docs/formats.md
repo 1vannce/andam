@@ -140,11 +140,11 @@ Short notes the user understands right away, made from a module, slides or notes
 
 A formal letter, such as a request, a permission or an excuse letter. It reads as one letter, with no part headings.
 
-- **Heading:** start with the date, then the recipient's name, title and office or school, each on its own line, with no heading.
-- **Salutation:** greet the recipient politely, such as "Dear Ma'am:", with no heading.
-- **Body:** state the purpose in the first paragraph. Give the details and reasons in the next one or two, then say what is asked of the reader, and by when if the user gives a date.
-- **Closing:** end with a complimentary close, such as "Respectfully yours,", then the sender's name, with their section or role below it.
-- The letter has no part headings. Write it as one letter, in short paragraphs.
+- **Date and recipient:** start with the date, then the recipient's name, title and office or school, each on its own line, with no heading.
+- **Salutation:** greet the recipient politely, such as "Dear Ma'am:" or "Dear Sir:" as the user names them, or "Dear Sir or Ma'am:" if they do not say, with no heading.
+- **Body:** state the purpose in the first paragraph. Give the details and reasons in the next one or two, then say what is asked of the reader, and by when if the user gives a date. No heading.
+- **Closing:** end with a complimentary close, such as "Respectfully yours,", then the sender's name, with their section or role below it, with no heading.
+- Do not write the part names (Date and recipient, Salutation, Body, Closing). Write it as one letter, in short paragraphs.
 - Keep the tone polite and formal, and the letter to one page.
 
 ## 9. Script

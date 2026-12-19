@@ -307,25 +307,25 @@
     "kind": "letter",
     "sections": [
       {
-        "title": "Heading",
+        "title": "Date and recipient",
         "instructions": "Start with the date, then the recipient's name, title and office or school, each on its own line, with no heading."
       },
       {
         "title": "Salutation",
-        "instructions": "Greet the recipient politely, such as \"Dear Ma'am:\", with no heading."
+        "instructions": "Greet the recipient politely, such as \"Dear Ma'am:\" or \"Dear Sir:\" as the user names them, or \"Dear Sir or Ma'am:\" if they do not say, with no heading."
       },
       {
         "title": "Body",
-        "instructions": "State the purpose in the first paragraph. Give the details and reasons in the next one or two, then say what is asked of the reader, and by when if the user gives a date."
+        "instructions": "State the purpose in the first paragraph. Give the details and reasons in the next one or two, then say what is asked of the reader, and by when if the user gives a date. No heading."
       },
       {
         "title": "Closing",
-        "instructions": "End with a complimentary close, such as \"Respectfully yours,\", then the sender's name, with their section or role below it."
+        "instructions": "End with a complimentary close, such as \"Respectfully yours,\", then the sender's name, with their section or role below it, with no heading."
       }
     ],
     "rules": [
       "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
-      "The letter has no part headings. Write it as one letter, in short paragraphs.",
+      "Do not write the part names (Date and recipient, Salutation, Body, Closing). Write it as one letter, in short paragraphs.",
       "Keep the tone polite and formal, and the letter to one page."
     ]
   },
