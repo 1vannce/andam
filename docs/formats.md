@@ -110,7 +110,7 @@ A daily lesson plan (DLP) built on the 5E model. It sits beside the semi-detaile
 
 ## 6. Lesson plan (ILAW)
 
-A lesson plan built on DepEd's ILAW framework, which replaces DO 42 s. 2016 and drops the split between the detailed lesson plan and the daily lesson log. Any layout is accepted as long as the four parts are there and aligned. It sits beside the two lesson plans above, and the semi-detailed one stays.
+A lesson plan built on DepEd's ILAW framework, which replaces DO 42 s. 2016 and drops the split between the detailed lesson plan and the daily lesson log. DepEd accepts any layout with the four parts aligned, and this template uses the order below. It sits beside the two lesson plans above, and the semi-detailed one stays.
 
 - **Header:** above the lesson title, two columns, no visible borders: Name, Section, Subject, Teacher. The app draws it from the user's saved details.
 - **Intentions:** use the heading "Intentions". State the clear learning objectives of the lesson, and the learning competency they come from when the user gives it.
