@@ -251,6 +251,18 @@ export const en = {
   "fill.notSaved": (labels: string) => `Not saved yet: ${labels}.`,
   "fill.addInSettings": "Add them in Settings",
   "fill.changeInSettings": "Change them in Settings",
+  "fill.ai": "AI help",
+  "fill.aiWrite": "Write it here",
+  "fill.aiWriting": "Writing...",
+  "fill.aiLeft": (left: number, limit: number) =>
+    `${left} of ${limit} AI answers left today.`,
+  "fill.aiNote":
+    "Andam sends only your task to Groq, a free AI service. Your files and photos stay here.",
+  "fill.aiNoResults": (parts: string) =>
+    `AI help cannot see your files, so ${parts} stay blank. Use Send to AI or your own AI chat for those.`,
+  "fill.aiDone": "Done. The answer is below. Check it, then save it.",
+  "fill.aiCut": "The answer stopped before the end. Check what is missing, or try a shorter task.",
+  "fill.aiUndo": "Put back the answer you had",
   "answer.title": "Save the answer",
   "answer.text":
     "In the chat, use the copy button under the answer, so headings and tables come along. Then paste it here.",
@@ -315,6 +327,12 @@ export const en = {
   "msg.notAdded": "Not added. Please try again.",
   "msg.notAddedConnection": "Not added. Check your connection and try again.",
   "msg.usePhoto": "use a JPG, PNG or WebP photo.",
+  "msg.aiOff": "AI help is off for now. Copy the prompt and paste it in your AI chat.",
+  "msg.aiUsedUp": "You used all of today's AI help. Copy the prompt and paste it in your AI chat.",
+  "msg.aiBusy": "The free AI is busy right now. Try again in a minute, or copy the prompt.",
+  "msg.aiTooLong": "This task is too long for AI help. Make it shorter, or copy the prompt.",
+  "msg.aiFailed": "AI help did not work this time. Try again, or copy the prompt.",
+  "msg.aiTaskLength": "Use 12,000 characters or fewer for AI help.",
 };
 
 export type Strings = typeof en;

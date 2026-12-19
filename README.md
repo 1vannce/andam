@@ -18,6 +18,7 @@ What works now:
 - **Files.** Add photos, PDF, Word and PowerPoint files to a subject, up to 25 MB each.
 - **Tasks.** Keep a simple list with due dates. Tick a task off when it is done.
 - **Language.** The app's text comes in English, Bisaya or Tagalog. "Mix in a second language" changes only how the AI explains, such as Taglish, and never the buttons or menus. "Bisaya touches", on by default, keeps a few friendly Bisaya lines, such as "Andam na ka?" on Home. Turn it off to see them plainly in the app's language.
+- **AI help.** On a format's page, "Write it here" asks a free AI (Groq) for the answer and puts it in the answer box to check and save. Andam builds the same prompt as "Copy prompt" on the server and sends only the typed task, never files or photos. Each user gets 20 answers a day by default, and the page shows how many are left. With no `GROQ_API_KEY` it is off, and "Copy prompt" and "Send to AI" work as before.
 - **Andam na!** A finished Word or PDF download, or a Send to AI where every picked file went, gets a short stamp. With reduced motion on, the stamp just shows.
 - **Settings.** Pick one of four color themes, then light, dark or the same as the device. Settings also holds the language, your saved details, the short guide, install help and sign-out.
 
@@ -71,6 +72,16 @@ A file opens through a private link that works for 5 minutes.
 2. Delete their row in `profiles`. Until then they can still reach their own folder by calling Storage directly, past the app.
 
 To remove their data too, delete their files in Storage, then their user in Authentication. That also deletes all their rows.
+
+## AI help
+
+Set these in `.env.local`, and in Vercel for the deployed app:
+
+- `GROQ_API_KEY`: from the Groq console. Empty turns AI help off.
+- `AI_DAILY_LIMIT`: answers each user may get a day, counted in the `ai_requests` table. `0` turns AI help off. Empty means 20. Groq's free plan allows about 100 requests a day for the whole app, so keep the total under that.
+- `AI_MODEL` and `AI_TIME_ZONE`: optional. Empty means `openai/gpt-oss-120b` and `Asia/Manila`.
+
+In Groq, turn on Zero Data Retention in Settings > Data Controls. The code that talks to Groq is in `src/lib/ai/`, behind one small interface, so another service can take its place.
 
 ## Back up the data
 

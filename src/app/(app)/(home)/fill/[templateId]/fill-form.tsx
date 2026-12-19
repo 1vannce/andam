@@ -18,6 +18,7 @@ import type { BlankKind } from "@/lib/template-sections";
 import type { SendFile } from "@/lib/send-files";
 import type { PlainKey } from "@/lib/text";
 import { useText } from "@/lib/use-text";
+import { AiHelp } from "./ai-help";
 import { SaveAnswer } from "./save-answer";
 import { SendFiles } from "./send-files";
 
@@ -31,6 +32,8 @@ type Props = {
   missingDetails: Record<string, string[]>;
   // Each Space's uploads, by Space.
   files: Record<string, SendFile[]>;
+  // Built-in AI help and what is left of today's limit, or null when it is off.
+  ai: { left: number; limit: number } | null;
 };
 
 // What each part the AI leaves blank means for the user.
@@ -40,7 +43,15 @@ const BLANK_NOTES: Record<BlankKind, PlainKey> = {
   result: "fill.blankResult",
 };
 
-export function FillForm({ userId, language, template, spaces, missingDetails, files }: Props) {
+export function FillForm({
+  userId,
+  language,
+  template,
+  spaces,
+  missingDetails,
+  files,
+  ai,
+}: Props) {
   const detailsKey = draftKey(userId, template.id, "details");
   const spaceKey = draftKey(userId, template.id, "space");
   const answerKey = draftKey(userId, template.id, "answer");
@@ -267,6 +278,23 @@ export function FillForm({ userId, language, template, spaces, missingDetails, f
           </div>
         )}
       </div>
+
+      {ai && (
+        <AiHelp
+          templateId={template.id}
+          spaceId={space?.id ?? null}
+          details={details}
+          results={results}
+          initialLeft={ai.left}
+          limit={ai.limit}
+          ready={ready}
+          currentAnswer={answer ?? ""}
+          onAnswer={(text) => {
+            store(answerKey, text);
+            store(askedKey, "1");
+          }}
+        />
+      )}
 
       {(asked || answer) && (
         <SaveAnswer

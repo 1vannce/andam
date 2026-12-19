@@ -266,6 +266,18 @@ export const tl: Strings = {
   "fill.notSaved": (labels: string) => `Hindi pa naka-save: ${labels}.`,
   "fill.addInSettings": "Idagdag sa Settings",
   "fill.changeInSettings": "Baguhin sa Settings",
+  "fill.ai": "AI help",
+  "fill.aiWrite": "Isulat dito",
+  "fill.aiWriting": "Isinusulat pa...",
+  "fill.aiLeft": (left: number, limit: number) =>
+    `${left} sa ${limit} na sagot ng AI ang natitira ngayong araw.`,
+  "fill.aiNote":
+    "Ang iyong gawain lang ang ipinapadala sa Groq, isang libreng AI. Nandito lang ang iyong mga file at litrato.",
+  "fill.aiNoResults": (parts: string) =>
+    `Hindi nakikita ng AI help ang iyong mga file, kaya blangko ang ${parts}. Gamitin ang Send to AI o ang sarili mong AI chat para rito.`,
+  "fill.aiDone": "Tapos na. Nasa ibaba ang sagot. Tingnan ito, saka i-save.",
+  "fill.aiCut": "Huminto ang sagot bago matapos. Tingnan kung ano ang kulang, o subukan ang mas maikling gawain.",
+  "fill.aiUndo": "Ibalik ang dati mong sagot",
   "answer.title": "I-save ang sagot",
   "answer.text":
     "Sa chat, gamitin ang copy button sa ilalim ng sagot, para kasama ang mga heading at table. Saka i-paste dito.",
@@ -333,6 +345,12 @@ export const tl: Strings = {
   "msg.notAddedConnection":
     "Hindi naidagdag. Tingnan ang iyong connection at subukan ulit.",
   "msg.usePhoto": "gumamit ng JPG, PNG o WebP na litrato.",
+  "msg.aiOff": "Naka-off muna ang AI help. Kopyahin ang prompt at i-paste sa iyong AI chat.",
+  "msg.aiUsedUp": "Nagamit mo na ang lahat ng AI help ngayong araw. Kopyahin ang prompt at i-paste sa iyong AI chat.",
+  "msg.aiBusy": "Abala ang libreng AI ngayon. Subukan ulit pagkalipas ng isang minuto, o kopyahin ang prompt.",
+  "msg.aiTooLong": "Masyadong mahaba ang gawaing ito para sa AI help. Paikliin ito, o kopyahin ang prompt.",
+  "msg.aiFailed": "Hindi gumana ang AI help ngayon. Subukan ulit, o kopyahin ang prompt.",
+  "msg.aiTaskLength": "Gumamit ng 12,000 letra o mas maikli para sa AI help.",
 };
 
 // The friendly Bisaya lines above, plain, for when "Bisaya touches" is off.

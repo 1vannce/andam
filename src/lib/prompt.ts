@@ -7,6 +7,8 @@ export type PromptInput = {
   details: string;
   // The language the AI writes and explains in. English when left out.
   language?: LanguageChoice;
+  // False when Andam sends the prompt to its own AI help, which takes text only.
+  filesAttached?: boolean;
 };
 
 // Language names as the AI knows them.
@@ -50,7 +52,13 @@ const MARKS: Record<Exclude<BlankKind, "saved">, string> = {
 // Parts with a `blank` kind belong to the user: the AI leaves out saved parts, leaves
 // file parts empty, and copies the user's own data exactly into result parts. See
 // docs/formats.md, "Blank parts".
-export function buildPrompt({ template, spaceName, details, language }: PromptInput): string {
+export function buildPrompt({
+  template,
+  spaceName,
+  details,
+  language,
+  filesAttached = true,
+}: PromptInput): string {
   const { name, sections, rules } = template;
   const titles = (kind: BlankKind) =>
     sections.filter((section) => section.blank === kind).map(({ title }) => title);
@@ -109,7 +117,9 @@ export function buildPrompt({ template, spaceName, details, language }: PromptIn
       "You may use the amsmath, physics and cancel packages, as in \\begin{aligned}, \\dv{x}{t}, \\vb{F} and \\cancel{\\text{km}}. Use nothing else, such as \\color or \\href.",
       "Write a dollar sign for money as \\$.",
     ].join("\n"),
-    [
+    !filesAttached &&
+      "## Files\nNo photos or files come with this prompt. Do not ask for any. Leave every part that needs one blank, as above.",
+    filesAttached && [
       "## Files\nI attach my photos or files in this chat. If one is missing or you cannot read it, ask me before you start.",
       files.length > 0 &&
         `I add the photos for ${files.join(", ")} myself, so they are not attached here. Do not ask for them.`,
