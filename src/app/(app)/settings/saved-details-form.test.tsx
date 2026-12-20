@@ -41,7 +41,7 @@ test("a subject shows the value in Settings, and the example only without one", 
   const [subject, you, formats] = groupsOf(html);
   expect(subject).toMatch(/^<details open=""/);
   expect(you).toMatch(/^<details>/);
-  expect(you).toContain("These come from Settings.");
+  expect(you).toContain("Andam uses Settings for these, unless you fill one here.");
   expect(formats).toMatch(/^<details>/);
   expect(placeholders(html)).toEqual([
     "Example: Sample Teacher",

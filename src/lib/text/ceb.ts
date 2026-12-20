@@ -202,7 +202,7 @@ export const ceb: Strings = {
   "details.group.subject": "Lahi-lahi matag subject",
   "details.group.formats": "Gikan sa imong mga format",
   "details.subjectNote": "Mas maayo nga sulatan sa page sa matag subject.",
-  "details.settingsNote": "Gikan kini sa Settings. Sulati lang kung lahi ang kinahanglan niining subject.",
+  "details.settingsNote": "Gamiton sa Andam ang naa sa Settings, gawas kung sulatan nimo dinhi.",
   "details.usedIn": (formats: string) => `Gigamit sa: ${formats}`,
   "details.example": (value: string) => `Pananglitan: ${value}`,
   "details.help.name": "Imong tibuok ngalan, sumala sa imong gisulat sa trabaho",

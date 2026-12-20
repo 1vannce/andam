@@ -194,7 +194,7 @@ export const en = {
   "details.group.subject": "Changes per subject",
   "details.group.formats": "From your formats",
   "details.subjectNote": "Best filled on each subject's page.",
-  "details.settingsNote": "These come from Settings. Fill one only if this subject needs a different one.",
+  "details.settingsNote": "Andam uses Settings for these, unless you fill one here.",
   "details.usedIn": (formats: string) => `Used in: ${formats}`,
   "details.example": (value: string) => `Example: ${value}`,
   "details.help.name": "Your full name, as you write it on your work",

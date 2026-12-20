@@ -202,7 +202,7 @@ export const tl: Strings = {
   "details.group.subject": "Nag-iiba bawat subject",
   "details.group.formats": "Mula sa iyong mga format",
   "details.subjectNote": "Mas mainam itong punan sa page ng bawat subject.",
-  "details.settingsNote": "Galing ang mga ito sa Settings. Punan lang kung iba ang kailangan ng subject na ito.",
+  "details.settingsNote": "Gagamitin ng Andam ang nasa Settings, maliban kung punan mo rito.",
   "details.usedIn": (formats: string) => `Ginagamit sa: ${formats}`,
   "details.example": (value: string) => `Halimbawa: ${value}`,
   "details.help.name": "Buo mong pangalan, gaya ng isinusulat mo sa gawa",
