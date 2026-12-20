@@ -71,6 +71,13 @@
       "when": 1797673481819,
       "tag": "0009_ai_requests_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797742456457,
+      "tag": "0010_subject_colors",
+      "breakpoints": true
     }
   ]
 }

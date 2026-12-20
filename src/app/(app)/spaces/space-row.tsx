@@ -6,17 +6,21 @@ import { PaneLink } from "@/components/pane-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Say } from "@/components/say";
+import { DOT, type SubjectColor } from "@/lib/subject-colors";
 import { useSave } from "@/lib/use-save";
+import { cn } from "@/lib/utils";
 import { useText } from "@/lib/use-text";
 import { archiveSpace, renameSpace } from "./actions";
 
 export function SpaceRow({
   id,
   name,
+  color = null,
   archived = false,
 }: {
   id: string;
   name: string;
+  color?: SubjectColor | null;
   archived?: boolean;
 }) {
   // The name being typed, or undefined when not renaming.
@@ -28,6 +32,9 @@ export function SpaceRow({
     <li className="space-y-2 py-2">
       {newName === undefined ? (
         <div className="flex flex-wrap items-center gap-x-2">
+          {color && (
+            <span aria-hidden className={cn("size-3 shrink-0 rounded-full", DOT[color])} />
+          )}
           <PaneLink
             href={`/spaces/${id}`}
             className="min-w-0 flex-1 basis-36 -mx-2 rounded-lg px-2 py-2 text-xl font-semibold break-words underline decoration-input underline-offset-4 hover:decoration-current aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground aria-[current=page]:decoration-current"

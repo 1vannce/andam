@@ -20,11 +20,14 @@ import { items, spaces, tasks } from "@/db/schema";
 import { readDetails } from "@/lib/saved-details";
 import type { PlainKey } from "@/lib/text";
 import { readSavedLabels } from "@/lib/saved-labels";
+import { STRIPE } from "@/lib/subject-colors";
+import { cn } from "@/lib/utils";
 import { FileRows } from "../../files/file-rows";
 import { UploadFiles } from "../../files/upload-files";
 import { WorkRows } from "../../items/work-rows";
 import { SavedDetailsForm } from "../../settings/saved-details-form";
 import { TaskList } from "../../tasks/task-list";
+import { ColorPicker } from "./color-picker";
 
 export const metadata: Metadata = { title: "Subject" };
 
@@ -66,7 +69,7 @@ async function Space({ params }: Pick<Props, "params">) {
 
   const { allSpaces, saved, spaceTasks, labels, profile } = await queryAsUser(async (tx) => ({
     allSpaces: await tx.query.spaces.findMany({
-      columns: { id: true, name: true, archivedAt: true, details: true },
+      columns: { id: true, name: true, archivedAt: true, details: true, color: true },
       orderBy: asc(spaces.name),
     }),
     saved: await tx.query.items.findMany({
@@ -88,7 +91,12 @@ async function Space({ params }: Pick<Props, "params">) {
   const files = saved.filter(({ kind }) => kind === "file");
   return (
     <div key={spaceId} className="space-y-8">
-      <div className="space-y-2 break-words">
+      <div
+        className={cn(
+          "space-y-2 break-words",
+          space.color && ["border-l-4 pl-3", STRIPE[space.color]],
+        )}
+      >
         <PageTitle>{space.name}</PageTitle>
         {space.archivedAt && (
           <p className="text-muted-foreground">
@@ -131,6 +139,11 @@ async function Space({ params }: Pick<Props, "params">) {
           }))}
         />
       </Section>
+      {!space.archivedAt && (
+        <Section title="color.title">
+          <ColorPicker spaceId={spaceId} color={space.color} />
+        </Section>
+      )}
       {labels.length > 0 && (
         <Section title="details.title">
           <p className="text-muted-foreground">

@@ -15,9 +15,11 @@ import {
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { authUid, authUsers, authenticatedRole } from "drizzle-orm/supabase";
+import { SUBJECT_COLORS } from "../lib/subject-colors";
 import type { StoredSection } from "../lib/template-sections";
 
 export const THEMES = ["pink", "black-and-white", "lavender", "green"] as const;
+
 export const MODES = ["light", "dark", "system"] as const;
 // English, Bisaya (Cebuano) and Tagalog. See src/lib/language.ts.
 export const LANGUAGES = ["en", "ceb", "tl"] as const;
@@ -112,10 +114,13 @@ export const spaces = pgTable(
     archivedAt: timestamp("archived_at", { withTimezone: true }),
     // Takes the place of the same label in the profile, for work in this Space.
     details: details(),
+    // One of SUBJECT_COLORS (src/lib/subject-colors.ts), or none.
+    color: text("color", { enum: SUBJECT_COLORS }),
     ...timestamps,
   },
   (t) => [
     index("spaces_owner_id_idx").on(t.ownerId),
+    oneOf("spaces_color_allowed", t.color, SUBJECT_COLORS),
     detailsAreAnObject("spaces", t.details),
     // Lets tasks point at a space and its owner together.
     unique("spaces_id_owner_id_key").on(t.id, t.ownerId),

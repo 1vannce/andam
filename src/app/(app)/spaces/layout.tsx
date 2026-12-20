@@ -73,7 +73,7 @@ const SpaceListBones = () => (
 async function SpaceList() {
   const all = await queryAsUser((tx) =>
     tx.query.spaces.findMany({
-      columns: { id: true, name: true, archivedAt: true },
+      columns: { id: true, name: true, archivedAt: true, color: true },
       orderBy: asc(spaces.name),
     }),
   );
@@ -94,7 +94,7 @@ async function SpaceList() {
           <AddSpace />
           <ul className="divide-y divide-border border-y border-border">
             {active.map((space) => (
-              <SpaceRow key={space.id} id={space.id} name={space.name} />
+              <SpaceRow key={space.id} id={space.id} name={space.name} color={space.color} />
             ))}
           </ul>
         </>
@@ -106,7 +106,7 @@ async function SpaceList() {
           </summary>
           <ul className="divide-y divide-border border-y border-border">
             {archived.map((space) => (
-              <SpaceRow key={space.id} id={space.id} name={space.name} archived />
+              <SpaceRow key={space.id} id={space.id} name={space.name} color={space.color} archived />
             ))}
           </ul>
         </details>

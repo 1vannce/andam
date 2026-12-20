@@ -1,0 +1,2 @@
+ALTER TABLE "spaces" ADD COLUMN "color" text;--> statement-breakpoint
+ALTER TABLE "spaces" ADD CONSTRAINT "spaces_color_allowed" CHECK ("spaces"."color" in ('red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink'));
