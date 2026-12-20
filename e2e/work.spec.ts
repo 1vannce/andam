@@ -151,10 +151,24 @@ test("saved details are typed once and drawn in the work's header", async ({
     await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
     await expect(program).toHaveValue("Sample Program");
 
+    // A field in a group that starts closed saves too, even once the group is closed again.
+    const group = page.getByRole("heading", { name: "Changes per subject" });
+    const teacher = page.getByRole("textbox", { name: "Teacher", exact: true });
+    await expect(teacher).toBeHidden();
+    await group.click();
+    await teacher.fill("Sample Teacher");
+    await group.click();
+    await expect(teacher).toBeHidden();
+    await page.getByRole("button", { name: "Save details" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
+    await page.reload();
+    await group.click();
+    await expect(teacher).toHaveValue("Sample Teacher");
+
     await menu(page, "Subjects").click();
     await page.getByRole("link", { name: "Sample Biology" }).click();
     const course = page.getByRole("textbox", { name: "Course", exact: true });
-    await expect(course).toHaveAttribute("placeholder", "Not saved in Settings");
+    await expect(course).toHaveAttribute("placeholder", "Example: SAMPLE 101");
     await course.fill("Sample Course 101");
     await page.getByRole("button", { name: "Save details" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();

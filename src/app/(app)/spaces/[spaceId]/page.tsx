@@ -69,7 +69,7 @@ async function Space({ params }: Pick<Props, "params">) {
   if (!id.success) notFound();
   const spaceId = id.data;
 
-  const { allSpaces, saved, spaceTasks, labels, profile } = await queryAsUser(async (tx) => ({
+  const { allSpaces, saved, spaceTasks, details, profile } = await queryAsUser(async (tx) => ({
     allSpaces: await tx.query.spaces.findMany({
       columns: {
         id: true,
@@ -90,12 +90,13 @@ async function Space({ params }: Pick<Props, "params">) {
       columns: { id: true, title: true, spaceId: true, dueDate: true, status: true },
       where: eq(tasks.spaceId, spaceId),
     }),
-    labels: await readSavedLabels(tx),
+    details: await readSavedLabels(tx),
     profile: await tx.query.profiles.findFirst({ columns: { details: true } }),
   }));
   const space = allSpaces.find(({ id }) => id === spaceId);
   if (!space) notFound();
 
+  const { labels, usedIn } = details;
   const schedule = readSchedule(space.schedule);
   const work = saved.filter(({ kind }) => kind === "work");
   const files = saved.filter(({ kind }) => kind === "file");
@@ -172,21 +173,22 @@ async function Space({ params }: Pick<Props, "params">) {
             </Section>
           </div>
         )}
-        <div className="min-w-0 lg:col-start-1">
-          {labels.length > 0 && (
+        {labels.length > 0 && (
+          <div className="min-w-0 lg:col-start-1">
             <Section title="details.title">
               <p className="text-muted-foreground">
                 <Say k="spaces.detailsText" />
               </p>
               <SavedDetailsForm
                 labels={labels}
+                usedIn={usedIn}
                 saved={readDetails(space.details)}
                 spaceId={spaceId}
                 fromSettings={readDetails(profile?.details)}
               />
             </Section>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );
