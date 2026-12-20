@@ -235,6 +235,21 @@ export const ceb: Strings = {
     "Basin mangayo ang na-install nga app nga mo-sign in ka pag-usab.",
 
   // New prompt
+  "formats.editTitle": "Usba ang format",
+  "formats.edit": "Usba kining format",
+  "formats.edited": "Giusab na. Dili na pareho sa sinugdanang format.",
+  "formats.name": "Ngalan",
+  "formats.partsNote": "Usba kung unsa ang ipasulat sa AI sa matag bahin. Ang mga bahin ug ang ilang han-ay dili mausab.",
+  "formats.rules": "Mga lagda",
+  "formats.rulesNote": "Usa ka lagda sa matag linya. Kanunay ingnon sa app ang AI nga dili gyud mohimo-himo sa imong kaugalingong resulta.",
+  "formats.save": "I-save ang format",
+  "formats.saved": "Na-save. Gamiton na kini sa mga prompt.",
+  "formats.use": "Gamita kining format",
+  "formats.reset": "Ibalik sa orihinal",
+  "formats.resetSure": "Oo, ibalik",
+  "formats.resetting": "Gibalik...",
+  "formats.resetNote": "Ibalik niini ang sinugdanang format ug mawala ang imong mga giusab.",
+  "formats.resetDone": "Nabalik. Mao na usab kini ang sinugdanang format.",
   "fill.back": "Tanang format",
   "fill.task": "Unsa ang buluhaton?",
   "fill.clear": "Limpyohi",
@@ -339,6 +354,11 @@ export const ceb: Strings = {
     "Wala nahimo ang PDF. Tan-awa ang imong connection ug sulayi pag-usab.",
 
   // Messages from the server
+  "msg.formatName": "I-type ang ngalan sa format.",
+  "msg.partInstructions": "I-type ang instruksiyon sa matag bahin.",
+  "msg.partLength": "Gamit og 2000 ka letra o mubo pa sa matag bahin.",
+  "msg.ruleLength": "Gamit og 500 ka letra o mubo pa sa matag lagda.",
+  "msg.tooManyRules": "Gamit og 20 ka lagda o gamay pa.",
   "msg.gone": "Wala na ni dinhi. I-reload ang page.",
   "msg.notSaved": "Wala na-save. Palihug sulayi pag-usab.",
   "msg.notSavedConnection":

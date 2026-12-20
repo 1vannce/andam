@@ -7,6 +7,7 @@ import { items, profiles, spaces, tasks } from "@/db/schema";
 import { addUser, createTestDb } from "@/db/test-db";
 import { requireUser } from "@/lib/session";
 import * as fileActions from "./files/actions";
+import * as formatActions from "./formats/actions";
 import * as itemActions from "./items/actions";
 import * as settingsActions from "./settings/actions";
 import * as spaceActions from "./spaces/actions";
@@ -59,6 +60,7 @@ test("every action stops when nobody is signed in, before it reads the input", a
   vi.mocked(requireUser).mockRejectedValue(REDIRECT);
   const actions = {
     ...fileActions,
+    ...formatActions,
     ...itemActions,
     ...settingsActions,
     ...spaceActions,

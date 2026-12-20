@@ -341,6 +341,12 @@ export function FillForm({
             </li>
           ))}
         </Paper>
+        <Link
+          href={`/formats/${template.id}`}
+          className="inline-flex min-h-12 items-center rounded-lg px-2 font-semibold underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
+        >
+          <Say k="formats.edit" />
+        </Link>
       </section>
     </div>
   );
