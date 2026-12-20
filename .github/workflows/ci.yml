@@ -12,8 +12,9 @@ on:
 permissions:
   contents: read
 
-# A new push to a PR stops its older run, which would only be thrown away. Runs on main
-# are never stopped, so each merge is checked.
+# A new push to a PR stops its older run, which would only be thrown away. On main a run
+# that has started always finishes, and of the runs still waiting only the newest is kept,
+# so quick merges in a row are checked together at the last one.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -39,6 +40,8 @@ jobs:
   # required check, but a draft cannot be merged anyway.
   e2e:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    # No minutes on browser tests when lint, tests or build already failed.
+    needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
