@@ -16,6 +16,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { authUid, authUsers, authenticatedRole } from "drizzle-orm/supabase";
 import { SUBJECT_COLORS } from "../lib/subject-colors";
+import type { Meeting } from "../lib/study-load";
 import type { StoredSection } from "../lib/template-sections";
 
 export const THEMES = ["pink", "black-and-white", "lavender", "green"] as const;
@@ -116,11 +117,17 @@ export const spaces = pgTable(
     details: details(),
     // One of SUBJECT_COLORS (src/lib/subject-colors.ts), or none.
     color: text("color", { enum: SUBJECT_COLORS }),
+    // When the class meets, as read from the study load: see src/lib/study-load.ts.
+    schedule: jsonb("schedule").$type<Meeting[]>(),
     ...timestamps,
   },
   (t) => [
     index("spaces_owner_id_idx").on(t.ownerId),
     oneOf("spaces_color_allowed", t.color, SUBJECT_COLORS),
+    check(
+      "spaces_schedule_array",
+      sql`${t.schedule} is null or (jsonb_typeof(${t.schedule}) = 'array' and jsonb_array_length(${t.schedule}) <= 4)`,
+    ),
     detailsAreAnObject("spaces", t.details),
     // Lets tasks point at a space and its owner together.
     unique("spaces_id_owner_id_key").on(t.id, t.ownerId),

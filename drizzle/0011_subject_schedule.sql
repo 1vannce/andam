@@ -1,0 +1,2 @@
+ALTER TABLE "spaces" ADD COLUMN "schedule" jsonb;--> statement-breakpoint
+ALTER TABLE "spaces" ADD CONSTRAINT "spaces_schedule_array" CHECK ("spaces"."schedule" is null or (jsonb_typeof("spaces"."schedule") = 'array' and jsonb_array_length("spaces"."schedule") <= 4));

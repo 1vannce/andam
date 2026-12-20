@@ -78,6 +78,13 @@
       "when": 1797742456457,
       "tag": "0010_subject_colors",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797743649054,
+      "tag": "0011_subject_schedule",
+      "breakpoints": true
     }
   ]
 }
