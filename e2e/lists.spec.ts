@@ -173,7 +173,7 @@ test("she can make her own format, change it and delete it", async ({ home: page
   await page.getByRole("textbox", { name: "Title" }).nth(1).fill("Cover photo");
   await page.getByRole("combobox", { name: "Who fills it" }).nth(1).selectOption({ label: "My photos or scans" });
   await page.getByRole("textbox", { name: "What goes in this part" }).nth(1).fill("A photo of the book.");
-  await page.getByRole("button", { name: "Move part 2 up" }).click();
+  await page.getByRole("button", { name: "Move up: part 2" }).click();
   await expect(page.getByRole("textbox", { name: "Title" }).first()).toHaveValue("Cover photo");
   await page.getByRole("button", { name: "Save and use it" }).click();
 
