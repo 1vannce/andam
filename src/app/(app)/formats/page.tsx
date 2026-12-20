@@ -117,7 +117,7 @@ function FormatCards({ list }: { list: Awaited<ReturnType<typeof listTemplates>>
   return (
     <ul className={GRID}>
       {list.map((template) => (
-        <li key={template.id}>
+        <li key={template.id} className="min-w-0">
           <Link
             href={`/fill/${template.id}`}
             className="dog-ear flex h-full items-center justify-between gap-4 rounded-xl border border-border bg-card p-4 outline-none hover:border-input focus-visible:ring-3 focus-visible:ring-ring active:bg-muted"
