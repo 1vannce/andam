@@ -44,7 +44,7 @@ test("a task can be added, finished and deleted", async ({ home: page }) => {
   // The chips narrow the list.
   await page.getByRole("button", { name: "Next 7 days" }).click();
   await expect(page.getByText("No tasks here.")).toBeVisible();
-  await page.getByRole("button", { name: "Late", exact: true }).click();
+  await page.getByRole("button", { name: "Overdue", exact: true }).click();
   await expect(page.getByText("Finish the worksheet")).toBeVisible();
 
   // The whole row ticks it, not only the box.

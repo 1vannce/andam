@@ -112,7 +112,7 @@ export const ceb: Strings = {
   "tasks.show": "Ipakita",
   "tasks.filter.all": "Tanan",
   "tasks.filter.week": "Sunod 7 ka adlaw",
-  "tasks.filter.late": "Late na",
+  "tasks.filter.late": "Lapas na",
   "tasks.noneShown": "Walay buluhaton dinhi.",
   "tasks.allDone": "Human na tanan.",
   "tasks.doneCount": (count: number) => `Human na (${count})`,

@@ -105,7 +105,7 @@ export const en = {
   "tasks.show": "Show",
   "tasks.filter.all": "All",
   "tasks.filter.week": "Next 7 days",
-  "tasks.filter.late": "Late",
+  "tasks.filter.late": "Overdue",
   "tasks.noneShown": "No tasks here.",
   "tasks.allDone": "Everything is done.",
   "tasks.doneCount": (count: number) => `Done (${count})`,

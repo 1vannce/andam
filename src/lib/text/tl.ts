@@ -112,7 +112,7 @@ export const tl: Strings = {
   "tasks.show": "Ipakita",
   "tasks.filter.all": "Lahat",
   "tasks.filter.week": "Susunod na 7 araw",
-  "tasks.filter.late": "Late na",
+  "tasks.filter.late": "Lampas na",
   "tasks.noneShown": "Walang gawain dito.",
   "tasks.allDone": "Tapos na lahat.",
   "tasks.doneCount": (count: number) => `Tapos na (${count})`,
