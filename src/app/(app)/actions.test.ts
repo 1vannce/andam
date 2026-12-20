@@ -14,7 +14,7 @@ import * as spaceActions from "./spaces/actions";
 import * as taskActions from "./tasks/actions";
 
 const { saveDetails, saveLanguage, saveLook, saveTouches } = settingsActions;
-const { addSpace, archiveSpace, renameSpace, saveSpaceDetails } = spaceActions;
+const { addSpace, archiveSpace, renameSpace, saveSpaceDetails, setSpaceColor } = spaceActions;
 const { deleteWork, editWork, saveWork, setWorkPhotos } = itemActions;
 const { addTask, deleteTask, editTask, setTaskStatus } = taskActions;
 
@@ -309,6 +309,34 @@ describe("Spaces", () => {
 
   test("an ID that is not an ID is refused", async () => {
     expect(await renameSpace({ id: "1 or 1=1", name: "x" })).toEqual(REFUSED);
+  });
+
+  test("a new Space gets the color the fewest Spaces use", async () => {
+    await addSpace({ name: "Biology" });
+    await addSpace({ name: "Physics" });
+    const rows = await spacesOf(ana);
+    expect(rows.map(({ color }) => color).sort()).toEqual(["orange", "red"]);
+  });
+
+  test("a user can pick a color for their own Space, or none", async () => {
+    const { id } = await addFor(ana, "Biology");
+    expect(await setSpaceColor({ id, color: "teal" })).toEqual({});
+    expect(await spacesOf(ana)).toMatchObject([{ color: "teal" }]);
+    expect(await setSpaceColor({ id, color: null })).toEqual({});
+    expect(await spacesOf(ana)).toMatchObject([{ color: null }]);
+    expect(await setSpaceColor({ id, color: "#ff0000" })).toEqual(REFUSED);
+  });
+
+  test("another user's Space color cannot be changed", async () => {
+    const { id } = await addFor(ben, "Ben's");
+    expect(await setSpaceColor({ id, color: "red" })).toEqual(GONE);
+    expect(await spacesOf(ben)).toMatchObject([{ color: null }]);
+  });
+
+  test("the database refuses a color outside the list", async () => {
+    await expect(
+      db.insert(spaces).values({ ownerId: ana.id, name: "x", color: "gold" as never }),
+    ).rejects.toThrow();
   });
 });
 

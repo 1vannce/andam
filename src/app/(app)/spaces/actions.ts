@@ -1,10 +1,11 @@
 "use server";
 
-import { eq, sql } from "drizzle-orm";
+import { eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { spaces } from "@/db/schema";
 import { changeAsUser } from "@/lib/change-as-user";
 import { detailsChangeSchema } from "@/lib/saved-details";
+import { SUBJECT_COLORS, nextColor } from "@/lib/subject-colors";
 
 const name = z
   .string()
@@ -14,9 +15,24 @@ const name = z
 const id = z.uuid();
 const changed = { id: spaces.id };
 
+// A new subject gets the color the fewest subjects use, so it stands apart.
 export async function addSpace(input: { name: string }) {
-  return changeAsUser(z.object({ name }), input, (tx, { name }, ownerId) =>
-    tx.insert(spaces).values({ name, ownerId }).returning(changed),
+  return changeAsUser(z.object({ name }), input, async (tx, { name }, ownerId) => {
+    const used = await tx.select({ color: spaces.color }).from(spaces).where(isNull(spaces.archivedAt));
+    return tx
+      .insert(spaces)
+      .values({ name, ownerId, color: nextColor(used.map(({ color }) => color)) })
+      .returning(changed);
+  });
+}
+
+// One of the eight subject colors, or none.
+export async function setSpaceColor(input: { id: string; color: string | null }) {
+  return changeAsUser(
+    z.object({ id, color: z.enum(SUBJECT_COLORS).nullable() }),
+    input,
+    (tx, { id, color }) =>
+      tx.update(spaces).set({ color }).where(eq(spaces.id, id)).returning(changed),
   );
 }
 

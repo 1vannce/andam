@@ -162,3 +162,16 @@ test("research and field study formats are grouped on Formats", async ({ home: p
   await page.getByRole("link", { name: /^Observation log/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Observation log" })).toBeVisible();
 });
+
+test("a subject's color can be picked and is kept", async ({ home: page }) => {
+  await menu(page, "Subjects").click();
+  await page.getByLabel("Name of the new subject").fill("Color test");
+  await page.getByRole("button", { name: "Add a subject" }).click();
+  await page.getByRole("link", { name: "Color test" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Color test" })).toBeVisible();
+
+  await page.getByText("Teal", { exact: true }).click();
+  await expect(page.getByLabel("Teal")).toBeChecked();
+  await page.reload();
+  await expect(page.getByLabel("Teal")).toBeChecked();
+});

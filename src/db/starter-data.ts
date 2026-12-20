@@ -1,6 +1,7 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { normalizeEmail } from "../lib/allowlist";
+import { SUBJECT_COLORS } from "../lib/subject-colors";
 import { readSections, storedSectionSchema } from "../lib/template-sections";
 import { switchToUser, type Db, type Tx } from "./as-user";
 import {
@@ -173,7 +174,14 @@ export async function setUpAccount(
     if (data.spaces.length > 0) {
       await tx
         .insert(spaces)
-        .values(data.spaces.map((space) => ({ ownerId: user.id, ...space })));
+        // Each starting subject gets the next color, as a new one does in the app.
+        .values(
+          data.spaces.map((space, i) => ({
+            ownerId: user.id,
+            color: SUBJECT_COLORS[i % SUBJECT_COLORS.length],
+            ...space,
+          })),
+        );
     }
     if (data.templates.length > 0) {
       await tx
