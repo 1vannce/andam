@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,9 @@ export function SpaceActions({
   const [newName, setNewName] = useState<string>();
   const { pending, error, save } = useSave();
   const t = useText();
+
+  // Next.js keeps this page in memory after leaving it. A half-typed name must not wait there.
+  useLayoutEffect(() => () => setNewName(undefined), []);
 
   return (
     <div className="space-y-2">

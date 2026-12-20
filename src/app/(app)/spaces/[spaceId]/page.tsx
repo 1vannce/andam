@@ -172,8 +172,8 @@ async function Space({ params }: Pick<Props, "params">) {
             </Section>
           </div>
         )}
-        <div className="min-w-0 lg:col-start-1">
-          {labels.length > 0 && (
+        {labels.length > 0 && (
+          <div className="min-w-0 lg:col-start-1">
             <Section title="details.title">
               <p className="text-muted-foreground">
                 <Say k="spaces.detailsText" />
@@ -185,8 +185,8 @@ async function Space({ params }: Pick<Props, "params">) {
                 fromSettings={readDetails(profile?.details)}
               />
             </Section>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );

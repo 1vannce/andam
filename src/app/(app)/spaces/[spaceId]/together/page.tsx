@@ -122,7 +122,7 @@ async function Load({ params }: Pick<Props, "params">) {
   });
 
   return (
-    <div className="space-y-4">
+    <div className="max-w-4xl space-y-4">
       <BackLink href={`/spaces/${spaceId}`}>
         <Say k="together.back" />
       </BackLink>
