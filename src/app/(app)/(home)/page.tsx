@@ -9,12 +9,18 @@ import { requireUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { Guide } from "../guide";
 import { WorkRows, listWork } from "../items/work-rows";
+import { Today } from "./today";
+import { TodayBones } from "./today-view";
 import { Welcome } from "./welcome";
 
 // The greeting and the templates are in ./layout.tsx. This comes after them.
 export default function HomePage() {
   return (
     <>
+      {/* On a phone, Today is above the formats, in ./layout.tsx. */}
+      <Suspense fallback={<TodayBones className="mb-8 max-lg:hidden" />}>
+        <Today className="mb-8 max-lg:hidden" />
+      </Suspense>
       <Suspense>
         <RecentWork />
       </Suspense>

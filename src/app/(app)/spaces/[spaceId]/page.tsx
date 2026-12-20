@@ -29,6 +29,7 @@ import { WorkRows } from "../../items/work-rows";
 import { SavedDetailsForm } from "../../settings/saved-details-form";
 import { TaskList } from "../../tasks/task-list";
 import { ColorPicker } from "./color-picker";
+import { ScheduleForm } from "./schedule-form";
 
 export const metadata: Metadata = { title: "Subject" };
 
@@ -156,9 +157,14 @@ async function Space({ params }: Pick<Props, "params">) {
         />
       </Section>
       {!space.archivedAt && (
-        <Section title="color.title">
-          <ColorPicker spaceId={spaceId} color={space.color} />
-        </Section>
+        <>
+          <Section title="schedule.title">
+            <ScheduleForm key={spaceId} spaceId={spaceId} schedule={schedule} />
+          </Section>
+          <Section title="color.title">
+            <ColorPicker spaceId={spaceId} color={space.color} />
+          </Section>
+        </>
       )}
       {labels.length > 0 && (
         <Section title="details.title">
