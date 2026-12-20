@@ -203,6 +203,33 @@ export const items = pgTable(
   ],
 );
 
+// One row for each answer the built-in AI gave, to keep to the daily limit in
+// src/lib/ai/usage.ts. Users may read and add only their own rows. With no update
+// or delete, a used turn cannot be taken back.
+export const aiRequests = pgTable(
+  "ai_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: ownerId(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("ai_requests_owner_id_created_at_idx").on(t.ownerId, t.createdAt),
+    pgPolicy("ai_requests_select_own", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`${t.ownerId} = ${authUid}`,
+    }),
+    pgPolicy("ai_requests_insert_own", {
+      for: "insert",
+      to: authenticatedRole,
+      withCheck: sql`${t.ownerId} = ${authUid}`,
+    }),
+  ],
+);
+
 // Data waiting for someone who has not signed in yet, found by email.
 // No policies and no grants: only the server's own connection can reach it.
 export const starterData = pgTable(

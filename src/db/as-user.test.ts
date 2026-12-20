@@ -203,21 +203,26 @@ test("the connection goes back to the owner after success and after an error", a
   expect(await state()).toEqual(before);
 });
 
-test("only signed-in users have grants, and only the four needed", async () => {
+test("only signed-in users have grants, and only the ones needed", async () => {
   const { rows } = (await db.execute(sql`
     select grantee, table_name, string_agg(privilege_type, ',' order by privilege_type) as privileges
     from information_schema.role_table_grants
     where table_schema = 'public' and grantee in ('anon', 'authenticated', 'service_role', 'PUBLIC')
     group by 1, 2 order by 2
   `)) as unknown as { rows: unknown[] };
+  // A used turn of the daily AI limit can be counted, never taken back.
+  const privileges: Record<string, string> = {
+    // INSERT is granted on owner_id alone, a column grant this list does not show.
+    ai_requests: "SELECT",
+    profiles: "DELETE,SELECT,UPDATE",
+  };
   expect(rows).toEqual(
-    ["items", "profiles", "spaces", "tasks", "templates"].map((table_name) => ({
-      grantee: "authenticated",
-      table_name,
-      privileges:
-        table_name === "profiles"
-          ? "DELETE,SELECT,UPDATE"
-          : "DELETE,INSERT,SELECT,UPDATE",
-    })),
+    ["ai_requests", "items", "profiles", "spaces", "tasks", "templates"].map(
+      (table_name) => ({
+        grantee: "authenticated",
+        table_name,
+        privileges: privileges[table_name] ?? "DELETE,INSERT,SELECT,UPDATE",
+      }),
+    ),
   );
 });

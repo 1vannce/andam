@@ -266,6 +266,18 @@ export const ceb: Strings = {
   "fill.notSaved": (labels: string) => `Wala pa na-save: ${labels}.`,
   "fill.addInSettings": "Idugang sa Settings",
   "fill.changeInSettings": "Usba sa Settings",
+  "fill.ai": "AI help",
+  "fill.aiWrite": "Isulat dinhi",
+  "fill.aiWriting": "Ginasulat pa...",
+  "fill.aiLeft": (left: number, limit: number) =>
+    `${left} sa ${limit} ka AI nga tubag ang nabilin karon.`,
+  "fill.aiNote":
+    "Ang imong buluhaton ra ang ipadala sa Groq, usa ka libre nga AI. Ang imong mga file ug litrato magpabilin dinhi.",
+  "fill.aiNoResults": (parts: string) =>
+    `Dili makita sa AI help ang imong mga file, busa blangko ang ${parts}. Gamita ang Send to AI o ang imong kaugalingong AI chat para niini.`,
+  "fill.aiDone": "Human na. Ania sa ubos ang tubag. Susiha, dayon i-save.",
+  "fill.aiCut": "Nahunong ang tubag sa wala pa matapos. Susiha kung unsay kulang, o sulayi ang mas mubo nga buluhaton.",
+  "fill.aiUndo": "Ibalik ang imong tubag kaniadto",
   "answer.title": "I-save ang tubag",
   "answer.text":
     "Sa chat, gamita ang copy button sa ubos sa tubag, aron maapil ang mga heading ug table. Dayon i-paste dinhi.",
@@ -332,4 +344,10 @@ export const ceb: Strings = {
   "msg.notAddedConnection":
     "Wala nadugang. Tan-awa ang imong connection ug sulayi pag-usab.",
   "msg.usePhoto": "gamit og JPG, PNG o WebP nga litrato.",
+  "msg.aiOff": "Sirado sa pagkakaron ang AI help. Kopyaha ang prompt ug i-paste sa imong AI chat.",
+  "msg.aiUsedUp": "Nagamit na nimo tanan nga AI help karong adlawa. Kopyaha ang prompt ug i-paste sa imong AI chat.",
+  "msg.aiBusy": "Busy ang libre nga AI karon. Sulayi usab human sa usa ka minuto, o kopyaha ang prompt.",
+  "msg.aiTooLong": "Taas kaayo kini nga buluhaton para sa AI help. Mubo-a, o kopyaha ang prompt.",
+  "msg.aiFailed": "Wala molihok ang AI help karon. Sulayi usab, o kopyaha ang prompt.",
+  "msg.aiTaskLength": "Gamit og 12,000 ka letra o mubo pa para sa AI help.",
 };

@@ -14,6 +14,8 @@ import {
 import { Say } from "@/components/say";
 import { queryAsUser } from "@/db";
 import { items, spaces, templates } from "@/db/schema";
+import { aiSettings } from "@/lib/ai";
+import { startOfDay, usedToday } from "@/lib/ai/usage";
 import { extensionOf } from "@/lib/files";
 import { mergeDetails, missingDetails, readDetails } from "@/lib/saved-details";
 import { requireUser } from "@/lib/session";
@@ -21,6 +23,9 @@ import { readSections } from "@/lib/template-sections";
 import { FillForm } from "./fill-form";
 
 export const metadata: Metadata = { title: "New prompt" };
+
+// AI help waits up to 55 seconds for an answer (src/lib/ai/groq.ts).
+export const maxDuration = 60;
 
 type Props = PageProps<"/fill/[templateId]">;
 
@@ -61,7 +66,8 @@ async function Fill({ params }: Pick<Props, "params">) {
   if (!id.success) notFound();
 
   const user = await requireUser();
-  const { template, activeSpaces, profile, uploads } = await queryAsUser(async (tx) => {
+  const ai = aiSettings();
+  const { template, activeSpaces, profile, uploads, aiUsed } = await queryAsUser(async (tx) => {
     const activeSpaces = await tx.query.spaces.findMany({
       columns: { id: true, name: true, details: true },
       where: isNull(spaces.archivedAt),
@@ -99,6 +105,7 @@ async function Fill({ params }: Pick<Props, "params">) {
               )
               .orderBy(desc(items.createdAt))
           : [],
+      aiUsed: ai.enabled ? await usedToday(tx, user.id, startOfDay(ai.timeZone)) : 0,
     };
   });
   if (!template) notFound();
@@ -125,6 +132,7 @@ async function Fill({ params }: Pick<Props, "params">) {
       template={{ ...template, sections }}
       spaces={activeSpaces.map(({ id, name }) => ({ id, name }))}
       missingDetails={missing}
+      ai={ai.enabled ? { left: Math.max(ai.limit - aiUsed, 0), limit: ai.limit } : null}
       files={Object.fromEntries(
         activeSpaces.map(({ id }) => [
           id,

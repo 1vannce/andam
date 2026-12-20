@@ -18,6 +18,7 @@ import type { BlankKind } from "@/lib/template-sections";
 import type { SendFile } from "@/lib/send-files";
 import type { PlainKey } from "@/lib/text";
 import { useText } from "@/lib/use-text";
+import { AiHelp } from "./ai-help";
 import { SaveAnswer } from "./save-answer";
 import { SendFiles } from "./send-files";
 
@@ -31,6 +32,8 @@ type Props = {
   missingDetails: Record<string, string[]>;
   // Each Space's uploads, by Space.
   files: Record<string, SendFile[]>;
+  // Built-in AI help and what is left of today's limit, or null when it is off.
+  ai: { left: number; limit: number } | null;
 };
 
 // What each part the AI leaves blank means for the user.
@@ -40,13 +43,23 @@ const BLANK_NOTES: Record<BlankKind, PlainKey> = {
   result: "fill.blankResult",
 };
 
-export function FillForm({ userId, language, template, spaces, missingDetails, files }: Props) {
+export function FillForm({
+  userId,
+  language,
+  template,
+  spaces,
+  missingDetails,
+  files,
+  ai,
+}: Props) {
   const detailsKey = draftKey(userId, template.id, "details");
   const spaceKey = draftKey(userId, template.id, "space");
   const answerKey = draftKey(userId, template.id, "answer");
   // Set when the prompt is copied, so the place for the answer is still there after
   // a visit to the chat app.
   const askedKey = draftKey(userId, template.id, "asked");
+  // The answer box's text from before AI help wrote in it, to put back.
+  const beforeKey = draftKey(userId, template.id, "answer-before-ai");
   const details = useStored(detailsKey) ?? "";
   const storedSpaceId = useStored(spaceKey);
   // The stored Space may be archived by now, so look it up in the current list.
@@ -268,6 +281,21 @@ export function FillForm({ userId, language, template, spaces, missingDetails, f
         )}
       </div>
 
+      {ai && (
+        <AiHelp
+          templateId={template.id}
+          spaceId={space?.id ?? null}
+          details={details}
+          results={results}
+          initialLeft={ai.left}
+          limit={ai.limit}
+          ready={ready}
+          answerKey={answerKey}
+          beforeKey={beforeKey}
+          onAnswer={() => store(askedKey, "1")}
+        />
+      )}
+
       {(asked || answer) && (
         <SaveAnswer
           titleKey={draftKey(userId, template.id, "title")}
@@ -275,7 +303,10 @@ export function FillForm({ userId, language, template, spaces, missingDetails, f
           templateKind={template.kind}
           results={results}
           spaceId={space?.id ?? null}
-          onSaved={() => store(askedKey, null)}
+          onSaved={() => {
+            store(askedKey, null);
+            store(beforeKey, null);
+          }}
         />
       )}
 
