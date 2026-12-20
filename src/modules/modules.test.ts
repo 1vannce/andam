@@ -22,6 +22,7 @@ test("a format belongs to one module at most", () => {
   expect(moduleOf("letter")?.id).toBe("writing");
   expect(moduleOf("teacher-test")?.id).toBe("teaching");
   expect(moduleOf("peer-rating")?.id).toBe("group");
+  expect(moduleOf("observation-log")?.id).toBe("research");
   expect(moduleOf("lab-worksheet")).toBeUndefined();
 });
 

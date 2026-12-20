@@ -521,5 +521,152 @@
       "Use only the member names the user gives, written exactly as they are.",
       "Never fill in a rating or a total. The cells stay empty for the raters."
     ]
+  },
+  {
+    "name": "Research outline",
+    "kind": "research-outline",
+    "sections": [
+      {
+        "title": "Title page",
+        "instructions": "Start with the working title, then \"A research proposal presented to ________ in partial fulfillment of the requirements for ________\", then lines for the researchers and the month and year. Use only names the user gives."
+      },
+      {
+        "title": "Background of the study",
+        "instructions": "Use the heading \"Background of the study\". In two or three short paragraphs, say what the problem is, where it happens and why it matters now, as the user describes it."
+      },
+      {
+        "title": "Theoretical framework",
+        "instructions": "Use the heading \"Theoretical framework\". Name a theory and its author only if the user gives them, and otherwise write [BLANK: a theory and its source]. Say in two or three lines how it guides the study."
+      },
+      {
+        "title": "Statement of the problem",
+        "instructions": "Use the heading \"Statement of the problem\". Start with \"This study aims to determine ...\", then \"Specifically, it seeks to answer the following questions:\" and three to five numbered questions. If the study is quantitative, add a null hypothesis under its own short heading."
+      },
+      {
+        "title": "Significance of the study",
+        "instructions": "Use the heading \"Significance of the study\". Say in one or two lines each who gains from the study, such as learners, teachers, the school and future researchers."
+      },
+      {
+        "title": "Scope and delimitation",
+        "instructions": "Use the heading \"Scope and delimitation\". Say what the study covers (topic, place, respondents, time) and what it leaves out."
+      },
+      {
+        "title": "Definition of terms",
+        "instructions": "Use the heading \"Definition of terms\". Define each key term as this study uses it. Do not cite a dictionary or a source the user did not give."
+      },
+      {
+        "title": "Review of related literature",
+        "instructions": "Use the heading \"Review of related literature\". Group the topics into related literature and related studies, local and foreign, and under each say what to look for. Name a source only if the user gives it, and otherwise write [BLANK: a source on this topic]."
+      },
+      {
+        "title": "Methodology",
+        "instructions": "Use the heading \"Methodology\". Give the research design, research locale, respondents and sampling, research instrument, data gathering procedure, statistical treatment or data analysis, and ethical considerations, each under its own short heading."
+      },
+      {
+        "title": "References",
+        "instructions": "Use the heading \"References\". List only the sources the user gives, in APA 7th edition style. If there are none, write [BLANK: references]."
+      }
+    ],
+    "rules": [
+      "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+      "Never make up a source, an author, a year, a quote or a statistic. You may suggest questions, a design, an instrument and an analysis that fit the topic, but take the school, place, respondents and their number, and dates only from the user, and mark a blank for the rest.",
+      "Write the research questions so that the methodology can answer them.",
+      "Keep it an outline: short paragraphs and lists, not a finished chapter."
+    ]
+  },
+  {
+    "name": "Consent and permission letter",
+    "kind": "consent-letter",
+    "sections": [
+      {
+        "title": "Date and recipient",
+        "instructions": "Start with the date, then the recipient's name, title and office or school, each on its own line, with no heading."
+      },
+      {
+        "title": "Salutation",
+        "instructions": "Greet the recipient politely, such as \"Dear Ma'am:\" or \"Dear Sir:\" as the user names them, or \"Dear Sir or Ma'am:\" if they do not say, with no heading."
+      },
+      {
+        "title": "Body",
+        "instructions": "Say who is asking and for which course, what the study is about, what taking part means (what is done, how long, where), that taking part is voluntary and can stop at any time, and that answers are kept private and used only for the study. No heading."
+      },
+      {
+        "title": "Closing",
+        "instructions": "End with a complimentary close, such as \"Respectfully yours,\", then the sender's name and role, and lines for the adviser's name as \"Noted by:\", with no heading."
+      },
+      {
+        "title": "Consent slip",
+        "instructions": "Use the heading \"Consent slip\". Write one sentence that fits the recipient: a respondent agrees to take part, a parent or guardian allows their child to take part, with a line for the child's name, and a school head approves the study. Then write lines for the printed name, the signature and the date."
+      }
+    ],
+    "rules": [
+      "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+      "Do not write the part names (Date and recipient, Salutation, Body, Closing). Write the letter in short paragraphs, then the consent slip.",
+      "Use only the names, school and study details the user gives, and mark a blank for the rest.",
+      "Keep the tone polite and formal, and the letter to one page."
+    ]
+  },
+  {
+    "name": "Observation log",
+    "kind": "observation-log",
+    "sections": [
+      {
+        "title": "Observation details",
+        "instructions": "Start with lines for the school, the grade and section, the subject, the resource teacher, the date and the time, such as School: ________. Fill in only what the user gives."
+      },
+      {
+        "title": "Focus",
+        "instructions": "Use the heading \"Focus\". Say in one line what this observation looks at, such as classroom management or questioning, as the user gives it."
+      },
+      {
+        "title": "Observations",
+        "instructions": "Use the heading \"Observations\". Copy the user's own notes exactly as they typed or attached them, one line per note, in the order and language they wrote them. Do not add, fix, reorder or reword anything. If there are no notes, write [BLANK: my observation notes]."
+      },
+      {
+        "title": "Analysis",
+        "instructions": "Use the heading \"Analysis\". In one or two short paragraphs, say what the observations show about the focus, using only what is written under Observations. If there are no notes, write [BLANK: needs my notes]."
+      },
+      {
+        "title": "Reflection",
+        "instructions": "Use the heading \"Reflection\". Write two or three sentences in the first person on what the user learned and would do as a teacher, from what they typed. If there are no notes, write [BLANK: needs my notes]."
+      }
+    ],
+    "rules": [
+      "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+      "Never add an event, a quote or a number that is not in the user's notes.",
+      "Write the analysis and the reflection in plain, simple words."
+    ]
+  },
+  {
+    "name": "Reflection journal",
+    "kind": "reflection-journal",
+    "sections": [
+      {
+        "title": "Date and activity",
+        "instructions": "Start with the date, the activity and the place, on one line each, as the user gives them."
+      },
+      {
+        "title": "What happened",
+        "instructions": "Use the heading \"What happened\". In one short paragraph, tell what happened, using only the events the user gives."
+      },
+      {
+        "title": "What I learned",
+        "instructions": "Use the heading \"What I learned\". Give two or three things learned, each in one or two sentences, from what the user says they learned or, if they say nothing, from the events they give. Never add a feeling or a lesson they did not suggest."
+      },
+      {
+        "title": "Link to theory",
+        "instructions": "Use the heading \"Link to theory\". Connect one thing learned to a teaching principle or theory the user names, or to a well-known one, such as scaffolding. Name the theory and its usual author only, with no year, page or quote."
+      },
+      {
+        "title": "Next time",
+        "instructions": "Use the heading \"Next time\". Say in two or three sentences what to do the same or differently next time, based only on what happened."
+      }
+    ],
+    "rules": [
+      "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+      "Write in the first person, in a warm and honest voice.",
+      "Use only the events the user gives. Never add a learner's name, a quote or a number.",
+      "Keep it to one page."
+    ]
   }
 ]
