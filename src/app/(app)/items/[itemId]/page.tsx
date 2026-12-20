@@ -33,7 +33,7 @@ type Props = PageProps<"/items/[itemId]">;
 
 export default function ItemPage({ params }: Props) {
   return (
-    <div className="space-y-4">
+    <div className="max-w-4xl space-y-4">
       <BackLink href="/items">
         <Say k="items.all" />
       </BackLink>

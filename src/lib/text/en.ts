@@ -77,7 +77,8 @@ export const en = {
     "One subject for each thing you work on, such as a class or a project.",
   "spaces.empty": "Wala pay subject",
   "spaces.emptyText": "Add your first subject to keep its files in one place.",
-  "spaces.pick": "Pick a subject to see its saved work, files and tasks here.",
+  "spaces.savedCount": (count: number) =>
+    count === 0 ? "Nothing saved yet" : `${count} saved`,
   "spaces.newName": "Name of the new subject",
   "spaces.add": "Add a subject",
   "spaces.rename": "Rename",
@@ -122,7 +123,6 @@ export const en = {
   "items.emptyText":
     "Pick a format on Home, copy the prompt into your AI chat, then paste the answer back and save it.",
   "items.pickFormat": "Pick a format",
-  "items.pick": "Pick a saved work to read, edit or download it here.",
   "items.all": "All saved work",
   "download.label": "Download",
   "download.paper": "Paper",

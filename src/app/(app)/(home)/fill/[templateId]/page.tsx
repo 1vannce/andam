@@ -32,9 +32,12 @@ type Props = PageProps<"/fill/[templateId]">;
 export default function FillPage({ params }: Props) {
   return (
     <div className="space-y-4">
-      <BackLink href="/">
-        <Say k="fill.back" />
-      </BackLink>
+      {/* On a laptop, Home's list is beside this page. */}
+      <div className="lg:hidden">
+        <BackLink href="/">
+          <Say k="fill.back" />
+        </BackLink>
+      </div>
       <Suspense
         fallback={
           <Skeleton>

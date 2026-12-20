@@ -15,7 +15,7 @@ export function AddSpace() {
 
   return (
     <form
-      className="space-y-2"
+      className="max-w-xl space-y-2"
       onSubmit={(event) => {
         event.preventDefault();
         save(() => addSpace({ name }), { onSaved: () => setName("") });

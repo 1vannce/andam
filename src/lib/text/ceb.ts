@@ -84,8 +84,8 @@ export const ceb: Strings = {
   "spaces.empty": "Wala pay subject",
   "spaces.emptyText":
     "Idugang ang imong unang subject aron matipig sa usa ka dapit ang mga file niini.",
-  "spaces.pick":
-    "Pili og subject aron makita dinhi ang na-save nga trabaho, mga file ug buluhaton niini.",
+  "spaces.savedCount": (count: number) =>
+    count === 0 ? "Wala pay na-save" : `${count} ka na-save`,
   "spaces.newName": "Ngalan sa bag-ong subject",
   "spaces.add": "Dugangi og subject",
   "spaces.rename": "Ilisi ang ngalan",
@@ -130,8 +130,6 @@ export const ceb: Strings = {
   "items.emptyText":
     "Pili og format sa Home, kopyaha ang prompt ngadto sa imong AI chat, dayon i-paste dinhi ang tubag ug i-save.",
   "items.pickFormat": "Pili og format",
-  "items.pick":
-    "Pili og na-save nga trabaho aron basahon, usbon o i-download dinhi.",
   "items.all": "Tanang na-save nga trabaho",
   "download.label": "I-download",
   "download.paper": "Papel",

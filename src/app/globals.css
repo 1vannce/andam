@@ -31,7 +31,7 @@
   --color-blank-file-line: var(--blank-file-line);
   --color-blank-result: var(--blank-result);
   --color-blank-result-line: var(--blank-result-line);
-  /* Subject colors: the same in every look, for a subject's dot and stripe only. */
+  /* Subject colors: the same in every look, for a subject's dot and icon chip only. */
   --color-subject-red: oklch(0.577 0.245 27.325);
   --color-subject-orange: oklch(0.646 0.222 41.116);
   --color-subject-yellow: oklch(0.666 0.179 58.318);
@@ -394,6 +394,18 @@
     58% {
       color: var(--ink-text);
     }
+  }
+
+  /*
+   * A subject's icon on a light tint of its color (src/components/subject-chip.tsx).
+   * The chip's text color is the subject's. The icon takes some of the look's text
+   * color, so it stays clear on the tint, light or dark.
+   */
+  .subject-chip {
+    background: color-mix(in oklab, currentColor 16%, var(--card));
+  }
+  .subject-chip > svg {
+    color: color-mix(in oklab, currentColor 75%, var(--foreground));
   }
 
   /* The tick box (src/components/tick-box.tsx): the check draws itself in 0.3 s. */

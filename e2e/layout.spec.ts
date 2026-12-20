@@ -72,6 +72,17 @@ const sideways = (page: Page) =>
     return found;
   });
 
+// Boxes that scroll up and down inside the page, next to the page's own scrollbar. A
+// text box may, and the side menu on a very short screen.
+const innerScrolls = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>("main *")]
+      .filter((box) => box.tagName !== "TEXTAREA" && box.offsetParent !== null)
+      .filter((box) => ["auto", "scroll"].includes(getComputedStyle(box).overflowY))
+      .filter((box) => box.scrollHeight > box.clientHeight + 1)
+      .map((box) => `${box.tagName.toLowerCase()}.${box.className}`.slice(0, 80)),
+  );
+
 const WIDTHS = [360, 375, 768, 1024, 1440];
 
 test("no screen scrolls sideways at any width", async ({ home: page, context }) => {
@@ -128,6 +139,24 @@ test("no screen scrolls sideways at any width", async ({ home: page, context }) 
     await page.setViewportSize({ width, height: 800 });
     expect.soft(await sideways(page), `study load rows at ${width} px`).toEqual([]);
   }
+});
+
+test("subjects and saved work have one scrollbar on a laptop", async ({ home: page }) => {
+  // Enough subjects to fill more than the screen.
+  await page.goto("/spaces");
+  for (let i = 1; i <= 10; i++) {
+    await page.getByLabel("Name of the new subject").fill(`Extra subject ${i}`);
+    await page.getByRole("button", { name: "Add a subject" }).click();
+    await expect(page.getByRole("link", { name: `Extra subject ${i}`, exact: true })).toBeVisible();
+  }
+  await page.setViewportSize({ width: 1440, height: 500 });
+  expect(await innerScrolls(page)).toEqual([]);
+  await page.getByRole("link", { name: "Sample Biology", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Sample Biology" })).toBeVisible();
+  expect(await innerScrolls(page)).toEqual([]);
+  await page.goto("/items");
+  await expect(page.getByRole("heading", { level: 1, name: "Saved work" })).toBeVisible();
+  expect(await innerScrolls(page)).toEqual([]);
 });
 
 test("a laptop shows a list and what was picked side by side", async ({ home: page }) => {

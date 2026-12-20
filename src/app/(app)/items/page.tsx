@@ -1,13 +1,49 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { EmptyState } from "@/components/empty-state";
+import { PageTitle } from "@/components/page-title";
 import { Say } from "@/components/say";
+import { CardBones, Skeleton } from "@/components/skeleton";
+import { buttonVariants } from "@/components/ui/button";
+import { queryAsUser } from "@/db";
+import { cn } from "@/lib/utils";
+import { WorkCards, listWork } from "./work-cards";
 
 export const metadata: Metadata = { title: "Saved work" };
 
-// The list is in ./layout.tsx. This is the empty side beside it on a laptop.
 export default function ItemsPage() {
   return (
-    <p className="rounded-xl bg-muted p-4 text-muted-foreground">
-      <Say k="items.pick" />
-    </p>
+    <div className="space-y-8">
+      <PageTitle>
+        <Say k="nav.items" />
+      </PageTitle>
+      <Suspense
+        fallback={
+          <Skeleton>
+            <CardBones />
+          </Skeleton>
+        }
+      >
+        <AllWork />
+      </Suspense>
+    </div>
+  );
+}
+
+async function AllWork() {
+  const rows = await queryAsUser((tx) => listWork(tx));
+  return rows.length === 0 ? (
+    <EmptyState
+      title={<Say k="items.empty" />}
+      example={<Say k="items.emptyText" />}
+    >
+      {/* Saved work starts from a format on Home. */}
+      <Link href="/" className={cn(buttonVariants())}>
+        <Say k="items.pickFormat" />
+      </Link>
+    </EmptyState>
+  ) : (
+    <WorkCards rows={rows} className="md:grid-cols-2 xl:grid-cols-3" />
   );
 }

@@ -1,0 +1,72 @@
+import {
+  AtomIcon,
+  BankIcon,
+  BarbellIcon,
+  BookIcon,
+  BookOpenTextIcon,
+  BrainIcon,
+  CalculatorIcon,
+  ChalkboardTeacherIcon,
+  ChartLineUpIcon,
+  CloudSunIcon,
+  CodeIcon,
+  CoinsIcon,
+  CookingPotIcon,
+  CpuIcon,
+  DatabaseIcon,
+  DnaIcon,
+  FlaskIcon,
+  GlobeIcon,
+  HandsPrayingIcon,
+  HeartbeatIcon,
+  LeafIcon,
+  MagnifyingGlassIcon,
+  MountainsIcon,
+  MusicNotesIcon,
+  NetworkIcon,
+  PaletteIcon,
+  PlanetIcon,
+  ScalesIcon,
+  UsersThreeIcon,
+  WaveSineIcon,
+} from "@phosphor-icons/react/ssr";
+
+// The icon of a subject, picked from words in its name. The first line that matches
+// wins, so a narrow word comes before a wide one: "Environmental Science" is a leaf.
+// Any other name, such as a client's, gets a book.
+const ICONS: [RegExp, typeof BookIcon][] = [
+  [/\b(databases?|sql|data (structures?|management))\b/, DatabaseIcon],
+  [/\b(network(s|ing)?|telecommunications?)\b/, NetworkIcon],
+  [/\b(physical education|physical activit(y|ies)|path ?-?fit|p\.?e\.?( ?\d+)?|sports?|fitness|dance)\b/, BarbellIcon],
+  [/\b(environment(al)?|ecology|botany|plants?|agricultur(e|al)|forestry)\b/, LeafIcon],
+  [/\b(meteorology|weather|climate|atmospheric?)\b/, CloudSunIcon],
+  [/\b(astronomy|space science|planetary)\b/, PlanetIcon],
+  [/\b(earth|geology|geological)\b/, MountainsIcon],
+  [/\b(biology|biological|genetics|cells?|zoology|microbiology|biochemistry|life science)\b/, DnaIcon],
+  [/\b(nursing|health|anatomy|physiology|medical|medicine|first aid)\b/, HeartbeatIcon],
+  [/\b(waves?|optics|sound|electricity|electromagnetism|signals?)\b/, WaveSineIcon],
+  [/\b(physics|mechanics|thermodynamics|physical science|quantum)\b/, AtomIcon],
+  [/\b(chemistry|chemical|laboratory|science)\b/, FlaskIcon],
+  [/\b(statistics?|probability|analytics|economics|marketing)\b/, ChartLineUpIcon],
+  [/\b(math(s|ematics|ematical)?|algebra|calculus|geometry|trigonometry|number theory)\b/, CalculatorIcon],
+  [/\b(accounting|finance|financial|business|entrepreneurship|taxation)\b/, CoinsIcon],
+  [/\b(programming|coding|software|web|applications?|apps?|algorithms?)\b/, CodeIcon],
+  [/\b(comput(er|ers|ing)|systems?|information technology|technolog(y|ies)|electronics|robotics|ict)\b/, CpuIcon],
+  [/\b(research|thesis|capstone|methods of inquiry)\b/, MagnifyingGlassIcon],
+  [/\b(psychology|understanding the self|philosophy|critical thinking)\b/, BrainIcon],
+  [/\b(history|rizal|government|politics|political|constitution|kasaysayan)\b/, BankIcon],
+  [/\b(ethics|laws?|legal)\b/, ScalesIcon],
+  [/\b(religion|religious|theology|christian|bible)\b/, HandsPrayingIcon],
+  [/\b(music|choir|musika)\b/, MusicNotesIcon],
+  [/\b(arts?|drawing|sketching|design|sining)\b/, PaletteIcon],
+  [/\b(cooking|culinary|foods?|nutrition|home economics)\b/, CookingPotIcon],
+  [/\b(english|filipino|literatures?|reading|writing|communication|language|panitikan|grammar)\b/, BookOpenTextIcon],
+  [/\b(teaching|teachers?|education|curriculum|learning|learners?|pedagogy|assessment|field study|practicum)\b/, ChalkboardTeacherIcon],
+  [/\b(nstp|cwts|lts|rotc|community|society|sociology|groups?|team)\b/, UsersThreeIcon],
+  [/\b(geography|world|global|international|tourism)\b/, GlobeIcon],
+];
+
+export function subjectIcon(name: string): typeof BookIcon {
+  const text = name.toLowerCase();
+  return ICONS.find(([words]) => words.test(text))?.[1] ?? BookIcon;
+}
