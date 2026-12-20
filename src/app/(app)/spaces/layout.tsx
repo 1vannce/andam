@@ -1,4 +1,5 @@
 import { asc } from "drizzle-orm";
+import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { PageTitle } from "@/components/page-title";
@@ -37,6 +38,12 @@ export default function SpacesLayout({ children }: LayoutProps<"/spaces">) {
               <p className="text-muted-foreground">
                 <Say k="spaces.intro" />
               </p>
+              <Link
+                href="/spaces/study-load"
+                className="-mx-2 inline-flex min-h-12 items-center rounded-lg px-2 font-semibold underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+              >
+                <Say k="spaces.fromLoad" />
+              </Link>
             </div>
             <Suspense
               fallback={

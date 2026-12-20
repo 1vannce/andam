@@ -20,6 +20,7 @@ import { items, spaces, tasks } from "@/db/schema";
 import { readDetails } from "@/lib/saved-details";
 import type { PlainKey } from "@/lib/text";
 import { readSavedLabels } from "@/lib/saved-labels";
+import { describeMeeting, readSchedule } from "@/lib/study-load";
 import { STRIPE } from "@/lib/subject-colors";
 import { cn } from "@/lib/utils";
 import { FileRows } from "../../files/file-rows";
@@ -69,7 +70,14 @@ async function Space({ params }: Pick<Props, "params">) {
 
   const { allSpaces, saved, spaceTasks, labels, profile } = await queryAsUser(async (tx) => ({
     allSpaces: await tx.query.spaces.findMany({
-      columns: { id: true, name: true, archivedAt: true, details: true, color: true },
+      columns: {
+        id: true,
+        name: true,
+        archivedAt: true,
+        details: true,
+        color: true,
+        schedule: true,
+      },
       orderBy: asc(spaces.name),
     }),
     saved: await tx.query.items.findMany({
@@ -87,6 +95,7 @@ async function Space({ params }: Pick<Props, "params">) {
   const space = allSpaces.find(({ id }) => id === spaceId);
   if (!space) notFound();
 
+  const schedule = readSchedule(space.schedule);
   const work = saved.filter(({ kind }) => kind === "work");
   const files = saved.filter(({ kind }) => kind === "file");
   return (
@@ -98,6 +107,13 @@ async function Space({ params }: Pick<Props, "params">) {
         )}
       >
         <PageTitle>{space.name}</PageTitle>
+        {schedule.length > 0 && (
+          <ul className="text-muted-foreground">
+            {schedule.map((meeting, i) => (
+              <li key={i}>{describeMeeting(meeting)}</li>
+            ))}
+          </ul>
+        )}
         {space.archivedAt && (
           <p className="text-muted-foreground">
             <Say k="common.archived" />

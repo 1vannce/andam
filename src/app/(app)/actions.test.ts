@@ -11,6 +11,7 @@ import * as formatActions from "./formats/actions";
 import * as itemActions from "./items/actions";
 import * as settingsActions from "./settings/actions";
 import * as spaceActions from "./spaces/actions";
+import * as studyLoadActions from "./spaces/study-load/actions";
 import * as taskActions from "./tasks/actions";
 
 const { saveDetails, saveLanguage, saveLook, saveTouches } = settingsActions;
@@ -64,6 +65,7 @@ test("every action stops when nobody is signed in, before it reads the input", a
     ...itemActions,
     ...settingsActions,
     ...spaceActions,
+    ...studyLoadActions,
     ...taskActions,
   };
   for (const action of Object.values(actions)) {

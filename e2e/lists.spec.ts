@@ -1,3 +1,4 @@
+import { PDFDocument, StandardFonts } from "pdf-lib";
 import { expect, menu, openSettings, test } from "./fixtures";
 import { FIRST_NAME } from "./settings";
 
@@ -174,4 +175,40 @@ test("a subject's color can be picked and is kept", async ({ home: page }) => {
   await expect(page.getByLabel("Teal")).toBeChecked();
   await page.reload();
   await expect(page.getByLabel("Teal")).toBeChecked();
+});
+
+async function studyLoadPdf(lines: string[]) {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([612, 792]);
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  lines.forEach((line, i) => page.drawText(line, { x: 30, y: 740 - i * 18, size: 10, font }));
+  return Buffer.from(await doc.save());
+}
+
+test("a study load PDF sets up subjects after a check", async ({ home: page }) => {
+  await page.goto("/spaces/study-load");
+  const file = page.getByLabel("Study load (PDF)");
+
+  // A scan with no text says what to do instead.
+  await file.setInputFiles({ name: "scan.pdf", mimeType: "application/pdf", buffer: await studyLoadPdf([]) });
+  await expect(page.getByText("This PDF has no text to read")).toBeVisible();
+
+  await file.setInputFiles({
+    name: "study-load.pdf",
+    mimeType: "application/pdf",
+    buffer: await studyLoadPdf([
+      "Subject Code Description Units Days Time Room",
+      "IT 316 Systems Integration 3 MW 7:30-9:00 AM NGE 301",
+      "GE 101 Understanding the Self 3 TTh 10:30-12:00 PM RM 204",
+    ]),
+  });
+  await expect(page.getByRole("button", { name: "Set up 2 subjects" })).toBeVisible();
+  await page.getByLabel("Set up this subject").nth(1).uncheck();
+  await page.getByRole("button", { name: "Set up 1 subject" }).click();
+  await expect(page.getByText("1 subject is set up.")).toBeVisible();
+
+  // A fresh load, since pages visited before stay in the page, hidden.
+  await page.goto("/spaces");
+  await page.getByRole("link", { name: "Systems Integration", exact: true }).click();
+  await expect(page.getByText("MW 7:30-9:00 AM, NGE 301")).toBeVisible();
 });
