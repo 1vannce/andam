@@ -106,6 +106,12 @@ test("no screen scrolls sideways at any width", async ({ home: page, context }) 
     await expect(page.getByRole("heading").filter({ visible: true }).first()).toBeVisible();
     // Every skeleton has gone, so the page has loaded.
     await expect(page.locator(".skeleton")).toHaveCount(0);
+    // The saved details in closed groups are measured too.
+    if (path === "/settings" || path === space) {
+      await page.locator("details:has(textarea) > summary").evaluateAll((summaries) => {
+        for (const summary of summaries) summary.parentElement!.setAttribute("open", "");
+      });
+    }
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 800 });
       expect.soft(await sideways(page), `${path} at ${width} px`).toEqual([]);

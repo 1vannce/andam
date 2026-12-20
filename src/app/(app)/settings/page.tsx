@@ -55,6 +55,7 @@ export default function SettingsPage() {
           <Skeleton>
             <SectionBones>
               <Bone className="w-full" />
+              <Bone className="h-6 w-32" />
               <div className="grid gap-4 lg:grid-cols-2">
                 <FieldBones />
                 <FieldBones />
@@ -168,10 +169,11 @@ async function Email() {
 }
 
 async function SavedDetails() {
-  const { labels, profile } = await queryAsUser(async (tx) => ({
-    labels: await readSavedLabels(tx),
+  const { details, profile } = await queryAsUser(async (tx) => ({
+    details: await readSavedLabels(tx),
     profile: await tx.query.profiles.findFirst({ columns: { details: true } }),
   }));
+  const { labels, usedIn } = details;
   if (labels.length === 0) return null;
   return (
     <section id="saved-details" className="scroll-mt-8 space-y-4">
@@ -183,7 +185,11 @@ async function SavedDetails() {
           <Say k="details.text" />
         </p>
       </div>
-      <SavedDetailsForm labels={labels} saved={readDetails(profile?.details)} />
+      <SavedDetailsForm
+        labels={labels}
+        usedIn={usedIn}
+        saved={readDetails(profile?.details)}
+      />
     </section>
   );
 }
