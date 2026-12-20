@@ -164,3 +164,40 @@ test("pieces of a PDF page are put back into lines by where they sit", () => {
     "IT 316 Systems Integration 3 MW 7:30-9:00 AM\nGE 101 Understanding the Self 3 TTh 10:30-12:00 PM",
   );
 });
+
+// Section, code, name, units, time, days, room, then a fee table on the same lines.
+const columns = `SECTION SUBJECT DESCRIPTION UNIT TIME DAY ROOM FEE AMOUNT
+AB101 GE-ABC PURPOSIVE WRITING 3.00 5:00-8:00pm T HALL12 Tuition 3000.00
+CD102 IT 210 DATA STRUCTURES 2 (LEC) 2.00 3:00-5:00pm T CL 201 Athletics Fee 200.00
+CD103 IT 210L DATA STRUCTURES 2 (LAB) 3.00 2:00-7:00pm/2:00-6:0 Th/F CL 201 Computer Fee 400.00
+CD104 IT 211 HUMAN AND COMPUTER 3.00 5:30-6:30pm/9-12nn W/Sat CL 102 Cultural Fee 150.00
+INTERACTION
+CD105 CC 212 MOBILE PROGRAMMING 3.00 2-5pm/8-10am Sat/Sun CL 103 Library Fee 350.00
+CD106 IT 213 CAPSTONE 3.00 Guidance Fee 90.00`;
+
+test("reads a table with the section first and the days after the time", () => {
+  const subjects = parseStudyLoad(columns);
+  expect(subjects.map(({ code, name, units }) => [code, name, units])).toEqual([
+    ["GE-ABC", "PURPOSIVE WRITING", "3.00"],
+    ["IT 210", "DATA STRUCTURES 2", "2.00"],
+    ["IT 211", "HUMAN AND COMPUTER INTERACTION", "3.00"],
+    ["CC 212", "MOBILE PROGRAMMING", "3.00"],
+  ]);
+  expect(subjects.map(({ meetings }) => meetings)).toEqual([
+    [{ days: "T", time: "5:00-8:00pm", room: "HALL12" }],
+    [
+      { days: "T", time: "3:00-5:00pm", room: "CL 201" },
+      { days: "Th", time: "2:00-7:00pm", room: "CL 201" },
+      // Cut off by the column: kept as written for the user to fix.
+      { days: "F", time: "2:00-6:0", room: "CL 201" },
+    ],
+    [
+      { days: "W", time: "5:30-6:30pm", room: "CL 102" },
+      { days: "Sat", time: "9:00-12:00nn", room: "CL 102" },
+    ],
+    [
+      { days: "Sat", time: "2:00-5:00pm", room: "CL 103" },
+      { days: "Sun", time: "8:00-10:00am", room: "CL 103" },
+    ],
+  ]);
+});
