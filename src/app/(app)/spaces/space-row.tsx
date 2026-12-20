@@ -37,11 +37,16 @@ export function SpaceRow({
           )}
           <PaneLink
             href={`/spaces/${id}`}
-            className="min-w-0 flex-1 basis-36 -ml-2 rounded-lg px-2 py-2 text-xl font-semibold break-words underline decoration-input underline-offset-4 hover:decoration-current aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground aria-[current=page]:decoration-current"
+            // On a laptop the list clips at 4 px, so with no dot before it the link
+            // starts at the edge and keeps its focus ring.
+            className={cn(
+              "min-w-0 flex-1 basis-36 -ml-2 rounded-lg px-2 py-2 text-xl font-semibold break-words underline decoration-input underline-offset-4 hover:decoration-current aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground aria-[current=page]:decoration-current",
+              !color && "lg:ml-0",
+            )}
           >
             {name}
           </PaneLink>
-          <div className="-mr-1 ml-auto flex">
+          <div className="-mr-3 ml-auto flex lg:mr-0">
             {!archived && (
               <Button
                 variant="ghost"

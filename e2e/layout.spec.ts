@@ -19,6 +19,14 @@ async function fillIn(page: Page): Promise<string> {
   await page.getByRole("button", { name: "Save class times" }).click();
   await expect(page.getByText("Class times saved.")).toBeVisible();
 
+  // A format of her own with a long name, for the list of formats.
+  await page.goto("/formats/new");
+  await page.getByRole("textbox", { name: "Name", exact: true }).fill(`${LONG_TITLE}format`);
+  await page.getByRole("textbox", { name: "Title" }).fill("Notes");
+  await page.getByRole("textbox", { name: "What goes in this part" }).fill("Write the notes.");
+  await page.getByRole("button", { name: "Save and use it" }).click();
+  await expect(page).toHaveURL(/\/fill\//);
+
   // Flashcards, so the Study page has something on it. The long title is saved last.
   const saves = [
     { format: /^Flashcards/, title: `${LONG_TITLE}cards` },
@@ -40,7 +48,7 @@ async function fillIn(page: Page): Promise<string> {
 }
 
 // Whether the page, or a box inside it such as the list beside a picked item, scrolls
-// sideways. Tables and formulas may scroll inside their own box, as they are meant to.
+// sideways.
 const sideways = (page: Page) =>
   page.evaluate(() => {
     const found: string[] = [];
@@ -50,14 +58,16 @@ const sideways = (page: Page) =>
       const { overflowX } = getComputedStyle(box);
       if (overflowX !== "auto" && overflowX !== "scroll") continue;
       if (box.scrollWidth <= box.clientWidth + 1 || box.offsetParent === null) continue;
-      if (box.querySelector("table, svg, mjx-container")) continue;
-      // Name the last part that sticks out, so a failure says what to fix.
+      // Name the last part that sticks out, so a failure says what to fix. Tables and
+      // formulas may scroll inside their own box, as they are meant to.
       const edge = box.getBoundingClientRect().left + box.clientWidth;
       const out = [...box.querySelectorAll<HTMLElement>("*")]
         .filter((part) => part.getBoundingClientRect().right > edge + 1)
+        .filter((part) => !part.closest("table, mjx-container"))
         .at(-1);
+      if (!out) continue;
       const name = (el: Element) => `${el.tagName.toLowerCase()}.${el.className}`.slice(0, 80);
-      found.push(out ? `${name(box)} > ${name(out)}` : name(box));
+      found.push(`${name(box)} > ${name(out)}`);
     }
     return found;
   });

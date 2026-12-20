@@ -123,7 +123,7 @@ function FormatCards({ list }: { list: Awaited<ReturnType<typeof listTemplates>>
             className="dog-ear flex h-full items-center justify-between gap-4 rounded-xl border border-border bg-card p-4 outline-none hover:border-input focus-visible:ring-3 focus-visible:ring-ring active:bg-muted"
           >
             <span className="min-w-0 space-y-1">
-              <span className="block text-xl font-semibold">{template.name}</span>
+              <span className="block text-xl font-semibold break-words">{template.name}</span>
               <span className="line-clamp-3 text-muted-foreground">
                 {template.sections.map((section) => section.title).join(", ")}
               </span>
