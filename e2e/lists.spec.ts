@@ -132,7 +132,8 @@ test("a format can be edited, and reset to the starting format", async ({ home: 
   await page.getByRole("link", { name: /^Simple notes/ }).click();
   await page.getByRole("link", { name: "Edit this format" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Edit format" })).toBeVisible();
-  const name = page.getByLabel("Name", { exact: true });
+  // App text is sent in every language, so labels are matched by part, not exactly.
+  const name = page.getByLabel("Name");
   const starterName = await name.inputValue();
   await name.fill("My notes");
   await page.getByRole("button", { name: "Save format" }).click();
@@ -147,6 +148,6 @@ test("a format can be edited, and reset to the starting format", async ({ home: 
   await page.getByRole("button", { name: "Reset to the original" }).click();
   await page.getByRole("button", { name: "Yes, reset it" }).click();
   await expect(page.getByText("Reset. This is the starting format again.")).toBeVisible();
-  await expect(page.getByLabel("Name", { exact: true })).toHaveValue(starterName);
+  await expect(page.getByLabel("Name")).toHaveValue(starterName);
   await expect(page.getByText("Not the same as the starting format.")).toBeHidden();
 });
