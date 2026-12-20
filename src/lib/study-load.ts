@@ -37,14 +37,16 @@ export type StudyLoadSubject = {
 };
 
 // A subject code at the start of a line, such as "IT 316", "GE-101", "PC 316L",
-// "PATHFit 1", "NSTP-CWTS 1" or "GE ELEC 2", after a row number if there is one.
+// "PATHFit 1", "NSTP-CWTS 1", "GE ELEC 2" or "BIO-A 101", after a row number if there
+// is one.
 const CODE =
-  /^(?:\d{1,2}[.)]?\s+)?([A-Za-z]{2,8}(?:[ -][A-Z]{2,6})?[ -]?\d{1,4}[A-Za-z]?)(?=\s|$)\s*/;
+  /^(?:\d{1,2}[.)]?\s+)?([A-Za-z]{2,8}(?:-[A-Z]{1,6}| [A-Z]{2,6})?[ -]?\d{1,4}[A-Za-z]?)(?=\s|$)\s*/;
 // Some schools put the section before the subject code, as in "AB123 GE-ABC" or
-// "AB123 IT 316L". Their header says so, and there a code may have no number.
+// "AB123 IT 316L". Their header says so, and there a code may have no number. A second
+// code after a slash, as in "ED 101/EDUC-A1", is left out.
 const SECTION_HEADER = /^section\s+subject\b/i;
 const SECTION_CODE =
-  /^\S*\d\S*\s+((?:[A-Za-z]{2,8}(?:[ -][A-Z]{2,6})?[ -]?\d{1,4}[A-Za-z]?)|[A-Z]{2,8}-[A-Z]{1,6})(?=\s|$)\s*/;
+  /^\S*\d\S*\s+((?:[A-Za-z]{2,8}(?:-[A-Z]{1,6}| [A-Z]{2,6})?[ -]?\d{1,4}[A-Za-z]?)|[A-Z]{2,8}-[A-Z]{1,6})(?:\/\S+)?(?=\s|$)\s*/;
 const MERIDIEM = "(?:[AP]\\.?M\\.?|NN|NOON)";
 // "7:30-9:00 AM", "07:30AM-09:00AM", "7:30 - 9:00" or "0730-0900", and hours alone
 // when AM, PM or NN follows: "1-4pm", "8-12nn". A column can cut off the last digit.
@@ -63,6 +65,8 @@ const DAYS_AFTER = new RegExp(`^\\s*(${DAY}(?:/?${DAY})*)(?=\\s|$)`);
 const UNITS = /(?:^|\s)(\d(?:\.\d{1,2})?)(?=\s|$)/g;
 const HEADER = /^(subject\s*code|code|course\s*code)\b/i;
 const MONEY = /\b(?:\d{1,3}(?:,\d{3})+|\d{2,})\.\d{2}\b/;
+// Units such as "3.00" mean the line is a subject of its own.
+const OWN_UNITS = /\s\d\.\d{2}(?=\s|$)/;
 const NOT_A_NAME = /total|units|fee|assess|tuition|amount|balance|signature/i;
 
 // The room is the first word, or the words up to the first one with a digit, such as
@@ -78,7 +82,8 @@ function roomOf(after: string): string {
 
 // Lines from a PDF's text, rebuilt from where each piece sits on the page, since a
 // school's table can be drawn one column at a time. Pieces at about the same height
-// are one line, read left to right. A fee table beside the subjects is left out.
+// are one line, read left to right. A fee table beside the subjects is left out, and a
+// subject code that wraps inside its column goes back on the line it started on.
 export function itemsToLines(
   pages: { str: string; x: number; y: number; fontSize: number }[][],
 ): string {
@@ -98,11 +103,34 @@ export function itemsToLines(
         const row = rows.find(
           (r) => Math.abs(r.y - item.y) <= Math.max(2, Math.min(r.size, item.fontSize) / 2),
         );
-        if (row) row.items.push(item);
-        else rows.push({ y: item.y, size: item.fontSize, items: [item] });
+        // A copy, since a wrapped code changes the text of its piece below.
+        const piece = { str: item.str, x: item.x };
+        if (row) row.items.push(piece);
+        else rows.push({ y: item.y, size: item.fontSize, items: [piece] });
+      }
+      rows.sort((a, b) => b.y - a.y);
+      const subject =
+        section &&
+        items.find(
+          ({ str, y }) => str.trim().toUpperCase() === "SUBJECT" && Math.abs(y - section.y) <= 2,
+        );
+      if (subject) {
+        const inColumn = (row: (typeof rows)[number], x: number) =>
+          row.items.find((item) => Math.abs(item.x - x) <= 2);
+        rows.forEach((row, n) => {
+          const above = rows[n - 1];
+          if (!above || above.y >= subject.y - 2 || above.y - row.y > row.size * 2) return;
+          const start = inColumn(above, subject.x);
+          const end = inColumn(row, subject.x);
+          // A row with its own section is the next subject.
+          if (!start || !end || inColumn(row, section.x)) return;
+          if (/\d/.test(start.str) || !/^[A-Za-z-]*\d[\w/-]*$/.test(end.str.trim())) return;
+          start.str = `${start.str.trim()} ${end.str.trim()}`;
+          row.items = row.items.filter((item) => item !== end);
+        });
       }
       return rows
-        .sort((a, b) => b.y - a.y)
+        .filter((row) => row.items.length > 0)
         .map((row) =>
           row.items
             .sort((a, b) => a.x - b.x)
@@ -210,6 +238,7 @@ export function parseStudyLoad(text: string): StudyLoadSubject[] {
       last &&
       line.search(TIMES) < 0 &&
       !MONEY.test(line) &&
+      !OWN_UNITS.test(line) &&
       !NOT_A_NAME.test(line) &&
       /[A-Za-z]/.test(line) &&
       line.length <= 60;

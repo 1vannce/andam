@@ -29,10 +29,33 @@ const MAX_PASTE = 20_000;
 
 type Row = { keep: boolean; name: string; color: SubjectColor | null; meetings: Meeting[] };
 
-// Reads the PDF's text in the browser, so the file never leaves the device. pdf.js
-// loads only when a file is picked.
-async function readPdf(file: File): Promise<string> {
-  const { extractTextItems, getDocumentProxy } = await import("unpdf");
+// pdf.js uses the global `Iterator` as soon as it loads, and stops without it. Chrome
+// before 122 and Safari before 18.4 do not have it, so no PDF could be read there.
+function addIterator() {
+  if ("Iterator" in globalThis) return;
+  const Iterator = function () {};
+  Iterator.prototype = Object.getPrototypeOf(Object.getPrototypeOf([][Symbol.iterator]()));
+  Object.defineProperty(globalThis, "Iterator", {
+    value: Iterator,
+    writable: true,
+    configurable: true,
+  });
+}
+
+// pdf.js loads only when a file is picked.
+async function loadReader() {
+  addIterator();
+  const reader = await import("unpdf");
+  // Loads pdf.js itself, so a failed download is not taken for a bad file.
+  await reader.getResolvedPDFJS();
+  return reader;
+}
+
+// Reads the PDF's text in the browser, so the file never leaves the device.
+async function readPdf(
+  { extractTextItems, getDocumentProxy }: Awaited<ReturnType<typeof loadReader>>,
+  file: File,
+): Promise<string> {
   const pdf = await getDocumentProxy(new Uint8Array(await file.arrayBuffer()));
   try {
     const { items } = await extractTextItems(pdf);
@@ -106,8 +129,10 @@ export function StudyLoadForm({
     }
     if (file.size > MAX_FILE) return setProblem("load.tooBig");
     setReading(true);
+    const reader = await loadReader().catch(() => undefined);
     try {
-      show(await readPdf(file), "pdf");
+      if (reader) show(await readPdf(reader, file), "pdf");
+      else setProblem("load.noReader");
     } catch {
       setProblem("load.unreadable");
     }

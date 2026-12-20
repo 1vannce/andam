@@ -343,6 +343,7 @@ export const ceb: Strings = {
   "load.notPdf": "Pilia ang usa ka PDF file.",
   "load.tooBig": "Labaw sa 10 MB kini nga file. Gamita ang PDF gikan sa portal sa imong eskwelahan.",
   "load.unreadable": "Dili mabasa kini nga file. Gamita ang PDF gikan sa portal sa imong eskwelahan, o i-paste ang lista sa subject sa ubos.",
+  "load.noReader": "Wala ma-load ang tigbasa sa PDF. Susiha ang imong koneksyon, i-reload ang page ug sulayi pag-usab, o i-paste ang lista sa subject sa ubos.",
   "load.noText": "Walay sulat nga mabasa niini nga PDF, sama sa scan nga na-save isip hulagway. I-scan usab gamit ang app nga makabasa og sulat (OCR), gamita ang PDF gikan sa portal, o i-paste ang lista sa subject sa ubos.",
   "load.noSubjects": "Walay subject nga nakit-an. Susiha nga study load nimo kini, o i-paste ang lista sa subject sa ubos, usa ka subject matag linya.",
   "load.paste": "O i-paste ang lista sa subject",
