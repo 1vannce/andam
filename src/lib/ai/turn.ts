@@ -7,7 +7,7 @@ import { reserveTurn, startOfDay } from "./usage";
 
 // What came of one try. `left` is what remains of today's limit, when it is known.
 export type TurnResult =
-  | { status: "ok"; text: string; cut: boolean; left: number }
+  | { status: "ok"; text: string; cut: boolean; left: number; turnId: string }
   | { status: "used-up" | "busy" | "too-long" | "failed"; left?: number };
 
 // Asks the AI once for this user, inside today's limit. The turn is taken before the
@@ -38,7 +38,9 @@ export async function askWithTurn({
   const left = settings.limit - turn.used;
 
   const result = await provider.answer(prompt);
-  if (result.status === "ok") return { status: "ok", text: result.text, cut: result.cut, left };
+  if (result.status === "ok") {
+    return { status: "ok", text: result.text, cut: result.cut, left, turnId: turn.id };
+  }
 
   let back = left;
   try {

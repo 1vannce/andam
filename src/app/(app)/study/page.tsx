@@ -10,6 +10,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { queryAsUser } from "@/db";
 import type { Tx } from "@/db/as-user";
 import { items, spaces } from "@/db/schema";
+import { aiSettings } from "@/lib/ai";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Study" };
@@ -17,6 +18,7 @@ export const metadata: Metadata = { title: "Study" };
 const KINDS = ["quiz", "flashcards"] as const;
 
 // Every saved quiz and set of flashcards, newest first, to study from in one place.
+// Each opens on its own saved work page, so this list has no side pane.
 export default function StudyPage() {
   return (
     <div className="space-y-8">
@@ -49,14 +51,16 @@ const listStudy = (tx: Tx) =>
     .from(items)
     .leftJoin(spaces, eq(items.spaceId, spaces.id))
     .where(and(eq(items.kind, "work"), inArray(templateKind, [...KINDS])))
-    .orderBy(desc(items.updatedAt))
-    .limit(200);
+    .orderBy(desc(items.createdAt), desc(items.id));
 
 async function StudyList() {
   const rows = await queryAsUser(listStudy);
   if (rows.length === 0) {
     return (
-      <EmptyState title={<Say k="study.empty" />} example={<Say k="study.emptyText" />}>
+      <EmptyState
+        title={<Say k="study.empty" />}
+        example={<Say k={aiSettings().enabled ? "study.emptyText" : "study.emptyTextNoAi"} />}
+      >
         <Link href="/formats" className={cn(buttonVariants(), "w-full sm:w-auto")}>
           <Say k="nav.formats" />
         </Link>

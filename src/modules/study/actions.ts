@@ -5,17 +5,17 @@ import { and, eq } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
-import { queryAsUser } from "@/db";
+import { queryAsUser, releaseAiTurn } from "@/db";
 import { describeError } from "@/db/describe-error";
 import { items, spaces, templates } from "@/db/schema";
 import { aiProvider, aiSettings } from "@/lib/ai";
 import { askWithTurn } from "@/lib/ai/turn";
 import { buildPrompt } from "@/lib/prompt";
-import { mergeDetails, readDetails } from "@/lib/saved-details";
+import { daySchema, mergeDetails, readDetails } from "@/lib/saved-details";
 import { requireUser } from "@/lib/session";
 import { readSections } from "@/lib/template-sections";
 import { readWork } from "@/lib/work";
-import { MAKE_KINDS, MAX_SOURCE } from "./make";
+import { MAKE_FROM, MAKE_KINDS, MAX_SOURCE } from "./make";
 
 // `id` is the new saved work. `error` is a sentence to show, written as a "msg." line.
 export type MakeResult = { id?: string; cut?: boolean; error?: string };
@@ -33,21 +33,9 @@ const MESSAGES = {
 const inputSchema = z.object({
   workId: z.uuid(MESSAGES.gone),
   kind: z.enum(MAKE_KINDS),
+  // The day on the user's device, as saveWork keeps it.
+  savedOn: daySchema,
 });
-
-const TITLES: Record<(typeof MAKE_KINDS)[number], string> = {
-  flashcards: "Flashcards",
-  quiz: "Quiz",
-};
-
-// The day in `timeZone`, as YYYY-MM-DD, for the new work's saved details.
-const today = (timeZone: string) =>
-  new Intl.DateTimeFormat("en-CA", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
 
 // Makes flashcards or a quiz from one of the user's saved works, with their own
 // format of that kind, and saves the answer as a new work in the same subject. Only
@@ -60,7 +48,7 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
 
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) return { error: MESSAGES.gone };
-  const { workId, kind } = parsed.data;
+  const { workId, kind, savedOn } = parsed.data;
 
   let loaded;
   try {
@@ -94,7 +82,10 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
   const { item, template, space, profile } = loaded;
   if (!item) return { error: MESSAGES.gone };
   if (!template) return { error: MESSAGES.noFormat };
-  const source = readWork(item.content).text.trim();
+  const work = readWork(item.content);
+  // Only notes and a reviewer are made into flashcards or a quiz.
+  if (!work.templateKind || !MAKE_FROM.includes(work.templateKind)) return { error: MESSAGES.gone };
+  const source = work.text.trim();
   if (!source) return { error: MESSAGES.gone };
   if (source.length > MAX_SOURCE) return { error: MESSAGES.tooLong };
 
@@ -133,11 +124,11 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
         ownerId: user.id,
         spaceId: item.spaceId,
         kind: "work",
-        title: `${TITLES[kind]}: ${item.title}`.slice(0, 200),
+        title: `${template.name}: ${item.title}`.slice(0, 200),
         content: {
           text: result.text,
           templateKind: kind,
-          savedOn: today(settings.timeZone),
+          savedOn,
           details: mergeDetails(readDetails(profile?.details), readDetails(space?.details)),
         },
       }),
@@ -145,6 +136,13 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
   } catch (error) {
     unstable_rethrow(error);
     console.error("Making from saved work could not save it.", describeError(error));
+    // Nothing was saved, so the turn goes back.
+    try {
+      await releaseAiTurn(result.turnId);
+    } catch (releaseError) {
+      unstable_rethrow(releaseError);
+      console.error("An AI turn was not given back.", describeError(releaseError));
+    }
     return { error: "Not saved. Please try again." };
   }
   refresh();

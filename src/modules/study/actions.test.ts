@@ -22,6 +22,7 @@ let ana: { id: string; email: string };
 let ben: { id: string; email: string };
 let workId: string;
 let spaceId: string;
+const DAY = "2026-12-20";
 const answer = vi.fn<(prompt: string) => Promise<AiAnswer>>();
 
 beforeAll(async () => {
@@ -82,7 +83,7 @@ function signInAs(user: { id: string; email: string }) {
 const made = async (id: string) => (await db.query.items.findFirst({ where: eq(items.id, id) }))!;
 
 test("makes flashcards from the saved text and saves them in the same subject", async () => {
-  const result = await makeFromWork({ workId, kind: "flashcards" });
+  const result = await makeFromWork({ workId, kind: "flashcards", savedOn: DAY });
   expect(result).toEqual({ id: expect.any(String), cut: false });
   const prompt = answer.mock.calls[0][0];
   expect(prompt).toContain("Make this for me: Flashcards.");
@@ -96,24 +97,24 @@ test("makes flashcards from the saved text and saves them in the same subject", 
     spaceId,
     kind: "work",
     title: "Flashcards: Cell notes",
+    content: expect.objectContaining({ savedOn: DAY }),
   });
   expect(readWork(row.content)).toMatchObject({
     text: "| Front | Back |",
     templateKind: "flashcards",
   });
-  expect(readWork(row.content).savedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   expect(await db.$count(aiRequests, eq(aiRequests.ownerId, ana.id))).toBe(1);
 });
 
 test("makes a quiz with the user's quiz format", async () => {
-  const result = await makeFromWork({ workId, kind: "quiz" });
+  const result = await makeFromWork({ workId, kind: "quiz", savedOn: DAY });
   expect(answer.mock.calls[0][0]).toContain("Make this for me: Quiz with answer key.");
-  expect((await made(result.id!)).title).toBe("Quiz: Cell notes");
+  expect((await made(result.id!)).title).toBe("Quiz with answer key: Cell notes");
 });
 
 test("never reads another user's work", async () => {
   signInAs(ben);
-  expect(await makeFromWork({ workId, kind: "quiz" })).toEqual({
+  expect(await makeFromWork({ workId, kind: "quiz", savedOn: DAY })).toEqual({
     error: expect.stringContaining("no longer here"),
   });
   expect(answer).not.toHaveBeenCalled();
@@ -124,7 +125,7 @@ test("refuses a work too long for AI help, before it takes a turn", async () => 
     .update(items)
     .set({ content: { text: "x".repeat(12_001), templateKind: "reviewer" } })
     .where(eq(items.id, workId));
-  expect(await makeFromWork({ workId, kind: "quiz" })).toEqual({
+  expect(await makeFromWork({ workId, kind: "quiz", savedOn: DAY })).toEqual({
     error: expect.stringContaining("12,000 characters"),
   });
   expect(answer).not.toHaveBeenCalled();
@@ -133,14 +134,14 @@ test("refuses a work too long for AI help, before it takes a turn", async () => 
 
 test("says so when the user has no format of that kind", async () => {
   await db.delete(templates).where(and(eq(templates.ownerId, ana.id), eq(templates.kind, "quiz")));
-  expect(await makeFromWork({ workId, kind: "quiz" })).toEqual({
+  expect(await makeFromWork({ workId, kind: "quiz", savedOn: DAY })).toEqual({
     error: "This format is not in your formats yet.",
   });
 });
 
 test("a failed answer saves nothing and gives the turn back", async () => {
   answer.mockResolvedValue({ status: "busy" });
-  expect(await makeFromWork({ workId, kind: "flashcards" })).toEqual({
+  expect(await makeFromWork({ workId, kind: "flashcards", savedOn: DAY })).toEqual({
     error: expect.stringContaining("busy right now"),
   });
   expect(await db.$count(items, eq(items.ownerId, ana.id))).toBe(1);
@@ -148,21 +149,40 @@ test("a failed answer saves nothing and gives the turn back", async () => {
 });
 
 test("stops at the daily limit", async () => {
-  await makeFromWork({ workId, kind: "quiz" });
-  await makeFromWork({ workId, kind: "quiz" });
-  expect(await makeFromWork({ workId, kind: "quiz" })).toEqual({
+  await makeFromWork({ workId, kind: "quiz", savedOn: DAY });
+  await makeFromWork({ workId, kind: "quiz", savedOn: DAY });
+  expect(await makeFromWork({ workId, kind: "quiz", savedOn: DAY })).toEqual({
     error: expect.stringContaining("today's AI help"),
   });
   expect(answer).toHaveBeenCalledTimes(2);
 });
 
 test("is off with no provider, and refuses an unknown kind", async () => {
-  expect(await makeFromWork({ workId, kind: "essay" })).toEqual({
+  expect(await makeFromWork({ workId, kind: "essay", savedOn: DAY })).toEqual({
     error: expect.stringContaining("no longer here"),
   });
   vi.mocked(aiProvider).mockReturnValue(null);
-  expect(await makeFromWork({ workId, kind: "quiz" })).toEqual({
+  expect(await makeFromWork({ workId, kind: "quiz", savedOn: DAY })).toEqual({
     error: "AI help is off for now.",
   });
   expect(answer).not.toHaveBeenCalled();
+});
+
+test("makes only from notes or a reviewer, before it takes a turn", async () => {
+  await db
+    .update(items)
+    .set({ content: { text: "Dear Ma'am,", templateKind: "letter" } })
+    .where(eq(items.id, workId));
+  expect(await makeFromWork({ workId, kind: "quiz", savedOn: DAY })).toEqual({
+    error: expect.stringContaining("no longer here"),
+  });
+  expect(answer).not.toHaveBeenCalled();
+});
+
+test("a cut answer is still saved, and says so", async () => {
+  answer.mockResolvedValue({ status: "ok", text: "1. Part of a quiz", cut: true });
+  expect(await makeFromWork({ workId, kind: "quiz", savedOn: DAY })).toEqual({
+    id: expect.any(String),
+    cut: true,
+  });
 });
