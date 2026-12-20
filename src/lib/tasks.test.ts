@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { addDays, dueSoon, formatDay, isOverdue, localDate, sortTasks, type Task } from "./tasks";
+import { addDays, dueSoon, filterTasks, formatDay, isOverdue, localDate, sortTasks, type Task } from "./tasks";
 
 const task = (changes: Partial<Task>): Task => ({
   id: "1",
@@ -69,4 +69,19 @@ test("the next thing due is the soonest day from today to a week from now", () =
   expect(dueSoon([due("Essay", "2026-12-27")], "2026-12-20")?.date).toBe("2026-12-27");
   expect(dueSoon([due("Essay", "2026-12-28")], "2026-12-20")).toBeUndefined();
   expect(dueSoon([due("Late", "2026-12-19")], "2026-12-20")).toBeUndefined();
+});
+
+test("the task list can show the next 7 days or what is late", () => {
+  const tasks = [
+    task({ title: "Late", dueDate: "2026-12-19" }),
+    task({ title: "Today", dueDate: "2026-12-20" }),
+    task({ title: "Last day", dueDate: "2026-12-27" }),
+    task({ title: "After", dueDate: "2026-12-28" }),
+    task({ title: "No date" }),
+  ];
+  const titles = (filter: "all" | "week" | "late") =>
+    filterTasks(tasks, filter, "2026-12-20").map(({ title }) => title);
+  expect(titles("all")).toHaveLength(5);
+  expect(titles("week")).toEqual(["Today", "Last day"]);
+  expect(titles("late")).toEqual(["Late"]);
 });

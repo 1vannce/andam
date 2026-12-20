@@ -52,7 +52,7 @@ export function TaskRow({
   const space = showSpace && spaces.find(({ id }) => id === task.spaceId);
   const overdue = today !== undefined && isOverdue(task, today);
   return (
-    <li className="relative py-3">
+    <li className="relative rounded-xl border-2 border-border bg-card p-3">
       <div className={cn("space-y-2", editing && (beside ? "max-lg:hidden" : "hidden"))}>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {/* The whole row is the tap area for the tick box, not only the box. */}
@@ -90,7 +90,8 @@ export function TaskRow({
               </span>
             </span>
           </label>
-          <div className="flex items-center">
+          {/* Under the title on a phone, so lined up with it and not with the box. */}
+          <div className="flex items-center max-sm:pl-8">
             <NativeSelect
               aria-label={t("tasks.statusOf", task.title)}
               className="w-28 rounded-lg bg-card"

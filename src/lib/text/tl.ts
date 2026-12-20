@@ -109,6 +109,11 @@ export const tl: Strings = {
   "tasks.emptyText": "Enjoy ang pahinga.",
   "tasks.emptySubject": "Wala pang gawain sa subject na ito",
   "tasks.emptySubjectText": "Lalabas sa page na ito ang idadagdag mo dito.",
+  "tasks.show": "Ipakita",
+  "tasks.filter.all": "Lahat",
+  "tasks.filter.week": "Susunod na 7 araw",
+  "tasks.filter.late": "Lampas na",
+  "tasks.noneShown": "Walang gawain dito.",
   "tasks.allDone": "Tapos na lahat.",
   "tasks.doneCount": (count: number) => `Tapos na (${count})`,
   "tasks.overdue": (date: string, today?: string) =>

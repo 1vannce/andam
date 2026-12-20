@@ -56,6 +56,19 @@ export function dueSoon<T extends { title: string; dueDate: string }>(
   };
 }
 
+// What the Tasks page can show. "week" is from today to a week from now.
+export const TASK_FILTERS = ["all", "week", "late"] as const;
+export type TaskFilter = (typeof TASK_FILTERS)[number];
+
+export function filterTasks(tasks: Task[], filter: TaskFilter, today: string): Task[] {
+  if (filter === "all") return tasks;
+  if (filter === "late") return tasks.filter((task) => isOverdue(task, today));
+  const last = addDays(today, 7);
+  return tasks.filter(
+    ({ dueDate }) => dueDate !== null && dueDate >= today && dueDate <= last,
+  );
+}
+
 // Short day and month names for Bisaya and Tagalog. Browsers do not all know these
 // languages, so the server and the browser could write the same date differently.
 export type DayNames = { days: readonly string[]; months: readonly string[] };

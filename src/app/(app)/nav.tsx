@@ -64,14 +64,14 @@ export function NavLinks({ pathname }: { pathname?: string }) {
                     "text-primary md:bg-accent md:text-accent-foreground md:hover:bg-accent md:hover:text-accent-foreground",
                 )}
               >
-                {/* On a phone, the active tab has a soft pill behind its icon. */}
+                {/* On a phone, the active tab has a soft pill behind its filled icon. */}
                 <span
                   className={cn(
                     "flex h-8 w-12 items-center justify-center rounded-lg md:contents",
                     current && "bg-accent",
                   )}
                 >
-                  <Icon aria-hidden className="size-6 xl:size-5" />
+                  <Icon aria-hidden weight={current ? "fill" : "regular"} className="size-6 xl:size-5" />
                 </span>
                 <Say k={label} />
               </Link>

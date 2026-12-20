@@ -9,6 +9,7 @@ import { BackLink } from "@/components/back-link";
 import { PageTitle } from "@/components/page-title";
 import {
   ButtonBone,
+  CardBones,
   RowBones,
   SectionBones,
   Skeleton,
@@ -53,7 +54,7 @@ export default function SpacePage({ params }: Props) {
             </SectionBones>
             <SectionBones>
               <ButtonBone />
-              <RowBones count={2} sub end />
+              <CardBones count={2} />
             </SectionBones>
           </Skeleton>
         }

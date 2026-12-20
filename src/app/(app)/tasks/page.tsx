@@ -2,7 +2,7 @@ import { asc } from "drizzle-orm";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageTitle } from "@/components/page-title";
-import { ButtonBone, RowBones, Skeleton } from "@/components/skeleton";
+import { ButtonBone, CardBones, Skeleton } from "@/components/skeleton";
 import { Say } from "@/components/say";
 import { queryAsUser } from "@/db";
 import { spaces } from "@/db/schema";
@@ -20,7 +20,7 @@ export default function TasksPage() {
         fallback={
           <Skeleton className="lg:mr-[26rem]">
             <ButtonBone />
-            <RowBones sub end />
+            <CardBones />
           </Skeleton>
         }
       >
