@@ -20,22 +20,25 @@ const KINDS = { word: "Word", pdf: "PDF" } as const;
 const ICONS = { word: FileDocIcon, pdf: FilePdfIcon };
 type Kind = keyof typeof KINDS;
 
-// The files are made here in the browser. The libraries load on the first download.
-export function Download({
-  title,
-  text,
-  templateKind,
-  parts,
-  photos,
-  saved,
-  formulas,
-}: {
-  title: string;
+// One saved work in a file: its text, where its photos go and its saved parts.
+// `templateKind` is set when the text has the AI's own lab worksheet header to lay out.
+export type DownloadPiece = {
   text: string;
   templateKind?: string;
   parts: PhotoPart[];
   photos: WorkPhoto[];
   saved: SavedParts;
+};
+
+// The files are made here in the browser. The libraries load on the first download.
+// Several pieces go in one file, in order, with a line between them and no words added.
+export function Download({
+  title,
+  pieces,
+  formulas,
+}: {
+  title: string;
+  pieces: DownloadPiece[];
   formulas: Formulas;
 }) {
   const paper: Paper = useStored(PAPER_KEY) === "short" ? "short" : "a4";
@@ -72,13 +75,14 @@ export function Download({
         import("@/lib/photos"),
         import("@/lib/saved-details"),
       ]);
-      const blocks = withSavedParts(
-        placePhotos(readDocument(text, templateKind), parts, photos),
-        saved,
-      );
+      const blocks = pieces.flatMap(({ text, templateKind, parts, photos, saved }, i) => [
+        ...(i > 0 ? [{ type: "rule" as const }] : []),
+        ...withSavedParts(placePhotos(readDocument(text, templateKind), parts, photos), saved),
+      ]);
+      const photoIds = [...new Set(pieces.flatMap(({ photos }) => photos.map((p) => p.fileId)))];
       const { images, failed } =
-        photos.length > 0
-          ? await (await import("@/lib/photo-image")).loadPhotos(photos.map((p) => p.fileId))
+        photoIds.length > 0
+          ? await (await import("@/lib/photo-image")).loadPhotos(photoIds)
           : { images: new Map(), failed: 0 };
       setPhotosFailed(failed);
       if (kind === "word") {

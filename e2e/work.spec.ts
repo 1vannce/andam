@@ -211,3 +211,39 @@ test("one person cannot open another's saved work", async ({
   await expect(otherPage.getByText("Private text")).toHaveCount(0);
   await context.close();
 });
+
+test("saved works in a subject are put together in one file", async ({ home: page }) => {
+  for (const [title, answer] of [
+    ["Part 1", "# Part one\n\nThe first part."],
+    ["Part 2", "# Part two\n\nThe second part."],
+  ]) {
+    await page.goto("/");
+    await page.getByRole("link", { name: /^Calculations/ }).click();
+    await page.getByLabel("Subject (optional)").selectOption("Sample Biology");
+    await page.getByLabel("What is the task?").fill("Group report");
+    await page.getByRole("button", { name: "Copy prompt" }).click();
+    await page.getByLabel("Title").fill(title);
+    await page.getByLabel("The answer").fill(answer);
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+  }
+
+  await menu(page, "Subjects").click();
+  await page.getByRole("link", { name: /Sample Biology/ }).first().click();
+  await page.getByRole("link", { name: "Put together" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Put saved work together" })).toBeVisible();
+  await expect(page.getByText("Tick at least one work to download.")).toBeVisible();
+
+  // Ticked in the order they go: the second part first.
+  await page.getByLabel("Part 2").check();
+  await page.getByLabel("Part 1").check();
+  await expect(page.getByText("2 picked")).toBeVisible();
+  await page.getByLabel("File name").fill("Group report");
+
+  const waiting = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download PDF file" }).click();
+  const download = await waiting;
+  expect(download.suggestedFilename()).toBe("Group report.pdf");
+  const file = await readFile(await download.path());
+  expect(file.subarray(0, 4).toString()).toBe("%PDF");
+});

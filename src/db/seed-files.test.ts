@@ -77,6 +77,8 @@ test("the templates match docs/formats.md", () => {
     "quiz",
     "flashcards",
     "answer-cleanup",
+    "teacher-test",
+    "peer-rating",
   ]);
   expect(templates[1].sections.map((s) => s.title)).toEqual([
     "Given",
@@ -112,6 +114,8 @@ test("the templates match docs/formats.md", () => {
     quiz: "## 11. Quiz with answer key",
     flashcards: "## 12. Flashcards",
     "answer-cleanup": "## 13. Answer cleanup",
+    "teacher-test": "## 14. Teacher-made test",
+    "peer-rating": "## 15. Peer rating sheet",
   };
   for (const [kind, heading] of Object.entries(headings)) {
     const { sections, rules } = templates.find((t) => t.kind === kind)!;
@@ -230,6 +234,24 @@ test("the lesson plans and the module keep their parts in order", () => {
     "Cleaned answer",
     "Changes",
   ]);
+  expect(
+    templates.find((t) => t.kind === "teacher-test")!.sections.map((s) => s.title),
+  ).toEqual([
+    "Learner lines",
+    "Directions",
+    "Test",
+    "Answer key",
+    "Table of specifications",
+  ]);
+  expect(
+    templates.find((t) => t.kind === "peer-rating")!.sections.map((s) => s.title),
+  ).toEqual([
+    "Title",
+    "Directions",
+    "Criteria",
+    "Rating table",
+    "Comments",
+  ]);
 });
 
 test("each template marks the parts only the user can supply, by kind", () => {
@@ -262,6 +284,8 @@ test("each template marks the parts only the user can supply, by kind", () => {
     quiz: [],
     flashcards: [],
     "answer-cleanup": [],
+    "teacher-test": [],
+    "peer-rating": [],
   });
 
   // The lab header's labels are the ones the worksheet header is drawn from.

@@ -1,5 +1,7 @@
 import { asc, desc, eq } from "drizzle-orm";
+import { StackIcon } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { z } from "zod";
@@ -96,7 +98,18 @@ async function Space({ params }: Pick<Props, "params">) {
       </div>
       <Section title="nav.items">
         {work.length > 0 ? (
-          <WorkRows rows={work} />
+          <>
+            <WorkRows rows={work} />
+            {work.length > 1 && (
+              <Link
+                href={`/spaces/${spaceId}/together`}
+                className="inline-flex min-h-12 items-center gap-2 font-semibold underline underline-offset-4"
+              >
+                <StackIcon aria-hidden className="size-5" />
+                <Say k="together.link" />
+              </Link>
+            )}
+          </>
         ) : (
           <p className="text-muted-foreground">
             <Say k="spaces.noWork" />
