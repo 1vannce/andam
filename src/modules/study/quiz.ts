@@ -1,0 +1,119 @@
+// Reads a saved quiz made with the "Quiz with answer key" format: numbered items, the
+// choices of a multiple choice item on their own lines as a) to d), then an "Answer
+// key" heading with one numbered answer a line. Items with no answer are left out.
+export type QuizItem = {
+  // The item's own number in the saved text.
+  number: number;
+  question: string;
+  // Multiple choice: "a" to "d" and their text. Empty for other items.
+  choices: { label: string; text: string }[];
+  kind: "choice" | "true-false" | "typed";
+  answer: string;
+};
+
+// Bold marks come off before a line is read, so "**1.** A question" is an item too.
+const unbold = (line: string) => line.replace(/\*\*|__/g, "").trim();
+const ITEM = /^(?:[-*+]\s+)?(\d+)[.)]\s+(.+)$/;
+const CHOICE = /^(?:[-*+]\s+)?\(?([a-d])[.)]\s+(.+)$/i;
+const TRUE_FALSE = /^(true|false|t|f|tama|mali)\b/i;
+
+// A heading such as "## Answer key", "**Answer Key:**" or "### 🔑 Answer key".
+const headingText = (line: string) =>
+  unbold(line)
+    .replace(/^#{1,6}\s*/, "")
+    .replace(/^[^\p{L}\p{N}]+/u, "")
+    .replace(/[:.]\s*$/, "")
+    .trim()
+    .toLowerCase();
+
+export function readQuiz(text: string): QuizItem[] {
+  const lines = text.split(/\r?\n/);
+  const keyAt = lines.findIndex((line) => headingText(line) === "answer key");
+  if (keyAt < 0) return [];
+  // Numbered lines in the directions are not items, so reading starts at the items.
+  const itemsAt = lines.slice(0, keyAt).findIndex((line) => headingText(line) === "test items");
+
+  const items: { number: number; question: string; choices: QuizItem["choices"] }[] = [];
+  // Choices belong to the item just above them, until another kind of line comes.
+  let takingChoices = false;
+  for (const raw of lines.slice(itemsAt + 1, keyAt)) {
+    const line = unbold(raw);
+    if (!line) continue;
+    const last = items.at(-1);
+    const choice = line.match(CHOICE);
+    // Only the next letter is a choice, so a heading like "B. True or false" is not.
+    if (
+      choice &&
+      last &&
+      takingChoices &&
+      choice[1].toLowerCase() === "abcd"[last.choices.length]
+    ) {
+      last.choices.push({ label: choice[1].toLowerCase(), text: choice[2].trim() });
+      continue;
+    }
+    const item = line.match(ITEM);
+    if (item) {
+      items.push({ number: Number(item[1]), question: item[2].trim(), choices: [] });
+      takingChoices = true;
+    } else {
+      takingChoices = false;
+    }
+  }
+
+  const answers: { number: number; text: string }[] = [];
+  for (const raw of lines.slice(keyAt + 1)) {
+    const answer = unbold(raw).match(ITEM);
+    if (answer) answers.push({ number: Number(answer[1]), text: answer[2].trim() });
+  }
+
+  // Answers go by number when every number is used once. When groups each start
+  // again at 1, they go in order, but only if there is one answer for each item.
+  const unique = (numbers: number[]) => new Set(numbers).size === numbers.length;
+  const byNumber =
+    unique(items.map(({ number }) => number)) && unique(answers.map(({ number }) => number));
+  if (!byNumber && answers.length !== items.length) return [];
+  return items.flatMap((item, i) => {
+    const answer = byNumber
+      ? answers.find(({ number }) => number === item.number)?.text
+      : answers[i].text;
+    if (!answer) return [];
+    const kind: QuizItem["kind"] =
+      item.choices.length >= 2 ? "choice" : TRUE_FALSE.test(answer) ? "true-false" : "typed";
+    return [{ ...item, kind, answer }];
+  });
+}
+
+// The letter of a multiple choice answer, such as "b" from "b) Photosynthesis", or the
+// choice whose text the answer gives.
+export function answerLabel(item: QuizItem): string | undefined {
+  const said = normalize(item.answer);
+  const byText = item.choices.find(({ text }) => normalize(text) === said);
+  if (byText) return byText.label;
+  const letter = item.answer.match(/^\(?([a-d])(?:[.)]\s*(.*)|\s+(.*)|)$/i);
+  if (!letter) return undefined;
+  const label = letter[1].toLowerCase();
+  const rest = letter[2] ?? letter[3];
+  // "b" and "b) Chloroplast" give b. "A nucleus" is text, not the letter a.
+  if (letter[3] !== undefined) {
+    const choice = item.choices.find((c) => c.label === label);
+    return choice && normalize(choice.text) === normalize(rest ?? "") ? label : undefined;
+  }
+  return label;
+}
+
+export const normalize = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/\(.*?\)/g, " ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+
+const isTrue = (answer: string) => /^(true|t|tama)\b/i.test(answer.trim());
+
+// Whether what the user picked or typed is right. A true or false pick is "true" or "false".
+export function isRight(item: QuizItem, given: string): boolean {
+  if (!given.trim()) return false;
+  if (item.kind === "choice") return given === answerLabel(item);
+  if (item.kind === "true-false") return isTrue(item.answer) === (given === "true");
+  return normalize(given) === normalize(item.answer);
+}

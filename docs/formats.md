@@ -181,8 +181,8 @@ A quiz or short test on a topic, with its answer key at the end.
 
 - **Title:** start with the title, the topic and the total number of items.
 - **Directions:** use the heading "Directions". Say in one or two lines how to answer each type of item.
-- **Test items:** use the heading "Test items". Group the items by type, such as multiple choice, true or false and identification, and number them from 1 across all groups. Give each multiple choice item four choices, a to d.
-- **Answer key:** use the heading "Answer key". Give the answer to each item, numbered the same.
+- **Test items:** use the heading "Test items". Group the items by type, such as multiple choice, true or false and identification, and number them from 1 across all groups. Write each item on its own numbered line. Give each multiple choice item four choices, each on its own line as a), b), c) and d).
+- **Answer key:** use the heading "Answer key". Give each answer on its own line, numbered the same as its item, such as "1. b" or "2. True".
 - Use the number of items the user asks for, or 15 if they give none.
 - Every item has one clear correct answer, from what the user attaches, pastes or names as the topic.
 - If the user names only a topic, keep to its basics.

@@ -1,0 +1,119 @@
+import { expect, test } from "vitest";
+import { answerLabel, isRight, readQuiz } from "./quiz";
+
+const quiz = `# Cells quiz
+
+## Directions
+Pick the best answer.
+
+## Test items
+**Multiple choice**
+1. Which part makes food in a plant cell?
+a) Nucleus
+b) Chloroplast
+c) Cell wall
+d) Vacuole
+**True or false**
+2. All cells have a nucleus.
+**Identification**
+3. The jelly-like fluid inside the cell.
+
+## Answer key
+1. b
+2. False
+3. Cytoplasm`;
+
+test("reads each item, its choices and its answer", () => {
+  const items = readQuiz(quiz);
+  expect(items).toHaveLength(3);
+  expect(items[0]).toMatchObject({
+    kind: "choice",
+    question: "Which part makes food in a plant cell?",
+  });
+  expect(items[0].choices.map((choice) => choice.label)).toEqual(["a", "b", "c", "d"]);
+  expect(items[1]).toMatchObject({ kind: "true-false", answer: "False" });
+  expect(items[2]).toMatchObject({
+    kind: "typed",
+    answer: "Cytoplasm",
+    choices: [],
+  });
+});
+
+test("checks a picked choice, true or false, and a typed answer", () => {
+  const [choice, trueFalse, typed] = readQuiz(quiz);
+  expect(isRight(choice, "b")).toBe(true);
+  expect(isRight(choice, "a")).toBe(false);
+  expect(isRight(trueFalse, "false")).toBe(true);
+  expect(isRight(trueFalse, "true")).toBe(false);
+  expect(isRight(typed, "  cytoplasm ")).toBe(true);
+  expect(isRight(typed, "")).toBe(false);
+  expect(isRight(typed, "nucleus")).toBe(false);
+});
+
+test("an answer may give the letter with its text, or the text alone", () => {
+  const [item] = readQuiz(quiz.replace("1. b\n", "1. b) Chloroplast\n"));
+  expect(answerLabel(item)).toBe("b");
+  const [byText] = readQuiz(quiz.replace("1. b\n", "1. Chloroplast\n"));
+  expect(answerLabel(byText)).toBe("b");
+});
+
+test("groups that each start at 1 are matched to the answers in order", () => {
+  const items = readQuiz(
+    "## Test items\n1. Two plus two?\n1. The sky is blue.\n## Answer key\n1. 4\n1. True",
+  );
+  expect(items.map((item) => item.answer)).toEqual(["4", "True"]);
+});
+
+test("a work with no answer key gives nothing to answer", () => {
+  expect(readQuiz("1. A question\n2. Another")).toEqual([]);
+});
+
+test("bold and decorated headings and bold item lines are read", () => {
+  const items = readQuiz(
+    "**Test items**\n**1.** Which makes food?\na) Nucleus\nb) Chloroplast\n**2. Cells are alive.**\n### 🔑 **Answer Key:**\n1. b\n2. T",
+  );
+  expect(items.map((item) => [item.number, item.kind, item.choices.length])).toEqual([
+    [1, "choice", 2],
+    [2, "true-false", 0],
+  ]);
+  expect(isRight(items[1], "true")).toBe(true);
+  expect(isRight(items[1], "false")).toBe(false);
+});
+
+test("numbered directions and lettered group headings are not items or choices", () => {
+  const items = readQuiz(
+    [
+      "## Directions",
+      "1. For items 1 to 2, pick the best answer.",
+      "## Test items",
+      "A. Multiple choice",
+      "1. Which makes food?",
+      "a) Nucleus",
+      "b) Chloroplast",
+      "B. True or false",
+      "2. Cells are alive.",
+      "C. Identification",
+      "3. The cell's outer layer.",
+      "## Answer key",
+      "1. b",
+      "2. Mali",
+      "3. Cell membrane",
+    ].join("\n"),
+  );
+  expect(items.map((item) => item.choices.length)).toEqual([2, 0, 0]);
+  expect(items.map((item) => item.kind)).toEqual(["choice", "true-false", "typed"]);
+  expect(isRight(items[1], "false")).toBe(true);
+});
+
+test("an answer that starts with A is text, not the letter a", () => {
+  const [item] = readQuiz(
+    "## Test items\n1. Which is inside?\na) A cell wall\nb) Water\nc) A nucleus\n## Answer key\n1. A nucleus",
+  );
+  expect(answerLabel(item)).toBe("c");
+});
+
+test("an answer key that starts again at 1 is used only when it fits in order", () => {
+  const quiz = "## Test items\n1. One?\n2. Two?\n3. Three?\n## Answer key\n1. Uno\n1. Dos\n2. Tres";
+  expect(readQuiz(quiz).map((item) => item.answer)).toEqual(["Uno", "Dos", "Tres"]);
+  expect(readQuiz(quiz.replace("\n2. Tres", ""))).toEqual([]);
+});

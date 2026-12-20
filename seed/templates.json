@@ -403,11 +403,11 @@
       },
       {
         "title": "Test items",
-        "instructions": "Use the heading \"Test items\". Group the items by type, such as multiple choice, true or false and identification, and number them from 1 across all groups. Give each multiple choice item four choices, a to d."
+        "instructions": "Use the heading \"Test items\". Group the items by type, such as multiple choice, true or false and identification, and number them from 1 across all groups. Write each item on its own numbered line. Give each multiple choice item four choices, each on its own line as a), b), c) and d)."
       },
       {
         "title": "Answer key",
-        "instructions": "Use the heading \"Answer key\". Give the answer to each item, numbered the same."
+        "instructions": "Use the heading \"Answer key\". Give each answer on its own line, numbered the same as its item, such as \"1. b\" or \"2. True\"."
       }
     ],
     "rules": [
