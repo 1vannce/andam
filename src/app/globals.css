@@ -31,6 +31,15 @@
   --color-blank-file-line: var(--blank-file-line);
   --color-blank-result: var(--blank-result);
   --color-blank-result-line: var(--blank-result-line);
+  /* Subject colors: the same in every look, for a subject's dot and stripe only. */
+  --color-subject-red: oklch(0.577 0.245 27.325);
+  --color-subject-orange: oklch(0.646 0.222 41.116);
+  --color-subject-yellow: oklch(0.666 0.179 58.318);
+  --color-subject-green: oklch(0.596 0.145 163.225);
+  --color-subject-teal: oklch(0.6 0.118 184.704);
+  --color-subject-blue: oklch(0.588 0.158 241.966);
+  --color-subject-purple: oklch(0.606 0.25 292.717);
+  --color-subject-pink: oklch(0.592 0.249 0.584);
 
   /* The only 4 corners: chips and tick boxes, sheets, buttons and fields, cards. */
   --radius-*: initial;

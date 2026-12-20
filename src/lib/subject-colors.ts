@@ -11,34 +11,32 @@ export const SUBJECT_COLORS = [
 ] as const;
 export type SubjectColor = (typeof SUBJECT_COLORS)[number];
 
-// The same eight colors in every theme, light or dark. They mark a subject with a
-// dot and a stripe only: buttons, links and focus keep the theme's own accent. The
+// The same eight colors in every look, light or dark: the `subject-` tokens in
+// src/app/globals.css, which globals.test.ts checks. They mark a subject with a dot
+// and a stripe only: buttons, links and focus keep the look's own accent. The
 // subject's name is always beside the color, so nothing depends on seeing it.
 // Written out in full so Tailwind keeps the classes.
 export const DOT: Record<SubjectColor, string> = {
-  red: "bg-red-500",
-  orange: "bg-orange-500",
-  yellow: "bg-amber-400",
-  green: "bg-emerald-500",
-  teal: "bg-teal-500",
-  blue: "bg-sky-500",
-  purple: "bg-violet-500",
-  pink: "bg-pink-400",
+  red: "bg-subject-red",
+  orange: "bg-subject-orange",
+  yellow: "bg-subject-yellow",
+  green: "bg-subject-green",
+  teal: "bg-subject-teal",
+  blue: "bg-subject-blue",
+  purple: "bg-subject-purple",
+  pink: "bg-subject-pink",
 };
 
 export const STRIPE: Record<SubjectColor, string> = {
-  red: "border-red-500",
-  orange: "border-orange-500",
-  yellow: "border-amber-400",
-  green: "border-emerald-500",
-  teal: "border-teal-500",
-  blue: "border-sky-500",
-  purple: "border-violet-500",
-  pink: "border-pink-400",
+  red: "border-subject-red",
+  orange: "border-subject-orange",
+  yellow: "border-subject-yellow",
+  green: "border-subject-green",
+  teal: "border-subject-teal",
+  blue: "border-subject-blue",
+  purple: "border-subject-purple",
+  pink: "border-subject-pink",
 };
-
-export const isSubjectColor = (value: unknown): value is SubjectColor =>
-  typeof value === "string" && (SUBJECT_COLORS as readonly string[]).includes(value);
 
 // The first color no subject uses yet, then round again, so new subjects differ.
 export function nextColor(used: (string | null)[]): SubjectColor {

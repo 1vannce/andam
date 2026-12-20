@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { THEME_NAMES } from "@/lib/look";
+import { SUBJECT_COLORS } from "@/lib/subject-colors";
 
 const css = readFileSync("src/app/globals.css", "utf8");
 
@@ -73,6 +74,26 @@ const looks = Object.keys(THEME_NAMES).flatMap((theme) => [
   [theme, "light", `[data-theme="${theme}"]`] as const,
   [theme, "dark", `[data-theme="${theme}"]:is(.dark, .dark *)`] as const,
 ]);
+
+describe("subject colors", () => {
+  const subjects = Object.entries(oklchOf("@theme inline")).filter(([name]) =>
+    name.startsWith("color-subject-"),
+  );
+
+  test("there is one for each of the eight", () => {
+    expect(subjects.map(([name]) => name.replace("color-subject-", ""))).toEqual([
+      ...SUBJECT_COLORS,
+    ]);
+  });
+
+  // WCAG AA for a graphic, such as the dot: 3 against the card in every look.
+  test.each(looks)("each stands out on the card in %s, %s", (_theme, _mode, selector) => {
+    const card = colorsOf(selector).card;
+    for (const [name, value] of subjects) {
+      expect(contrast(toLinearRgb(...value), card), name).toBeGreaterThanOrEqual(3);
+    }
+  });
+});
 
 describe("the type, space and corner scales", () => {
   const tokens = (name: string) =>

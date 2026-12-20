@@ -33,7 +33,7 @@ export function SpaceRow({
       {newName === undefined ? (
         <div className="flex flex-wrap items-center gap-x-2">
           {color && (
-            <span aria-hidden className={cn("size-3 shrink-0 rounded-full", DOT[color])} />
+            <span aria-hidden className={cn("size-3 shrink-0 rounded-full ring-1 ring-foreground/20", DOT[color])} />
           )}
           <PaneLink
             href={`/spaces/${id}`}

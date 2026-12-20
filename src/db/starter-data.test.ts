@@ -47,9 +47,10 @@ test("the right email claims the data as its own rows", async () => {
       welcomeMessage: "Hello",
     }),
   ]);
-  expect(rows.spaces.map((s) => [s.name, s.kind])).toEqual([
-    ["Sample Biology", "subject"],
-    ["Sample Physics", "subject"],
+  // Each starting subject gets the next color, in order.
+  expect(rows.spaces.map((s) => [s.name, s.kind, s.color])).toEqual([
+    ["Sample Biology", "subject", "red"],
+    ["Sample Physics", "subject", "orange"],
   ]);
   // Rows come back in no set order.
   expect(rows.templates.map((t) => t.kind).sort()).toEqual(
