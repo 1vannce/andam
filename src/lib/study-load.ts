@@ -50,9 +50,11 @@ const MERIDIEM = "(?:[AP]\\.?M\\.?|NN|NOON)";
 // when AM, PM or NN follows: "1-4pm", "8-12nn". A column can cut off the last digit.
 const ONE_TIME =
   `(?:(?:\\d{1,2}:\\d{2}|\\d{4})\\s*${MERIDIEM}?\\s*[-–]\\s*(?:\\d{1,2}:\\d{1,2}|\\d{4})(?:\\s*${MERIDIEM}(?![A-Za-z]))?` +
-  `|(?<![\\d:.-])\\d{1,2}(?::\\d{2})?\\s*[-–]\\s*\\d{1,2}(?::\\d{2})?\\s*${MERIDIEM}(?![A-Za-z]))`;
+  `|(?<![\\d:.-])\\d{1,2}(?::\\d{2})?(?:\\s*${MERIDIEM})?\\s*[-–]\\s*\\d{1,2}(?::\\d{2})?\\s*${MERIDIEM}(?![A-Za-z]))`;
+// After a slash, the column may also have cut off the AM or PM: "8-11am/1-3".
+const CUT_TIME = "\\d{1,2}(?::\\d{1,2})?\\s*[-–]\\s*\\d{1,2}(?::\\d{1,2})?(?![\\d:A-Za-z])";
 // One class time, or several with slashes, such as "1-4pm/1-3pm".
-const TIMES = new RegExp(`${ONE_TIME}(?:\\s*/\\s*${ONE_TIME})*`, "gi");
+const TIMES = new RegExp(`${ONE_TIME}(?:\\s*/\\s*(?:${ONE_TIME}|${CUT_TIME}))*`, "gi");
 // Days as most schools write them, run together or with slashes: "MWF", "TTh", "M/W".
 const DAY = "(?:Mon|Tue|Tu|Wed|Thu|Th|Fri|Sat|Sa|Sun|Su|M|T|W|F|S)";
 const DAYS_BEFORE = new RegExp(`(?:^|\\s)(${DAY}(?:/?${DAY})*)\\s*$`);
@@ -76,15 +78,23 @@ function roomOf(after: string): string {
 
 // Lines from a PDF's text, rebuilt from where each piece sits on the page, since a
 // school's table can be drawn one column at a time. Pieces at about the same height
-// are one line, read left to right.
+// are one line, read left to right. A fee table beside the subjects is left out.
 export function itemsToLines(
   pages: { str: string; x: number; y: number; fontSize: number }[][],
 ): string {
   return pages
     .map((items) => {
       const rows: { y: number; size: number; items: { str: string; x: number }[] }[] = [];
+      // Where a school prints the fees to the right of the subjects, its header says so.
+      const section = items.find(({ str }) => str.trim().toUpperCase() === "SECTION");
+      const fee =
+        section &&
+        items.find(
+          ({ str, y }) => str.trim().toUpperCase() === "FEE" && Math.abs(y - section.y) <= 2,
+        );
       for (const item of items) {
         if (!item.str.trim()) continue;
+        if (fee && item.x >= fee.x - 2 && item.y <= fee.y + 2) continue;
         const row = rows.find(
           (r) => Math.abs(r.y - item.y) <= Math.max(2, Math.min(r.size, item.fontSize) / 2),
         );
@@ -113,7 +123,7 @@ const withMinutes = (time: string) =>
 
 // The class times in one "1-4pm/1-3pm" group, with their days and room.
 function meetingsOf(times: string, before: string, after: string): Meeting[] {
-  const each = times.match(new RegExp(ONE_TIME, "gi"))!;
+  const each = times.split("/");
   const lead = before.replace(/[/|]\s*$/, "").match(DAYS_BEFORE);
   const trail = lead ? null : after.match(DAYS_AFTER);
   const days = lead?.[1] ?? trail?.[1] ?? "";

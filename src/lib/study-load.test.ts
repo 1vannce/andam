@@ -201,3 +201,40 @@ test("reads a table with the section first and the days after the time", () => {
     ],
   ]);
 });
+
+test("reads times with AM or PM on both ends, or cut off after a slash", () => {
+  const read = (times: string) =>
+    parseStudyLoad(`IT 210 Data Structures 3 M/W ${times} CL 2`)[0].meetings.map((m) => m.time);
+  expect(read("10am-12nn")).toEqual(["10:00am-12:00nn"]);
+  expect(read("8:00am-5pm")).toEqual(["8:00am-5:00pm"]);
+  expect(read("8-11am/1-3")).toEqual(["8:00-11:00am", "1:00-3:00"]);
+});
+
+test("leaves out a fee table beside the subjects", () => {
+  const item = (str: string, x: number, y: number) => ({ str, x, y, fontSize: 7 });
+  const text = itemsToLines([
+    [
+      ...["SECTION", "SUBJECT", "DESCRIPTION", "UNIT", "TIME", "DAY", "ROOM", "FEE"].map(
+        (str, n) => item(str, n * 60, 700),
+      ),
+      item("AB101", 0, 685),
+      item("IT 214", 60, 685),
+      item("HUMAN AND COMPUTER", 120, 685),
+      item("3.00", 180, 685),
+      item("5-6pm", 240, 685),
+      item("T", 300, 685),
+      item("Tuition 1,000.00", 420, 685),
+      item("INTERACTION", 120, 678),
+      item("Library Fee 350.00", 420, 678),
+      item("AB102", 0, 665),
+      item("IT 215", 60, 665),
+      item("PRACTICUM", 120, 665),
+      item("6.00", 180, 665),
+      item("Guidance Fee 90.00", 420, 665),
+    ],
+  ]);
+  expect(parseStudyLoad(text).map(({ name, meetings }) => [name, meetings])).toEqual([
+    ["HUMAN AND COMPUTER INTERACTION", [{ days: "T", time: "5:00-6:00pm", room: "" }]],
+    ["PRACTICUM", []],
+  ]);
+});
