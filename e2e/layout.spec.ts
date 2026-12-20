@@ -131,7 +131,7 @@ test("no screen scrolls sideways at any width", async ({ home: page, context }) 
   // The study load's rows to check, read from a pasted list, since a file needs Storage.
   await page.goto("/spaces/study-load");
   // The file box turns on once the page's script runs, so the pasted list is read there.
-  await expect(page.getByLabel("Study load (PDF)")).toBeEnabled();
+  await expect(page.getByLabel("Study load (PDF or photos)")).toBeEnabled();
   await page.getByText("Or paste the subject list").click();
   await page
     .getByRole("textbox", { name: /^One subject a line/ })

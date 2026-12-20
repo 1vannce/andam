@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useLayoutEffect, useState, type ReactNode } from "react";
 import { ErrorText } from "@/components/error-text";
+import { FilePicker } from "@/components/file-picker";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +12,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { findDetails, type Found } from "@/lib/details-reader";
 import { reviewDetails } from "@/lib/details-review";
 import { itemsToLines, type Piece } from "@/lib/page-lines";
-import { readFile } from "@/lib/read-file";
 import {
   MAX_MEETINGS,
   MAX_SUBJECTS,
@@ -21,7 +21,7 @@ import {
 } from "@/lib/study-load";
 import { DOT, SUBJECT_COLORS, type SubjectColor, nextColor } from "@/lib/subject-colors";
 import type { PlainKey } from "@/lib/text";
-import { useReady } from "@/lib/use-ready";
+import { useFileReader } from "@/lib/use-file-reader";
 import { useSave } from "@/lib/use-save";
 import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
@@ -50,7 +50,7 @@ export function StudyLoadForm({
 }) {
   const [rows, setRows] = useState<Row[]>();
   const [problem, setProblem] = useState<PlainKey>();
-  const [reading, setReading] = useState(false);
+  const reader = useFileReader();
   const [pasted, setPasted] = useState("");
   const [done, setDone] = useState<number>();
   // Saved details found on the study load, checked and saved on their own.
@@ -59,7 +59,6 @@ export function StudyLoadForm({
   const { pending, error, save } = useSave();
   const id = useId();
   const t = useText();
-  const ready = useReady();
 
   // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
   useLayoutEffect(
@@ -96,21 +95,6 @@ export function StudyLoadForm({
     const { rows } = reviewDetails({ found: details, kind: "load", ...settings });
     setFound(rows.length > 0 ? details : undefined);
     setFilled(false);
-  }
-
-  async function pickFile(file: File | undefined) {
-    setProblem(undefined);
-    setDone(undefined);
-    if (!file) return;
-    setReading(true);
-    try {
-      const { pages, problem } = await readFile(file);
-      if (pages) show(pages);
-      else setProblem(`load.${problem}`);
-    } catch {
-      setProblem("load.unreadable");
-    }
-    setReading(false);
   }
 
   const change = (i: number, next: Partial<Row>) =>
@@ -177,18 +161,16 @@ export function StudyLoadForm({
           <p id={`${id}-file-note`} className="text-muted-foreground">
             <Say k="load.fileNote" />
           </p>
-          <Input
+          <FilePicker
             id={`${id}-file`}
-            type="file"
-            accept="application/pdf,.pdf"
-            aria-describedby={`${id}-file-note`}
-            disabled={!ready || reading}
-            onChange={(event) => pickFile(event.target.files?.[0])}
-            className="h-auto py-3"
+            describedBy={`${id}-file-note`}
+            reader={reader}
+            onPick={(files) => {
+              setProblem(undefined);
+              setDone(undefined);
+              reader.read(files, show);
+            }}
           />
-          <p role="status" className="text-muted-foreground empty:hidden">
-            {reading && <Say k="load.reading" />}
-          </p>
           <p role="alert" className="text-destructive empty:hidden">
             {problem && <Say k={problem} />}
           </p>
@@ -202,6 +184,7 @@ export function StudyLoadForm({
             onSubmit={(event) => {
               event.preventDefault();
               setProblem(undefined);
+              reader.stop();
               if (pasted.trim()) show([asPage(pasted)]);
               else setProblem("load.pasteEmpty");
             }}

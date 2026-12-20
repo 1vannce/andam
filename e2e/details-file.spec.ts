@@ -120,7 +120,7 @@ test("a file that could be anything asks what it is", async ({ home: page }) => 
 test("one study load sets up the subjects and the saved details", async ({ home: page }) => {
   const sent = watchSent(page);
   await page.goto("/spaces/study-load");
-  const file = page.getByLabel("Study load (PDF)");
+  const file = page.getByLabel("Study load (PDF or photos)");
   await expect(file).toBeEnabled();
   await file.setInputFiles(await pdf(LOAD));
   await page.getByRole("button", { name: "Set up 2 subjects" }).click({ timeout: 20_000 });
@@ -131,6 +131,87 @@ test("one study load sets up the subjects and the saved details", async ({ home:
   await page.goto("/settings");
   await expect(box(page, "Name")).toHaveValue("SAMPLE, PERSON A.");
   for (const secret of ["98765", "43,210", "CERTIFICATE", "%PDF"]) {
+    expect(sent(), secret).not.toContain(secret);
+  }
+});
+
+// A made-up study load as a phone would see it: tilted, in uneven light, on a table.
+async function photo(page: Page) {
+  const base64 = await page.evaluate(async () => {
+    const canvas = document.createElement("canvas");
+    [canvas.width, canvas.height] = [2400, 2000];
+    const draw = canvas.getContext("2d")!;
+    draw.fillStyle = "#b9a88f";
+    draw.fillRect(0, 0, 2400, 2000);
+    draw.translate(1200, 1000);
+    draw.rotate((2.5 * Math.PI) / 180);
+    draw.translate(-1200, -1000);
+    draw.fillStyle = "#f6f5f1";
+    draw.fillRect(100, 100, 2200, 1800);
+    draw.fillStyle = "#222";
+    draw.strokeStyle = "#555";
+    draw.lineWidth = 3;
+    draw.font = "36px Arial, Helvetica, sans-serif";
+    draw.fillText("CERTIFICATE OF REGISTRATION", 800, 250);
+    draw.fillText("Student No.: 2020-98765", 200, 350);
+    draw.fillText("Name: SAMPLE, PERSON A.", 1200, 350);
+    draw.fillText("First Semester, A.Y. 2026-2027", 200, 430);
+    const columns = [200, 420, 1150, 1300, 1480, 1900];
+    const rows = [
+      ["CODE", "DESCRIPTION", "UNITS", "DAYS", "TIME", "ROOM"],
+      ["IT 316", "Systems Integration", "3.0", "MW", "7:30-9:00 AM", "NGE 301"],
+      ["GE 101", "Understanding the Self", "3.0", "TTh", "10:30-12:00 PM", "RM 204"],
+      ["CC 316", "Application Development", "3.0", "F", "1:00-4:00 PM", "CL 2"],
+    ];
+    rows.forEach((row, i) => {
+      const y = 600 + i * 80;
+      draw.strokeRect(180, y - 55, 1960, 80);
+      row.forEach((text, n) => {
+        draw.fillText(text, columns[n], y);
+        draw.strokeRect(columns[n] - 20, y - 55, 1, 80);
+      });
+    });
+    draw.fillText("Tuition Fee", 200, 1100);
+    draw.fillText("43,210.00", 1150, 1100);
+    draw.resetTransform();
+    const shade = draw.createLinearGradient(0, 0, 2400, 2000);
+    shade.addColorStop(0, "rgba(0,0,0,0)");
+    shade.addColorStop(1, "rgba(0,0,0,0.5)");
+    draw.fillStyle = shade;
+    draw.fillRect(0, 0, 2400, 2000);
+    return canvas.toDataURL("image/jpeg", 0.85).split(",")[1];
+  });
+  return Buffer.from(base64, "base64");
+}
+
+test("a photo and a scan of a study load are read on the device", async ({ home: page }) => {
+  test.setTimeout(120_000);
+  const sent = watchSent(page);
+  const jpeg = await photo(page);
+  await page.goto("/spaces/study-load");
+  const file = page.getByLabel("Study load (PDF or photos)");
+  await expect(file).toBeEnabled();
+  await file.setInputFiles({ name: "photo.jpg", mimeType: "image/jpeg", buffer: jpeg });
+  await expect(page.getByText("Reading the photo on your device.")).toBeVisible();
+  const names = page.getByRole("textbox", { name: "Subject name" });
+  await expect(names).toHaveCount(3, { timeout: 60_000 });
+  await expect(names.nth(1)).toHaveValue("Understanding the Self");
+  await expect(page.getByRole("textbox", { name: "Time" }).first()).toHaveValue("7:30-9:00 AM");
+  await expect(box(page, "New value for Name")).toHaveValue("SAMPLE, PERSON A.");
+
+  // The same page as a scanned PDF, which has no text of its own, in Settings.
+  const doc = await PDFDocument.create();
+  const image = await doc.embedJpg(jpeg);
+  doc.addPage([720, 600]).drawImage(image, { x: 0, y: 0, width: 720, height: 600 });
+  const scan = Buffer.from(await doc.save());
+  await page.goto("/settings");
+  const here = page.getByLabel("Fill these from a file");
+  await expect(here).toBeEnabled();
+  await here.setInputFiles({ name: "scan.pdf", mimeType: "application/pdf", buffer: scan });
+  await expect(box(page, "New value for A.Y.")).toHaveValue("2026-2027", { timeout: 60_000 });
+  await expect(box(page, "New value for Sem")).toHaveValue("1st Semester");
+
+  for (const secret of ["98765", "43,210", "PERSON", "%PDF", "JFIF", "cdn."]) {
     expect(sent(), secret).not.toContain(secret);
   }
 });

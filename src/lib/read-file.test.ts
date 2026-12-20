@@ -1,13 +1,14 @@
 import { readFile as read } from "node:fs/promises";
-import { PDFDocument } from "pdf-lib";
 import { expect, test } from "vitest";
 import { findDetails, kindOf } from "./details-reader";
 import { readDocument } from "./document";
 import { toPdf } from "./export-pdf";
-import { readFile } from "./read-file";
+import { readFiles } from "./read-file";
 import { drawSavedParts, withSavedParts } from "./saved-details";
 import type { TemplateSection } from "./template-sections";
 
+const readFile = (...files: File[]) =>
+  readFiles(files, { signal: new AbortController().signal });
 const pdfFile = (bytes: Uint8Array, name = "file.pdf") =>
   new File([new Uint8Array(bytes)], name, { type: "application/pdf" });
 
@@ -41,11 +42,11 @@ test("a worksheet Andam made gives back the details it was drawn with", async ()
 });
 
 test("says what is wrong with a file it cannot use", async () => {
-  const empty = await PDFDocument.create();
-  empty.addPage();
-  expect(await readFile(pdfFile(await empty.save()))).toEqual({ problem: "noText" });
   expect(await readFile(pdfFile(new Uint8Array([1, 2, 3])))).toEqual({ problem: "unreadable" });
-  expect(await readFile(new File(["x"], "notes.docx"))).toEqual({ problem: "notPdf" });
+  expect(await readFile(new File(["x"], "notes.docx"))).toEqual({ problem: "notReadable" });
+  const photo = new File(["x"], "photo.jpg", { type: "image/jpeg" });
+  expect(await readFile(photo, photo, photo, photo)).toEqual({ problem: "tooMany" });
+  expect(await readFile(photo, pdfFile(new Uint8Array([1])))).toEqual({ problem: "tooMany" });
   expect(await readFile(pdfFile(new Uint8Array(10 * 1024 * 1024 + 1)))).toEqual({
     problem: "tooBig",
   });
