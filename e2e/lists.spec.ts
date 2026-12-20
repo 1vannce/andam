@@ -153,6 +153,44 @@ test("a format can be edited, and reset to the starting format", async ({ home: 
   await expect(page.getByText("Not the same as the starting format.")).toBeHidden();
 });
 
+test("she can make her own format, change it and delete it", async ({ home: page }) => {
+  await page.goto("/formats");
+  await page.getByRole("link", { name: "Make your own format" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Make your own format" })).toBeVisible();
+
+  // A copy starts with the other format's parts and a name that says it is a copy.
+  await page.getByRole("combobox", { name: "Start from" }).selectOption({ label: "A copy of Simple notes" });
+  await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue(/\(my copy\)$/);
+  await page.getByRole("combobox", { name: "Start from" }).selectOption({ label: "A blank page" });
+  await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("");
+
+  await page.getByRole("textbox", { name: "Name", exact: true }).fill("Book report");
+  await page.getByRole("textbox", { name: "Title" }).fill("Summary");
+  await page.getByRole("textbox", { name: "What goes in this part" }).fill("Retell the story.");
+  await page.getByRole("button", { name: "Add a part" }).click();
+  await page.getByRole("textbox", { name: "Title" }).nth(1).fill("Cover photo");
+  await page.getByRole("combobox", { name: "Who fills it" }).nth(1).selectOption({ label: "My photos or scans" });
+  await page.getByRole("textbox", { name: "What goes in this part" }).nth(1).fill("A photo of the book.");
+  await page.getByRole("button", { name: "Move part 2 up" }).click();
+  await expect(page.getByRole("textbox", { name: "Title" }).first()).toHaveValue("Cover photo");
+  await page.getByRole("button", { name: "Save and use it" }).click();
+
+  await expect(page).toHaveURL(/\/fill\//);
+  await expect(page.getByRole("heading", { level: 1, name: "Book report" })).toBeVisible();
+  await page.getByRole("link", { name: "Edit this format" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Edit your format" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Title" }).first()).toHaveValue("Cover photo");
+  await page.getByRole("textbox", { name: "Name", exact: true }).fill("Book review");
+  await page.getByRole("button", { name: "Save format" }).click();
+  await expect(page.getByText("Saved. Prompts use it from now on.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("button", { name: "Yes, delete it" }).click();
+  await expect(page).toHaveURL("/formats");
+  await expect(page.getByRole("heading", { level: 2, name: "Your own formats" })).toBeHidden();
+  await expect(page.getByRole("link", { name: /^Book review/ })).toBeHidden();
+});
+
 test("research and field study formats are grouped on Formats", async ({ home: page }) => {
   await menu(page, "Formats").click();
   await expect(page.getByRole("heading", { level: 2, name: "Research and field study" })).toBeVisible();

@@ -51,6 +51,10 @@ const starterTemplates = z
   )
   .parse(starterFile);
 
+// The kind of every format a user makes herself. It has no starting format, so it is
+// never reset, never seeded and never part of a module.
+export const OWN_KIND = "own";
+
 export type StarterTemplate = { name: string; sections: TemplateSection[]; rules: string[] };
 
 // The starting format of a kind, as seed/templates.json has it now. Reset goes back to it.

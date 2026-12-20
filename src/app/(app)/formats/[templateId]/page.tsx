@@ -8,7 +8,8 @@ import { Say } from "@/components/say";
 import { FieldBones, SectionBones, Skeleton, TitleBones } from "@/components/skeleton";
 import { queryAsUser } from "@/db";
 import { templates } from "@/db/schema";
-import { isEdited, readSections, starterFor } from "@/lib/template-sections";
+import { OWN_KIND, isEdited, readSections, starterFor } from "@/lib/template-sections";
+import { OwnFormatForm } from "../own-format-form";
 import { EditFormatForm } from "./edit-format-form";
 
 export const metadata: Metadata = { title: "Edit format" };
@@ -50,6 +51,18 @@ async function EditFormat({ params }: Pick<Props, "params">) {
     }),
   );
   if (!template) notFound();
+  const sections = readSections(template.kind, template.sections);
+
+  // A format she made can change in full. A starting format keeps its parts.
+  if (template.kind === OWN_KIND) {
+    return (
+      <OwnFormatForm
+        key={template.id}
+        id={template.id}
+        format={{ name: template.name, sections, rules: template.rules }}
+      />
+    );
+  }
 
   return (
     <EditFormatForm
@@ -57,7 +70,7 @@ async function EditFormat({ params }: Pick<Props, "params">) {
       template={{
         id: template.id,
         name: template.name,
-        sections: readSections(template.kind, template.sections),
+        sections,
         rules: template.rules,
       }}
       canReset={Boolean(starterFor(template.kind))}
