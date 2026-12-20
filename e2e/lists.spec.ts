@@ -137,7 +137,7 @@ test("a format can be edited, and reset to the starting format", async ({ home: 
   await name.fill("My notes");
   await page.getByRole("button", { name: "Save format" }).click();
   await expect(page.getByText("Saved. Prompts use it from now on.")).toBeVisible();
-  await expect(page.getByText("Edited. Not the same as the starting format.")).toBeVisible();
+  await expect(page.getByText("Not the same as the starting format.")).toBeVisible();
 
   // A fresh load, since pages visited before stay in the page, hidden.
   await page.goto("/formats");
@@ -148,5 +148,5 @@ test("a format can be edited, and reset to the starting format", async ({ home: 
   await page.getByRole("button", { name: "Yes, reset it" }).click();
   await expect(page.getByText("Reset. This is the starting format again.")).toBeVisible();
   await expect(page.getByLabel("Name", { exact: true })).toHaveValue(starterName);
-  await expect(page.getByText("Edited. Not the same as the starting format.")).toBeHidden();
+  await expect(page.getByText("Not the same as the starting format.")).toBeHidden();
 });

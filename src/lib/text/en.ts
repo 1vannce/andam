@@ -224,7 +224,8 @@ export const en = {
   // New prompt
   "formats.editTitle": "Edit format",
   "formats.edit": "Edit this format",
-  "formats.edited": "Edited. Not the same as the starting format.",
+  "formats.edited": "Not the same as the starting format.",
+  "formats.keep": "No, keep my changes",
   "formats.name": "Name",
   "formats.partsNote": "Change what each part asks the AI to write. The parts and their order stay the same.",
   "formats.rules": "Rules",

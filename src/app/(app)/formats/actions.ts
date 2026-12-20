@@ -18,19 +18,24 @@ const editSchema = z.object({
     .min(1, "Type a name for the format.")
     .max(MAX_FORMAT_NAME, "Use a name of 80 characters or fewer."),
   // Each part's new instructions, by its title. Titles, order and blanks stay as saved.
-  parts: z.array(
-    z.object({
-      title: z.string(),
-      instructions: z
-        .string()
-        .trim()
-        .min(1, "Type the instructions for each part.")
-        .max(MAX_PART_INSTRUCTIONS, "Use 2000 characters or fewer for each part."),
-    }),
-  ),
+  parts: z
+    .array(
+      z.object({
+        title: z.string().max(200),
+        // One line, since the prompt gives each part's instructions on one line.
+        instructions: z
+          .string()
+          .trim()
+          .min(1, "Type the instructions for each part.")
+          .max(MAX_PART_INSTRUCTIONS, "Use 2000 characters or fewer for each part.")
+          .transform((text) => text.replace(/\s*\n\s*/g, " ")),
+      }),
+    )
+    .max(50),
   // One rule a line. Empty lines are left out.
   rules: z
     .array(z.string().trim().max(MAX_RULE, "Use 500 characters or fewer for each rule."))
+    .max(MAX_RULES * 5)
     .transform((rules) => rules.filter((rule) => rule.length > 0))
     .pipe(z.array(z.string()).max(MAX_RULES, "Use 20 rules or fewer.")),
 });
@@ -38,7 +43,9 @@ const editSchema = z.object({
 // Changes a format's name, the instructions of its parts and its rules. The parts
 // themselves (titles, order, what is left blank, saved detail labels) never change,
 // since the prompt, the checks before saving and the saved details lean on them.
-// Parts sent for another shape of format change nothing, and ask for a reload.
+// A part filled with saved details keeps its instructions, since the prompt leaves
+// that part out. Parts sent for another shape of format change nothing, and ask
+// for a reload.
 export async function editFormat(input: {
   id: string;
   name: string;
@@ -62,7 +69,7 @@ export async function editFormat(input: {
         name,
         sections: sections.map((section, i) => ({
           ...section,
-          instructions: parts[i].instructions,
+          instructions: section.blank === "saved" ? section.instructions : parts[i].instructions,
         })),
         rules,
       })

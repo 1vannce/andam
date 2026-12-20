@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { TemplateSection } from "@/lib/template-sections";
 import { useSave } from "@/lib/use-save";
 import { editFormat, resetFormat } from "../actions";
-import { MAX_FORMAT_NAME, MAX_PART_INSTRUCTIONS, MAX_RULE } from "../limits";
+import { MAX_FORMAT_NAME, MAX_PART_INSTRUCTIONS, MAX_RULE, MAX_RULES } from "../limits";
 
 const BLANK_NOTES = {
   saved: "fill.blankSaved",
@@ -114,28 +114,37 @@ export function EditFormatForm({
           <ol className="space-y-4">
             {template.sections.map((section, i) => (
               <li key={i} className="space-y-2 rounded-xl border border-border bg-card p-4">
-                <label htmlFor={`${id}-part-${i}`} className="block font-semibold">
-                  {i + 1}. {section.title}
-                </label>
+                {section.blank === "saved" ? (
+                  // The prompt leaves this part out, so there is nothing to change.
+                  <p className="font-semibold">
+                    {i + 1}. {section.title}
+                  </p>
+                ) : (
+                  <label htmlFor={`${id}-part-${i}`} className="block font-semibold">
+                    {i + 1}. {section.title}
+                  </label>
+                )}
                 {section.blank && (
                   <p className="text-muted-foreground">
                     <Say k={BLANK_NOTES[section.blank]} />
                   </p>
                 )}
-                <Textarea
-                  id={`${id}-part-${i}`}
-                  value={instructions[i]}
-                  onChange={(event) => {
-                    const next = [...instructions];
-                    next[i] = event.target.value;
-                    setInstructions(next);
-                    typed();
-                  }}
-                  maxLength={MAX_PART_INSTRUCTIONS}
-                  required
-                  rows={3}
-                  className="bg-background"
-                />
+                {section.blank !== "saved" && (
+                  <Textarea
+                    id={`${id}-part-${i}`}
+                    value={instructions[i]}
+                    onChange={(event) => {
+                      const next = [...instructions];
+                      next[i] = event.target.value;
+                      setInstructions(next);
+                      typed();
+                    }}
+                    maxLength={MAX_PART_INSTRUCTIONS}
+                    required
+                    rows={3}
+                    className="bg-background"
+                  />
+                )}
               </li>
             ))}
           </ol>
@@ -157,7 +166,7 @@ export function EditFormatForm({
               typed();
             }}
             // Each rule is checked on the server. This keeps the box itself sensible.
-            maxLength={MAX_RULE * 20}
+            maxLength={(MAX_RULE + 1) * MAX_RULES}
             rows={6}
             className="bg-card"
           />
@@ -199,13 +208,22 @@ function ResetButton({ id, onReset }: { id: string; onReset: () => void }) {
       <p className="text-muted-foreground">
         <Say k="formats.resetNote" />
       </p>
-      <Button
-        variant="outline"
-        disabled={pending}
-        onClick={() => (asking ? save(() => resetFormat({ id }), { onSaved: onReset }) : setAsking(true))}
-      >
-        <Say k={key} />
-      </Button>
+      <div className="flex flex-wrap gap-3">
+        <Button
+          variant="outline"
+          disabled={pending}
+          onClick={() =>
+            asking ? save(() => resetFormat({ id }), { onSaved: onReset }) : setAsking(true)
+          }
+        >
+          <Say k={key} />
+        </Button>
+        {asking && !pending && (
+          <Button variant="ghost" onClick={() => setAsking(false)}>
+            <Say k="formats.keep" />
+          </Button>
+        )}
+      </div>
       <ErrorText>{error}</ErrorText>
     </section>
   );

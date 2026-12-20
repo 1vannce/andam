@@ -237,7 +237,8 @@ export const tl: Strings = {
   // New prompt
   "formats.editTitle": "Baguhin ang format",
   "formats.edit": "Baguhin ang format na ito",
-  "formats.edited": "Binago na. Hindi na kapareho ng panimulang format.",
+  "formats.edited": "Hindi na kapareho ng panimulang format.",
+  "formats.keep": "Huwag, panatilihin",
   "formats.name": "Pangalan",
   "formats.partsNote": "Baguhin kung ano ang ipasusulat sa AI sa bawat bahagi. Hindi nagbabago ang mga bahagi at ang ayos nila.",
   "formats.rules": "Mga tuntunin",

@@ -118,3 +118,27 @@ test("a format with no starting format of its kind cannot be reset", async () =>
     .returning({ id: templates.id });
   expect(await resetFormat({ id })).toEqual({ error: expect.stringContaining("no longer here") });
 });
+
+test("a part filled with saved details keeps its instructions, and line breaks join", async () => {
+  const ilaw = starterFor("lesson-plan-ilaw")!;
+  const [{ id }] = await db
+    .insert(templates)
+    .values({ ownerId: ana.id, kind: "lesson-plan-ilaw", ...ilaw })
+    .returning({ id: templates.id });
+  expect(
+    await editFormat({
+      id,
+      name: ilaw.name,
+      parts: ilaw.sections.map(({ title }) => ({ title, instructions: "First line.\n  Second." })),
+      rules: ilaw.rules,
+    }),
+  ).toEqual({});
+  const row = (await db.query.templates.findFirst({ where: eq(templates.id, id) }))!;
+  row.sections.forEach((section, i) => {
+    const starterPart = ilaw.sections[i];
+    expect(section.instructions).toBe(
+      starterPart.blank === "saved" ? starterPart.instructions : "First line. Second.",
+    );
+  });
+  expect(ilaw.sections.some((section) => section.blank === "saved")).toBe(true);
+});

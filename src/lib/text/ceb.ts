@@ -237,7 +237,8 @@ export const ceb: Strings = {
   // New prompt
   "formats.editTitle": "Usba ang format",
   "formats.edit": "Usba kining format",
-  "formats.edited": "Giusab na. Dili na pareho sa sinugdanang format.",
+  "formats.edited": "Dili na pareho sa sinugdanang format.",
+  "formats.keep": "Dili, ayaw usba",
   "formats.name": "Ngalan",
   "formats.partsNote": "Usba kung unsa ang ipasulat sa AI sa matag bahin. Ang mga bahin ug ang ilang han-ay dili mausab.",
   "formats.rules": "Mga lagda",
@@ -247,7 +248,7 @@ export const ceb: Strings = {
   "formats.use": "Gamita kining format",
   "formats.reset": "Ibalik sa orihinal",
   "formats.resetSure": "Oo, ibalik",
-  "formats.resetting": "Gibalik...",
+  "formats.resetting": "Ginabalik...",
   "formats.resetNote": "Ibalik niini ang sinugdanang format ug mawala ang imong mga giusab.",
   "formats.resetDone": "Nabalik. Mao na usab kini ang sinugdanang format.",
   "fill.back": "Tanang format",
