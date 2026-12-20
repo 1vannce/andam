@@ -76,44 +76,6 @@ function roomOf(after: string): string {
   return (end >= 0 ? words.slice(0, end + 1) : words.slice(0, 1)).join(" ").slice(0, 40);
 }
 
-// Lines from a PDF's text, rebuilt from where each piece sits on the page, since a
-// school's table can be drawn one column at a time. Pieces at about the same height
-// are one line, read left to right. A fee table beside the subjects is left out.
-export function itemsToLines(
-  pages: { str: string; x: number; y: number; fontSize: number }[][],
-): string {
-  return pages
-    .map((items) => {
-      const rows: { y: number; size: number; items: { str: string; x: number }[] }[] = [];
-      // Where a school prints the fees to the right of the subjects, its header says so.
-      const section = items.find(({ str }) => str.trim().toUpperCase() === "SECTION");
-      const fee =
-        section &&
-        items.find(
-          ({ str, y }) => str.trim().toUpperCase() === "FEE" && Math.abs(y - section.y) <= 2,
-        );
-      for (const item of items) {
-        if (!item.str.trim()) continue;
-        if (fee && item.x >= fee.x - 2 && item.y <= fee.y + 2) continue;
-        const row = rows.find(
-          (r) => Math.abs(r.y - item.y) <= Math.max(2, Math.min(r.size, item.fontSize) / 2),
-        );
-        if (row) row.items.push(item);
-        else rows.push({ y: item.y, size: item.fontSize, items: [item] });
-      }
-      return rows
-        .sort((a, b) => b.y - a.y)
-        .map((row) =>
-          row.items
-            .sort((a, b) => a.x - b.x)
-            .map(({ str }) => str.trim())
-            .join(" "),
-        )
-        .join("\n");
-    })
-    .join("\n");
-}
-
 // Home reads a time only with its minutes, so "8-12nn" becomes "8:00-12:00nn".
 const withMinutes = (time: string) =>
   time

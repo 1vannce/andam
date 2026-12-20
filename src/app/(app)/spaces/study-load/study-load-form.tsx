@@ -1,65 +1,61 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useLayoutEffect, useState, useSyncExternalStore } from "react";
+import { useId, useLayoutEffect, useState, type ReactNode } from "react";
 import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
+import { findDetails, type Found } from "@/lib/details-reader";
+import { reviewDetails } from "@/lib/details-review";
+import { itemsToLines, type Piece } from "@/lib/page-lines";
+import { readFile } from "@/lib/read-file";
 import {
   MAX_MEETINGS,
   MAX_SUBJECTS,
   type Meeting,
-  itemsToLines,
   looksLikeSubject,
   parseStudyLoad,
 } from "@/lib/study-load";
 import { DOT, SUBJECT_COLORS, type SubjectColor, nextColor } from "@/lib/subject-colors";
 import type { PlainKey } from "@/lib/text";
+import { useReady } from "@/lib/use-ready";
 import { useSave } from "@/lib/use-save";
 import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
+import { DetailsReview, type DetailsPlace } from "../../settings/details-review";
 import { applyStudyLoad } from "./actions";
 
-// A study load from a school portal is a small PDF. A long scan is still read, up to this.
-const MAX_FILE = 10 * 1024 * 1024;
 const MAX_PASTE = 20_000;
 
 type Row = { keep: boolean; name: string; color: SubjectColor | null; meetings: Meeting[] };
 
-// Reads the PDF's text in the browser, so the file never leaves the device. pdf.js
-// loads only when a file is picked.
-async function readPdf(file: File): Promise<string> {
-  const { extractTextItems, getDocumentProxy } = await import("unpdf");
-  const pdf = await getDocumentProxy(new Uint8Array(await file.arrayBuffer()));
-  try {
-    const { items } = await extractTextItems(pdf);
-    return itemsToLines(items);
-  } finally {
-    await pdf.loadingTask.destroy();
-  }
-}
-
 const EMPTY_MEETING: Meeting = { days: "", time: "", room: "" };
 
-// True once the page's script runs, so a file picked before then is not lost.
-const noChange = () => () => {};
-const useReady = () => useSyncExternalStore(noChange, () => true, () => false);
+// A pasted list, one line under the other, as a page would have it.
+const asPage = (text: string): Piece[] =>
+  text.split(/\r?\n/).map((str, i) => ({ str, x: 0, y: -20 * i, fontSize: 10 }));
 
 // Pick the study load (or paste its subject list), check every row, then set up the
-// subjects. Nothing is saved until the user confirms the rows.
+// subjects. The name, program, section and semester on it can fill the saved details in
+// Settings too. Nothing is saved until the user confirms it.
 export function StudyLoadForm({
   existing,
+  settings,
 }: {
   existing: { name: string; color: SubjectColor | null }[];
+  settings: DetailsPlace;
 }) {
   const [rows, setRows] = useState<Row[]>();
   const [problem, setProblem] = useState<PlainKey>();
   const [reading, setReading] = useState(false);
   const [pasted, setPasted] = useState("");
   const [done, setDone] = useState<number>();
+  // Saved details found on the study load, checked and saved on their own.
+  const [found, setFound] = useState<Found[]>();
+  const [filled, setFilled] = useState(false);
   const { pending, error, save } = useSave();
   const id = useId();
   const t = useText();
@@ -72,6 +68,8 @@ export function StudyLoadForm({
       setDone(undefined);
       // The rows read from the study load go too, so they do not wait in a hidden page.
       setRows(undefined);
+      setFound(undefined);
+      setFilled(false);
     },
     [],
   );
@@ -79,9 +77,8 @@ export function StudyLoadForm({
   const matchOf = (name: string) =>
     existing.find((space) => space.name.toLocaleLowerCase() === name.trim().toLocaleLowerCase());
 
-  function show(text: string, from: "pdf" | "paste") {
-    if (text.trim().length === 0)
-      return setProblem(from === "pdf" ? "load.noText" : "load.pasteEmpty");
+  function show(pages: Piece[][]) {
+    const text = itemsToLines(pages);
     const subjects = parseStudyLoad(text);
     if (subjects.length === 0) return setProblem("load.noSubjects");
     const used: (string | null)[] = existing.map(({ color }) => color);
@@ -95,19 +92,21 @@ export function StudyLoadForm({
         return { keep: looksLikeSubject(subject), name: title, color, meetings: subject.meetings };
       }),
     );
+    const details = findDetails(pages, "load", settings.labels);
+    const { rows } = reviewDetails({ found: details, kind: "load", ...settings });
+    setFound(rows.length > 0 ? details : undefined);
+    setFilled(false);
   }
 
   async function pickFile(file: File | undefined) {
     setProblem(undefined);
     setDone(undefined);
     if (!file) return;
-    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
-      return setProblem("load.notPdf");
-    }
-    if (file.size > MAX_FILE) return setProblem("load.tooBig");
     setReading(true);
     try {
-      show(await readPdf(file), "pdf");
+      const { pages, problem } = await readFile(file);
+      if (pages) show(pages);
+      else setProblem(`load.${problem}`);
     } catch {
       setProblem("load.unreadable");
     }
@@ -123,8 +122,40 @@ export function StudyLoadForm({
       ),
     });
 
+  // Kept in the same place on the page, so it stays as it is while the subjects are set up.
+  const withDetails = (main: ReactNode) => (
+    <div className="space-y-8">
+      {main}
+      {found && (
+        <section className="space-y-4 rounded-xl bg-muted p-4">
+          <div className="space-y-1">
+            <h2 className="text-xl font-semibold">
+              <Say k="read.alsoTitle" />
+            </h2>
+            <p className="text-muted-foreground">
+              <Say k="read.alsoText" />
+            </p>
+          </div>
+          <DetailsReview
+            found={found}
+            kind="load"
+            place={settings}
+            onSaved={() => {
+              setFound(undefined);
+              setFilled(true);
+            }}
+            onCancel={() => setFound(undefined)}
+          />
+        </section>
+      )}
+      <p role="status" className="text-muted-foreground empty:hidden">
+        {filled && <Say k="read.savedInSettings" />}
+      </p>
+    </div>
+  );
+
   if (done !== undefined) {
-    return (
+    return withDetails(
       <div role="status" className="space-y-3 rounded-xl bg-muted p-4">
         <p className="text-xl font-semibold">
           <Say k="load.done" args={[done]} />
@@ -132,7 +163,7 @@ export function StudyLoadForm({
         <Link href="/spaces" className="font-semibold underline underline-offset-4">
           <Say k="load.seeSubjects" />
         </Link>
-      </div>
+      </div>,
     );
   }
 
@@ -171,7 +202,8 @@ export function StudyLoadForm({
             onSubmit={(event) => {
               event.preventDefault();
               setProblem(undefined);
-              show(pasted, "paste");
+              if (pasted.trim()) show([asPage(pasted)]);
+              else setProblem("load.pasteEmpty");
             }}
           >
             <label htmlFor={`${id}-paste`} className="block text-muted-foreground">
@@ -197,7 +229,7 @@ export function StudyLoadForm({
   const kept = rows.filter((row) => row.keep);
   // Rows with the same name are set up as one subject.
   const count = new Set(kept.map(({ name }) => name.trim().toLocaleLowerCase())).size;
-  return (
+  return withDetails(
     <form
       className="space-y-6"
       onSubmit={(event) => {
@@ -351,10 +383,17 @@ export function StudyLoadForm({
         <Button type="submit" disabled={pending || count === 0}>
           {pending ? <Say k="common.saving" /> : <Say k="load.setUp" args={[count]} />}
         </Button>
-        <Button variant="ghost" onClick={() => setRows(undefined)}>
+        <Button
+          variant="ghost"
+          onClick={() => {
+            setRows(undefined);
+            setFound(undefined);
+            setFilled(false);
+          }}
+        >
           <Say k="load.startOver" />
         </Button>
       </div>
-    </form>
+    </form>,
   );
 }

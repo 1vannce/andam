@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
+import { itemsToLines } from "./page-lines";
 import {
   describeMeeting,
-  itemsToLines,
   looksLikeSubject,
   parseStudyLoad,
   readSchedule,
