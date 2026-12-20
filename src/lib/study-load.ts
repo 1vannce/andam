@@ -40,15 +40,29 @@ export type StudyLoadSubject = {
 // "PATHFit 1", "NSTP-CWTS 1" or "GE ELEC 2", after a row number if there is one.
 const CODE =
   /^(?:\d{1,2}[.)]?\s+)?([A-Za-z]{2,8}(?:[ -][A-Z]{2,6})?[ -]?\d{1,4}[A-Za-z]?)(?=\s|$)\s*/;
-// "7:30-9:00 AM", "07:30AM-09:00AM", "7:30 - 9:00" or "0730-0900".
-const TIME =
-  /(?:\d{1,2}:\d{2}|\d{4})\s*(?:[AP]\.?M\.?)?\s*[-–]\s*(?:\d{1,2}:\d{2}|\d{4})\s*(?:[AP]\.?M\.?)?/gi;
+// Some schools put the section before the subject code, as in "AB123 GE-ABC" or
+// "AB123 IT 316L". Their header says so, and there a code may have no number.
+const SECTION_HEADER = /^section\s+subject\b/i;
+const SECTION_CODE =
+  /^\S*\d\S*\s+((?:[A-Za-z]{2,8}(?:[ -][A-Z]{2,6})?[ -]?\d{1,4}[A-Za-z]?)|[A-Z]{2,8}-[A-Z]{1,6})(?=\s|$)\s*/;
+const MERIDIEM = "(?:[AP]\\.?M\\.?|NN|NOON)";
+// "7:30-9:00 AM", "07:30AM-09:00AM", "7:30 - 9:00" or "0730-0900", and hours alone
+// when AM, PM or NN follows: "1-4pm", "8-12nn". A column can cut off the last digit.
+const ONE_TIME =
+  `(?:(?:\\d{1,2}:\\d{2}|\\d{4})\\s*${MERIDIEM}?\\s*[-–]\\s*(?:\\d{1,2}:\\d{1,2}|\\d{4})(?:\\s*${MERIDIEM}(?![A-Za-z]))?` +
+  `|(?<![\\d:.-])\\d{1,2}(?::\\d{2})?(?:\\s*${MERIDIEM})?\\s*[-–]\\s*\\d{1,2}(?::\\d{2})?\\s*${MERIDIEM}(?![A-Za-z]))`;
+// After a slash, the column may also have cut off the AM or PM: "8-11am/1-3".
+const CUT_TIME = "\\d{1,2}(?::\\d{1,2})?\\s*[-–]\\s*\\d{1,2}(?::\\d{1,2})?(?![\\d:A-Za-z])";
+// One class time, or several with slashes, such as "1-4pm/1-3pm".
+const TIMES = new RegExp(`${ONE_TIME}(?:\\s*/\\s*(?:${ONE_TIME}|${CUT_TIME}))*`, "gi");
 // Days as most schools write them, run together or with slashes: "MWF", "TTh", "M/W".
 const DAY = "(?:Mon|Tue|Tu|Wed|Thu|Th|Fri|Sat|Sa|Sun|Su|M|T|W|F|S)";
 const DAYS_BEFORE = new RegExp(`(?:^|\\s)(${DAY}(?:/?${DAY})*)\\s*$`);
-const UNITS = /(?:^|\s)(\d(?:\.\d)?)(?=\s|$)/g;
+// Days in their own column after the time, one group for each time: "F/Sat".
+const DAYS_AFTER = new RegExp(`^\\s*(${DAY}(?:/?${DAY})*)(?=\\s|$)`);
+const UNITS = /(?:^|\s)(\d(?:\.\d{1,2})?)(?=\s|$)/g;
 const HEADER = /^(subject\s*code|code|course\s*code)\b/i;
-const MONEY = /\b\d{1,3}(?:,\d{3})*\.\d{2}\b/;
+const MONEY = /\b(?:\d{1,3}(?:,\d{3})+|\d{2,})\.\d{2}\b/;
 const NOT_A_NAME = /total|units|fee|assess|tuition|amount|balance|signature/i;
 
 // The room is the first word, or the words up to the first one with a digit, such as
@@ -64,15 +78,23 @@ function roomOf(after: string): string {
 
 // Lines from a PDF's text, rebuilt from where each piece sits on the page, since a
 // school's table can be drawn one column at a time. Pieces at about the same height
-// are one line, read left to right.
+// are one line, read left to right. A fee table beside the subjects is left out.
 export function itemsToLines(
   pages: { str: string; x: number; y: number; fontSize: number }[][],
 ): string {
   return pages
     .map((items) => {
       const rows: { y: number; size: number; items: { str: string; x: number }[] }[] = [];
+      // Where a school prints the fees to the right of the subjects, its header says so.
+      const section = items.find(({ str }) => str.trim().toUpperCase() === "SECTION");
+      const fee =
+        section &&
+        items.find(
+          ({ str, y }) => str.trim().toUpperCase() === "FEE" && Math.abs(y - section.y) <= 2,
+        );
       for (const item of items) {
         if (!item.str.trim()) continue;
+        if (fee && item.x >= fee.x - 2 && item.y <= fee.y + 2) continue;
         const row = rows.find(
           (r) => Math.abs(r.y - item.y) <= Math.max(2, Math.min(r.size, item.fontSize) / 2),
         );
@@ -92,27 +114,47 @@ export function itemsToLines(
     .join("\n");
 }
 
-function readLine(line: string): StudyLoadSubject | undefined {
-  const code = line.match(CODE);
+// Home reads a time only with its minutes, so "8-12nn" becomes "8:00-12:00nn".
+const withMinutes = (time: string) =>
+  time
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/(?<![\d:])(\d{1,2})(?![\d:])/g, "$1:00");
+
+// The class times in one "1-4pm/1-3pm" group, with their days and room.
+function meetingsOf(times: string, before: string, after: string): Meeting[] {
+  const each = times.split("/");
+  const lead = before.replace(/[/|]\s*$/, "").match(DAYS_BEFORE);
+  const trail = lead ? null : after.match(DAYS_AFTER);
+  const days = lead?.[1] ?? trail?.[1] ?? "";
+  // "F/Sat" with two times is one day for each. Otherwise every time has all of them.
+  const split = days.split("/");
+  const paired = each.length > 1 && split.length === each.length;
+  const rest = after.slice(trail?.[0].length ?? 0);
+  // The next meeting's days are not part of this room.
+  const room = roomOf(rest.replace(new RegExp(`(?:^|\\s)${DAY}(?:/?${DAY})*\\s*[/|]?\\s*$`), ""));
+  return each.map((time, n) => ({
+    days: paired ? split[n] : days,
+    time: withMinutes(time),
+    room,
+  }));
+}
+
+function readLine(line: string, pattern: RegExp): StudyLoadSubject | undefined {
+  const code = line.match(pattern);
   if (!code) return undefined;
   let rest = line.slice(code[0].length);
-  const times = [...rest.matchAll(TIME)];
+  const times = [...rest.matchAll(TIMES)];
   // A fee, a total or a signature line with no class time is not a subject.
   if (times.length === 0 && (MONEY.test(rest) || NOT_A_NAME.test(line))) return undefined;
 
-  const meetings: Meeting[] = [];
-  times.forEach((time, n) => {
+  const meetings = times.flatMap((time, n) => {
     const start = n === 0 ? 0 : times[n - 1].index! + times[n - 1][0].length;
-    const before = rest.slice(start, time.index).replace(/[/|]\s*$/, "");
-    const nextStart = times[n + 1]?.index ?? rest.length;
-    const after = rest.slice(time.index! + time[0].length, nextStart);
-    const days = before.match(DAYS_BEFORE);
-    meetings.push({
-      days: days ? days[1] : "",
-      time: time[0].replace(/\s+/g, " ").trim(),
-      // The next meeting's days are not part of this room.
-      room: roomOf(after.replace(new RegExp(`(?:^|\\s)${DAY}(?:/?${DAY})*\\s*[/|]?\\s*$`), "")),
-    });
+    return meetingsOf(
+      time[0],
+      rest.slice(start, time.index),
+      rest.slice(time.index! + time[0].length, times[n + 1]?.index ?? rest.length),
+    );
   });
   if (times.length > 0) {
     const first = rest.slice(0, times[0].index);
@@ -140,19 +182,24 @@ function addMeetings(into: StudyLoadSubject, meetings: Meeting[]) {
   }
 }
 
+// A lecture joined with its lab is the whole subject, so "(LEC)" no longer fits.
+const withoutPart = (name: string) => name.replace(/\s*\((?:lec|lab)\)$/i, "");
+
 // Reads the subjects from a study load's text, as a PDF's text layer or pasted text
 // gives it. It cannot know every school's layout, so the user checks every row before
 // anything is saved.
 export function parseStudyLoad(text: string): StudyLoadSubject[] {
   const rows: StudyLoadSubject[] = [];
   let last: StudyLoadSubject | undefined;
+  let pattern = CODE;
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.replace(/\s+/g, " ").trim();
-    if (!line || HEADER.test(line)) {
+    if (SECTION_HEADER.test(line)) pattern = SECTION_CODE;
+    if (!line || HEADER.test(line) || SECTION_HEADER.test(line)) {
       last = undefined;
       continue;
     }
-    const row = readLine(line);
+    const row = readLine(line, pattern);
     if (row) {
       rows.push(row);
       last = row;
@@ -161,7 +208,7 @@ export function parseStudyLoad(text: string): StudyLoadSubject[] {
     // A description that wraps goes on with the name of the row just above.
     const wraps =
       last &&
-      !line.match(TIME) &&
+      line.search(TIMES) < 0 &&
       !MONEY.test(line) &&
       !NOT_A_NAME.test(line) &&
       /[A-Za-z]/.test(line) &&
@@ -176,6 +223,7 @@ export function parseStudyLoad(text: string): StudyLoadSubject[] {
     const base = row.code.endsWith("L") ? row.code.slice(0, -1).trim() : row.code;
     const into = subjects.find((s) => s.code === row.code || s.code === base);
     if (into) {
+      if (into.code !== row.code) into.name = withoutPart(into.name);
       addMeetings(into, row.meetings);
       continue;
     }
@@ -185,7 +233,7 @@ export function parseStudyLoad(text: string): StudyLoadSubject[] {
     if (lab) {
       // The lecture came after its lab: the lecture's name and code win.
       const meetings = lab.meetings;
-      Object.assign(lab, { ...row, meetings: [...row.meetings] });
+      Object.assign(lab, { ...row, name: withoutPart(row.name), meetings: [...row.meetings] });
       addMeetings(lab, meetings);
       continue;
     }

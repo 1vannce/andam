@@ -164,3 +164,77 @@ test("pieces of a PDF page are put back into lines by where they sit", () => {
     "IT 316 Systems Integration 3 MW 7:30-9:00 AM\nGE 101 Understanding the Self 3 TTh 10:30-12:00 PM",
   );
 });
+
+// Section, code, name, units, time, days, room, then a fee table on the same lines.
+const columns = `SECTION SUBJECT DESCRIPTION UNIT TIME DAY ROOM FEE AMOUNT
+AB101 GE-ABC PURPOSIVE WRITING 3.00 5:00-8:00pm T HALL12 Tuition 3000.00
+CD102 IT 210 DATA STRUCTURES 2 (LEC) 2.00 3:00-5:00pm T CL 201 Athletics Fee 200.00
+CD103 IT 210L DATA STRUCTURES 2 (LAB) 3.00 2:00-7:00pm/2:00-6:0 Th/F CL 201 Computer Fee 400.00
+CD104 IT 211 HUMAN AND COMPUTER 3.00 5:30-6:30pm/9-12nn W/Sat CL 102 Cultural Fee 150.00
+INTERACTION
+CD105 CC 212 MOBILE PROGRAMMING 3.00 2-5pm/8-10am Sat/Sun CL 103 Library Fee 350.00
+CD106 IT 213 CAPSTONE 3.00 Guidance Fee 90.00`;
+
+test("reads a table with the section first and the days after the time", () => {
+  const subjects = parseStudyLoad(columns);
+  expect(subjects.map(({ code, name, units }) => [code, name, units])).toEqual([
+    ["GE-ABC", "PURPOSIVE WRITING", "3.00"],
+    ["IT 210", "DATA STRUCTURES 2", "2.00"],
+    ["IT 211", "HUMAN AND COMPUTER INTERACTION", "3.00"],
+    ["CC 212", "MOBILE PROGRAMMING", "3.00"],
+  ]);
+  expect(subjects.map(({ meetings }) => meetings)).toEqual([
+    [{ days: "T", time: "5:00-8:00pm", room: "HALL12" }],
+    [
+      { days: "T", time: "3:00-5:00pm", room: "CL 201" },
+      { days: "Th", time: "2:00-7:00pm", room: "CL 201" },
+      // Cut off by the column: kept as written for the user to fix.
+      { days: "F", time: "2:00-6:0", room: "CL 201" },
+    ],
+    [
+      { days: "W", time: "5:30-6:30pm", room: "CL 102" },
+      { days: "Sat", time: "9:00-12:00nn", room: "CL 102" },
+    ],
+    [
+      { days: "Sat", time: "2:00-5:00pm", room: "CL 103" },
+      { days: "Sun", time: "8:00-10:00am", room: "CL 103" },
+    ],
+  ]);
+});
+
+test("reads times with AM or PM on both ends, or cut off after a slash", () => {
+  const read = (times: string) =>
+    parseStudyLoad(`IT 210 Data Structures 3 M/W ${times} CL 2`)[0].meetings.map((m) => m.time);
+  expect(read("10am-12nn")).toEqual(["10:00am-12:00nn"]);
+  expect(read("8:00am-5pm")).toEqual(["8:00am-5:00pm"]);
+  expect(read("8-11am/1-3")).toEqual(["8:00-11:00am", "1:00-3:00"]);
+});
+
+test("leaves out a fee table beside the subjects", () => {
+  const item = (str: string, x: number, y: number) => ({ str, x, y, fontSize: 7 });
+  const text = itemsToLines([
+    [
+      ...["SECTION", "SUBJECT", "DESCRIPTION", "UNIT", "TIME", "DAY", "ROOM", "FEE"].map(
+        (str, n) => item(str, n * 60, 700),
+      ),
+      item("AB101", 0, 685),
+      item("IT 214", 60, 685),
+      item("HUMAN AND COMPUTER", 120, 685),
+      item("3.00", 180, 685),
+      item("5-6pm", 240, 685),
+      item("T", 300, 685),
+      item("Tuition 1,000.00", 420, 685),
+      item("INTERACTION", 120, 678),
+      item("Library Fee 350.00", 420, 678),
+      item("AB102", 0, 665),
+      item("IT 215", 60, 665),
+      item("PRACTICUM", 120, 665),
+      item("6.00", 180, 665),
+      item("Guidance Fee 90.00", 420, 665),
+    ],
+  ]);
+  expect(parseStudyLoad(text).map(({ name, meetings }) => [name, meetings])).toEqual([
+    ["HUMAN AND COMPUTER INTERACTION", [{ days: "T", time: "5:00-6:00pm", room: "" }]],
+    ["PRACTICUM", []],
+  ]);
+});
