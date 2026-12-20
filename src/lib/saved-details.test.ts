@@ -6,6 +6,7 @@ import { plainText, type Block, type Run } from "./document";
 import {
   daySchema,
   drawSavedParts,
+  formatsByLabel,
   mergeDetails,
   missingDetails,
   readDetails,
@@ -112,6 +113,17 @@ describe("labels", () => {
       "Group number",
       "Members",
     ]);
+  });
+
+  test("each name the formats that use it, once", () => {
+    const used = formatsByLabel([
+      { name: "Sample format", sections: sectionsOf("lab-worksheet") },
+      { name: "Other format", sections: sectionsOf("lesson-plan") },
+      { name: "Sample format", sections: sectionsOf("lab-worksheet") },
+    ]);
+    expect(used.Program).toEqual(["Sample format"]);
+    expect(used.Letterhead).toEqual(["Other format"]);
+    expect(used.Date).toBeUndefined();
   });
 
   test("missing ones are those with no value", () => {

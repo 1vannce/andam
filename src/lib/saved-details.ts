@@ -57,6 +57,18 @@ export function savedLabels(templates: TemplateSection[][]): string[] {
   return [...new Set(labels)].filter((label) => label !== DATE_LABEL);
 }
 
+// The names of the formats that use each label, each name once.
+export function formatsByLabel(
+  templates: { name: string; sections: TemplateSection[] }[],
+): Record<string, string[]> {
+  return Object.fromEntries(
+    savedLabels(templates.map(({ sections }) => sections)).map((label) => {
+      const users = templates.filter(({ sections }) => savedLabels([sections]).includes(label));
+      return [label, [...new Set(users.map(({ name }) => name))]];
+    }),
+  );
+}
+
 // A Space's own detail takes the place of the profile's.
 export const mergeDetails = (profile: Details, space: Details = {}): Details => ({
   ...profile,
