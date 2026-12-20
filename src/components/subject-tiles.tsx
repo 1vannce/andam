@@ -3,6 +3,7 @@ import { Say } from "@/components/say";
 import { TILES } from "@/components/skeleton";
 import { SubjectChip } from "@/components/subject-chip";
 import type { SubjectColor } from "@/lib/subject-colors";
+import { cn } from "@/lib/utils";
 
 export type SubjectTile = {
   id: string;
@@ -12,10 +13,16 @@ export type SubjectTile = {
   saved: number;
 };
 
-// Subjects as cards. Not papers, so no folded corner.
-export function SubjectTiles({ subjects }: { subjects: SubjectTile[] }) {
+// Subjects as cards. Not papers, so no folded corner. `className` can change the columns.
+export function SubjectTiles({
+  subjects,
+  className,
+}: {
+  subjects: SubjectTile[];
+  className?: string;
+}) {
   return (
-    <ul className={TILES}>
+    <ul className={cn(TILES, className)}>
       {subjects.map(({ id, name, color, saved }) => (
         <li
           key={id}

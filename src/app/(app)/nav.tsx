@@ -25,10 +25,10 @@ const LINKS: {
   icon: typeof HouseIcon;
   wide?: boolean;
 }[] = [
-  { href: "/", under: "/fill/", label: "nav.home", icon: HouseIcon },
+  { href: "/", label: "nav.home", icon: HouseIcon },
   { href: "/spaces", under: "/spaces/", label: "nav.spaces", icon: FoldersIcon },
   { href: "/tasks", label: "nav.tasks", icon: CheckSquareIcon },
-  { href: "/formats", label: "nav.formats", icon: FilesIcon },
+  { href: "/formats", under: "/fill/", label: "nav.formats", icon: FilesIcon },
   { href: "/items", under: "/items/", label: "nav.items", icon: FileTextIcon, wide: true },
   { href: "/settings", label: "nav.settings", icon: GearSixIcon, wide: true },
 ];

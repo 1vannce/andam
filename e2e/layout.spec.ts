@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, signIn, test } from "./fixtures";
+import { expect, openFormat, signIn, test } from "./fixtures";
 import { WELCOME } from "./settings";
 
 // Sets its own sizes, so it runs in one project only. See playwright.config.ts.
@@ -34,8 +34,7 @@ async function fillIn(page: Page): Promise<string> {
     { format: /^Simple notes/, title: LONG_TITLE },
   ];
   for (const { format, title } of saves) {
-    await page.goto("/");
-    await page.getByRole("link", { name: format }).click();
+    await openFormat(page, format);
     await page.getByLabel("Subject (optional)").selectOption("Sample Biology");
     await page.getByLabel("What is the task?").fill("Cells and energy");
     await page.getByRole("button", { name: "Copy prompt" }).click();
@@ -89,7 +88,7 @@ test("no screen scrolls sideways at any width", async ({ home: page, context }) 
   test.setTimeout(180_000);
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const work = await fillIn(page);
-  await page.goto("/");
+  await page.goto("/formats");
   const template = await page.getByRole("link", { name: /^Lab worksheet/ }).getAttribute("href");
   const format = template!.replace("/fill/", "/formats/");
   await page.goto("/spaces");
@@ -147,7 +146,7 @@ test("no screen scrolls sideways at any width", async ({ home: page, context }) 
   }
 });
 
-test("subjects and saved work have one scrollbar on a laptop", async ({ home: page }) => {
+test("every list has one scrollbar on a laptop", async ({ home: page }) => {
   // Enough subjects to fill more than the screen.
   await page.goto("/spaces");
   for (let i = 1; i <= 10; i++) {
@@ -160,23 +159,12 @@ test("subjects and saved work have one scrollbar on a laptop", async ({ home: pa
   await page.getByRole("link", { name: "Sample Biology", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Sample Biology" })).toBeVisible();
   expect(await innerScrolls(page)).toEqual([]);
-  await page.goto("/items");
-  await expect(page.getByRole("heading", { level: 1, name: "Saved work" })).toBeVisible();
-  expect(await innerScrolls(page)).toEqual([]);
-});
-
-test("a laptop shows a list and what was picked side by side", async ({ home: page }) => {
-  const list = page.getByRole("link", { name: /^Lab worksheet/ });
-  await list.click();
-  const form = page.getByLabel("What is the task?");
-
-  await page.setViewportSize({ width: 1024, height: 800 });
-  await expect(form).toBeVisible();
-  await expect(list).toBeVisible();
-
-  await page.setViewportSize({ width: 768, height: 800 });
-  await expect(form).toBeVisible();
-  await expect(list).toBeHidden();
+  for (const path of ["/", "/formats", "/items", "/tasks"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator(".skeleton")).toHaveCount(0);
+    expect(await innerScrolls(page), path).toEqual([]);
+  }
 });
 
 test("reduced motion stops every effect", async ({ page, nextStudent }) => {

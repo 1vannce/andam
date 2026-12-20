@@ -1,9 +1,9 @@
 import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
-import { expect, menu, openSettings, signIn, test } from "./fixtures";
+import { expect, menu, openFormat, openSettings, signIn, test } from "./fixtures";
 
 async function saveAnswer(page: Page, title: string, answer: string) {
-  await page.getByRole("link", { name: /^Lab worksheet/ }).click();
+  await openFormat(page, /^Lab worksheet/);
   await page.getByLabel("Subject (optional)").selectOption("Sample Biology");
   await page.getByLabel("What is the task?").fill("Osmosis in potato strips");
   await page.getByRole("button", { name: "Copy prompt" }).click();
@@ -32,10 +32,9 @@ test("a template becomes a prompt, and the answer is saved and downloaded", asyn
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
 
   await test.step("an empty task is not copied", async () => {
-    await page.getByRole("link", { name: /^Lab worksheet/ }).click();
+    await openFormat(page, /^Lab worksheet/);
     await page.getByRole("button", { name: "Copy prompt" }).click();
     await expect(page.getByText("Type what the task is first.")).toBeVisible();
-    await page.goto("/");
   });
 
   await saveAnswer(
@@ -173,17 +172,15 @@ test("saved details are typed once and drawn in the work's header", async ({
     await course.fill("Sample Course 101");
     await page.getByRole("button", { name: "Save details" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
-    await page.goto("/");
   });
 
   await test.step("the fill page says which are still missing", async () => {
-    await page.getByRole("link", { name: /^Lab worksheet/ }).click();
+    await openFormat(page, /^Lab worksheet/);
     await page.getByLabel("Subject (optional)").selectOption("Sample Biology");
     const note = page.getByText(/^Not saved yet:/);
     await expect(note).toContainText("Name of Student");
     await expect(note).not.toContainText("Program");
     await expect(note).not.toContainText("Course");
-    await page.goto("/");
   });
 
   await saveAnswer(page, "Activity 5", "# Activity 5\n\nThe answer.");
@@ -231,8 +228,7 @@ test("saved works in a subject are put together in one file", async ({ home: pag
     ["Part 1", "# Part one\n\nThe first part."],
     ["Part 2", "# Part two\n\nThe second part."],
   ]) {
-    await page.goto("/");
-    await page.getByRole("link", { name: /^Calculations/ }).click();
+    await openFormat(page, /^Calculations/);
     await page.getByLabel("Subject (optional)").selectOption("Sample Biology");
     await page.getByLabel("What is the task?").fill("Group report");
     await page.getByRole("button", { name: "Copy prompt" }).click();
@@ -264,7 +260,7 @@ test("saved works in a subject are put together in one file", async ({ home: pag
 });
 
 test("a saved quiz can be answered on the page and checked", async ({ home: page }) => {
-  await page.getByRole("link", { name: /^Quiz with answer key/ }).click();
+  await openFormat(page, /^Quiz with answer key/);
   await page.getByLabel("What is the task?").fill("Cells");
   await page.getByRole("button", { name: "Copy prompt" }).click();
   await page.getByLabel("Title").fill("Cells quiz");
@@ -291,8 +287,7 @@ test("the Study page lists saved quizzes and flashcards", async ({ home: page })
   await page.goto("/study");
   await expect(page.getByText("No quizzes or flashcards yet")).toBeVisible();
 
-  await page.goto("/");
-  await page.getByRole("link", { name: /^Quiz with answer key/ }).click();
+  await openFormat(page, /^Quiz with answer key/);
   await page.getByLabel("What is the task?").fill("Cells");
   await page.getByRole("button", { name: "Copy prompt" }).click();
   await page.getByLabel("Title").fill("Cells quiz");

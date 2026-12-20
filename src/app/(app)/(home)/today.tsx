@@ -3,9 +3,11 @@ import { cache } from "react";
 import { queryAsUser } from "@/db";
 import { spaces, tasks } from "@/db/schema";
 import { readSchedule } from "@/lib/study-load";
+import { addDays, localDate } from "@/lib/tasks";
+import { DueView } from "./due-view";
 import { TodayView } from "./today-view";
 
-// Everything Today could need. Which day it is, is known only in the browser, so the
+// Everything Due and Today could need. Which day it is, is known only in the browser, so the
 // browser picks today's classes and tasks from this. Read once for both places below.
 const loadToday = cache(() =>
   queryAsUser(async (tx) => {
@@ -33,9 +35,15 @@ const loadToday = cache(() =>
   }),
 );
 
-// Today's classes and what is due. On a phone it sits above the formats, and on a
-// laptop at the top of the other side, so it never pushes the formats down there.
-export async function Today({ className }: { className?: string }) {
-  const data = await loadToday();
-  return <TodayView {...data} className={className} />;
+// The next thing due, and what is late. Tasks far from due are left out here, so no
+// shape is held for a card that will not show. Her day can be one past the server's.
+export async function Due() {
+  const { tasks } = await loadToday();
+  const last = addDays(localDate(), 8);
+  return <DueView tasks={tasks.filter(({ dueDate }) => dueDate <= last)} />;
+}
+
+// Today's classes.
+export async function Today() {
+  return <TodayView subjects={(await loadToday()).subjects} />;
 }

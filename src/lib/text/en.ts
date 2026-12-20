@@ -39,7 +39,7 @@ export const en = {
   // Guide
   "guide.pickTitle": "Pick a format",
   "guide.pickText":
-    "Each one knows the layout of one kind of task. Tap it on Home and type what the task is.",
+    "Each one knows the layout of one kind of task. Tap it and type what the task is.",
   "guide.copyTitle": "Copy the prompt",
   "guide.copyText":
     "Paste it in your AI chat, and attach your photos or files there.",
@@ -61,8 +61,7 @@ export const en = {
   "home.noTemplatesText":
     "A format keeps the layout of one kind of task, such as a report with 5 parts. Yours are added when you sign in, so sign out and in again to get them.",
   "home.start": "Pick a format to start",
-  "home.startText": "Your saved work will show here.",
-  "home.seeFormats": "See your formats",
+  "home.subjects": "Your subjects",
   "home.seeAll": "See all",
   "home.open": "Open Andam",
   "common.save": "Save",
@@ -121,7 +120,7 @@ export const en = {
   // Saved work
   "items.empty": "Wala pa. No saved work yet",
   "items.emptyText":
-    "Pick a format on Home, copy the prompt into your AI chat, then paste the answer back and save it.",
+    "Pick a format, copy the prompt into your AI chat, then paste the answer back and save it.",
   "items.pickFormat": "Pick a format",
   "items.all": "All saved work",
   "download.label": "Download",
@@ -359,7 +358,7 @@ export const en = {
   "today.noSchedule": "Add class times to your subjects, and today's classes show here.",
   "today.addTimes": "Go to your subjects",
   "today.due": "Due today",
-  "today.nothingDue": "Nothing is due today.",
+  "due.tomorrow": "Due tomorrow",
   "today.late": (count: number) => `${count} late ${count === 1 ? "task" : "tasks"}`,
   "today.seeTasks": "See your tasks",
   "schedule.title": "Class times",

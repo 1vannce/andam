@@ -30,9 +30,6 @@ export function Skeleton({
   );
 }
 
-// The list side of `Panes` keeps its width on a laptop while it loads.
-export const LIST_PANE = "lg:max-w-[17.5rem] xl:max-w-[21rem]";
-
 // Two tiles side by side on a phone, up to four on a laptop.
 export const TILES = "grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4";
 
@@ -55,7 +52,7 @@ export function TitleBones({ line = false }: { line?: boolean }) {
   );
 }
 
-// Cards, as in the list of formats on Home.
+// Cards, as in the list of formats.
 export function CardBones({ count = 3 }: { count?: number }) {
   return (
     <div className="space-y-3">
@@ -76,9 +73,9 @@ export function CardBones({ count = 3 }: { count?: number }) {
 }
 
 // Subject tiles, as in src/components/subject-tiles.tsx.
-export function TileBones({ count = 4 }: { count?: number }) {
+export function TileBones({ count = 4, className }: { count?: number; className?: string }) {
   return (
-    <div className={TILES}>
+    <div className={cn(TILES, className)}>
       {many(count).map((i) => (
         <div key={i} className="space-y-2 rounded-xl border-2 border-border bg-card p-3">
           <Bone className="size-10 rounded-lg" />

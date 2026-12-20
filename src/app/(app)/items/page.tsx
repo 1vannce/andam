@@ -38,8 +38,8 @@ async function AllWork() {
       title={<Say k="items.empty" />}
       example={<Say k="items.emptyText" />}
     >
-      {/* Saved work starts from a format on Home. */}
-      <Link href="/" className={cn(buttonVariants())}>
+      {/* Saved work starts from a format. */}
+      <Link href="/formats" className={cn(buttonVariants())}>
         <Say k="items.pickFormat" />
       </Link>
     </EmptyState>

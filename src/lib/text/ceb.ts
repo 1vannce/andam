@@ -46,7 +46,7 @@ export const ceb: Strings = {
   // Guide
   "guide.pickTitle": "Pili og format",
   "guide.pickText":
-    "Ang matag usa kahibalo sa han-ay sa usa ka klase sa buluhaton. I-tap kini sa Home ug i-type kung unsa ang buluhaton.",
+    "Ang matag usa kahibalo sa han-ay sa usa ka klase sa buluhaton. I-tap kini ug i-type kung unsa ang buluhaton.",
   "guide.copyTitle": "Kopyaha ang prompt",
   "guide.copyText":
     "I-paste kini sa imong AI chat, ug i-attach didto ang imong mga litrato o file.",
@@ -67,8 +67,7 @@ export const ceb: Strings = {
   "home.noTemplatesText":
     "Ang format nagtipig sa han-ay sa usa ka klase sa buluhaton, sama sa report nga naay 5 ka bahin. Madugang ang imo inig sign in, busa sign out ug sign in pag-usab aron makuha kini.",
   "home.start": "Pili og format aron magsugod",
-  "home.seeFormats": "Tan-awa ang imong mga format",
-  "home.startText": "Makita dinhi ang imong na-save nga trabaho.",
+  "home.subjects": "Imong mga subject",
   "home.seeAll": "Tan-awa tanan",
   "home.open": "Ablihi ang Andam",
   "common.save": "I-save",
@@ -128,7 +127,7 @@ export const ceb: Strings = {
   // Saved work
   "items.empty": "Wala pa. Wala pay na-save nga trabaho",
   "items.emptyText":
-    "Pili og format sa Home, kopyaha ang prompt ngadto sa imong AI chat, dayon i-paste dinhi ang tubag ug i-save.",
+    "Pili og format, kopyaha ang prompt ngadto sa imong AI chat, dayon i-paste dinhi ang tubag ug i-save.",
   "items.pickFormat": "Pili og format",
   "items.all": "Tanang na-save nga trabaho",
   "download.label": "I-download",
@@ -368,7 +367,7 @@ export const ceb: Strings = {
   "today.noSchedule": "Ibutang ang oras sa klase sa imong mga subject, ug ang klase karon makita diri.",
   "today.addTimes": "Adto sa imong mga subject",
   "today.due": "Deadline karon",
-  "today.nothingDue": "Walay deadline karon.",
+  "due.tomorrow": "Deadline ugma",
   "today.late": (count: number) => `${count} ka buluhaton nga late na`,
   "today.seeTasks": "Tan-awa ang imong mga buluhaton",
   "schedule.title": "Oras sa klase",

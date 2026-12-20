@@ -1,66 +1,138 @@
+import { GearSixIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
+import { PageTitle } from "@/components/page-title";
 import { Say } from "@/components/say";
+import { Bone, Skeleton, TileBones } from "@/components/skeleton";
+import { SubjectTiles } from "@/components/subject-tiles";
 import { buttonVariants } from "@/components/ui/button";
 import { queryAsUser } from "@/db";
-import { getProfile } from "@/lib/profile";
+import { firstName, getProfile } from "@/lib/profile";
 import { requireUser } from "@/lib/session";
+import type { PlainKey } from "@/lib/text";
 import { cn } from "@/lib/utils";
 import { Guide } from "../guide";
 import { WorkCards, listWork } from "../items/work-cards";
-import { Today } from "./today";
+import { listSubjects } from "../spaces/list-subjects";
+import { Due, Today } from "./today";
+import { TodayDate } from "./today-date";
 import { TodayBones } from "./today-view";
 import { Welcome } from "./welcome";
 
-// The greeting and the templates are in ./layout.tsx. This comes after them.
+// The other subjects are one tap away, on the Subjects page.
+const MAX_SUBJECTS = 6;
+const SUBJECT_COLUMNS = "xl:grid-cols-3";
+
 export default function HomePage() {
   return (
-    <>
-      {/* On a phone, Today is above the formats, in ./layout.tsx. */}
-      <Suspense fallback={<TodayBones className="mb-8 max-lg:hidden" />}>
-        <Today className="mb-8 max-lg:hidden" />
-      </Suspense>
-      <Suspense>
-        <RecentWork />
-      </Suspense>
+    <div className="space-y-8">
+      <div className="space-y-4">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0 space-y-2">
+            <TodayDate />
+            <PageTitle>
+              <Suspense fallback={<Say k="home.greeting" args={[""]} />}>
+                <Greeting />
+              </Suspense>
+            </PageTitle>
+            <p className="text-base text-muted-foreground">
+              <Say k="home.question" />
+            </p>
+          </div>
+          {/* The bottom bar has no room for Settings. From 768 px it is in the side menu. */}
+          <Link
+            href="/settings"
+            className={cn(buttonVariants({ variant: "outline" }), "md:hidden")}
+          >
+            <GearSixIcon aria-hidden data-icon="inline-start" />
+            <Say k="nav.settings" />
+          </Link>
+        </div>
+        <Link href="/formats" className={cn(buttonVariants(), "max-sm:w-full")}>
+          <Say k="home.start" />
+        </Link>
+      </div>
+      {/* On a laptop, today's classes are on the right. The page scrolls as one. */}
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-12">
+        <div className="min-w-0 lg:col-start-2">
+          <Suspense fallback={<TodayBones />}>
+            <div className="space-y-8">
+              <Due />
+              <Today />
+            </div>
+          </Suspense>
+        </div>
+        <div className="min-w-0 space-y-8 lg:col-start-1 lg:row-start-1">
+          <Suspense
+            fallback={
+              <Skeleton>
+                <Bone className="h-7 w-40" />
+                <TileBones count={MAX_SUBJECTS} className={SUBJECT_COLUMNS} />
+              </Skeleton>
+            }
+          >
+            <Subjects />
+          </Suspense>
+          <Suspense>
+            <RecentWork />
+          </Suspense>
+        </div>
+      </div>
       <Suspense>
         <FirstVisit />
       </Suspense>
-    </>
+    </div>
+  );
+}
+
+// "Kumusta, Ana!" as one line. Text right after a line that changes with the
+// language would be read with a gap, as in "Kumusta , Ana!".
+async function Greeting() {
+  const name = firstName((await getProfile())?.name);
+  return <Say k="home.greeting" args={[name ?? ""]} />;
+}
+
+// A heading with a way to the whole list.
+const SeeAll = ({ title, href }: { title: PlainKey; href: string }) => (
+  <div className="flex items-center justify-between gap-4">
+    <h2 className="text-xl font-semibold">
+      <Say k={title} />
+    </h2>
+    <Link
+      href={href}
+      className="-mr-2 inline-flex min-h-12 shrink-0 items-center rounded-lg px-2 font-semibold text-foreground underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+    >
+      <Say k="home.seeAll" />
+    </Link>
+  </div>
+);
+
+async function Subjects() {
+  const { active } = await queryAsUser(listSubjects);
+  if (active.length === 0) {
+    return (
+      <EmptyState title={<Say k="spaces.empty" />} example={<Say k="spaces.emptyText" />}>
+        <Link href="/spaces" className={cn(buttonVariants({ variant: "outline" }))}>
+          <Say k="spaces.add" />
+        </Link>
+      </EmptyState>
+    );
+  }
+  return (
+    <section className="space-y-3">
+      <SeeAll title="home.subjects" href="/spaces" />
+      <SubjectTiles subjects={active.slice(0, MAX_SUBJECTS)} className={SUBJECT_COLUMNS} />
+    </section>
   );
 }
 
 async function RecentWork() {
   const rows = await queryAsUser((tx) => listWork(tx).limit(3));
-  if (rows.length === 0) {
-    // Only to fill the empty side on a laptop. On a phone, the templates are enough.
-    return (
-      <div className="max-lg:hidden">
-        <EmptyState
-          title={<Say k="home.start" />}
-          example={<Say k="home.startText" />}
-        >
-          <Link href="/formats" className={cn(buttonVariants())}>
-            <Say k="home.seeFormats" />
-          </Link>
-        </EmptyState>
-      </div>
-    );
-  }
+  if (rows.length === 0) return null;
   return (
     <section className="space-y-3">
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="text-xl font-semibold">
-          <Say k="nav.items" />
-        </h2>
-        <Link
-          href="/items"
-          className="-mr-2 inline-flex min-h-12 items-center rounded-lg px-2 font-semibold text-foreground underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring"
-        >
-          <Say k="home.seeAll" />
-        </Link>
-      </div>
+      <SeeAll title="nav.items" href="/items" />
       <WorkCards rows={rows} />
     </section>
   );

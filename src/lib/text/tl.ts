@@ -46,7 +46,7 @@ export const tl: Strings = {
   // Guide
   "guide.pickTitle": "Pumili ng format",
   "guide.pickText":
-    "Alam ng bawat isa ang ayos ng isang uri ng gawain. I-tap ito sa Home at i-type kung ano ang gawain.",
+    "Alam ng bawat isa ang ayos ng isang uri ng gawain. I-tap ito at i-type kung ano ang gawain.",
   "guide.copyTitle": "Kopyahin ang prompt",
   "guide.copyText":
     "I-paste ito sa iyong AI chat, at i-attach doon ang iyong mga litrato o file.",
@@ -67,8 +67,7 @@ export const tl: Strings = {
   "home.noTemplatesText":
     "Nagtatago ang format ng ayos ng isang uri ng gawain, gaya ng report na may 5 bahagi. Idinadagdag ang sa iyo pag nag-sign in ka, kaya mag-sign out at sign in ulit para makuha ang mga ito.",
   "home.start": "Pumili ng format para magsimula",
-  "home.seeFormats": "Tingnan ang iyong mga format",
-  "home.startText": "Dito lalabas ang iyong naka-save na gawa.",
+  "home.subjects": "Iyong mga subject",
   "home.seeAll": "Tingnan lahat",
   "home.open": "Buksan ang Andam",
   "common.save": "I-save",
@@ -128,7 +127,7 @@ export const tl: Strings = {
   // Saved work
   "items.empty": "Wala pa. Wala pang naka-save na gawa",
   "items.emptyText":
-    "Pumili ng format sa Home, kopyahin ang prompt sa iyong AI chat, saka i-paste dito ang sagot at i-save.",
+    "Pumili ng format, kopyahin ang prompt sa iyong AI chat, saka i-paste dito ang sagot at i-save.",
   "items.pickFormat": "Pumili ng format",
   "items.all": "Lahat ng naka-save na gawa",
   "download.label": "I-download",
@@ -368,7 +367,7 @@ export const tl: Strings = {
   "today.noSchedule": "Ilagay ang oras ng klase sa iyong mga subject, at makikita rito ang mga klase ngayon.",
   "today.addTimes": "Pumunta sa iyong mga subject",
   "today.due": "Deadline ngayon",
-  "today.nothingDue": "Walang deadline ngayon.",
+  "due.tomorrow": "Deadline bukas",
   "today.late": (count: number) => `${count} na gawaing late na`,
   "today.seeTasks": "Tingnan ang iyong mga gawain",
   "schedule.title": "Oras ng klase",

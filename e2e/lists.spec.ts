@@ -1,5 +1,5 @@
 import { PDFDocument, StandardFonts } from "pdf-lib";
-import { expect, menu, openSettings, test } from "./fixtures";
+import { expect, menu, openFormat, openSettings, test } from "./fixtures";
 import { FIRST_NAME } from "./settings";
 
 test("a Space can be added, renamed, archived and restored", async ({ home: page }) => {
@@ -92,7 +92,11 @@ test("class times typed on a subject show on Home with what is due today", async
   await expect(todayPart.getByRole("link", { name: "Sample Physics" })).toBeVisible();
   await expect(todayPart.getByText("7:00-8:00 AM")).toBeVisible();
   await expect(todayPart.getByText("Lab 1")).toBeVisible();
-  await expect(todayPart.getByText("Bring the lab gown")).toBeVisible();
+  // What is due next has its own card, which leads to the tasks.
+  const duePart = page.getByRole("region", { name: "Due today" });
+  await expect(duePart.getByText("Bring the lab gown")).toBeVisible();
+  await duePart.getByRole("link").click();
+  await expect(page).toHaveURL("/tasks");
 });
 
 test("a new look is saved to the account", async ({ home: page }) => {
@@ -154,26 +158,29 @@ test("the tabs lead to Formats, and a format opens from there", async ({ home: p
   await page.getByRole("link", { name: /^Lab worksheet/ }).click();
   await expect(page).toHaveURL(/\/fill\//);
   await expect(page.getByLabel("What is the task?")).toBeVisible();
-  await expect(menu(page, "Home")).toHaveAttribute("aria-current", "true");
+  await expect(menu(page, "Formats")).toHaveAttribute("aria-current", "true");
 });
 
 test("empty screens lead to the formats that fill them", async ({ home: page }) => {
-  // On a laptop, Home's empty side leads to the Formats page.
-  if ((page.viewportSize()?.width ?? 0) >= 1024) {
-    await page.getByRole("link", { name: "See your formats" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Formats" })).toBeVisible();
-  } else {
-    await expect(page.getByRole("link", { name: "See your formats" })).toBeHidden();
-  }
+  await page.getByRole("link", { name: "Pick a format to start" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Formats" })).toBeVisible();
 
   await page.goto("/items");
   await page.getByRole("link", { name: "Pick a format" }).click();
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/formats");
   await expect(page.getByRole("link", { name: /^Lab worksheet/ })).toBeVisible();
 });
 
+test("Home leads to a subject, and to all of them", async ({ home: page }) => {
+  await page.getByRole("link", { name: "Sample Biology", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Sample Biology" })).toBeVisible();
+  await page.goto("/");
+  await page.getByRole("link", { name: "See all" }).first().click();
+  await expect(page).toHaveURL("/spaces");
+});
+
 test("a format can be edited, and reset to the starting format", async ({ home: page }) => {
-  await page.getByRole("link", { name: /^Simple notes/ }).click();
+  await openFormat(page, /^Simple notes/);
   await page.getByRole("link", { name: "Edit this format" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Edit format" })).toBeVisible();
   // App text is sent in every language, so labels are matched by part, not exactly.

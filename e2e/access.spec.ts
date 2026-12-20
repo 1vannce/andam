@@ -1,4 +1,4 @@
-import { expect, greeting, openSettings, signIn, test } from "./fixtures";
+import { expect, greeting, openFormat, openSettings, signIn, test } from "./fixtures";
 import { OUTSIDER, WELCOME } from "./settings";
 
 test("a signed-out visitor only sees the sign-in page", async ({ page }) => {
@@ -27,7 +27,7 @@ test("the first sign-in shows the welcome and the guide once", async ({ page, ne
   await page.getByRole("button", { name: "Done" }).click();
 
   await expect(greeting(page)).toBeVisible();
-  await expect(page.getByRole("link", { name: /^Lab worksheet/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Your subjects" })).toBeVisible();
 
   await page.reload();
   await expect(greeting(page)).toBeVisible();
@@ -35,7 +35,7 @@ test("the first sign-in shows the welcome and the guide once", async ({ page, ne
 });
 
 test("signing out ends the session and removes what was typed", async ({ home: page }) => {
-  await page.getByRole("link", { name: /^Lab worksheet/ }).click();
+  await openFormat(page, /^Lab worksheet/);
   const details = page.getByLabel("What is the task?");
   await details.fill("My private draft");
   await page.reload();
