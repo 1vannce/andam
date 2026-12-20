@@ -124,10 +124,11 @@ async function Item({ params }: Pick<Props, "params">) {
   const hasSaved = savedOn !== undefined && sections.some(({ blank }) => blank === "saved");
   const textKind = savedOn === undefined ? templateKind : undefined;
   // The details kept when it was saved. One that was empty then uses today's.
-  const details = {
-    ...mergeDetails(readDetails(profile?.details), readDetails(space?.details)),
-    ...work.details,
-  };
+  const details = mergeDetails(
+    readDetails(profile?.details),
+    readDetails(space?.details),
+    work.details,
+  );
   const saved = hasSaved ? drawSavedParts(sections, details, savedOn) : NO_SAVED_PARTS;
   const present = new Set(placedFiles.map(({ id }) => id));
   const photos = work.photos.filter(({ fileId }) => present.has(fileId));

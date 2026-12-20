@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { templatesFileSchema } from "@/db/starter-data";
-import { detailId, groupDetails } from "./detail-help";
+import { detailBoxes, detailId, groupDetails, joinPairs } from "./detail-help";
 import { savedLabels } from "./saved-details";
 import { TEXT } from "./text";
 
@@ -56,4 +56,76 @@ test("a label of the user's own goes in a last group, and no label is lost", () 
 
 test("a known label is found whatever its letters' case", () => {
   expect(detailId(" letterhead ")).toBe("letterhead");
+});
+
+describe("labels that ask for the same thing", () => {
+  const box = (label: string, saved: Record<string, string>, asked = labels) =>
+    detailBoxes(asked, saved).find((box) => box.label === label);
+
+  test("share one box, which saves both", () => {
+    const boxes = detailBoxes([...labels, "Sample label"], { Name: "Sample Student" });
+    expect(boxes.filter(({ writes }) => writes.length > 1)).toEqual(
+      expect.arrayContaining([
+        {
+          label: "Name",
+          fills: ["Name", "Name of Student"],
+          writes: ["Name", "Name of Student"],
+        },
+        {
+          label: "Teacher",
+          fills: ["Teacher", "Name of Instructor"],
+          writes: ["Teacher", "Name of Instructor"],
+        },
+        {
+          label: "Section",
+          fills: ["Section", "Year & Section"],
+          writes: ["Section", "Year & Section"],
+        },
+      ]),
+    );
+    expect(boxes).toHaveLength(labels.length + 1 - 3);
+    expect(box("Subject", {})?.writes).toEqual(["Subject"]);
+    expect(box("Course", {})?.writes).toEqual(["Course"]);
+  });
+
+  test("have a box each while their saved values are different", () => {
+    const saved = { Teacher: "Sample Teacher", "Name of Instructor": "Other Teacher" };
+    expect(joinPairs(saved)).toEqual(saved);
+    expect(box("Teacher", saved)).toEqual({
+      label: "Teacher",
+      fills: ["Teacher"],
+      writes: ["Teacher"],
+      differsFrom: "Name of Instructor",
+    });
+    expect(box("Name of Instructor", saved)).toMatchObject({
+      writes: ["Name of Instructor"],
+      differsFrom: "Teacher",
+    });
+    // Both show even when the formats ask for only one of them.
+    for (const asked of Object.keys(saved)) {
+      expect(detailBoxes([asked], saved).map(({ label }) => label).sort()).toEqual(
+        Object.keys(saved).sort(),
+      );
+    }
+    // Clearing one, or making them the same, joins them again.
+    for (const other of ["", "Sample Teacher "]) {
+      expect(box("Name of Instructor", { ...saved, "Name of Instructor": other })).toBeUndefined();
+      expect(box("Teacher", { ...saved, "Name of Instructor": other })?.writes).toHaveLength(2);
+    }
+  });
+
+  test("show the only label the formats ask for, with the value saved under either", () => {
+    const saved = { Name: "Sample Student" };
+    expect(detailBoxes(["Name of Student"], saved)).toEqual([
+      {
+        label: "Name of Student",
+        fills: ["Name of Student"],
+        writes: ["Name", "Name of Student"],
+      },
+    ]);
+    expect(joinPairs(saved)).toEqual({
+      Name: "Sample Student",
+      "Name of Student": "Sample Student",
+    });
+  });
 });

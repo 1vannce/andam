@@ -206,6 +206,9 @@ export const ceb: Strings = {
   "details.subjectNote": "Mas maayo nga sulatan sa page sa matag subject.",
   "details.settingsNote": "Gamiton sa Andam ang naa sa Settings, gawas kung sulatan nimo dinhi.",
   "details.usedIn": (formats: string) => `Gigamit sa: ${formats}`,
+  "details.alsoFills": (label: string) => `Mao sab ang gamiton sa: ${label}`,
+  "details.differs": (label: string) =>
+    `Lahi ang na-save nimo sa ${label}. Kuhaa ang sulod sa usa, o himoang pareho, aron kausa ra nimo i-type.`,
   "details.example": (value: string) => `Pananglitan: ${value}`,
   "details.help.name": "Imong tibuok ngalan, sumala sa imong gisulat sa trabaho",
   "details.help.studentName": "Imong tibuok ngalan, nga gipangayo sa header sa worksheet",

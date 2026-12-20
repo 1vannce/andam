@@ -5,7 +5,7 @@ import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { detailId, groupDetails } from "@/lib/detail-help";
+import { detailBoxes, detailId, groupDetails, joinPairs, type DetailBox } from "@/lib/detail-help";
 import { useSave } from "@/lib/use-save";
 import { useText } from "@/lib/use-text";
 import { saveSpaceDetails } from "../spaces/actions";
@@ -16,7 +16,8 @@ import { saveDetails } from "./actions";
 const MAX_DETAIL_LENGTH = 2000;
 
 // The saved details the user's templates need, for Settings or for one Space. In a
-// Space, an empty detail uses the one in Settings, shown as its placeholder.
+// Space, an empty detail uses the one in Settings, shown as its placeholder. Two labels
+// that ask for the same thing share one box, which saves both.
 export function SavedDetailsForm({
   labels,
   usedIn,
@@ -33,7 +34,9 @@ export function SavedDetailsForm({
 }) {
   // Only what the user typed here. The rest shows what is saved.
   const [typed, setTyped] = useState<Record<string, string>>({});
-  const valueOf = (label: string) => typed[label] ?? saved[label] ?? "";
+  const boxes = detailBoxes(labels, saved);
+  const joined = joinPairs(saved);
+  const settings = fromSettings && joinPairs(fromSettings);
   const [done, setDone] = useState(false);
   const { pending, error, save } = useSave();
   const id = useId();
@@ -42,18 +45,21 @@ export function SavedDetailsForm({
   // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
   useLayoutEffect(() => () => setDone(false), []);
 
-  const placeholderOf = (label: string) => {
-    if (fromSettings?.[label]) return t("details.fromSettings", fromSettings[label]);
+  const placeholderOf = ({ label, fills }: DetailBox) => {
+    // Settings can hold two different values for one box here.
+    const values = [...new Set(fills.flatMap((label) => settings?.[label] ?? []))];
+    if (values.length > 0) return t("details.fromSettings", values.join(" / "));
     const known = detailId(label);
     if (known) return t("details.example", t(`details.example.${known}`));
-    return fromSettings && t("details.notInSettings");
+    return settings && t("details.notInSettings");
   };
 
-  const field = (label: string) => {
+  const field = (box: DetailBox) => {
+    const { label, fills, writes, differsFrom } = box;
     const known = detailId(label);
-    const formats = usedIn[label]?.join(", ");
-    // The label's place in the list, which is the same in every group.
-    const fieldId = `${id}-${labels.indexOf(label)}`;
+    const formats = [...new Set(fills.flatMap((label) => usedIn[label] ?? []))].join(", ");
+    // The box's place in the list, which is the same in every group.
+    const fieldId = `${id}-${boxes.indexOf(box)}`;
     return (
       <div key={label} className="flex flex-col gap-2">
         <label htmlFor={fieldId} className="block font-semibold">
@@ -65,6 +71,16 @@ export function SavedDetailsForm({
               <Say k={`details.help.${known}`} />
             </p>
           )}
+          {fills.length > 1 && (
+            <p>
+              <Say k="details.alsoFills" args={[fills.slice(1).join(", ")]} />
+            </p>
+          )}
+          {differsFrom && (
+            <p className="font-semibold text-foreground">
+              <Say k="details.differs" args={[differsFrom]} />
+            </p>
+          )}
           {formats && (
             <p className="text-xs">
               <Say k="details.usedIn" args={[formats]} />
@@ -74,12 +90,13 @@ export function SavedDetailsForm({
         <Textarea
           id={fieldId}
           aria-describedby={`${fieldId}-help`}
-          value={valueOf(label)}
+          value={typed[label] ?? joined[label] ?? ""}
           onChange={(event) => {
-            setTyped({ ...typed, [label]: event.target.value });
+            const { value } = event.target;
+            setTyped({ ...typed, ...Object.fromEntries(writes.map((label) => [label, value])) });
             setDone(false);
           }}
-          placeholder={placeholderOf(label)}
+          placeholder={placeholderOf(box)}
           maxLength={MAX_DETAIL_LENGTH}
           rows={1}
           autoComplete="off"
@@ -113,7 +130,10 @@ export function SavedDetailsForm({
       }}
     >
       {/* A closed group keeps its fields in the form, so they still save. */}
-      {groupDetails(labels, spaceId !== undefined).map(({ group, open, labels }) => (
+      {groupDetails(
+        boxes.map(({ label }) => label),
+        spaceId !== undefined,
+      ).map(({ group, open, labels }) => (
         <details key={group} open={open}>
           <summary className="min-h-12 cursor-pointer rounded-lg py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring">
             <h3 className="inline font-semibold">
@@ -125,7 +145,9 @@ export function SavedDetailsForm({
               </span>
             )}
           </summary>
-          <div className="grid gap-4 pt-2 lg:grid-cols-2">{labels.map(field)}</div>
+          <div className="grid gap-4 pt-2 lg:grid-cols-2">
+            {labels.map((label) => field(boxes.find((box) => box.label === label)!))}
+          </div>
         </details>
       ))}
       <ErrorText>{error}</ErrorText>

@@ -143,6 +143,46 @@ test("a Space's own detail takes the place of the profile's", () => {
   expect(mergeDetails({ Sem: "Sample Sem" })).toEqual({ Sem: "Sample Sem" });
 });
 
+describe("labels that ask for the same thing", () => {
+  const header = (...layers: Parameters<typeof mergeDetails>) =>
+    outline(
+      drawSavedParts(sectionsOf("lab-worksheet"), mergeDetails(...layers), "2026-12-18").top,
+    ).join("\n");
+
+  test("a detail saved only as Name prints under Name of Student", () => {
+    const details = mergeDetails({ Name: "Sample Student" });
+    expect(header({ Name: "Sample Student" })).toContain("Name of Student: Sample Student");
+    expect(missingDetails(sectionsOf("lab-worksheet"), details)).not.toContain("Name of Student");
+  });
+
+  test("a Space's Teacher wins over a Name of Instructor in the profile", () => {
+    expect(
+      header({ "Name of Instructor": "Settings Teacher" }, { Teacher: "Space Teacher" }),
+    ).toContain("Name of Instructor: Space Teacher");
+  });
+
+  test("two different saved values both survive", () => {
+    const both = { Section: "Sample Section", "Year & Section": "Sample Year and Section" };
+    expect(mergeDetails(both)).toEqual(both);
+    expect(mergeDetails({ Section: "Settings Section" }, both)).toEqual(both);
+    // One value in the Space takes the place of both.
+    expect(mergeDetails(both, { Section: "Space Section" })).toEqual({
+      Section: "Space Section",
+      "Year & Section": "Space Section",
+    });
+  });
+
+  test("saved work keeps its own value when today's is different", () => {
+    const work = { "Name of Instructor": "Teacher that day" };
+    expect(header({ Teacher: "Settings Teacher" }, { Teacher: "Space Teacher" }, work)).toContain(
+      "Name of Instructor: Teacher that day",
+    );
+    expect(header({ Teacher: "Teacher today" }, {}, {})).toContain(
+      "Name of Instructor: Teacher today",
+    );
+  });
+});
+
 test("reading from the database keeps only text values", () => {
   expect(readDetails({ Program: "Sample Program", Sem: "", Year: 3, x: null })).toEqual({
     Program: "Sample Program",

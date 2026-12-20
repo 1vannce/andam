@@ -114,7 +114,7 @@ async function Fill({ params }: Pick<Props, "params">) {
   const fromSettings = readDetails(profile?.details);
   // Saved details this template needs that have no value yet, by Space ("" for none).
   const missing = Object.fromEntries([
-    ["", missingDetails(sections, fromSettings)],
+    ["", missingDetails(sections, mergeDetails(fromSettings))],
     ...activeSpaces.map(({ id, details }) => [
       id,
       missingDetails(sections, mergeDetails(fromSettings, readDetails(details))),

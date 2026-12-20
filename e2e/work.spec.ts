@@ -164,6 +164,11 @@ test("saved details are typed once and drawn in the work's header", async ({
     await page.reload();
     await group.click();
     await expect(teacher).toHaveValue("Sample Teacher");
+    // The worksheet's own label for it has no box of its own.
+    await expect(page.getByText("Also fills: Name of Instructor")).toBeVisible();
+    await expect(
+      page.getByRole("textbox", { name: "Name of Instructor", exact: true }),
+    ).toHaveCount(0);
 
     await menu(page, "Subjects").click();
     // Home lists the subjects too, so wait for the Subjects page before picking one.
@@ -183,6 +188,7 @@ test("saved details are typed once and drawn in the work's header", async ({
     await expect(note).toContainText("Name of Student");
     await expect(note).not.toContainText("Program");
     await expect(note).not.toContainText("Course");
+    await expect(note).not.toContainText("Name of Instructor");
   });
 
   await saveAnswer(page, "Activity 5", "# Activity 5\n\nThe answer.");
@@ -201,9 +207,30 @@ test("saved details are typed once and drawn in the work's header", async ({
     await expect(page.getByRole("cell", { name: "Course: Sample Course 101" })).toBeVisible();
     await expect(page.getByRole("cell", { name: /^Date: [A-Z][a-z]+ \d+, \d{4}$/ })).toBeVisible();
     await expect(
-      page.getByRole("cell", { name: "Name of Instructor: [BLANK: Name of Instructor]" }),
+      page.getByRole("cell", { name: "Name of Instructor: Sample Teacher" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("cell", { name: "Name of Student: [BLANK: Name of Student]" }),
     ).toBeVisible();
     await expect(page.getByText("The answer.")).toBeVisible();
+  });
+
+  await test.step("clearing the one box clears both labels, and the work keeps its own", async () => {
+    const work = page.url();
+    await page.goto("/settings");
+    await page.getByRole("heading", { name: "Changes per subject" }).click();
+    const teacher = page.getByRole("textbox", { name: "Teacher", exact: true });
+    await expect(teacher).toHaveValue("Sample Teacher");
+    await teacher.fill("");
+    await page.getByRole("button", { name: "Save details" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
+
+    await openFormat(page, /^Lab worksheet/);
+    await expect(page.getByText(/^Not saved yet:/)).toContainText("Name of Instructor");
+    await page.goto(work);
+    await expect(
+      page.getByRole("cell", { name: "Name of Instructor: Sample Teacher" }),
+    ).toBeVisible();
   });
 });
 

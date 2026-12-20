@@ -97,7 +97,8 @@ async function Load({ params }: Pick<Props, "params">) {
 
   const { space, works, more, profile, usedTemplates, placedFiles } = found;
   const present = new Set(placedFiles.map(({ id }) => id));
-  const baseDetails = mergeDetails(readDetails(profile?.details), readDetails(space.details));
+  const fromSettings = readDetails(profile?.details);
+  const ofSpace = readDetails(space.details);
   const formulas: Formulas = {};
 
   // Each work is laid out as on its own page (src/app/(app)/items/[itemId]/page.tsx).
@@ -113,7 +114,7 @@ async function Load({ params }: Pick<Props, "params">) {
     const hasSaved = savedOn !== undefined && sections.some(({ blank }) => blank === "saved");
     const textKind = savedOn === undefined ? templateKind : undefined;
     const saved = hasSaved
-      ? drawSavedParts(sections, { ...baseDetails, ...work.details }, savedOn)
+      ? drawSavedParts(sections, mergeDetails(fromSettings, ofSpace, work.details), savedOn)
       : NO_SAVED_PARTS;
     const photos = work.photos.filter(({ fileId }) => present.has(fileId));
     const blocks = withSavedParts(placePhotos(readDocument(text, textKind), parts, photos), saved);

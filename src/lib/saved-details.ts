@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { formatDay } from "./day";
+import { joinPairs } from "./detail-help";
 import type { Block, Run } from "./document";
 import type { TemplateSection } from "./template-sections";
 
@@ -69,11 +70,11 @@ export function formatsByLabel(
   );
 }
 
-// A Space's own detail takes the place of the profile's.
-export const mergeDetails = (profile: Details, space: Details = {}): Details => ({
-  ...profile,
-  ...space,
-});
+// The details to use: the profile's, then the Space's, then those kept in a saved work.
+// A later one takes the place of an earlier one. Labels that ask for the same thing are
+// joined inside each first, so a Space's Teacher wins over the profile's Name of Instructor.
+export const mergeDetails = (...layers: Details[]): Details =>
+  Object.assign({}, ...layers.map(joinPairs));
 
 // The saved labels of a template that have no value yet.
 export const missingDetails = (sections: TemplateSection[], details: Details) =>

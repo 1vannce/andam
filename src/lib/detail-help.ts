@@ -32,6 +32,64 @@ const knownAt = (label: string) => KNOWN.findIndex((k) => keyOf(k.label) === key
 
 export const detailId = (label: string): DetailId | undefined => KNOWN[knownAt(label)]?.id;
 
+// Two labels that ask for the same thing. The first names the box when formats ask for
+// both. Each stays a key of its own in the saved details, so every format prints its own.
+const PAIRS = [
+  ["Name", "Name of Student"],
+  ["Teacher", "Name of Instructor"],
+  ["Section", "Year & Section"],
+];
+
+const differ = (details: Record<string, string>, [a, b]: string[]) => {
+  const [one, two] = [details[a]?.trim(), details[b]?.trim()];
+  return Boolean(one && two && one !== two);
+};
+
+// One place's details (Settings, a subject or a saved work), with a value saved under
+// one label of a pair given to the other too. Two different values both stay.
+export function joinPairs(details: Record<string, string>): Record<string, string> {
+  const joined = { ...details };
+  for (const [a, b] of PAIRS) {
+    const value = details[a]?.trim() ? details[a] : details[b];
+    if (value?.trim() && !differ(details, [a, b])) joined[a] = joined[b] = value;
+  }
+  return joined;
+}
+
+export type DetailBox = {
+  label: string;
+  // The labels this box fills that a format asks for, its own first.
+  fills: string[];
+  // The labels it saves.
+  writes: string[];
+  // The other label of its pair, when that one has a different saved value.
+  differsFrom?: string;
+};
+
+// The boxes to show for these labels: one for a pair, or two when the pair has two
+// different values saved here, so that neither is lost. The other label then shows even
+// if no format asks for it.
+export function detailBoxes(labels: string[], saved: Record<string, string>): DetailBox[] {
+  return labels.flatMap((label): DetailBox[] => {
+    const pair = PAIRS.find((pair) => pair.includes(label));
+    if (!pair) return [{ label, fills: [label], writes: [label] }];
+    const other = pair[0] === label ? pair[1] : pair[0];
+    const own = (label: string, differsFrom: string) => ({
+      label,
+      fills: [label],
+      writes: [label],
+      differsFrom,
+    });
+    if (differ(saved, pair)) {
+      return labels.includes(other)
+        ? [own(label, other)]
+        : [own(label, other), own(other, label)];
+    }
+    if (!labels.includes(other)) return [{ label, fills: [label], writes: pair }];
+    return label === pair[0] ? [{ label, fills: pair, writes: pair }] : [];
+  });
+}
+
 export type GroupOfDetails = { group: DetailGroup; open: boolean; labels: string[] };
 
 // The labels in their groups, without the empty groups. In Settings, what changes per
