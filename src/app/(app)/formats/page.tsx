@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "Formats" };
 
 const GRID = "grid gap-3 md:grid-cols-2 xl:grid-cols-3";
 
-// Every format as a paper. Tapping one opens the same page as picking it on Home.
+// Every format as a paper. Tapping one opens the page to fill it in.
 export default function FormatsPage() {
   return (
     <div className="space-y-8">

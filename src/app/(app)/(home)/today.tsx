@@ -3,9 +3,10 @@ import { cache } from "react";
 import { queryAsUser } from "@/db";
 import { spaces, tasks } from "@/db/schema";
 import { readSchedule } from "@/lib/study-load";
+import { DueView } from "./due-view";
 import { TodayView } from "./today-view";
 
-// Everything Today could need. Which day it is, is known only in the browser, so the
+// Everything Due and Today could need. Which day it is, is known only in the browser, so the
 // browser picks today's classes and tasks from this. Read once for both places below.
 const loadToday = cache(() =>
   queryAsUser(async (tx) => {
@@ -33,9 +34,12 @@ const loadToday = cache(() =>
   }),
 );
 
-// Today's classes and what is due. On a phone it sits above the formats, and on a
-// laptop at the top of the other side, so it never pushes the formats down there.
-export async function Today({ className }: { className?: string }) {
-  const data = await loadToday();
-  return <TodayView {...data} className={className} />;
+// The next thing due, and what is late.
+export async function Due() {
+  return <DueView tasks={(await loadToday()).tasks} />;
+}
+
+// Today's classes.
+export async function Today() {
+  return <TodayView subjects={(await loadToday()).subjects} />;
 }

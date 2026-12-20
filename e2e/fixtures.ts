@@ -68,3 +68,10 @@ export async function openSettings(page: Page) {
   await menu(page, "Home").click();
   await page.getByRole("main").getByRole("link", { name: "Settings", exact: true }).click();
 }
+
+// Opens a format to fill in, from the Formats page. A fresh load, since pages visited
+// before stay in the page, hidden.
+export async function openFormat(page: Page, name: RegExp) {
+  await page.goto("/formats");
+  await page.getByRole("link", { name }).click();
+}

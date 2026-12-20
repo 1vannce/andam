@@ -1,4 +1,3 @@
-import { asc, count } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -8,8 +7,8 @@ import { Say } from "@/components/say";
 import { Bone, ButtonBone, Skeleton, TileBones } from "@/components/skeleton";
 import { SubjectTiles } from "@/components/subject-tiles";
 import { queryAsUser } from "@/db";
-import { items, spaces } from "@/db/schema";
 import { AddSpace } from "./add-space";
+import { listSubjects } from "./list-subjects";
 
 export const metadata: Metadata = { title: "Subjects" };
 
@@ -52,25 +51,7 @@ export default function SpacesPage() {
 }
 
 async function SpaceList() {
-  const { all, counts } = await queryAsUser(async (tx) => ({
-    all: await tx.query.spaces.findMany({
-      columns: { id: true, name: true, archivedAt: true, color: true },
-      orderBy: asc(spaces.name),
-    }),
-    counts: await tx
-      .select({ spaceId: items.spaceId, saved: count() })
-      .from(items)
-      .groupBy(items.spaceId),
-  }));
-  const tiles = all.map(({ id, name, color, archivedAt }) => ({
-    id,
-    name,
-    color,
-    archived: archivedAt !== null,
-    saved: counts.find(({ spaceId }) => spaceId === id)?.saved ?? 0,
-  }));
-  const active = tiles.filter(({ archived }) => !archived);
-  const archived = tiles.filter(({ archived }) => archived);
+  const { active, archived } = await queryAsUser(listSubjects);
 
   return (
     <>

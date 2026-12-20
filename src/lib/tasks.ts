@@ -29,6 +29,33 @@ export const sortTasks = (tasks: Task[]): Task[] =>
       a.title.localeCompare(b.title),
   );
 
+// The day so many days after a "2026-12-31" one.
+export function addDays(date: string, days: number): string {
+  const day = new Date(`${date}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() + days);
+  return day.toISOString().slice(0, 10);
+}
+
+// The next day something is due, from today to a week from now, with everything due
+// that day. Late tasks are not in it. `tasks` are unfinished ones with a date.
+export function dueSoon<T extends { title: string; dueDate: string }>(
+  tasks: T[],
+  today: string,
+): { date: string; tasks: T[] } | undefined {
+  const last = addDays(today, 7);
+  const date = tasks
+    .map(({ dueDate }) => dueDate)
+    .filter((dueDate) => dueDate >= today && dueDate <= last)
+    .toSorted()[0];
+  if (!date) return undefined;
+  return {
+    date,
+    tasks: tasks
+      .filter(({ dueDate }) => dueDate === date)
+      .toSorted((a, b) => a.title.localeCompare(b.title)),
+  };
+}
+
 // Short day and month names for Bisaya and Tagalog. Browsers do not all know these
 // languages, so the server and the browser could write the same date differently.
 export type DayNames = { days: readonly string[]; months: readonly string[] };
