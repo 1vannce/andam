@@ -1,0 +1,65 @@
+"use client";
+
+import { useId, useState } from "react";
+import { Say } from "@/components/say";
+import { Button } from "@/components/ui/button";
+import { readCards } from "./cards";
+
+// Saved flashcards, one at a time: read the front, then show the back. The text
+// is shown as it is, never changed. It reads fine without motion, so there is none.
+// Next and Previous go round, so they never turn off under the keyboard's focus.
+export function Flashcards({ text }: { text: string }) {
+  const cards = readCards(text);
+  const [at, setAt] = useState(0);
+  const [showBack, setShowBack] = useState(false);
+  const id = useId();
+  if (cards.length === 0) return null;
+
+  const index = Math.min(at, cards.length - 1);
+  const card = cards[index];
+  const go = (step: number) => {
+    setAt((index + step + cards.length) % cards.length);
+    setShowBack(false);
+  };
+
+  return (
+    <section aria-labelledby={`${id}-title`} className="space-y-3">
+      <h2 id={`${id}-title`} className="text-xl font-semibold">
+        <Say k="study.cards" />
+      </h2>
+      <div
+        aria-live="polite"
+        className="flex min-h-40 flex-col justify-center gap-2 rounded-xl border border-border bg-card p-6 text-center"
+      >
+        <p className="text-sm text-muted-foreground">
+          <Say k="study.count" args={[index + 1, cards.length]} />
+        </p>
+        <p className="text-xl font-semibold">{card.front}</p>
+        {showBack && (
+          <p id={`${id}-back`} className="text-base">
+            {card.back}
+          </p>
+        )}
+      </div>
+      <div className="flex flex-wrap gap-3">
+        <Button
+          onClick={() => setShowBack(!showBack)}
+          aria-expanded={showBack}
+          aria-controls={showBack ? `${id}-back` : undefined}
+        >
+          <Say k={showBack ? "study.hide" : "study.show"} />
+        </Button>
+        {cards.length > 1 && (
+          <>
+            <Button variant="outline" onClick={() => go(-1)}>
+              <Say k="study.previous" />
+            </Button>
+            <Button variant="outline" onClick={() => go(1)}>
+              <Say k="study.next" />
+            </Button>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}

@@ -65,6 +65,8 @@ test("the right email claims the data as its own rows", async () => {
       "script",
       "reviewer",
       "quiz",
+      "flashcards",
+      "answer-cleanup",
     ].sort(),
   );
   const lab = rows.templates.find((t) => t.kind === "lab-worksheet")!;

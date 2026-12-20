@@ -417,5 +417,46 @@
       "If the user names only a topic, keep to its basics.",
       "Put the answer key after all the items, never next to them."
     ]
+  },
+  {
+    "name": "Flashcards",
+    "kind": "flashcards",
+    "sections": [
+      {
+        "title": "Topic",
+        "instructions": "Start with the topic of the cards, as the title."
+      },
+      {
+        "title": "Cards",
+        "instructions": "Use the heading \"Cards\". Write one table with two columns, Front and Back. Front is a term or a short question, and Back is its answer in one or two plain sentences."
+      }
+    ],
+    "rules": [
+      "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+      "Write 20 cards, or the number the user asks for.",
+      "Work only from what the user attaches, pastes or names as the topic. Add nothing they do not cover.",
+      "Keep each side short enough to read in a few seconds, with no line breaks or | signs inside a cell.",
+      "Inside the cards, write formulas, units and chemical formulas as plain text, such as H2O or 9.8 m/s², with no $ signs."
+    ]
+  },
+  {
+    "name": "Answer cleanup",
+    "kind": "answer-cleanup",
+    "sections": [
+      {
+        "title": "Cleaned answer",
+        "instructions": "Use the heading \"Cleaned answer\". Rewrite the user's own answer with correct grammar, spelling and punctuation, and clearer sentences. Keep every idea, fact and example they wrote, in their order, and add none."
+      },
+      {
+        "title": "Changes",
+        "instructions": "Use the heading \"Changes\". List the main changes in short lines, so the user can check them."
+      }
+    ],
+    "rules": [
+      "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+      "Change only how it is written, never what it says. If a fact looks wrong, keep it and say so under Changes.",
+      "Keep the user's language and tone, and about the same length.",
+      "Do not answer the task again or add new points. If the user pasted no answer, ask for it."
+    ]
   }
 ]
