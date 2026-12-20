@@ -238,3 +238,36 @@ test("leaves out a fee table beside the subjects", () => {
     ["PRACTICUM", []],
   ]);
 });
+
+test("reads codes that wrap in their column or have one letter after the dash", () => {
+  const item = (str: string, x: number, y: number) => ({ str, x, y, fontSize: 6.5 });
+  const row = (y: number, ...cells: string[]) =>
+    cells.map((str, n) => item(str, [18, 63, 111, 277, 310][n], y));
+  const text = itemsToLines([
+    [
+      ...row(636, "SECTION", "SUBJECT", "DESCRIPTION", "UNIT", "TIME"),
+      ...row(621, "AB101", "GEX-AB", "SAMPLE ENGLISH", "3.00", "AM-AM"),
+      ...row(607, "AB102", "ED", "THE SAMPLE TEACHER AND", "3.00", "AM-AM"),
+      item("101/EDUC-A1", 63, 600),
+      item("THE SCHOOL", 111, 600),
+      ...row(592, "AB103", "BIO-A 2101", "SAMPLE WAVES (LEC)", "3.00", "AM-AM"),
+      ...row(578, "AB104", "BIO-A 2101L", "SAMPLE WAVES (LAB)", "1.00", "AM-AM"),
+      ...row(563, "AB105", "BIO-A 2102", "SAMPLE SCIENCE", "3.00", "AM-AM"),
+      item("Total Units", 63, 556),
+      item("13.00", 277, 556),
+    ],
+  ]);
+  expect(parseStudyLoad(text)).toEqual([
+    { code: "GEX-AB", name: "SAMPLE ENGLISH", units: "3.00", meetings: [] },
+    { code: "ED 101", name: "THE SAMPLE TEACHER AND THE SCHOOL", units: "3.00", meetings: [] },
+    { code: "BIO-A 2101", name: "SAMPLE WAVES", units: "3.00", meetings: [] },
+    { code: "BIO-A 2102", name: "SAMPLE SCIENCE", units: "3.00", meetings: [] },
+  ]);
+});
+
+test("a row whose code cannot be read is not added to the name above it", () => {
+  const subjects = parseStudyLoad(
+    "SECTION SUBJECT DESCRIPTION UNIT\nAB101 GEX-AB SAMPLE ENGLISH 3.00\nAB102 ED THE SAMPLE TEACHER 3.00 AM-AM",
+  );
+  expect(subjects.map(({ name }) => name)).toEqual(["SAMPLE ENGLISH"]);
+});

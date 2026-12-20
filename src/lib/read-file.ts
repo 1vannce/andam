@@ -31,10 +31,38 @@ const isPhoto = ({ name, type }: File) =>
 const hasText = (pages: Piece[][]) =>
   pages.some((items) => items.some(({ str }) => /[\p{L}\p{N}]/u.test(str)));
 
-// The text in a PDF, or a picture of each page when it is a scan with no text. pdf.js
-// loads only when a file is picked.
+// A reader did not load, such as with no connection, so the file is not to blame.
+export class ReaderNotLoaded extends Error {}
+const loaded = <T>(loading: Promise<T>): Promise<T> =>
+  loading.catch((error) => {
+    throw new ReaderNotLoaded(String(error));
+  });
+
+// pdf.js uses the global `Iterator` as soon as it loads, and stops without it. Chrome
+// before 122 and Safari before 18.4 do not have it, so no PDF could be read there.
+function addIterator() {
+  if ("Iterator" in globalThis) return;
+  const Iterator = function () {};
+  Iterator.prototype = Object.getPrototypeOf(Object.getPrototypeOf([][Symbol.iterator]()));
+  Object.defineProperty(globalThis, "Iterator", {
+    value: Iterator,
+    writable: true,
+    configurable: true,
+  });
+}
+
+// pdf.js loads only when a file is picked.
+async function loadPdfReader() {
+  addIterator();
+  const reader = await import("unpdf");
+  // Loads pdf.js itself, so a failed download is not taken for a bad file.
+  await reader.getResolvedPDFJS();
+  return reader;
+}
+
+// The text in a PDF, or a picture of each page when it is a scan with no text.
 async function readPdf(file: File): Promise<{ pages: Piece[][] } | { scans: Blob[] }> {
-  const { extractTextItems, getDocumentProxy, renderPageAsImage } = await import("unpdf");
+  const { extractTextItems, getDocumentProxy, renderPageAsImage } = await loaded(loadPdfReader());
   const pdf = await getDocumentProxy(new Uint8Array(await file.arrayBuffer()));
   try {
     const { items } = await extractTextItems(pdf);
@@ -66,15 +94,15 @@ export async function readFiles(
     const read = pdfs.length > 0 ? await readPdf(pdfs[0]) : { scans: files };
     if ("pages" in read) return { pages: read.pages };
     onPhotos?.();
-    const { ReaderNotLoaded, readPhotos } = await import("./read-photo");
+    const { openPhotoReader } = await loaded(import("./read-photo"));
+    const reader = await loaded(openPhotoReader(signal));
     try {
-      const pages = await readPhotos(read.scans, signal);
+      const pages = await reader.read(read.scans);
       return hasText(pages) ? { pages } : { problem: "noText" };
-    } catch (error) {
-      if (error instanceof ReaderNotLoaded) return { problem: "notLoaded" };
-      throw error;
+    } finally {
+      reader.close();
     }
-  } catch {
-    return { problem: "unreadable" };
+  } catch (error) {
+    return { problem: error instanceof ReaderNotLoaded ? "notLoaded" : "unreadable" };
   }
 }

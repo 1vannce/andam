@@ -313,3 +313,35 @@ test("a study load PDF sets up subjects after a check", async ({ home: page }) =
   await page.getByRole("link", { name: "Systems Integration", exact: true }).click();
   await expect(page.getByText("MW 7:30-9:00 AM, NGE 301")).toBeVisible();
 });
+
+test("a study load PDF is read in a browser without the newer Iterator", async ({ home: page }) => {
+  // As in Chrome before 122 and Safari before 18.4.
+  await page.addInitScript(() => {
+    const helpers = ["map", "filter", "take", "drop", "flatMap", "reduce", "toArray", "forEach", "some", "every", "find"];
+    for (const name of helpers) Reflect.deleteProperty(Iterator.prototype, name);
+    Reflect.deleteProperty(globalThis, "Iterator");
+  });
+  await page.goto("/spaces/study-load");
+  expect(await page.evaluate(() => "Iterator" in globalThis)).toBe(false);
+  const file = page.getByLabel("Study load (PDF or photos)");
+  await expect(file).toBeEnabled();
+  await file.setInputFiles({
+    name: "study-load.pdf",
+    mimeType: "application/pdf",
+    buffer: await studyLoadPdf(["IT 316 Systems Integration 3 MW 7:30-9:00 AM NGE 301"]),
+  });
+  await expect(page.getByRole("button", { name: "Set up 1 subject" })).toBeVisible({ timeout: 20_000 });
+});
+
+test("a PDF reader that does not download is not blamed on the file", async ({ home: page }) => {
+  await page.goto("/spaces/study-load");
+  const file = page.getByLabel("Study load (PDF or photos)");
+  await expect(file).toBeEnabled();
+  await page.route("**/_next/static/chunks/**", (route) => route.abort());
+  await file.setInputFiles({
+    name: "study-load.pdf",
+    mimeType: "application/pdf",
+    buffer: await studyLoadPdf(["IT 316 Systems Integration 3 MW 7:30-9:00 AM NGE 301"]),
+  });
+  await expect(page.getByText("The reader did not load")).toBeVisible({ timeout: 20_000 });
+});

@@ -38,7 +38,8 @@ export function useFileReader() {
       if (result.pages) await onRead(result.pages);
       else setProblem(result.problem);
     } catch {
-      setProblem("unreadable");
+      // The code that finds the details loads here too.
+      setProblem("notLoaded");
     }
     setReading(undefined);
   }

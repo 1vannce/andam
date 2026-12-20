@@ -6,7 +6,8 @@ export type Piece = { str: string; x: number; y: number; fontSize: number; width
 export type PageRow = { y: number; size: number; items: Piece[] };
 
 // Pieces at about the same height are one row, top to bottom, each read left to right.
-// A fee table beside a study load's subjects is left out.
+// A fee table beside a study load's subjects is left out, and a subject code that wraps
+// inside its column goes back on the line it started on.
 export function pageRows(items: Piece[]): PageRow[] {
   const rows: PageRow[] = [];
   // Where a school prints the fees to the right of the subjects, its header says so.
@@ -22,11 +23,33 @@ export function pageRows(items: Piece[]): PageRow[] {
     const row = rows.find(
       (r) => Math.abs(r.y - item.y) <= Math.max(2, Math.min(r.size, item.fontSize) / 2),
     );
-    if (row) row.items.push(item);
-    else rows.push({ y: item.y, size: item.fontSize, items: [item] });
+    // A copy, since a wrapped code changes the text of its piece below.
+    if (row) row.items.push({ ...item });
+    else rows.push({ y: item.y, size: item.fontSize, items: [{ ...item }] });
+  }
+  rows.sort((a, b) => b.y - a.y);
+  const subject =
+    section &&
+    items.find(
+      ({ str, y }) => str.trim().toUpperCase() === "SUBJECT" && Math.abs(y - section.y) <= 2,
+    );
+  if (subject) {
+    const inColumn = (row: PageRow, x: number) =>
+      row.items.find((item) => Math.abs(item.x - x) <= 2);
+    rows.forEach((row, n) => {
+      const above = rows[n - 1];
+      if (!above || above.y >= subject.y - 2 || above.y - row.y > row.size * 2) return;
+      const start = inColumn(above, subject.x);
+      const end = inColumn(row, subject.x);
+      // A row with its own section is the next subject.
+      if (!start || !end || inColumn(row, section.x)) return;
+      if (/\d/.test(start.str) || !/^[A-Za-z-]*\d[\w/-]*$/.test(end.str.trim())) return;
+      start.str = `${start.str.trim()} ${end.str.trim()}`;
+      row.items = row.items.filter((item) => item !== end);
+    });
   }
   for (const row of rows) row.items.sort((a, b) => a.x - b.x);
-  return rows.sort((a, b) => b.y - a.y);
+  return rows.filter((row) => row.items.length > 0);
 }
 
 export const itemsToLines = (pages: Piece[][]): string =>

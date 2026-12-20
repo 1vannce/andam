@@ -344,7 +344,7 @@ export const tl: Strings = {
   "read.tooBig": "Masyadong malaki ang file na ito. Hanggang 10 MB ang PDF, at hanggang 25 MB ang litrato.",
   "read.unreadable": "Hindi mabasa ang file na ito. Subukan ang iba, o i-type na lang sa ibaba.",
   "read.noText": "Walang nabasang teksto. Ilapag ang papel sa maliwanag na lugar, ituwid ang phone, at ipasok ang buong page sa litrato.",
-  "read.notLoaded": "Hindi na-load ang tagabasa ng litrato. Tingnan ang iyong koneksyon at subukan ulit.",
+  "read.notLoaded": "Hindi na-load ang tagabasa. Tingnan ang iyong koneksyon o i-update ang iyong browser, saka i-reload ang page at subukan ulit.",
   "read.ask": "Ano ang file na ito?",
   "read.askLoad": "Study load",
   "read.askWork": "Lumang worksheet o lesson plan",

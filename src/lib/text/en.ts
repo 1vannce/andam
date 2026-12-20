@@ -335,7 +335,7 @@ export const en = {
   "read.tooBig": "This file is too big. A PDF can be up to 10 MB, and a photo up to 25 MB.",
   "read.unreadable": "This file could not be read. Try another one, or type it in below.",
   "read.noText": "No text could be read. Lay the paper flat in bright light, hold the phone straight, and fit the whole page in the photo.",
-  "read.notLoaded": "The photo reader did not load. Check your connection and try again.",
+  "read.notLoaded": "The reader did not load. Check your connection or update your browser, then reload the page and try again.",
   "read.ask": "What is this file?",
   "read.askLoad": "A study load",
   "read.askWork": "An old worksheet or lesson plan",

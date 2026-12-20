@@ -344,7 +344,7 @@ export const ceb: Strings = {
   "read.tooBig": "Dako ra kaayo kini nga file. Hangtod 10 MB ang PDF, ug hangtod 25 MB ang litrato.",
   "read.unreadable": "Dili mabasa kini nga file. Sulayi ang lain, o i-type na lang sa ubos.",
   "read.noText": "Walay sulat nga nabasa. Ibutang ang papel nga patag sa hayag nga lugar, ituwid ang phone, ug ipasulod ang tibuok page sa litrato.",
-  "read.notLoaded": "Wala ma-load ang tigbasa sa litrato. Susiha ang imong koneksyon ug sulayi pag-usab.",
+  "read.notLoaded": "Wala ma-load ang tigbasa. Susiha ang imong koneksyon o i-update ang imong browser, dayon i-reload ang page ug sulayi pag-usab.",
   "read.ask": "Unsa kini nga file?",
   "read.askLoad": "Study load",
   "read.askWork": "Karaan nga worksheet o lesson plan",

@@ -11,9 +11,6 @@ const MAX_SIDE = 3000;
 // A phone that takes longer than this for one photo is stuck.
 const MAX_WAIT = 120_000;
 
-// The reader's own files did not load, such as with no connection.
-export class ReaderNotLoaded extends Error {}
-
 function canvasOf(width: number, height: number) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -66,16 +63,15 @@ async function prepare(photo: Blob): Promise<HTMLCanvasElement> {
   return canvas;
 }
 
-// One page for each photo, in the order given. Stops when `signal` says so.
-export async function readPhotos(photos: Blob[], signal: AbortSignal): Promise<Piece[][]> {
+// Starts the reader, which downloads its files the first time. It stops when `signal`
+// says so, and must be closed, so it does not go on using the phone.
+export async function openPhotoReader(signal: AbortSignal) {
   const { createWorker, PSM } = await import("tesseract.js");
   const folder = `${location.origin}/reader`;
   let fail: (error: Error) => void = () => {};
   // The reader can also fail, or be stopped, without ever answering.
   const failed = new Promise<never>((_, reject) => (fail = reject));
   failed.catch(() => {});
-  const stopped = () => fail(new Error("Stopped."));
-  signal.addEventListener("abort", stopped);
   const inTime = <T>(work: Promise<T>) => {
     const timer = setTimeout(() => fail(new Error("Took too long.")), MAX_WAIT);
     return Promise.race([work, failed]).finally(() => clearTimeout(timer));
@@ -89,24 +85,37 @@ export async function readPhotos(photos: Blob[], signal: AbortSignal): Promise<P
     workerBlobURL: false,
     errorHandler: (error) => fail(new Error(String(error))),
   });
-  // Stopped or failed, it must not go on using the phone.
-  const stop = () => starting.then((worker) => worker.terminate()).catch(() => {});
+  const stopped = () => {
+    fail(new Error("Stopped."));
+    close();
+  };
+  const close = () => {
+    signal.removeEventListener("abort", stopped);
+    starting.then((worker) => worker.terminate()).catch(() => {});
+  };
+  signal.addEventListener("abort", stopped);
+  if (signal.aborted) stopped();
+
   try {
-    const worker = await inTime(starting).catch((error) => {
-      throw signal.aborted ? error : new ReaderNotLoaded(String(error));
-    });
+    const worker = await inTime(starting);
     // The page as one block, so a table is read across and not down.
     await inTime(worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK }));
-    const pages: Piece[][] = [];
-    for (const photo of photos) {
-      signal.throwIfAborted();
-      const page = await prepare(photo);
-      const { data } = await inTime(worker.recognize(page, {}, { blocks: true, text: false }));
-      pages.push(piecesOf(data.blocks ?? []));
-    }
-    return pages;
-  } finally {
-    signal.removeEventListener("abort", stopped);
-    void stop();
+    return {
+      // One page for each photo, in the order given.
+      async read(photos: Blob[]): Promise<Piece[][]> {
+        const pages: Piece[][] = [];
+        for (const photo of photos) {
+          if (signal.aborted) throw new Error("Stopped.");
+          const page = await prepare(photo);
+          const { data } = await inTime(worker.recognize(page, {}, { blocks: true, text: false }));
+          pages.push(piecesOf(data.blocks ?? []));
+        }
+        return pages;
+      },
+      close,
+    };
+  } catch (error) {
+    close();
+    throw error;
   }
 }
