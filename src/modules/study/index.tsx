@@ -10,6 +10,7 @@ export const study: ModuleManifest = {
   formats: ["simple-notes", "reviewer", "quiz", "flashcards"],
   workViews: {
     flashcards: ({ text }) => <Flashcards text={text} />,
-    quiz: ({ text }) => <QuizView text={text} />,
+    // A new quiz after the work is edited, so old answers do not stay.
+    quiz: ({ text }) => <QuizView key={text} text={text} />,
   },
 };

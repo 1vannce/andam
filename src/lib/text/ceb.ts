@@ -298,7 +298,6 @@ export const ceb: Strings = {
   "together.back": "Balik sa subject",
   "together.more": (count: number) => `Ang ${count} ra ka pinakabag-o nga trabaho ang makita.`,
   "quiz.take": "Tubaga ang quiz",
-  "quiz.item": (number: number) => `Item ${number}`,
   "quiz.check": "Susiha ang akong mga tubag",
   "quiz.again": "Sulayi pag-usab",
   "quiz.score": (score: number, total: number) => `Nakuha nimo ang ${score} sa ${total}.`,

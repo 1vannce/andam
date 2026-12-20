@@ -67,3 +67,53 @@ test("groups that each start at 1 are matched to the answers in order", () => {
 test("a work with no answer key gives nothing to answer", () => {
   expect(readQuiz("1. A question\n2. Another")).toEqual([]);
 });
+
+test("bold and decorated headings and bold item lines are read", () => {
+  const items = readQuiz(
+    "**Test items**\n**1.** Which makes food?\na) Nucleus\nb) Chloroplast\n**2. Cells are alive.**\n### 🔑 **Answer Key:**\n1. b\n2. T",
+  );
+  expect(items.map((item) => [item.number, item.kind, item.choices.length])).toEqual([
+    [1, "choice", 2],
+    [2, "true-false", 0],
+  ]);
+  expect(isRight(items[1], "true")).toBe(true);
+  expect(isRight(items[1], "false")).toBe(false);
+});
+
+test("numbered directions and lettered group headings are not items or choices", () => {
+  const items = readQuiz(
+    [
+      "## Directions",
+      "1. For items 1 to 2, pick the best answer.",
+      "## Test items",
+      "A. Multiple choice",
+      "1. Which makes food?",
+      "a) Nucleus",
+      "b) Chloroplast",
+      "B. True or false",
+      "2. Cells are alive.",
+      "C. Identification",
+      "3. The cell's outer layer.",
+      "## Answer key",
+      "1. b",
+      "2. Mali",
+      "3. Cell membrane",
+    ].join("\n"),
+  );
+  expect(items.map((item) => item.choices.length)).toEqual([2, 0, 0]);
+  expect(items.map((item) => item.kind)).toEqual(["choice", "true-false", "typed"]);
+  expect(isRight(items[1], "false")).toBe(true);
+});
+
+test("an answer that starts with A is text, not the letter a", () => {
+  const [item] = readQuiz(
+    "## Test items\n1. Which is inside?\na) A cell wall\nb) Water\nc) A nucleus\n## Answer key\n1. A nucleus",
+  );
+  expect(answerLabel(item)).toBe("c");
+});
+
+test("an answer key that starts again at 1 is used only when it fits in order", () => {
+  const quiz = "## Test items\n1. One?\n2. Two?\n3. Three?\n## Answer key\n1. Uno\n1. Dos\n2. Tres";
+  expect(readQuiz(quiz).map((item) => item.answer)).toEqual(["Uno", "Dos", "Tres"]);
+  expect(readQuiz(quiz.replace("\n2. Tres", ""))).toEqual([]);
+});

@@ -263,7 +263,7 @@ test("a saved quiz can be answered on the page and checked", async ({ home: page
   await expect(page.getByRole("heading", { level: 1, name: "Cells quiz" })).toBeVisible();
 
   await page.getByLabel("b) Chloroplast").check();
-  await page.getByRole("group", { name: "Item 2" }).getByLabel("True").check();
+  await page.getByRole("group", { name: "2. Cells are alive.", exact: true }).getByLabel("True").check();
   await page.getByLabel("The cell's outer layer.").fill("cell wall");
   await page.getByRole("button", { name: "Check my answers" }).click();
   await expect(page.getByText("You got 2 of 3.")).toBeVisible();

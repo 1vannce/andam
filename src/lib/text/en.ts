@@ -283,7 +283,6 @@ export const en = {
   "together.back": "Back to the subject",
   "together.more": (count: number) => `Only the ${count} most recent works are shown.`,
   "quiz.take": "Take the quiz",
-  "quiz.item": (number: number) => `Item ${number}`,
   "quiz.check": "Check my answers",
   "quiz.again": "Try again",
   "quiz.score": (score: number, total: number) => `You got ${score} of ${total}.`,

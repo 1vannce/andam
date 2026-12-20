@@ -31,12 +31,9 @@ export function QuizView({ text }: { text: string }) {
         {items.map((item, i) => (
           <li key={i}>
             <fieldset className="space-y-2 rounded-xl border border-border bg-card p-4">
-              <legend className="sr-only">
-                <Say k="quiz.item" args={[i + 1]} />
+              <legend className="font-semibold">
+                {item.number}. {item.question}
               </legend>
-              <p className="font-semibold">
-                {i + 1}. {item.question}
-              </p>
               <Answer
                 item={item}
                 name={`${id}-${i}`}
@@ -49,7 +46,7 @@ export function QuizView({ text }: { text: string }) {
           </li>
         ))}
       </ol>
-      <div role="status" className="font-semibold empty:hidden">
+      <div role="status" className="min-h-6 font-semibold">
         {checked && <Say k="quiz.score" args={[score, items.length]} />}
       </div>
       {checked ? (

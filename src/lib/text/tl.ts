@@ -298,7 +298,6 @@ export const tl: Strings = {
   "together.back": "Bumalik sa subject",
   "together.more": (count: number) => `Ang ${count} na pinakabagong gawa lang ang makikita.`,
   "quiz.take": "Sagutan ang quiz",
-  "quiz.item": (number: number) => `Item ${number}`,
   "quiz.check": "Tingnan ang aking mga sagot",
   "quiz.again": "Subukan ulit",
   "quiz.score": (score: number, total: number) => `Nakakuha ka ng ${score} sa ${total}.`,
