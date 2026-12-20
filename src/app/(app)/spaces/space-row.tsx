@@ -41,7 +41,7 @@ export function SpaceRow({
           >
             {name}
           </PaneLink>
-          <div className="-mr-3 ml-auto flex">
+          <div className="-mr-1 ml-auto flex">
             {!archived && (
               <Button
                 variant="ghost"

@@ -110,7 +110,7 @@ export function TodayView({
                         </span>
                       )}
                     </span>
-                    {item.room && <span className="block text-muted-foreground">{item.room}</span>}
+                    {item.room && <span className="block break-words text-muted-foreground">{item.room}</span>}
                   </span>
                 </li>
               );

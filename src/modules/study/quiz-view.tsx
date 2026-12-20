@@ -30,7 +30,7 @@ export function QuizView({ text }: { text: string }) {
       <ol className="space-y-4">
         {items.map((item, i) => (
           <li key={i}>
-            <fieldset className="space-y-2 rounded-xl border border-border bg-card p-4">
+            <fieldset className="min-w-0 space-y-2 rounded-xl border border-border bg-card p-4">
               <legend className="font-semibold">
                 {item.number}. {item.question}
               </legend>
