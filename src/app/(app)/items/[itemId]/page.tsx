@@ -83,12 +83,14 @@ async function Item({ params }: Pick<Props, "params">) {
           })
         : undefined,
       // The parts of the template it was made with, to know where photos go.
-      template: work.templateKind
-        ? await tx.query.templates.findFirst({
-            columns: { kind: true, sections: true },
-            where: eq(templates.kind, work.templateKind),
-          })
-        : undefined,
+      // Older work has no parts of its own: they are read from the format of its kind.
+      template:
+        work.templateKind && !work.parts
+          ? await tx.query.templates.findFirst({
+              columns: { kind: true, sections: true },
+              where: eq(templates.kind, work.templateKind),
+            })
+          : undefined,
       // Photos of its Space that can be placed in it.
       spaceFiles: item.spaceId
         ? await tx.query.items.findMany({
@@ -111,7 +113,8 @@ async function Item({ params }: Pick<Props, "params">) {
 
   const { item, work, allSpaces, profile, space, template, spaceFiles, placedFiles } = found;
   const { text, templateKind, savedOn } = work;
-  const sections = template ? readSections(template.kind, template.sections) : [];
+  const sections =
+    work.parts ?? (template ? readSections(template.kind, template.sections) : []);
   const parts: PhotoPart[] = sections.map(({ title, blank }) => ({
     title,
     photos: blank === "file",

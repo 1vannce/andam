@@ -19,6 +19,7 @@ export function SaveAnswer({
   titleKey,
   answerKey,
   templateKind,
+  templateId,
   results,
   spaceId,
   onSaved,
@@ -26,6 +27,7 @@ export function SaveAnswer({
   titleKey: string;
   answerKey: string;
   templateKind: string;
+  templateId: string;
   // Parts the AI copied from the user's own results. Saving needs a check first.
   results: string[];
   spaceId: string | null;
@@ -46,6 +48,7 @@ export function SaveAnswer({
       title,
       text: answer,
       templateKind,
+      templateId,
       spaceId,
       savedOn: today(),
     });

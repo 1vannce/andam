@@ -65,7 +65,10 @@ async function Load({ params }: Pick<Props, "params">) {
       limit: MAX_WORKS + 1,
     });
     const works = rows.slice(0, MAX_WORKS).map((row) => ({ ...row, work: readWork(row.content) }));
-    const kinds = [...new Set(works.flatMap(({ work }) => work.templateKind ?? []))];
+    // Older work has no parts of its own: they are read from the format of its kind.
+    const kinds = [
+      ...new Set(works.flatMap(({ work }) => (work.parts ? [] : (work.templateKind ?? [])))),
+    ];
     const photoIds = works.flatMap(({ work }) => work.photos.map(({ fileId }) => fileId));
     return {
       space,
@@ -101,7 +104,8 @@ async function Load({ params }: Pick<Props, "params">) {
   const pieces = works.map(({ id, title, work }) => {
     const { text, templateKind, savedOn } = work;
     const template = usedTemplates.find(({ kind }) => kind === templateKind);
-    const sections = template ? readSections(template.kind, template.sections) : [];
+    const sections =
+      work.parts ?? (template ? readSections(template.kind, template.sections) : []);
     const parts: PhotoPart[] = sections.map(({ title, blank }) => ({
       title,
       photos: blank === "file",

@@ -26,6 +26,7 @@ What works now:
 - **Andam na!** A finished Word or PDF download, or a Send to AI where every picked file went, gets a short stamp. With reduced motion on, the stamp just shows.
 - **Settings.** Pick one of four color themes, then light, dark or the same as the device. Settings also holds the language, your saved details, the short guide, install help and sign-out.
 - **Edit a format.** "Edit this format" on a format's page changes its name, what each part asks the AI to write, and its rules. The parts, their order and what is left blank stay the same. An edited format says so, and "Reset to the original" puts back the starting format. One version of a format is used for every subject.
+- **Make your own format.** "Make your own format" on Formats starts from a blank page or a copy of one of your formats. Name it, list its parts in order, and say who fills each one: the AI, your own data copied exactly, or your photos. Your own formats come first on Formats, and "Edit this format" changes all of one or deletes it. Work saved with it stays.
 
 What you type into a template, and an answer you have not saved yet, stay in that browser only. They are removed when you clear them, save the answer or sign out.
 

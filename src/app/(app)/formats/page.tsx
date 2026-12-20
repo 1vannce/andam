@@ -1,4 +1,4 @@
-import { CaretRightIcon } from "@phosphor-icons/react/ssr";
+import { CaretRightIcon, PlusIcon } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -7,8 +7,11 @@ import { PageTitle } from "@/components/page-title";
 import { Say } from "@/components/say";
 import { SignOutButton } from "@/components/sign-out-button";
 import { CardBones, Skeleton } from "@/components/skeleton";
+import { buttonVariants } from "@/components/ui/button";
 import { queryAsUser } from "@/db";
+import { OWN_KIND } from "@/lib/template-sections";
 import type { PlainKey } from "@/lib/text";
+import { cn } from "@/lib/utils";
 import { MODULES, moduleOf } from "@/modules";
 import { listTemplates } from "./list-templates";
 
@@ -20,9 +23,15 @@ const GRID = "grid gap-3 md:grid-cols-2 xl:grid-cols-3";
 export default function FormatsPage() {
   return (
     <div className="space-y-8">
-      <PageTitle>
-        <Say k="nav.formats" />
-      </PageTitle>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <PageTitle>
+          <Say k="nav.formats" />
+        </PageTitle>
+        <Link href="/formats/new" className={cn(buttonVariants({ variant: "outline" }))}>
+          <PlusIcon aria-hidden data-icon="inline-start" />
+          <Say k="own.make" />
+        </Link>
+      </div>
       <Suspense
         fallback={
           <Skeleton>
@@ -53,8 +62,14 @@ async function FormatList() {
       </EmptyState>
     );
   }
-  // Formats grouped by the module that holds them, then the rest.
+  // Her own formats first, then formats grouped by the module that holds them, then the rest.
   const groups = [
+    {
+      id: "own",
+      title: "own.group" as const,
+      about: undefined,
+      list: list.filter(({ kind }) => kind === OWN_KIND),
+    },
     ...MODULES.map((entry) => ({
       id: entry.id,
       title: entry.name,
@@ -65,7 +80,7 @@ async function FormatList() {
       id: "more",
       title: "module.more" as const,
       about: undefined,
-      list: list.filter(({ kind }) => !moduleOf(kind)),
+      list: list.filter(({ kind }) => kind !== OWN_KIND && !moduleOf(kind)),
     },
   ].filter((group) => group.list.length > 0);
 
