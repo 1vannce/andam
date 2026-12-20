@@ -124,7 +124,10 @@ export const spaces = pgTable(
   (t) => [
     index("spaces_owner_id_idx").on(t.ownerId),
     oneOf("spaces_color_allowed", t.color, SUBJECT_COLORS),
-    check("spaces_schedule_array", sql`${t.schedule} is null or jsonb_typeof(${t.schedule}) = 'array'`),
+    check(
+      "spaces_schedule_array",
+      sql`${t.schedule} is null or (jsonb_typeof(${t.schedule}) = 'array' and jsonb_array_length(${t.schedule}) <= 4)`,
+    ),
     detailsAreAnObject("spaces", t.details),
     // Lets tasks point at a space and its owner together.
     unique("spaces_id_owner_id_key").on(t.id, t.ownerId),

@@ -1,5 +1,11 @@
 import { expect, test } from "vitest";
-import { describeMeeting, parseStudyLoad, readSchedule } from "./study-load";
+import {
+  describeMeeting,
+  itemsToLines,
+  looksLikeSubject,
+  parseStudyLoad,
+  readSchedule,
+} from "./study-load";
 
 const load = `Cebu Sample University
 Name: SAMPLE, STUDENT    ID No.: 0000000
@@ -54,4 +60,107 @@ test("a stored schedule reads safely, and a meeting reads as one line", () => {
     "MW 7:30-9:00 AM, NGE 301",
   );
   expect(describeMeeting({ days: "", time: "", room: "GYM" })).toBe("GYM");
+});
+
+test("reads more code shapes, times and day styles", () => {
+  const subjects = parseStudyLoad(
+    [
+      "PATHFit 1 Movement Competency Training 2 S 0730-0930 GYM",
+      "NSTP-CWTS 1 National Service Training Program 3 Sa 1:00 - 4:00 PM RM 101",
+      "GE ELEC 2 Living in the IT Era 3 M/W 07:30AM-09:00AM NGE 301",
+      "CpE 101 Programming Logic 3 TTh 1:00-2:30 PM CL 2",
+    ].join("\n"),
+  );
+  expect(subjects.map(({ code, name }) => [code, name])).toEqual([
+    ["PATHFIT 1", "Movement Competency Training"],
+    ["NSTP-CWTS 1", "National Service Training Program"],
+    ["GE ELEC 2", "Living in the IT Era"],
+    ["CPE 101", "Programming Logic"],
+  ]);
+  expect(subjects.map(({ meetings }) => meetings[0])).toEqual([
+    { days: "S", time: "0730-0930", room: "GYM" },
+    { days: "Sa", time: "1:00 - 4:00 PM", room: "RM 101" },
+    { days: "M/W", time: "07:30AM-09:00AM", room: "NGE 301" },
+    { days: "TTh", time: "1:00-2:30 PM", room: "CL 2" },
+  ]);
+});
+
+test("a name ending in IT keeps its last word", () => {
+  const [subject] = parseStudyLoad("IT 201 Physics for IT 3 MW 7:30-9:00 AM NGE 301");
+  expect(subject.name).toBe("Physics for IT");
+  expect(subject.meetings[0].days).toBe("MW");
+});
+
+test("an instructor after the room is left out, and two meetings on one line are split", () => {
+  const [subject] = parseStudyLoad(
+    "IT 316 Systems Integration 3 MW 7:30-9:00 AM NGE 301 / F 1:00-4:00 PM CL 2 DELA CRUZ, J.",
+  );
+  expect(subject.meetings).toEqual([
+    { days: "MW", time: "7:30-9:00 AM", room: "NGE 301" },
+    { days: "F", time: "1:00-4:00 PM", room: "CL 2" },
+  ]);
+  const [other] = parseStudyLoad(
+    "IT 316 Systems Integration 3 MW 7:30-9:00 AM NGE 301 Juan Dela Cruz",
+  );
+  expect(other.meetings[0].room).toBe("NGE 301");
+});
+
+test("fees, totals and section lines are not subjects", () => {
+  expect(
+    parseStudyLoad(
+      [
+        "LAB 101 Laboratory Fee 500.00",
+        "BSIT 3-1 First Semester",
+        "Total Units 21",
+        "TOTAL 21",
+      ].join("\n"),
+    ),
+  ).toEqual([]);
+});
+
+test("a lab before its lecture still joins it, and a repeated line adds nothing", () => {
+  const subjects = parseStudyLoad(
+    [
+      "IT 316L Systems Integration Lab 1 F 1:00-4:00 PM CL 2",
+      "IT 316 Systems Integration 3 MW 7:30-9:00 AM NGE 301",
+      "IT 316 Systems Integration 3 MW 7:30-9:00 AM NGE 301",
+    ].join("\n"),
+  );
+  expect(subjects).toHaveLength(1);
+  expect(subjects[0]).toMatchObject({ code: "IT 316", name: "Systems Integration" });
+  expect(subjects[0].meetings).toHaveLength(2);
+});
+
+test("a description that wraps joins the name above it", () => {
+  const [subject] = parseStudyLoad(
+    "IT 316 Systems Integration and 3 MW 7:30-9:00 AM NGE 301\nArchitecture 1\nTotal Units 3",
+  );
+  expect(subject.name).toBe("Systems Integration and Architecture 1");
+});
+
+test("rows with no schedule and no units do not look like subjects", () => {
+  const [row] = parseStudyLoad("ID 2023 Name: SAMPLE");
+  expect(looksLikeSubject(row)).toBe(false);
+  const [subject] = parseStudyLoad("CC 316 Application Development 3");
+  expect(looksLikeSubject(subject)).toBe(true);
+});
+
+test("pieces of a PDF page are put back into lines by where they sit", () => {
+  const item = (str: string, x: number, y: number) => ({ str, x, y, fontSize: 10 });
+  // Drawn one column at a time, as some portals do.
+  const text = itemsToLines([
+    [
+      item("IT 316", 30, 700),
+      item("GE 101", 30, 682),
+      item("Systems Integration", 100, 700),
+      item("Understanding the Self", 100, 682.5),
+      item("3", 300, 700),
+      item("3", 300, 682),
+      item("MW 7:30-9:00 AM", 340, 700),
+      item("TTh 10:30-12:00 PM", 340, 682),
+    ],
+  ]);
+  expect(text).toBe(
+    "IT 316 Systems Integration 3 MW 7:30-9:00 AM\nGE 101 Understanding the Self 3 TTh 10:30-12:00 PM",
+  );
 });

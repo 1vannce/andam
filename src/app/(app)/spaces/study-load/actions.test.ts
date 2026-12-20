@@ -116,3 +116,27 @@ test.each([
   expect(result.error).toBeTruthy();
   expect(await spacesOf(ana)).toHaveLength(0);
 });
+
+test("rows with the same name join their class times, and empty times are left out", async () => {
+  const lab = { days: "F", time: "1:00-4:00 PM", room: "CL 2" };
+  await applyStudyLoad({
+    subjects: [
+      { name: "Physics", color: null, meetings: [meeting, { days: "", time: "", room: "" }] },
+      { name: "physics", color: null, meetings: [lab] },
+    ],
+  });
+  expect(await spacesOf(ana)).toMatchObject([{ name: "Physics", schedule: [meeting, lab] }]);
+});
+
+test("a row with no class times keeps a subject's schedule", async () => {
+  await db.insert(spaces).values({ ownerId: ana.id, name: "Biology", schedule: [meeting] });
+  await applyStudyLoad({ subjects: [{ name: "Biology", color: null, meetings: [] }] });
+  expect(await spacesOf(ana)).toMatchObject([{ schedule: [meeting] }]);
+});
+
+test("the database refuses a schedule that is not a short list", async () => {
+  const five = Array.from({ length: 5 }, () => meeting);
+  await expect(
+    db.insert(spaces).values({ ownerId: ana.id, name: "x", schedule: five }),
+  ).rejects.toThrow();
+});

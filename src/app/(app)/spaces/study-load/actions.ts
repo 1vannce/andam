@@ -4,7 +4,7 @@ import { eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { spaces } from "@/db/schema";
 import { changeAsUser } from "@/lib/change-as-user";
-import { MAX_SUBJECTS, scheduleSchema } from "@/lib/study-load";
+import { MAX_MEETINGS, MAX_SUBJECTS, scheduleSchema } from "@/lib/study-load";
 import { SUBJECT_COLORS, nextColor } from "@/lib/subject-colors";
 
 const subjectsSchema = z
@@ -15,7 +15,7 @@ const subjectsSchema = z
         .trim()
         .min(1, "Type a name for each subject you keep.")
         .max(80, "Use a name of 80 characters or fewer."),
-      color: z.enum(SUBJECT_COLORS).nullable(),
+      color: z.enum(SUBJECT_COLORS, "Pick one of the colors.").nullable(),
       meetings: scheduleSchema,
     }),
   )
@@ -23,9 +23,10 @@ const subjectsSchema = z
   .max(MAX_SUBJECTS, "Use 20 subjects or fewer.");
 
 // Sets up subjects from the rows the user checked on the study load page. A subject
-// with the same name as one they already have (not archived) gets the schedule, and
-// a color only if it has none. The rest become new subjects. Only these rows reach
-// the server: the study load file stays on the device.
+// with the same name as one they already have (not archived) gets the schedule, if
+// the row has one, and a color only if it has none. The rest become new subjects.
+// Rows with the same name are one subject with all their class times. Only these
+// rows reach the server: the study load file stays on the device.
 export async function applyStudyLoad(input: {
   subjects: { name: string; color: string | null; meetings: unknown[] }[];
 }) {
@@ -38,13 +39,15 @@ export async function applyStudyLoad(input: {
         .from(spaces)
         .where(isNull(spaces.archivedAt));
       const used = active.map(({ color }) => color);
+      const merged = new Map<string, (typeof subjects)[number]>();
+      for (const subject of subjects) {
+        const key = subject.name.toLocaleLowerCase();
+        const into = merged.get(key);
+        if (into) into.meetings = [...into.meetings, ...subject.meetings].slice(0, MAX_MEETINGS);
+        else merged.set(key, { ...subject, meetings: [...subject.meetings] });
+      }
       const changed: { id: string }[] = [];
-      const seen = new Set<string>();
-      for (const { name, color, meetings } of subjects) {
-        const key = name.toLocaleLowerCase();
-        // The same name twice on one list is set up once.
-        if (seen.has(key)) continue;
-        seen.add(key);
+      for (const [key, { name, color, meetings }] of merged) {
         const schedule = meetings.length > 0 ? meetings : null;
         const match = active.find((space) => space.name.toLocaleLowerCase() === key);
         if (match) {
@@ -52,7 +55,8 @@ export async function applyStudyLoad(input: {
           if (!match.color) used.push(picked);
           const rows = await tx
             .update(spaces)
-            .set({ schedule, color: picked })
+            // A row with no class times leaves the subject's schedule as it was.
+            .set(schedule ? { schedule, color: picked } : { color: picked })
             .where(eq(spaces.id, match.id))
             .returning({ id: spaces.id });
           changed.push(...rows);

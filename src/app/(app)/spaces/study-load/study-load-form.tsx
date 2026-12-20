@@ -8,7 +8,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
-import { type Meeting, parseStudyLoad } from "@/lib/study-load";
+import {
+  MAX_MEETINGS,
+  MAX_SUBJECTS,
+  type Meeting,
+  itemsToLines,
+  looksLikeSubject,
+  parseStudyLoad,
+} from "@/lib/study-load";
 import { DOT, SUBJECT_COLORS, type SubjectColor, nextColor } from "@/lib/subject-colors";
 import type { PlainKey } from "@/lib/text";
 import { useSave } from "@/lib/use-save";
@@ -25,11 +32,17 @@ type Row = { keep: boolean; name: string; color: SubjectColor | null; meetings: 
 // Reads the PDF's text in the browser, so the file never leaves the device. pdf.js
 // loads only when a file is picked.
 async function readPdf(file: File): Promise<string> {
-  const { extractText, getDocumentProxy } = await import("unpdf");
+  const { extractTextItems, getDocumentProxy } = await import("unpdf");
   const pdf = await getDocumentProxy(new Uint8Array(await file.arrayBuffer()));
-  const { text } = await extractText(pdf, { mergePages: true });
-  return text;
+  try {
+    const { items } = await extractTextItems(pdf);
+    return itemsToLines(items);
+  } finally {
+    await pdf.loadingTask.destroy();
+  }
 }
+
+const EMPTY_MEETING: Meeting = { days: "", time: "", room: "" };
 
 // Pick the study load (or paste its subject list), check every row, then set up the
 // subjects. Nothing is saved until the user confirms the rows.
@@ -52,6 +65,8 @@ export function StudyLoadForm({
     () => () => {
       setProblem(undefined);
       setDone(undefined);
+      // The rows read from the study load go too, so they do not wait in a hidden page.
+      setRows(undefined);
     },
     [],
   );
@@ -59,18 +74,20 @@ export function StudyLoadForm({
   const matchOf = (name: string) =>
     existing.find((space) => space.name.toLocaleLowerCase() === name.trim().toLocaleLowerCase());
 
-  function show(text: string) {
-    if (text.trim().length === 0) return setProblem("load.noText");
+  function show(text: string, from: "pdf" | "paste") {
+    if (text.trim().length === 0)
+      return setProblem(from === "pdf" ? "load.noText" : "load.pasteEmpty");
     const subjects = parseStudyLoad(text);
     if (subjects.length === 0) return setProblem("load.noSubjects");
     const used: (string | null)[] = existing.map(({ color }) => color);
     setRows(
-      subjects.map(({ name, code, meetings }) => {
-        const title = name || code;
+      subjects.map((subject) => {
+        const title = subject.name || subject.code;
         const match = matchOf(title);
         const color = match?.color ?? nextColor(used);
         used.push(color);
-        return { keep: true, name: title, color, meetings };
+        // A row with no class time and no units may be something else on the page.
+        return { keep: looksLikeSubject(subject), name: title, color, meetings: subject.meetings };
       }),
     );
   }
@@ -85,7 +102,7 @@ export function StudyLoadForm({
     if (file.size > MAX_FILE) return setProblem("load.tooBig");
     setReading(true);
     try {
-      show(await readPdf(file));
+      show(await readPdf(file), "pdf");
     } catch {
       setProblem("load.unreadable");
     }
@@ -149,7 +166,7 @@ export function StudyLoadForm({
             onSubmit={(event) => {
               event.preventDefault();
               setProblem(undefined);
-              show(pasted);
+              show(pasted, "paste");
             }}
           >
             <label htmlFor={`${id}-paste`} className="block text-muted-foreground">
@@ -173,6 +190,8 @@ export function StudyLoadForm({
   }
 
   const kept = rows.filter((row) => row.keep);
+  // Rows with the same name are set up as one subject.
+  const count = new Set(kept.map(({ name }) => name.trim().toLocaleLowerCase())).size;
   return (
     <form
       className="space-y-6"
@@ -183,7 +202,7 @@ export function StudyLoadForm({
             applyStudyLoad({
               subjects: kept.map(({ name, color, meetings }) => ({ name, color, meetings })),
             }),
-          { onSaved: () => setDone(kept.length) },
+          { onSaved: () => setDone(count) },
         );
       }}
     >
@@ -258,7 +277,7 @@ export function StudyLoadForm({
                   </div>
                 )}
                 {row.meetings.map((meeting, m) => (
-                  <div key={m} className="grid gap-2 sm:grid-cols-3">
+                  <div key={m} className="grid items-end gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
                     {(["days", "time", "room"] as const).map((part) => (
                       <div key={part} className="space-y-1">
                         <label
@@ -277,17 +296,55 @@ export function StudyLoadForm({
                         />
                       </div>
                     ))}
+                    <Button
+                      variant="ghost"
+                      aria-label={t("load.removeTimeNamed", m + 1)}
+                      onClick={() =>
+                        change(i, { meetings: row.meetings.filter((_, n) => n !== m) })
+                      }
+                    >
+                      <Say k="load.removeTime" />
+                    </Button>
                   </div>
                 ))}
+                {row.meetings.length < MAX_MEETINGS && (
+                  <Button
+                    variant="outline"
+                    onClick={() => change(i, { meetings: [...row.meetings, EMPTY_MEETING] })}
+                  >
+                    <Say k="load.addTime" />
+                  </Button>
+                )}
               </fieldset>
             </li>
           );
         })}
       </ol>
+      {rows.length < MAX_SUBJECTS && (
+        <Button
+          variant="outline"
+          onClick={() =>
+            setRows([
+              ...rows,
+              {
+                keep: true,
+                name: "",
+                color: nextColor([
+                  ...existing.map(({ color }) => color),
+                  ...rows.map(({ color }) => color),
+                ]),
+                meetings: [EMPTY_MEETING],
+              },
+            ])
+          }
+        >
+          <Say k="load.addSubject" />
+        </Button>
+      )}
       <ErrorText>{error}</ErrorText>
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" disabled={pending || kept.length === 0}>
-          {pending ? <Say k="common.saving" /> : <Say k="load.setUp" args={[kept.length]} />}
+        <Button type="submit" disabled={pending || count === 0}>
+          {pending ? <Say k="common.saving" /> : <Say k="load.setUp" args={[count]} />}
         </Button>
         <Button variant="ghost" onClick={() => setRows(undefined)}>
           <Say k="load.startOver" />

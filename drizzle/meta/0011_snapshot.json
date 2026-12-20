@@ -1,5 +1,5 @@
 {
-  "id": "8f6aba27-dc24-4921-ad73-6b97d33faf5a",
+  "id": "9eb2fd05-336f-4689-83f1-750b80aecdae",
   "prevId": "3512ee5d-1a08-4ca7-a664-f68ea0c54846",
   "version": "7",
   "dialect": "postgresql",
@@ -608,7 +608,7 @@
         },
         "spaces_schedule_array": {
           "name": "spaces_schedule_array",
-          "value": "\"spaces\".\"schedule\" is null or jsonb_typeof(\"spaces\".\"schedule\") = 'array'"
+          "value": "\"spaces\".\"schedule\" is null or (jsonb_typeof(\"spaces\".\"schedule\") = 'array' and jsonb_array_length(\"spaces\".\"schedule\") <= 4)"
         },
         "spaces_details_object": {
           "name": "spaces_details_object",
