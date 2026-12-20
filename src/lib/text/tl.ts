@@ -235,6 +235,22 @@ export const tl: Strings = {
     "Baka hilingin ng na-install na app na mag-sign in ka ulit.",
 
   // New prompt
+  "formats.editTitle": "Baguhin ang format",
+  "formats.edit": "Baguhin ang format na ito",
+  "formats.edited": "Hindi na kapareho ng panimulang format.",
+  "formats.keep": "Huwag, panatilihin",
+  "formats.name": "Pangalan",
+  "formats.partsNote": "Baguhin kung ano ang ipasusulat sa AI sa bawat bahagi. Hindi nagbabago ang mga bahagi at ang ayos nila.",
+  "formats.rules": "Mga tuntunin",
+  "formats.rulesNote": "Isang tuntunin bawat linya. Laging sinasabi ng app sa AI na huwag gumawa-gawa ng sarili mong resulta.",
+  "formats.save": "I-save ang format",
+  "formats.saved": "Na-save. Gagamitin na ito sa mga prompt.",
+  "formats.use": "Gamitin ang format na ito",
+  "formats.reset": "Ibalik sa orihinal",
+  "formats.resetSure": "Oo, ibalik",
+  "formats.resetting": "Ibinabalik...",
+  "formats.resetNote": "Ibinabalik nito ang panimulang format at aalisin ang mga binago mo.",
+  "formats.resetDone": "Naibalik. Ito na ulit ang panimulang format.",
   "fill.back": "Lahat ng format",
   "fill.task": "Ano ang gawain?",
   "fill.clear": "Burahin",
@@ -339,6 +355,11 @@ export const tl: Strings = {
     "Hindi nagawa ang PDF. Tingnan ang iyong connection at subukan ulit.",
 
   // Messages from the server
+  "msg.formatName": "I-type ang pangalan ng format.",
+  "msg.partInstructions": "I-type ang mga tagubilin sa bawat bahagi.",
+  "msg.partLength": "Gumamit ng 2000 letra o mas maikli sa bawat bahagi.",
+  "msg.ruleLength": "Gumamit ng 500 letra o mas maikli sa bawat tuntunin.",
+  "msg.tooManyRules": "Gumamit ng 20 tuntunin o mas kaunti.",
   "msg.gone": "Wala na ito dito. I-reload ang page.",
   "msg.notSaved": "Hindi na-save. Pakisubukan ulit.",
   "msg.notSavedConnection":

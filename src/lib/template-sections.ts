@@ -41,10 +41,52 @@ export const storedSectionSchema = z.union([sectionSchema, oldSectionSchema]);
 export type StoredSection = z.infer<typeof storedSectionSchema>;
 
 const starterTemplates = z
-  .array(z.looseObject({ kind: text, sections: z.array(sectionSchema) }))
+  .array(
+    z.looseObject({
+      name: text,
+      kind: text,
+      sections: z.array(sectionSchema),
+      rules: z.array(text),
+    }),
+  )
   .parse(starterFile);
 
-// Users cannot edit templates, so an old part of a starter kind is an older copy of
+export type StarterTemplate = { name: string; sections: TemplateSection[]; rules: string[] };
+
+// The starting format of a kind, as seed/templates.json has it now. Reset goes back to it.
+export function starterFor(kind: string): StarterTemplate | undefined {
+  const starter = starterTemplates.find((template) => template.kind === kind);
+  return starter && { name: starter.name, sections: starter.sections, rules: starter.rules };
+}
+
+// Whether a format differs from its starting format. A format with no starting
+// format of its kind has nothing to go back to, so it never reads as edited.
+export function isEdited(template: {
+  kind: string;
+  name: string;
+  sections: StoredSection[];
+  rules: string[];
+}): boolean {
+  const starter = starterFor(template.kind);
+  if (!starter) return false;
+  const sections = readSections(template.kind, template.sections);
+  return (
+    template.name !== starter.name ||
+    JSON.stringify(template.rules) !== JSON.stringify(starter.rules) ||
+    sections.length !== starter.sections.length ||
+    sections.some((section, i) => !sameSection(section, starter.sections[i]))
+  );
+}
+
+const sameSection = (a: TemplateSection, b: TemplateSection) =>
+  a.title === b.title &&
+  a.instructions === b.instructions &&
+  a.blank === b.blank &&
+  JSON.stringify("fields" in a ? a.fields : null) ===
+    JSON.stringify("fields" in b ? b.fields : null);
+
+// Saving an edit stores every part in today's shape, so an old part is only in a
+// row the user never edited. An old part of a starter kind is then an older copy of
 // the starter part with the same title, and reads as that part. Any other old part
 // the user had to fill becomes "result": the AI writes nothing there but the user's
 // own data, copied exactly.

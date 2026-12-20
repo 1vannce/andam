@@ -1,7 +1,13 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { templatesFileSchema } from "@/db/starter-data";
-import { readSections, sectionSchema, storedSectionSchema } from "./template-sections";
+import {
+  isEdited,
+  readSections,
+  sectionSchema,
+  starterFor,
+  storedSectionSchema,
+} from "./template-sections";
 
 const starterTemplates = templatesFileSchema.parse(
   JSON.parse(readFileSync("seed/templates.json", "utf8")),
@@ -59,4 +65,17 @@ test("a saved part needs its labels, and other kinds take none", () => {
 test("a part cannot mix the old and new shapes", () => {
   const part = { title: "Data", instructions: "Copy it.", blank: "result", leaveBlank: true };
   expect(storedSectionSchema.safeParse(part).success).toBe(false);
+});
+
+test("a starting format reads as not edited, and any change to it as edited", () => {
+  const starter = { kind: "lab-worksheet", ...starterFor("lab-worksheet")! };
+  expect(starter.name).toBe(lab.name);
+  expect(isEdited(starter)).toBe(false);
+  expect(isEdited({ ...starter, name: "My lab" })).toBe(true);
+  expect(isEdited({ ...starter, rules: starter.rules.slice(1) })).toBe(true);
+  const sections = starter.sections.map((s, i) => (i === 0 ? { ...s, instructions: "Mine." } : s));
+  expect(isEdited({ ...starter, sections })).toBe(true);
+  // A kind with no starting format has nothing to go back to.
+  expect(starterFor("own-kind")).toBeUndefined();
+  expect(isEdited({ kind: "own-kind", name: "Own", sections: [], rules: [] })).toBe(false);
 });

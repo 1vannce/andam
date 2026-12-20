@@ -127,3 +127,27 @@ test("empty screens lead to the formats that fill them", async ({ home: page }) 
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("link", { name: /^Lab worksheet/ })).toBeVisible();
 });
+
+test("a format can be edited, and reset to the starting format", async ({ home: page }) => {
+  await page.getByRole("link", { name: /^Simple notes/ }).click();
+  await page.getByRole("link", { name: "Edit this format" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Edit format" })).toBeVisible();
+  // App text is sent in every language, so labels are matched by part, not exactly.
+  const name = page.getByLabel("Name");
+  const starterName = await name.inputValue();
+  await name.fill("My notes");
+  await page.getByRole("button", { name: "Save format" }).click();
+  await expect(page.getByText("Saved. Prompts use it from now on.")).toBeVisible();
+  await expect(page.getByText("Not the same as the starting format.")).toBeVisible();
+
+  // A fresh load, since pages visited before stay in the page, hidden.
+  await page.goto("/formats");
+  await page.getByRole("link", { name: /^My notes/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "My notes" })).toBeVisible();
+  await page.getByRole("link", { name: "Edit this format" }).click();
+  await page.getByRole("button", { name: "Reset to the original" }).click();
+  await page.getByRole("button", { name: "Yes, reset it" }).click();
+  await expect(page.getByText("Reset. This is the starting format again.")).toBeVisible();
+  await expect(page.getByLabel("Name")).toHaveValue(starterName);
+  await expect(page.getByText("Not the same as the starting format.")).toBeHidden();
+});
