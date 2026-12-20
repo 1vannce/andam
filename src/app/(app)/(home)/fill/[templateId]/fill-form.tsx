@@ -301,6 +301,7 @@ export function FillForm({
           titleKey={draftKey(userId, template.id, "title")}
           answerKey={answerKey}
           templateKind={template.kind}
+          templateId={template.id}
           results={results}
           spaceId={space?.id ?? null}
           onSaved={() => {

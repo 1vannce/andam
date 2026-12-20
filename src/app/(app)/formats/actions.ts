@@ -1,6 +1,7 @@
 "use server";
 
 import { and, eq } from "drizzle-orm";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { templates } from "@/db/schema";
 import { type ChangeResult, changeAsUser } from "@/lib/change-as-user";
@@ -178,12 +179,15 @@ export async function changeOwnFormat(input: OwnFormatInput & { id: string }) {
   );
 }
 
-// Deletes a format she made. Work saved with it stays, since saved work keeps its text.
+// Deletes a format she made. Work saved with it stays, since saved work keeps its text
+// and its parts. Then Formats opens, since the page of the format is gone.
 export async function deleteOwnFormat(input: { id: string }) {
-  return changeAsUser(z.object({ id }), input, (tx, { id }) =>
+  const result = await changeAsUser(z.object({ id }), input, (tx, { id }) =>
     tx
       .delete(templates)
       .where(and(eq(templates.id, id), eq(templates.kind, OWN_KIND)))
       .returning(changed),
   );
+  if (result.error) return result;
+  redirect("/formats");
 }

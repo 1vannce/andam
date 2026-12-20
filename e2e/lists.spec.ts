@@ -160,8 +160,10 @@ test("she can make her own format, change it and delete it", async ({ home: page
 
   // A copy starts with the other format's parts and a name that says it is a copy.
   await page.getByRole("combobox", { name: "Start from" }).selectOption({ label: "A copy of Simple notes" });
+  await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue(/\(my copy\)$/);
   await page.getByRole("combobox", { name: "Start from" }).selectOption({ label: "A blank page" });
+  await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("");
 
   await page.getByRole("textbox", { name: "Name", exact: true }).fill("Book report");

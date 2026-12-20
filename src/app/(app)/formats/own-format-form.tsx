@@ -3,7 +3,7 @@
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useLayoutEffect, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { DeleteButton } from "@/components/delete-button";
 import { ErrorText } from "@/components/error-text";
 import { PageTitle } from "@/components/page-title";
@@ -75,19 +75,47 @@ export function OwnFormatForm({
   const t = useText();
   const router = useRouter();
   const fieldId = useId();
-  const [name, setName] = useState(copyOf ? t("own.copyName", copyOf) : format.name);
+  // "Name (my copy)", cut so it still fits the name box.
+  const copyName = (of: string) => {
+    const full = t("own.copyName", of);
+    const over = full.length - MAX_FORMAT_NAME;
+    return over > 0 ? t("own.copyName", of.slice(0, of.length - over).trimEnd()) : full;
+  };
+  const firstName = copyOf ? copyName(copyOf) : format.name;
+  const [name, setName] = useState(firstName);
   const [parts, setParts] = useState(() => toParts(format.sections));
   const [nextKey, setNextKey] = useState(format.sections.length);
   const [rules, setRules] = useState(format.rules.join("\n"));
   const [done, setDone] = useState(false);
   const { pending, error, save } = useSave();
 
+  const [start, setStart] = useState(from ?? "");
+  // Where focus goes after a part moves or is removed, so it is not lost.
+  const focusNext = useRef<string>(undefined);
+  useEffect(() => {
+    if (!focusNext.current) return;
+    document.getElementById(focusNext.current)?.focus();
+    focusNext.current = undefined;
+  });
+
+  // After a change is saved, the page brings what is saved now, trimmed and with each
+  // part's instructions on one line. The boxes show it.
+  const stored = JSON.stringify(format);
+  const [shown, setShown] = useState(stored);
+  if (id && shown !== stored) {
+    setShown(stored);
+    setName(format.name);
+    setParts(toParts(format.sections));
+    setNextKey(format.sections.length);
+    setRules(format.rules.join("\n"));
+  }
+
   // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
   useLayoutEffect(() => () => setDone(false), []);
   const typed = () => setDone(false);
   // A new format is saved and opened, so the next visit starts over.
   const startOver = () => {
-    setName(copyOf ? t("own.copyName", copyOf) : format.name);
+    setName(firstName);
     setParts(toParts(format.sections));
     setRules(format.rules.join("\n"));
   };
@@ -95,12 +123,24 @@ export function OwnFormatForm({
     setParts(parts.map((part) => (part.key === key ? ({ ...part, ...next } as Part) : part)));
     typed();
   };
-  const move = (from: number, to: number) => {
+  const move = (from: number, to: number, button: "up" | "down") => {
     const next = [...parts];
     const [part] = next.splice(from, 1);
     next.splice(to, 0, part);
     setParts(next);
     typed();
+    // At the top or bottom the pressed button turns off, so focus goes to the other one.
+    const end = to === 0 || to === next.length - 1;
+    const other = button === "up" ? "down" : "up";
+    focusNext.current = `${fieldId}-${part.key}-${end ? other : button}`;
+  };
+  const remove = (i: number) => {
+    const next = parts.filter((_, n) => n !== i);
+    setParts(next);
+    typed();
+    const near = next[Math.min(i, next.length - 1)];
+    if (near)
+      focusNext.current = `${fieldId}-${near.key}-${near.blank === "saved" ? "down" : "title"}`;
   };
 
   return (
@@ -121,22 +161,29 @@ export function OwnFormatForm({
           <label htmlFor={`${fieldId}-from`} className="block font-semibold">
             <Say k="own.start" />
           </label>
-          <NativeSelect
-            id={`${fieldId}-from`}
-            value={from ?? ""}
-            onChange={(event) => {
-              const value = event.target.value;
-              router.replace(value ? `/formats/new?from=${value}` : "/formats/new");
-            }}
-            className="w-full bg-card sm:max-w-md"
-          >
-            <NativeSelectOption value="">{t("own.blank")}</NativeSelectOption>
-            {sources.map((source) => (
-              <NativeSelectOption key={source.id} value={source.id}>
-                {t("own.copyOf", source.name)}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+          <div className="flex flex-wrap gap-2">
+            <NativeSelect
+              id={`${fieldId}-from`}
+              value={start}
+              onChange={(event) => setStart(event.target.value)}
+              className="w-full bg-card sm:max-w-md"
+            >
+              <NativeSelectOption value="">{t("own.blank")}</NativeSelectOption>
+              {sources.map((source) => (
+                <NativeSelectOption key={source.id} value={source.id}>
+                  {t("own.copyOf", source.name)}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+            {/* A button, not the choice itself, so moving through the list keeps what is typed. */}
+            <Button
+              variant="outline"
+              disabled={start === (from ?? "")}
+              onClick={() => router.replace(start ? `/formats/new?from=${start}` : "/formats/new")}
+            >
+              <Say k="own.go" />
+            </Button>
+          </div>
         </div>
       )}
 
@@ -270,8 +317,9 @@ export function OwnFormatForm({
                       variant="ghost"
                       className="px-3"
                       disabled={i === 0}
+                      id={`${at}-up`}
                       aria-label={t("own.moveUpNamed", i + 1)}
-                      onClick={() => move(i, i - 1)}
+                      onClick={() => move(i, i - 1, "up")}
                     >
                       <ArrowUpIcon aria-hidden data-icon="inline-start" />
                       <Say k="own.moveUp" />
@@ -280,8 +328,9 @@ export function OwnFormatForm({
                       variant="ghost"
                       className="px-3"
                       disabled={i === parts.length - 1}
+                      id={`${at}-down`}
                       aria-label={t("own.moveDownNamed", i + 1)}
-                      onClick={() => move(i, i + 1)}
+                      onClick={() => move(i, i + 1, "down")}
                     >
                       <ArrowDownIcon aria-hidden data-icon="inline-start" />
                       <Say k="own.moveDown" />
@@ -291,10 +340,7 @@ export function OwnFormatForm({
                       className="px-3"
                       disabled={parts.length === 1}
                       aria-label={t("own.removeNamed", i + 1)}
-                      onClick={() => {
-                        setParts(parts.filter(({ key }) => key !== part.key));
-                        typed();
-                      }}
+                      onClick={() => remove(i)}
                     >
                       <Say k="own.remove" />
                     </Button>
@@ -363,13 +409,7 @@ export function OwnFormatForm({
           <p className="text-muted-foreground">
             <Say k="own.deleteNote" />
           </p>
-          <DeleteButton
-            action={async () => {
-              const result = await deleteOwnFormat({ id });
-              if (!result.error) router.push("/formats");
-              return result;
-            }}
-          />
+          <DeleteButton action={() => deleteOwnFormat({ id })} />
         </section>
       )}
     </div>

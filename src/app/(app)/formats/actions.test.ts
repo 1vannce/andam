@@ -227,7 +227,7 @@ test("she can change all of her own format, and delete it", async () => {
     sections: [{ title: "Review", instructions: "What I liked." }],
     rules: [],
   });
-  expect(await deleteOwnFormat({ id: id! })).toEqual({});
+  await expect(deleteOwnFormat({ id: id! })).rejects.toThrow("NEXT_REDIRECT");
   expect(await db.query.templates.findFirst({ where: eq(templates.id, id!) })).toBeUndefined();
 });
 

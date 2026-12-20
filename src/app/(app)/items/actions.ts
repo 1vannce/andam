@@ -4,10 +4,11 @@ import { randomUUID } from "node:crypto";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { items, profiles, spaces } from "@/db/schema";
+import { items, profiles, spaces, templates } from "@/db/schema";
 import { changeAsUser, type ChangeResult } from "@/lib/change-as-user";
 import { extensionOf } from "@/lib/files";
 import { daySchema, mergeDetails, readDetails } from "@/lib/saved-details";
+import { readSections } from "@/lib/template-sections";
 import {
   MAX_CAPTION_LENGTH,
   MAX_PHOTOS,
@@ -42,14 +43,30 @@ const changed = { id: items.id };
 
 // `savedOn` is the day on the user's device. The saved details of that day are kept
 // with the work, so a change in Settings next term does not change older work.
+// `templateId` is the format it was made with: its parts are kept with the work.
 export async function saveWork(
-  input: WorkFields & { templateKind: string; savedOn: string },
+  input: WorkFields & { templateKind: string; templateId?: string; savedOn: string },
 ): Promise<ChangeResult & { id?: string }> {
   const id = randomUUID();
   const result = await changeAsUser(
-    fields.extend({ templateKind: z.string().max(80), savedOn: daySchema }),
+    fields.extend({
+      templateKind: z.string().max(80),
+      templateId: z.uuid().optional(),
+      savedOn: daySchema,
+    }),
     input,
-    async (tx, { title, spaceId, text, templateKind, savedOn }, ownerId) => {
+    async (tx, { title, spaceId, text, templateKind, templateId, savedOn }, ownerId) => {
+      const template = templateId
+        ? await tx.query.templates.findFirst({
+            columns: { kind: true, sections: true },
+            where: eq(templates.id, templateId),
+          })
+        : undefined;
+      // Only the parts of a format of the same kind, so the two never disagree.
+      const parts =
+        template?.kind === templateKind
+          ? readSections(template.kind, template.sections)
+          : undefined;
       const [profile] = await tx
         .select({ details: profiles.details })
         .from(profiles)
@@ -66,7 +83,7 @@ export async function saveWork(
           spaceId,
           kind: "work",
           title,
-          content: { text, templateKind, savedOn, details },
+          content: { text, templateKind, savedOn, details, ...(parts && { parts }) },
         })
         .returning(changed);
     },

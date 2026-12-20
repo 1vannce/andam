@@ -422,6 +422,34 @@ describe("saved work", () => {
     return row.id;
   };
 
+  test("saved work keeps the parts of its format, so later changes leave it as it was", async () => {
+    const { addOwnFormat, changeOwnFormat } = formatActions;
+    const parts = [
+      { title: "Summary", instructions: "Retell it." },
+      { title: "Cover photo", instructions: "A photo.", blank: "file" as const },
+    ];
+    const { id: templateId } = await addOwnFormat({ name: "Book report", sections: parts, rules: [] });
+    const { id } = await saveWork({ ...answer, templateKind: "own", templateId });
+    const contentOf = async () =>
+      (await workOf(ana)).find((row) => row.id === id)!.content as Record<string, unknown>;
+    expect((await contentOf()).parts).toEqual(parts);
+
+    await changeOwnFormat({
+      id: templateId!,
+      name: "Book report",
+      sections: [{ title: "Review", instructions: "What I liked." }],
+      rules: [],
+    });
+    expect((await contentOf()).parts).toEqual(parts);
+
+    // A format of another kind, or one that is not hers, gives no parts.
+    const { id: other } = await saveWork({ ...answer, templateId });
+    expect((await workOf(ana)).find((row) => row.id === other)!.content).not.toHaveProperty("parts");
+    signInAs(ben);
+    const { id: bens } = await saveWork({ ...answer, templateKind: "own", templateId });
+    expect((await workOf(ben)).find((row) => row.id === bens)!.content).not.toHaveProperty("parts");
+  });
+
   test("a user can save, edit and delete it", async () => {
     const { id } = await saveWork({ ...answer, title: " Activity 4 " });
     expect(await workOf(ana)).toMatchObject([

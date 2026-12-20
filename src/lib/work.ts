@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { daySchema, readDetails } from "./saved-details";
+import { sectionSchema } from "./template-sections";
 
 // A photo of the user's own, placed in a part of saved work that the AI left blank
 // for photos (a "file" part, see docs/formats.md). It is an uploaded file of the
@@ -16,6 +17,10 @@ const content = z.object({
   text: z.string().catch(""),
   // Which template it was made with. A lab worksheet's header is drawn its own way.
   templateKind: z.string().optional().catch(undefined),
+  // The parts of its format when it was saved, so a format changed or deleted later,
+  // or another of her own formats, never changes where its photos and saved details
+  // go. Older work has none: its parts are read from her format of the same kind.
+  parts: z.array(sectionSchema).optional().catch(undefined),
   photos: z.array(photo).catch([]),
   // The day it was saved on the user's device. Only work saved since the app draws
   // saved details has it: older work has the AI's own header and blanks in its text.
