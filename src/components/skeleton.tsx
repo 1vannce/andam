@@ -33,6 +33,9 @@ export function Skeleton({
 // The list side of `Panes` keeps its width on a laptop while it loads.
 export const LIST_PANE = "lg:max-w-[17.5rem] xl:max-w-[21rem]";
 
+// Two tiles side by side on a phone, up to four on a laptop.
+export const TILES = "grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4";
+
 // One shape, such as a line of text. The caller sets its size.
 export function Bone({ className }: { className?: string }) {
   return <div className={cn("bone h-5 rounded-sm bg-muted", className)} />;
@@ -66,6 +69,21 @@ export function CardBones({ count = 3 }: { count?: number }) {
             <Bone className="h-4 w-4/5" />
           </div>
           <Bone className="size-6 shrink-0" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Subject tiles, as in src/components/subject-tiles.tsx.
+export function TileBones({ count = 4 }: { count?: number }) {
+  return (
+    <div className={TILES}>
+      {many(count).map((i) => (
+        <div key={i} className="space-y-2 rounded-xl border-2 border-border bg-card p-3">
+          <Bone className="size-10 rounded-lg" />
+          <Bone className={WIDTHS[i % WIDTHS.length]} />
+          <Bone className="h-4 w-1/3" />
         </div>
       ))}
     </div>

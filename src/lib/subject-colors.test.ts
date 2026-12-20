@@ -1,10 +1,10 @@
 import { expect, test } from "vitest";
-import { DOT, STRIPE, SUBJECT_COLORS, nextColor } from "./subject-colors";
+import { DOT, INK, SUBJECT_COLORS, nextColor } from "./subject-colors";
 
-test("every color has a dot and a stripe", () => {
+test("every color has a dot and an icon color", () => {
   for (const color of SUBJECT_COLORS) {
     expect(DOT[color]).toBe(`bg-subject-${color}`);
-    expect(STRIPE[color]).toBe(`border-subject-${color}`);
+    expect(INK[color]).toBe(`text-subject-${color}`);
   }
 });
 

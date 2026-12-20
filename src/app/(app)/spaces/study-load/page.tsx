@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Set up from your study load" };
 
 export default function StudyLoadPage() {
   return (
-    <div className="space-y-4">
+    <div className="max-w-4xl space-y-4">
       <BackLink href="/spaces">
         <Say k="spaces.all" />
       </BackLink>

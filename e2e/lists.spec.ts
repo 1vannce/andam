@@ -8,17 +8,24 @@ test("a Space can be added, renamed, archived and restored", async ({ home: page
   await page.getByRole("button", { name: "Add a subject" }).click();
   await expect(page.getByRole("link", { name: "Thesis group" })).toBeVisible();
 
+  // Renaming and archiving are on the subject's own page.
+  await page.getByRole("link", { name: "Thesis group" }).click();
   await page.getByRole("button", { name: "Rename Thesis group" }).click();
   await page.getByLabel("New name for Thesis group").fill("Research");
-  await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("link", { name: "Research" })).toBeVisible();
-
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Research" })).toBeVisible();
   await page.getByRole("button", { name: "Archive Research" }).click();
+  await expect(page.getByRole("button", { name: "Restore Research" })).toBeVisible();
+
+  // A fresh load, since pages visited before stay in the page, hidden.
+  await page.goto("/spaces");
+  await expect(page.getByRole("link", { name: "Research" })).toBeHidden();
   await page.getByText("Archived (1)").click();
+  await page.getByRole("link", { name: "Research" }).click();
   await page.getByRole("button", { name: "Restore Research" }).click();
   await expect(page.getByRole("button", { name: "Archive Research" })).toBeVisible();
 
-  await page.reload();
+  await page.goto("/spaces");
   await expect(page.getByRole("link", { name: "Research" })).toBeVisible();
 });
 

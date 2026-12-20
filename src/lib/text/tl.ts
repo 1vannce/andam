@@ -84,8 +84,8 @@ export const tl: Strings = {
   "spaces.empty": "Wala pang subject",
   "spaces.emptyText":
     "Idagdag ang una mong subject para nasa iisang lugar ang mga file nito.",
-  "spaces.pick":
-    "Pumili ng subject para makita dito ang naka-save na gawa, mga file at gawain nito.",
+  "spaces.savedCount": (count: number) =>
+    count === 0 ? "Wala pang naka-save" : `${count} naka-save`,
   "spaces.newName": "Pangalan ng bagong subject",
   "spaces.add": "Magdagdag ng subject",
   "spaces.rename": "Palitan ang pangalan",
@@ -130,8 +130,6 @@ export const tl: Strings = {
   "items.emptyText":
     "Pumili ng format sa Home, kopyahin ang prompt sa iyong AI chat, saka i-paste dito ang sagot at i-save.",
   "items.pickFormat": "Pumili ng format",
-  "items.pick":
-    "Pumili ng naka-save na gawa para basahin, baguhin o i-download dito.",
   "items.all": "Lahat ng naka-save na gawa",
   "download.label": "I-download",
   "download.paper": "Papel",

@@ -95,6 +95,29 @@ describe("subject colors", () => {
   });
 });
 
+// `color-mix(in oklab, top share%, below)`, as `.subject-chip` mixes its colors.
+function mixLab(top: Oklch, below: Oklch, share: number): Color {
+  const lab = ([l, c, h]: Oklch) => [
+    l,
+    c * Math.cos((h * Math.PI) / 180),
+    c * Math.sin((h * Math.PI) / 180),
+  ];
+  const [one, two] = [lab(top), lab(below)];
+  const [l, a, b] = one.map((value, i) => value * share + two[i] * (1 - share));
+  return toLinearRgb(l, Math.hypot(a, b), (Math.atan2(b, a) * 180) / Math.PI);
+}
+
+test.each(looks)("a subject's icon is clear on its chip in %s, %s", (_theme, _mode, selector) => {
+  const share = (rule: string) => Number(css.match(new RegExp(`${rule} \\{[^}]*currentColor (\\d+)%`))![1]) / 100;
+  const { card, foreground } = oklchOf(selector);
+  for (const [name, value] of Object.entries(oklchOf("@theme inline"))) {
+    if (!name.startsWith("color-subject-")) continue;
+    const chip = mixLab(value, card, share("\\.subject-chip"));
+    const icon = mixLab(value, foreground, share("\\.subject-chip > svg"));
+    expect(contrast(icon, chip), name).toBeGreaterThanOrEqual(3);
+  }
+});
+
 describe("the type, space and corner scales", () => {
   const tokens = (name: string) =>
     [...css.matchAll(new RegExp(`--${name}-(\\w+): ([\\d.]+)rem;`, "g"))].map(

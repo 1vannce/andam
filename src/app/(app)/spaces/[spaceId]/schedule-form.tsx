@@ -63,8 +63,8 @@ export function ScheduleForm({ spaceId, schedule }: { spaceId: string; schedule:
             room: false,
           };
           return (
-            <li key={i} className="space-y-2 rounded-xl border border-border bg-card p-4">
-              <div className="grid items-start gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
+            <li key={i} className="@container rounded-xl border border-border bg-card p-4">
+              <div className="grid items-start gap-2 @lg:grid-cols-[1fr_1fr_1fr_auto]">
                 {PARTS.map((part) => (
                   <div key={part} className="space-y-1">
                     <label htmlFor={`${id}-${i}-${part}`} className="block text-sm font-semibold">
@@ -100,7 +100,7 @@ export function ScheduleForm({ spaceId, schedule }: { spaceId: string; schedule:
                 ))}
                 <Button
                   variant="ghost"
-                  className="sm:mt-6"
+                  className="justify-self-start @lg:mt-6"
                   aria-label={t("load.removeTimeNamed", i + 1)}
                   onClick={() => {
                     setRows(rows.filter((_, n) => n !== i));

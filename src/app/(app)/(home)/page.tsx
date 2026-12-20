@@ -8,7 +8,7 @@ import { getProfile } from "@/lib/profile";
 import { requireUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { Guide } from "../guide";
-import { WorkRows, listWork } from "../items/work-rows";
+import { WorkCards, listWork } from "../items/work-cards";
 import { Today } from "./today";
 import { TodayBones } from "./today-view";
 import { Welcome } from "./welcome";
@@ -61,7 +61,7 @@ async function RecentWork() {
           <Say k="home.seeAll" />
         </Link>
       </div>
-      <WorkRows rows={rows} />
+      <WorkCards rows={rows} />
     </section>
   );
 }
