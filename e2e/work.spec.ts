@@ -171,6 +171,8 @@ test("saved details are typed once and drawn in the work's header", async ({
     ).toHaveCount(0);
 
     await menu(page, "Subjects").click();
+    // Home lists the subjects too, so wait for the Subjects page before picking one.
+    await expect(page).toHaveURL("/spaces");
     await page.getByRole("link", { name: "Sample Biology" }).click();
     const course = page.getByRole("textbox", { name: "Course", exact: true });
     await expect(course).toHaveAttribute("placeholder", "Example: SAMPLE 101");

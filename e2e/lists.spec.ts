@@ -69,6 +69,8 @@ test("class times typed on a subject show on Home with what is due today", async
   home: page,
 }) => {
   await menu(page, "Subjects").click();
+  // Home lists the subjects too, so wait for the Subjects page before picking one.
+  await expect(page).toHaveURL("/spaces");
   await page.getByRole("link", { name: "Sample Physics" }).click();
   // "Daily", so the class is on Home whatever day the test runs.
   await page.getByRole("textbox", { name: "Days" }).fill("Daily");
