@@ -248,3 +248,27 @@ test("saved works in a subject are put together in one file", async ({ home: pag
   const file = await readFile(await download.path());
   expect(file.subarray(0, 4).toString()).toBe("%PDF");
 });
+
+test("a saved quiz can be answered on the page and checked", async ({ home: page }) => {
+  await page.getByRole("link", { name: /^Quiz with answer key/ }).click();
+  await page.getByLabel("What is the task?").fill("Cells");
+  await page.getByRole("button", { name: "Copy prompt" }).click();
+  await page.getByLabel("Title").fill("Cells quiz");
+  await page
+    .getByLabel("The answer")
+    .fill(
+      "## Test items\n1. Which part makes food?\na) Nucleus\nb) Chloroplast\n2. Cells are alive.\n3. The cell's outer layer.\n\n## Answer key\n1. b\n2. True\n3. Cell membrane",
+    );
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Cells quiz" })).toBeVisible();
+
+  await page.getByLabel("b) Chloroplast").check();
+  await page.getByRole("group", { name: "Item 2" }).getByLabel("True").check();
+  await page.getByLabel("The cell's outer layer.").fill("cell wall");
+  await page.getByRole("button", { name: "Check my answers" }).click();
+  await expect(page.getByText("You got 2 of 3.")).toBeVisible();
+  await expect(page.getByText("Not quite. The answer is Cell membrane.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByLabel("b) Chloroplast")).not.toBeChecked();
+});

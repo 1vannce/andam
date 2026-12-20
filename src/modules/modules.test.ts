@@ -25,9 +25,10 @@ test("a format belongs to one module at most", () => {
   expect(moduleOf("lab-worksheet")).toBeUndefined();
 });
 
-test("only flashcards have their own way to use saved work", () => {
+test("flashcards and quizzes have their own way to use saved work", () => {
   expect(workViewFor("flashcards")).toBeDefined();
-  expect(workViewFor("quiz")).toBeUndefined();
+  expect(workViewFor("quiz")).toBeDefined();
+  expect(workViewFor("reviewer")).toBeUndefined();
   expect(workViewFor(undefined)).toBeUndefined();
 });
 

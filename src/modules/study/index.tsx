@@ -1,5 +1,6 @@
 import type { ModuleManifest } from "../types";
 import { Flashcards } from "./flashcards";
+import { QuizView } from "./quiz-view";
 
 // Study: reviewers, quizzes, simple notes and flashcards made from her modules.
 export const study: ModuleManifest = {
@@ -7,5 +8,8 @@ export const study: ModuleManifest = {
   name: "module.study",
   about: "module.studyAbout",
   formats: ["simple-notes", "reviewer", "quiz", "flashcards"],
-  workViews: { flashcards: ({ text }) => <Flashcards text={text} /> },
+  workViews: {
+    flashcards: ({ text }) => <Flashcards text={text} />,
+    quiz: ({ text }) => <QuizView text={text} />,
+  },
 };
