@@ -61,7 +61,7 @@ async function Load({ params }: Pick<Props, "params">) {
     const rows = await tx.query.items.findMany({
       columns: { id: true, title: true, content: true },
       where: and(eq(items.spaceId, spaceId), eq(items.kind, "work")),
-      orderBy: desc(items.createdAt),
+      orderBy: desc(items.updatedAt),
       limit: MAX_WORKS + 1,
     });
     const works = rows.slice(0, MAX_WORKS).map((row) => ({ ...row, work: readWork(row.content) }));

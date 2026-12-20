@@ -28,5 +28,5 @@ test("says when only the newest works are shown", () => {
   const html = renderToStaticMarkup(
     <Together spaceName="Biology" works={[]} more={40} formulas={{}} />,
   );
-  expect(html).toContain("Only the 40 newest works are shown.");
+  expect(html).toContain("Only the 40 most recent works are shown.");
 });

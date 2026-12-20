@@ -292,6 +292,7 @@ export const ceb: Strings = {
   "together.intro":
     "I-tsek ang mga trabaho sumala sa han-ay. Ma-download sila isip usa ka PDF o Word file, nga adunay linya sa matag usa, ug walay pulong nga madugang.",
   "together.fileName": "Ngalan sa file",
+  "together.place": (place: number) => `Ika-${place} sa file`,
   "together.picked": (count: number) => `${count} ang napili`,
   "together.pickOne": "I-tsek una ang usa ka trabaho aron ma-download.",
   "together.back": "Balik sa subject",

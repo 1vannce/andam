@@ -277,10 +277,11 @@ export const en = {
   "together.intro":
     "Tick the works in the order they go. They download as one PDF or Word file, with a line between each, and no words are added.",
   "together.fileName": "File name",
+  "together.place": (place: number) => `Number ${place} in the file`,
   "together.picked": (count: number) => `${count} picked`,
   "together.pickOne": "Tick at least one work to download.",
   "together.back": "Back to the subject",
-  "together.more": (count: number) => `Only the ${count} newest works are shown.`,
+  "together.more": (count: number) => `Only the ${count} most recent works are shown.`,
   "study.cards": "Study the cards",
   "study.count": (card: number, total: number) => `Card ${card} of ${total}`,
   "study.show": "Show answer",

@@ -292,6 +292,7 @@ export const tl: Strings = {
   "together.intro":
     "I-tsek ang mga gawa ayon sa pagkakasunod. Mada-download sila bilang isang PDF o Word file, may linya sa pagitan ng bawat isa, at walang salitang madadagdag.",
   "together.fileName": "Pangalan ng file",
+  "together.place": (place: number) => `Ika-${place} sa file`,
   "together.picked": (count: number) => `${count} ang napili`,
   "together.pickOne": "Mag-tsek muna ng isang gawa para ma-download.",
   "together.back": "Bumalik sa subject",

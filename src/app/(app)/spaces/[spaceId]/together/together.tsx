@@ -18,12 +18,14 @@ type Props = {
 // Tick saved works in the order they go, then download them as one file. Nothing is
 // saved: the order and the file name last only while the page is open.
 export function Together({ spaceName, works, more, formulas }: Props) {
-  const [picked, setPicked] = useState<string[]>([]);
+  const [ticked, setTicked] = useState<string[]>([]);
+  // A work deleted while this page was open drops out, so the numbers stay in a row.
+  const picked = ticked.filter((pick) => works.some((work) => work.id === pick));
   const [name, setName] = useState(spaceName);
   const id = useId();
 
   const toggle = (workId: string) =>
-    setPicked((list) =>
+    setTicked((list) =>
       list.includes(workId) ? list.filter((pick) => pick !== workId) : [...list, workId],
     );
   const pieces = picked.flatMap((pick) => works.find((work) => work.id === pick)?.piece ?? []);
@@ -62,8 +64,11 @@ export function Together({ spaceName, works, more, formulas }: Props) {
                   />
                   <span className="min-w-0 flex-1 break-words">{title}</span>
                   {place >= 0 && (
-                    <span className="shrink-0 font-semibold tabular-nums" aria-hidden>
-                      {place + 1}
+                    <span className="shrink-0 font-semibold tabular-nums">
+                      <span aria-hidden>{place + 1}</span>
+                      <span className="sr-only">
+                        <Say k="together.place" args={[place + 1]} />
+                      </span>
                     </span>
                   )}
                 </label>
