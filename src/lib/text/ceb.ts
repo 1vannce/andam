@@ -293,7 +293,7 @@ export const ceb: Strings = {
   "spaces.fromLoad": "I-set up gikan sa imong study load",
 
   // Today on Home and class times
-  "today.title": "Karon",
+  "today.title": "Karong adlawa",
   "today.date": (date: string) => formatDay(date, undefined, DAYS),
   "today.classes": "Mga klase",
   "today.now": "Karon",
@@ -310,6 +310,8 @@ export const ceb: Strings = {
   "schedule.reads": (days: string) =>
     `Nabasa nga ${[...days].map((d) => DAYS.days[Number(d)]).filter(Boolean).join(", ")}`,
   "schedule.unreadable": "Dili pa mabasa kini nga mga adlaw.",
+  "schedule.timeUnreadable": "Dili pa mabasa kini nga oras.",
+  "today.unread": "Naay oras sa klase nga dili mabasa, mao nga wala gipakita. Ayuha diri:",
   "schedule.save": "I-save ang oras sa klase",
   "schedule.saved": "Na-save ang oras sa klase.",
   "fill.back": "Tanang format",

@@ -16,6 +16,12 @@ test("reads days as schools write them", () => {
   expect(readDays("M-F")).toEqual([1, 2, 3, 4, 5]);
   expect(readDays("Mon - Sat")).toEqual([1, 2, 3, 4, 5, 6]);
   expect(readDays("daily")).toEqual([0, 1, 2, 3, 4, 5, 6]);
+  expect(readDays("Mondays")).toEqual([1]);
+  expect(readDays("Fridays")).toEqual([5]);
+  expect(readDays("Weds")).toEqual([3]);
+  expect(readDays("Thur")).toEqual([4]);
+  expect(readDays("FriSat")).toEqual([5, 6]);
+  expect(readDays("Wed S")).toEqual([3, 6]);
 });
 
 test("does not guess days it cannot read", () => {
@@ -37,6 +43,11 @@ test("reads class times", () => {
   expect(readTime("1300-1430")).toEqual({ start: 780, end: 870 });
   expect(readTime("1:00-2:30")).toEqual({ start: 780, end: 870 });
   expect(readTime("7:30 a.m. - 9:00 a.m.")).toEqual({ start: 450, end: 540 });
+  expect(readTime("6:00 PM-9:00")).toEqual({ start: 1080, end: 1260 });
+  expect(readTime("11:00 AM-1:00")).toEqual({ start: 660, end: 780 });
+  expect(readTime("5:30-8:30")).toEqual({ start: 1050, end: 1230 });
+  expect(readTime("10:30-12:00 NN")).toEqual({ start: 630, end: 720 });
+  expect(readTime("12:00 NN-1:30 PM")).toEqual({ start: 720, end: 810 });
 });
 
 test("does not guess times it cannot read", () => {
@@ -45,6 +56,7 @@ test("does not guess times it cannot read", () => {
   expect(readTime("7:30")).toBeUndefined();
   expect(readTime("9:00-7:30 AM")).toBeUndefined();
   expect(readTime("25:00-26:00")).toBeUndefined();
+  expect(readTime("3:00 NN-4:00 PM")).toBeUndefined();
 });
 
 test("lists one day's classes in order and leaves out the unreadable", () => {

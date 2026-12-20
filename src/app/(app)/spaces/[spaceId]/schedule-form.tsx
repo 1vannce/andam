@@ -5,7 +5,7 @@ import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { readDays } from "@/lib/class-times";
+import { readDays, readTime } from "@/lib/class-times";
 import { MAX_MEETINGS, type Meeting } from "@/lib/study-load";
 import { useSave } from "@/lib/use-save";
 import { useText } from "@/lib/use-text";
@@ -56,6 +56,12 @@ export function ScheduleForm({ spaceId, schedule }: { spaceId: string; schedule:
       <ol className="space-y-4">
         {rows.map((row, i) => {
           const days = row.days.trim() ? readDays(row.days) : undefined;
+          // What is typed but cannot be read, shown on the row it is in.
+          const wrong = {
+            days: Boolean(row.days.trim()) && !days,
+            time: Boolean(row.time.trim()) && !readTime(row.time),
+            room: false,
+          };
           return (
             <li key={i} className="space-y-2 rounded-xl border border-border bg-card p-4">
               <div className="grid items-start gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
@@ -70,19 +76,24 @@ export function ScheduleForm({ spaceId, schedule }: { spaceId: string; schedule:
                       onChange={(event) => change(i, { [part]: event.target.value })}
                       maxLength={part === "days" ? 20 : 40}
                       autoComplete="off"
+                      aria-invalid={wrong[part] || undefined}
                       aria-describedby={
-                        part === "days" ? `${id}-${i}-read ${id}-note` : `${id}-note`
+                        part === "room" ? `${id}-note` : `${id}-${i}-${part}-read ${id}-note`
                       }
                       className="bg-background"
                     />
                     {part === "days" && (
-                      <p id={`${id}-${i}-read`} className="text-sm text-muted-foreground">
-                        {row.days.trim() &&
-                          (days ? (
-                            <Say k="schedule.reads" args={[days.join("")]} />
-                          ) : (
-                            <Say k="schedule.unreadable" />
-                          ))}
+                      <p id={`${id}-${i}-days-read`} className="text-sm text-muted-foreground">
+                        {days ? (
+                          <Say k="schedule.reads" args={[days.join("")]} />
+                        ) : (
+                          wrong.days && <Say k="schedule.unreadable" />
+                        )}
+                      </p>
+                    )}
+                    {part === "time" && (
+                      <p id={`${id}-${i}-time-read`} className="text-sm text-muted-foreground">
+                        {wrong.time && <Say k="schedule.timeUnreadable" />}
                       </p>
                     )}
                   </div>

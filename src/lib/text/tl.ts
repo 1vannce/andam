@@ -293,7 +293,7 @@ export const tl: Strings = {
   "spaces.fromLoad": "I-set up mula sa iyong study load",
 
   // Today on Home and class times
-  "today.title": "Ngayon",
+  "today.title": "Ngayong araw",
   "today.date": (date: string) => formatDay(date, undefined, DAYS),
   "today.classes": "Mga klase",
   "today.now": "Ngayon",
@@ -310,6 +310,8 @@ export const tl: Strings = {
   "schedule.reads": (days: string) =>
     `Nabasa bilang ${[...days].map((d) => DAYS.days[Number(d)]).filter(Boolean).join(", ")}`,
   "schedule.unreadable": "Hindi pa mabasa ang mga araw na ito.",
+  "schedule.timeUnreadable": "Hindi pa mabasa ang oras na ito.",
+  "today.unread": "May mga oras ng klase na hindi mabasa, kaya hindi ipinapakita. Ayusin dito:",
   "schedule.save": "I-save ang oras ng klase",
   "schedule.saved": "Na-save ang oras ng klase.",
   "fill.back": "Lahat ng format",

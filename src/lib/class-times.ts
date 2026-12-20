@@ -15,6 +15,7 @@ const DAY_WORDS: [string, number][] = [
   ["friday", 5],
   ["saturday", 6],
   ["thurs", 4],
+  ["thur", 4],
   ["tues", 2],
   ["sun", 0],
   ["mon", 1],
@@ -67,6 +68,8 @@ export function readDays(text: string): number[] | undefined {
     found.add(day);
     last = day;
     at += word[0].length;
+    // "Mondays", "Weds": a plural "s" after a day word is not Saturday.
+    if (word[0].length >= 3 && plain[at] === "s" && !/[a-z]/.test(plain[at + 1] ?? "")) at += 1;
   }
   if (rangeFrom !== undefined || found.size === 0) return undefined;
   return [...found].sort((a, b) => a - b);
@@ -76,12 +79,14 @@ export function readDays(text: string): number[] | undefined {
 type Clock = { minutes: number; meridiem?: "am" | "pm" };
 
 function readClock(text: string): Clock | undefined {
-  const match = text.trim().match(/^(\d{1,2}):?(\d{2})\s*([ap])?\.?\s*(?:m\.?)?$/i);
+  const match = text.trim().match(/^(\d{1,2}):?(\d{2})\s*(?:(nn|noon)|([ap])\.?\s*(?:m\.?)?)?$/i);
   if (!match) return undefined;
   const hours = Number(match[1]);
   const minutes = Number(match[2]);
   if (hours > 23 || minutes > 59) return undefined;
-  const meridiem = match[3] ? (match[3].toLowerCase() === "a" ? "am" : "pm") : undefined;
+  // "12:00 NN" is noon, as many study loads write it.
+  if (match[3]) return hours === 12 ? { minutes: hours * 60 + minutes, meridiem: "pm" } : undefined;
+  const meridiem = match[4] ? (match[4].toLowerCase() === "a" ? "am" : "pm") : undefined;
   if (meridiem && (hours === 0 || hours > 12)) return undefined;
   return { minutes: hours * 60 + minutes, meridiem };
 }
@@ -105,15 +110,31 @@ export function readTime(text: string): { start: number; end: number } | undefin
   const to = readClock(parts[1]);
   if (!from || !to) return undefined;
 
-  const end = to.meridiem ? withMeridiem(to, to.meridiem) : guess(to.minutes);
   let start: number;
-  if (from.meridiem) start = withMeridiem(from, from.meridiem);
-  else if (to.meridiem) {
-    // "11:00-12:30 PM" starts in the morning, "1:00-2:30 PM" in the afternoon.
-    const same = withMeridiem(from, to.meridiem);
-    const other = withMeridiem(from, to.meridiem === "pm" ? "am" : "pm");
-    start = same <= end ? same : other;
-  } else start = guess(from.minutes);
+  let end: number;
+  if (from.meridiem && to.meridiem) {
+    start = withMeridiem(from, from.meridiem);
+    end = withMeridiem(to, to.meridiem);
+  } else if (from.meridiem || to.meridiem) {
+    // One side marked: "11:00-12:30 PM" starts in the morning, "1:00-2:30 PM" in the
+    // afternoon, and "6:00 PM-9:00" ends at night.
+    const marked = (from.meridiem ?? to.meridiem)!;
+    const other = marked === "pm" ? "am" : "pm";
+    if (to.meridiem) {
+      end = withMeridiem(to, marked);
+      const same = withMeridiem(from, marked);
+      start = same <= end ? same : withMeridiem(from, other);
+    } else {
+      start = withMeridiem(from, marked);
+      const same = withMeridiem(to, marked);
+      end = same > start ? same : withMeridiem(to, other);
+    }
+  } else {
+    start = guess(from.minutes);
+    end = guess(to.minutes);
+    // "5:30-8:30" is an evening class.
+    if (end <= start && end + 12 * 60 > start && end < 12 * 60) end += 12 * 60;
+  }
   if (end <= start) return undefined;
   return { start, end };
 }
@@ -155,17 +176,15 @@ export function classesOn(
 
 // Class times typed by hand on a subject's page. Each one needs days and a time that
 // can be read, so it shows on Home. Rows left empty are dropped first.
-export const typedScheduleSchema = scheduleSchema.pipe(
-  scheduleSchema.superRefine((meetings, ctx) => {
-    for (const { days, time } of meetings) {
-      if (!readDays(days)) {
-        ctx.addIssue({ code: "custom", message: "Write the days like MWF, TTh or Sat." });
-        return;
-      }
-      if (!readTime(time)) {
-        ctx.addIssue({ code: "custom", message: "Write the time like 7:30-9:00 AM." });
-        return;
-      }
+export const typedScheduleSchema = scheduleSchema.superRefine((meetings, ctx) => {
+  for (const { days, time } of meetings) {
+    if (!readDays(days)) {
+      ctx.addIssue({ code: "custom", message: "Write the days like MWF, TTh or Sat." });
+      return;
     }
-  }),
-);
+    if (!readTime(time)) {
+      ctx.addIssue({ code: "custom", message: "Write the time like 7:30-9:00 AM." });
+      return;
+    }
+  }
+});

@@ -300,6 +300,8 @@ export const en = {
   "schedule.reads": (days: string) =>
     `Read as ${[...days].map((d) => WEEK[Number(d)]).filter(Boolean).join(", ")}`,
   "schedule.unreadable": "These days cannot be read yet.",
+  "schedule.timeUnreadable": "This time cannot be read yet.",
+  "today.unread": "Some class times cannot be read, so they are not shown. Fix them here:",
   "schedule.save": "Save class times",
   "schedule.saved": "Class times saved.",
   "fill.back": "All formats",

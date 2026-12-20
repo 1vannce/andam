@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useId, useSyncExternalStore } from "react";
-import { RowBones, Skeleton } from "@/components/skeleton";
+import { Bone, RowBones, Skeleton } from "@/components/skeleton";
 import { Say } from "@/components/say";
-import { classesOn } from "@/lib/class-times";
+import { classesOn, readDays, readTime } from "@/lib/class-times";
 import type { Meeting } from "@/lib/study-load";
 import { DOT, type SubjectColor } from "@/lib/subject-colors";
 import { localDate } from "@/lib/tasks";
@@ -49,18 +49,13 @@ export function TodayView({
   const now = useNow();
   const id = useId();
 
-  if (!now) {
-    return (
-      <div className={className}>
-        <Skeleton>
-          <RowBones count={2} sub />
-        </Skeleton>
-      </div>
-    );
-  }
+  if (!now) return <TodayBones className={className} />;
 
   const classes = classesOn(now.day, subjects);
-  const hasSchedule = subjects.some(({ schedule }) => schedule.length > 0);
+  const readable = (meeting: Meeting) => Boolean(readDays(meeting.days) && readTime(meeting.time));
+  const hasSchedule = subjects.some(({ schedule }) => schedule.some(readable));
+  // Subjects with a class time that cannot be read, so it shows on no day.
+  const unread = subjects.filter(({ schedule }) => schedule.some((m) => !readable(m)));
   const due = tasks
     .filter(({ dueDate }) => dueDate === now.date)
     .toSorted((a, b) => a.title.localeCompare(b.title));
@@ -125,7 +120,7 @@ export function TodayView({
           <p className="text-muted-foreground">
             <Say k="today.noClasses" />
           </p>
-        ) : (
+        ) : unread.length > 0 ? null : (
           <div>
             <p className="text-muted-foreground">
               <Say k="today.noSchedule" />
@@ -133,6 +128,22 @@ export function TodayView({
             <Link href="/spaces" className={LINK}>
               <Say k="today.addTimes" />
             </Link>
+          </div>
+        )}
+        {unread.length > 0 && (
+          <div>
+            <p className="text-muted-foreground">
+              <Say k="today.unread" />
+            </p>
+            <ul className="flex flex-wrap gap-x-4">
+              {unread.map((subject) => (
+                <li key={subject.id}>
+                  <Link href={`/spaces/${subject.id}`} className={LINK}>
+                    {subject.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </div>
@@ -171,5 +182,19 @@ export function TodayView({
         </div>
       </div>
     </section>
+  );
+}
+
+// Shaped like Today: its title and two rows. Shown until the page knows the day.
+export function TodayBones({ className }: { className?: string }) {
+  return (
+    <div className={className}>
+      <Skeleton>
+        <div className="space-y-4">
+          <Bone className="h-7 w-32" />
+          <RowBones count={2} sub />
+        </div>
+      </Skeleton>
+    </div>
   );
 }
