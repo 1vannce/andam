@@ -303,7 +303,7 @@ export const tl: Strings = {
   "module.group": "Lider ng grupo",
   "module.groupAbout": "Peer rating sheet. Para maipasa ang mga bahagi ng iyong grupo bilang isang file, gamitin ang Pagsamahin sa page ng subject.",
   "module.research": "Research at field study",
-  "module.researchAbout": "Research outline, consent letter, observation log at reflection journal. Kinokopya nang buo ang sarili mong notes.",
+  "module.researchAbout": "Research outline, consent letter, observation log at reflection journal. Kinokopya nang eksakto ang sarili mong notes.",
   "module.more": "Iba pang format",
   "together.link": "Pagsamahin",
   "together.title": "Pagsamahin ang naka-save na gawa",
