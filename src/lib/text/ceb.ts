@@ -302,6 +302,8 @@ export const ceb: Strings = {
   "module.teachingAbout": "Mga test para sa imong mga estudyante, nga adunay answer key ug table of specifications.",
   "module.group": "Lider sa grupo",
   "module.groupAbout": "Peer rating sheet. Aron ihatag ang mga bahin sa imong grupo isip usa ka file, gamita ang Tipona sa page sa subject.",
+  "module.research": "Research ug field study",
+  "module.researchAbout": "Research outline, consent letter, observation log ug reflection journal. Ang imong kaugalingong notes kopyahon sama ra.",
   "module.more": "Ubang format",
   "together.link": "Tipona",
   "together.title": "Tiponon ang na-save nga trabaho",

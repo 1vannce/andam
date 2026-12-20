@@ -79,6 +79,10 @@ test("the templates match docs/formats.md", () => {
     "answer-cleanup",
     "teacher-test",
     "peer-rating",
+    "research-outline",
+    "consent-letter",
+    "observation-log",
+    "reflection-journal",
   ]);
   expect(templates[1].sections.map((s) => s.title)).toEqual([
     "Given",
@@ -116,6 +120,10 @@ test("the templates match docs/formats.md", () => {
     "answer-cleanup": "## 13. Answer cleanup",
     "teacher-test": "## 14. Teacher-made test",
     "peer-rating": "## 15. Peer rating sheet",
+    "research-outline": "## 16. Research outline",
+    "consent-letter": "## 17. Consent and permission letter",
+    "observation-log": "## 18. Observation log",
+    "reflection-journal": "## 19. Reflection journal",
   };
   for (const [kind, heading] of Object.entries(headings)) {
     const { sections, rules } = templates.find((t) => t.kind === kind)!;
@@ -286,6 +294,10 @@ test("each template marks the parts only the user can supply, by kind", () => {
     "answer-cleanup": [],
     "teacher-test": [],
     "peer-rating": [],
+    "research-outline": [],
+    "consent-letter": [],
+    "observation-log": [],
+    "reflection-journal": [],
   });
 
   // The lab header's labels are the ones the worksheet header is drawn from.

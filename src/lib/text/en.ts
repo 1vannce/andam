@@ -287,6 +287,8 @@ export const en = {
   "module.teachingAbout": "Tests for your learners, with an answer key and a table of specifications.",
   "module.group": "Group lead",
   "module.groupAbout": "Peer rating sheets. To hand in your group's parts as one file, use Put together on the subject's page.",
+  "module.research": "Research and field study",
+  "module.researchAbout": "A research outline, consent letters, observation logs and reflection journals. Your own notes are copied as they are.",
   "module.more": "More formats",
   "together.link": "Put together",
   "together.title": "Put saved work together",

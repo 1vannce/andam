@@ -1,6 +1,6 @@
 # Format rules
 
-Rules for the fifteen starting templates. This file holds rules only: no names, grades, answers or samples. Anything about a real user (name, school, section, instructor, group members) is data that the user fills in.
+Rules for the nineteen starting templates. This file holds rules only: no names, grades, answers or samples. Anything about a real user (name, school, section, instructor, group members) is data that the user fills in.
 
 For every format: never make up lab readings, observations or results. Mark a blank for the user to fill.
 
@@ -29,6 +29,10 @@ Each part the AI must not write has one of three kinds (`blank` in `seed/templat
 | Answer cleanup | none | none | none |
 | Teacher-made test | none | none | none |
 | Peer rating sheet | none | none | none |
+| Research outline | none | none | none |
+| Consent and permission letter | none | none | none |
+| Observation log | none | none | none |
+| Reflection journal | none | none | none |
 
 ## 1. Lab worksheet
 
@@ -233,3 +237,57 @@ A sheet group members use to rate each other's work on a project, filled in by h
 - **Comments:** use the heading "Comments". Leave lines for the rater's name, the date and comments.
 - Use only the member names the user gives, written exactly as they are.
 - Never fill in a rating or a total. The cells stay empty for the raters.
+
+## 16. Research outline
+
+An outline of a research paper or thesis chapter 1 to 3, with the user's own sources marked where they go.
+
+- **Title page:** start with the working title, then lines for the researchers, the adviser, the course and the date, such as Researchers: ________. Use only names the user gives.
+- **Background of the study:** use the heading "Background of the study". In two or three short paragraphs, say what the problem is, where it happens and why it matters now, as the user describes it.
+- **Statement of the problem:** use the heading "Statement of the problem". Give the main question, then three to five numbered specific questions that the study answers.
+- **Significance of the study:** use the heading "Significance of the study". Say in one or two lines each who gains from the study, such as learners, teachers, the school and future researchers.
+- **Scope and delimitation:** use the heading "Scope and delimitation". Say what the study covers (topic, place, respondents, time) and what it leaves out.
+- **Review of related literature:** use the heading "Review of related literature". Group the topics the review should cover under short headings, and under each say what to look for. Name a source only if the user gives it, and otherwise write [BLANK: source on what goes here].
+- **Methodology:** use the heading "Methodology". Give the research design, the respondents and how they are chosen, the instrument, how data is gathered and how it is analyzed, each under its own short heading.
+- **References:** use the heading "References". List only the sources the user gives, in APA 7th edition style. If there are none, write [BLANK: references].
+- Never make up a source, an author, a year, a quote or a statistic. Use only what the user gives, and mark a blank for the rest.
+- Write the research questions so that the methodology can answer them.
+- Keep it an outline: short paragraphs and lists, not a finished chapter.
+
+## 17. Consent and permission letter
+
+A letter asking a school, a parent or a respondent for permission to take part in a study, with a consent slip to sign.
+
+- **Date and recipient:** start with the date, then the recipient's name, title and office or school, each on its own line, with no heading.
+- **Salutation:** greet the recipient politely, such as "Dear Ma'am:" or "Dear Sir:" as the user names them, or "Dear Sir or Ma'am:" if they do not say, with no heading.
+- **Body:** say who is asking and for which course, what the study is about, what taking part means (what is done, how long, where), that taking part is voluntary and can stop at any time, and that answers are kept private and used only for the study. No heading.
+- **Closing:** end with a complimentary close, such as "Respectfully yours,", then the sender's name and role, and lines for the adviser's name as "Noted by:", with no heading.
+- **Consent slip:** use the heading "Consent slip". Write one sentence that says the signer agrees to take part, then lines for the printed name, the signature and the date.
+- Do not write the part names (Date and recipient, Salutation, Body, Closing). Write the letter in short paragraphs, then the consent slip.
+- Use only the names, school and study details the user gives, and mark a blank for the rest.
+- Keep the tone polite and formal, and the letter to one page.
+
+## 18. Observation log
+
+A field study log of one class observation, with the user's own notes copied as they are and a short analysis after them.
+
+- **Observation details:** start with lines for the school, the grade and section, the subject, the resource teacher, the date and the time, such as School: ________. Fill in only what the user gives.
+- **Focus:** use the heading "Focus". Say in one line what this observation looks at, such as classroom management or questioning, as the user gives it.
+- **Observations:** use the heading "Observations". Copy the user's own notes exactly as they typed or attached them, as a list in time order. Do not add, fix or reword anything.
+- **Analysis:** use the heading "Analysis". In one or two short paragraphs, say what the observations show about the focus, using only what is written under Observations.
+- **Reflection:** use the heading "Reflection". Write two or three sentences in the first person on what the user learned and would do as a teacher, from what they typed.
+- Never add an event, a quote or a number that is not in the user's notes.
+- Write the analysis and the reflection in plain, simple English.
+
+## 19. Reflection journal
+
+A short journal entry on one day of field study or practice teaching, written in the user's own voice.
+
+- **Date and activity:** start with the date, the activity and the place, on one line each, as the user gives them.
+- **What happened:** use the heading "What happened". In one short paragraph, tell what happened, using only the events the user gives.
+- **What I learned:** use the heading "What I learned". Give two or three things learned, each in one or two sentences.
+- **Link to theory:** use the heading "Link to theory". Connect one thing learned to a teaching principle or theory the user names, or to a well-known one, named plainly, such as scaffolding. Do not quote or cite a source the user did not give.
+- **Next time:** use the heading "Next time". Say in two or three sentences what to do the same or differently next time.
+- Write in the first person, in a warm and honest voice.
+- Use only the events the user gives. Never add a learner's name, a quote or a number.
+- Keep it to one page.

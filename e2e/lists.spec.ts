@@ -151,3 +151,14 @@ test("a format can be edited, and reset to the starting format", async ({ home: 
   await expect(page.getByLabel("Name")).toHaveValue(starterName);
   await expect(page.getByText("Not the same as the starting format.")).toBeHidden();
 });
+
+test("research and field study formats are grouped on Formats", async ({ home: page }) => {
+  await menu(page, "Formats").click();
+  await expect(page.getByRole("heading", { level: 2, name: "Research and field study" })).toBeVisible();
+  const names = ["Research outline", "Consent and permission letter", "Observation log", "Reflection journal"];
+  for (const name of names) {
+    await expect(page.getByRole("link", { name: new RegExp(`^${name}`) })).toBeVisible();
+  }
+  await page.getByRole("link", { name: /^Observation log/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Observation log" })).toBeVisible();
+});
