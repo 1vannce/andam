@@ -4,9 +4,19 @@ on:
   push:
     branches: [main]
   pull_request:
+    # ready_for_review starts the browser tests when a draft is marked ready.
+    types: [opened, synchronize, reopened, ready_for_review]
+  # Runs everything by hand from the Actions tab, for a branch with no PR.
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+# A new push to a PR stops its older run, which would only be thrown away. Runs on main
+# are never stopped, so each merge is checked.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -24,7 +34,11 @@ jobs:
       - run: npm run build
 
   # Browser tests in e2e/. They need no secrets: the config starts its own test servers.
+  # They take the most minutes, so a draft PR skips them: open a PR as a draft while it
+  # changes, and mark it ready when it is. A skipped job still counts as passed for the
+  # required check, but a draft cannot be merged anyway.
   e2e:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
