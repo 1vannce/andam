@@ -1,0 +1,150 @@
+"use server";
+
+import { randomUUID } from "node:crypto";
+import { and, eq } from "drizzle-orm";
+import { refresh } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
+import { z } from "zod";
+import { queryAsUser, releaseAiTurn } from "@/db";
+import { describeError } from "@/db/describe-error";
+import { items, spaces, templates } from "@/db/schema";
+import { aiProvider, aiSettings } from "@/lib/ai";
+import { askWithTurn } from "@/lib/ai/turn";
+import { buildPrompt } from "@/lib/prompt";
+import { daySchema, mergeDetails, readDetails } from "@/lib/saved-details";
+import { requireUser } from "@/lib/session";
+import { readSections } from "@/lib/template-sections";
+import { readWork } from "@/lib/work";
+import { MAKE_FROM, MAKE_KINDS, MAX_SOURCE } from "./make";
+
+// `id` is the new saved work. `error` is a sentence to show, written as a "msg." line.
+export type MakeResult = { id?: string; cut?: boolean; error?: string };
+
+const MESSAGES = {
+  off: "AI help is off for now.",
+  usedUp: "You used all of today's AI help. Try again tomorrow.",
+  busy: "The free AI is busy right now. Try again in a minute.",
+  tooLong: "This work is too long for AI help. Use one of 12,000 characters or fewer.",
+  failed: "AI help did not work this time. Try again.",
+  gone: "This is no longer here. Reload the page.",
+  noFormat: "This format is not in your formats yet.",
+};
+
+const inputSchema = z.object({
+  workId: z.uuid(MESSAGES.gone),
+  kind: z.enum(MAKE_KINDS),
+  // The day on the user's device, as saveWork keeps it.
+  savedOn: daySchema,
+});
+
+// Makes flashcards or a quiz from one of the user's saved works, with their own
+// format of that kind, and saves the answer as a new work in the same subject. Only
+// the saved text goes to the AI, never its photos or files.
+export async function makeFromWork(input: unknown): Promise<MakeResult> {
+  const user = await requireUser();
+  const settings = aiSettings();
+  const provider = aiProvider();
+  if (!provider) return { error: MESSAGES.off };
+
+  const parsed = inputSchema.safeParse(input);
+  if (!parsed.success) return { error: MESSAGES.gone };
+  const { workId, kind, savedOn } = parsed.data;
+
+  let loaded;
+  try {
+    loaded = await queryAsUser(async (tx) => {
+      const item = await tx.query.items.findFirst({
+        columns: { title: true, spaceId: true, content: true },
+        where: and(eq(items.id, workId), eq(items.kind, "work")),
+      });
+      return {
+        item,
+        template: await tx.query.templates.findFirst({
+          columns: { name: true, kind: true, sections: true, rules: true },
+          where: eq(templates.kind, kind),
+        }),
+        space: item?.spaceId
+          ? await tx.query.spaces.findFirst({
+              columns: { name: true, details: true },
+              where: eq(spaces.id, item.spaceId),
+            })
+          : undefined,
+        profile: await tx.query.profiles.findFirst({
+          columns: { language: true, languageMix: true, details: true },
+        }),
+      };
+    });
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("Making from saved work could not read it.", describeError(error));
+    return { error: MESSAGES.failed };
+  }
+  const { item, template, space, profile } = loaded;
+  if (!item) return { error: MESSAGES.gone };
+  if (!template) return { error: MESSAGES.noFormat };
+  const work = readWork(item.content);
+  // Only notes and a reviewer are made into flashcards or a quiz.
+  if (!work.templateKind || !MAKE_FROM.includes(work.templateKind)) return { error: MESSAGES.gone };
+  const source = work.text.trim();
+  if (!source) return { error: MESSAGES.gone };
+  if (source.length > MAX_SOURCE) return { error: MESSAGES.tooLong };
+
+  const prompt = buildPrompt({
+    template: {
+      name: template.name,
+      sections: readSections(template.kind, template.sections),
+      rules: template.rules,
+    },
+    spaceName: space?.name,
+    details: `Make it from my saved work "${item.title}" below. Use only what it says.\n\n${source}`,
+    language: {
+      language: profile?.language ?? "en",
+      languageMix: profile?.languageMix ?? null,
+    },
+    filesAttached: false,
+  });
+
+  const result = await askWithTurn({ userId: user.id, settings, provider, prompt });
+  if (result.status !== "ok") {
+    return {
+      error: {
+        "used-up": MESSAGES.usedUp,
+        busy: MESSAGES.busy,
+        "too-long": MESSAGES.tooLong,
+        failed: MESSAGES.failed,
+      }[result.status],
+    };
+  }
+
+  const id = randomUUID();
+  try {
+    await queryAsUser((tx) =>
+      tx.insert(items).values({
+        id,
+        ownerId: user.id,
+        spaceId: item.spaceId,
+        kind: "work",
+        title: `${template.name}: ${item.title}`.slice(0, 200),
+        content: {
+          text: result.text,
+          templateKind: kind,
+          savedOn,
+          details: mergeDetails(readDetails(profile?.details), readDetails(space?.details)),
+        },
+      }),
+    );
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("Making from saved work could not save it.", describeError(error));
+    // Nothing was saved, so the turn goes back.
+    try {
+      await releaseAiTurn(result.turnId);
+    } catch (releaseError) {
+      unstable_rethrow(releaseError);
+      console.error("An AI turn was not given back.", describeError(releaseError));
+    }
+    return { error: "Not saved. Please try again." };
+  }
+  refresh();
+  return { id, cut: result.cut };
+}

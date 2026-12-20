@@ -82,6 +82,14 @@ async function FormatList() {
                 <Say k={group.about} />
               </p>
             )}
+            {group.id === "study" && (
+              <Link
+                href="/study"
+                className="-mx-2 inline-flex min-h-12 items-center rounded-lg px-2 font-semibold underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+              >
+                <Say k="study.open" />
+              </Link>
+            )}
           </div>
           <FormatCards list={group.list} />
         </section>
