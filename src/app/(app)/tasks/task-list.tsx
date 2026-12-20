@@ -6,7 +6,8 @@ import { EmptyState } from "@/components/empty-state";
 import { Say } from "@/components/say";
 import type { SpaceChoice } from "@/components/space-select";
 import { Button } from "@/components/ui/button";
-import { localDate, sortTasks, type Task } from "@/lib/tasks";
+import { filterTasks, localDate, sortTasks, TASK_FILTERS, type Task, type TaskFilter } from "@/lib/tasks";
+import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
 import { addTask } from "./actions";
 import { TaskForm } from "./task-form";
@@ -40,15 +41,18 @@ export function TaskList({
 }) {
   // The one open form: "new", or the ID of the task being edited.
   const [open, setOpen] = useState<string>();
+  const t = useText();
   const close = () => setOpen(undefined);
   const today = useToday();
+  const [filter, setFilter] = useState<TaskFilter>("all");
 
   const sorted = sortTasks(tasks);
   const unfinished = sorted.filter((task) => task.status !== "done");
+  const shown = today ? filterTasks(unfinished, filter, today) : unfinished;
   const done = sorted.filter((task) => task.status === "done");
 
   const rows = (list: Task[]) => (
-    <ul className="divide-y divide-border border-y border-border">
+    <ul className="space-y-3">
       {list.map((task) => (
         <TaskRow
           key={task.id}
@@ -67,7 +71,14 @@ export function TaskList({
   const adding = open === "new";
   const addButton = (
     // While a form is open, its Save is the main button.
-    <Button variant={open ? "outline" : "default"} onClick={() => setOpen("new")}>
+    <Button
+      variant={open ? "outline" : "default"}
+      onClick={() => {
+        // A new task must show in the list, whatever its date.
+        setFilter("all");
+        setOpen("new");
+      }}
+    >
       <PlusIcon aria-hidden data-icon="inline-start" />
       <Say k="tasks.add" />
     </Button>
@@ -101,7 +112,33 @@ export function TaskList({
           </div>
         )}
       </div>
-      {unfinished.length > 0 && rows(unfinished)}
+      {unfinished.length > 0 && (
+        <div className="space-y-4">
+          {/* Only on the Tasks page: a subject's own list is short. */}
+          {beside && (
+            <div role="group" aria-label={t("tasks.show")} className="flex flex-wrap gap-2">
+              {TASK_FILTERS.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={filter === value}
+                  onClick={() => setFilter(value)}
+                  className="min-h-12 rounded-lg border border-border bg-card px-4 font-semibold text-muted-foreground outline-none hover:border-input focus-visible:ring-3 focus-visible:ring-ring aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+                >
+                  <Say k={`tasks.filter.${value}`} />
+                </button>
+              ))}
+            </div>
+          )}
+          {shown.length > 0 ? (
+            rows(shown)
+          ) : (
+            <p className="text-muted-foreground">
+              <Say k="tasks.noneShown" />
+            </p>
+          )}
+        </div>
+      )}
       {unfinished.length === 0 && done.length > 0 && (
         <p className="text-base text-muted-foreground">
           <Say k="tasks.allDone" />
@@ -109,7 +146,7 @@ export function TaskList({
       )}
       {done.length > 0 && (
         <details>
-          <summary className="cursor-pointer rounded-lg py-3 font-semibold text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring">
+          <summary className="mb-3 cursor-pointer rounded-lg py-3 font-semibold text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring">
             <Say k="tasks.doneCount" args={[done.length]} />
           </summary>
           {rows(done)}

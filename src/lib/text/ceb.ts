@@ -109,6 +109,11 @@ export const ceb: Strings = {
   "tasks.emptyText": "Enjoy sa pahulay.",
   "tasks.emptySubject": "Wala pay buluhaton niini nga subject",
   "tasks.emptySubjectText": "Ang idugang nimo dinhi makita niini nga page.",
+  "tasks.show": "Ipakita",
+  "tasks.filter.all": "Tanan",
+  "tasks.filter.week": "Sunod 7 ka adlaw",
+  "tasks.filter.late": "Late na",
+  "tasks.noneShown": "Walay buluhaton dinhi.",
   "tasks.allDone": "Human na tanan.",
   "tasks.doneCount": (count: number) => `Human na (${count})`,
   "tasks.overdue": (date: string, today?: string) =>

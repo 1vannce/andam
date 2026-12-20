@@ -102,6 +102,11 @@ export const en = {
   "tasks.emptyText": "Enjoy the break.",
   "tasks.emptySubject": "No tasks in this subject",
   "tasks.emptySubjectText": "Tasks you add here show on this page.",
+  "tasks.show": "Show",
+  "tasks.filter.all": "All",
+  "tasks.filter.week": "Next 7 days",
+  "tasks.filter.late": "Late",
+  "tasks.noneShown": "No tasks here.",
   "tasks.allDone": "Everything is done.",
   "tasks.doneCount": (count: number) => `Done (${count})`,
   "tasks.overdue": (date: string, today?: string) =>
