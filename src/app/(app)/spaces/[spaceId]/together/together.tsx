@@ -41,7 +41,8 @@ export function Together({ spaceName, works, more, formulas }: Props) {
         </p>
       </div>
 
-      <fieldset className="space-y-2">
+      {/* min-w-0: a fieldset is as wide as its longest word, unless told otherwise. */}
+      <fieldset className="min-w-0 space-y-2">
         <legend className="sr-only">
           <Say k="together.title" />
         </legend>

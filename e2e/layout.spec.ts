@@ -1,26 +1,132 @@
+import type { Page } from "@playwright/test";
 import { expect, signIn, test } from "./fixtures";
 import { WELCOME } from "./settings";
 
 // Sets its own sizes, so it runs in one project only. See playwright.config.ts.
 
-test("no screen scrolls sideways at any width", async ({ home: page }) => {
-  const template = await page.getByRole("link", { name: /^Lab worksheet/ }).getAttribute("href");
-  await page.goto("/spaces");
-  const space = await page.getByRole("link", { name: "Sample Biology" }).getAttribute("href");
+// Long words with no place to break, as a pasted link or a code can be.
+const LONG_TITLE = "Photosynthesisandcellularrespirationnotesforthemidterm";
+const LONG_ROOM = "LaboratoryBuildingRoom301A";
 
-  const paths = ["/", template!, "/spaces", space!, "/items", "/tasks", "/formats", "/settings"];
+// What a phone shows with real use: saved work, class times on Home, and long words.
+// Returns the address of the saved work with the long title.
+async function fillIn(page: Page): Promise<string> {
+  await page.goto("/spaces");
+  await page.getByRole("link", { name: "Sample Biology", exact: true }).click();
+  await page.getByRole("textbox", { name: "Days" }).fill("Daily");
+  await page.getByRole("textbox", { name: "Time" }).fill("7:30-9:00 AM");
+  await page.getByRole("textbox", { name: "Room" }).fill(LONG_ROOM);
+  await page.getByRole("button", { name: "Save class times" }).click();
+  await expect(page.getByText("Class times saved.")).toBeVisible();
+
+  // A format of her own with a long name, for the list of formats.
+  await page.goto("/formats/new");
+  await page.getByRole("textbox", { name: "Name", exact: true }).fill(`${LONG_TITLE}format`);
+  await page.getByRole("textbox", { name: "Title" }).fill("Notes");
+  await page.getByRole("textbox", { name: "What goes in this part" }).fill("Write the notes.");
+  await page.getByRole("button", { name: "Save and use it" }).click();
+  await expect(page).toHaveURL(/\/fill\//);
+
+  // Flashcards, so the Study page has something on it. The long title is saved last.
+  const saves = [
+    { format: /^Flashcards/, title: `${LONG_TITLE}cards` },
+    { format: /^Simple notes/, title: "Cells" },
+    { format: /^Simple notes/, title: LONG_TITLE },
+  ];
+  for (const { format, title } of saves) {
+    await page.goto("/");
+    await page.getByRole("link", { name: format }).click();
+    await page.getByLabel("Subject (optional)").selectOption("Sample Biology");
+    await page.getByLabel("What is the task?").fill("Cells and energy");
+    await page.getByRole("button", { name: "Copy prompt" }).click();
+    await page.getByLabel("Title").fill(title);
+    await page.getByLabel("The answer").fill(`# ${title}\n\nChloroplastsandmitochondriaworktogether.`);
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+  }
+  return new URL(page.url()).pathname;
+}
+
+// Whether the page, or a box inside it such as the list beside a picked item, scrolls
+// sideways.
+const sideways = (page: Page) =>
+  page.evaluate(() => {
+    const found: string[] = [];
+    const root = document.documentElement;
+    if (root.scrollWidth > root.clientWidth) found.push("the page");
+    for (const box of document.body.querySelectorAll<HTMLElement>("*")) {
+      const { overflowX } = getComputedStyle(box);
+      if (overflowX !== "auto" && overflowX !== "scroll") continue;
+      if (box.scrollWidth <= box.clientWidth + 1 || box.offsetParent === null) continue;
+      // Name the last part that sticks out, so a failure says what to fix. Tables and
+      // formulas may scroll inside their own box, as they are meant to.
+      const edge = box.getBoundingClientRect().left + box.clientWidth;
+      const out = [...box.querySelectorAll<HTMLElement>("*")]
+        .filter((part) => part.getBoundingClientRect().right > edge + 1)
+        .filter((part) => !part.closest("table, mjx-container"))
+        .at(-1);
+      if (!out) continue;
+      const name = (el: Element) => `${el.tagName.toLowerCase()}.${el.className}`.slice(0, 80);
+      found.push(`${name(box)} > ${name(out)}`);
+    }
+    return found;
+  });
+
+const WIDTHS = [360, 375, 768, 1024, 1440];
+
+test("no screen scrolls sideways at any width", async ({ home: page, context }) => {
+  test.setTimeout(180_000);
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const work = await fillIn(page);
+  await page.goto("/");
+  const template = await page.getByRole("link", { name: /^Lab worksheet/ }).getAttribute("href");
+  const format = template!.replace("/fill/", "/formats/");
+  await page.goto("/spaces");
+  const space = await page
+    .getByRole("link", { name: "Sample Biology", exact: true })
+    .getAttribute("href");
+
+  const paths = [
+    "/",
+    template!,
+    format,
+    "/spaces",
+    space!,
+    `${space!}/together`,
+    "/items",
+    work,
+    "/tasks",
+    "/formats",
+    "/formats/new",
+    "/study",
+    "/settings",
+  ];
   for (const path of paths) {
     await page.goto(path);
     await expect(page.getByRole("heading").filter({ visible: true }).first()).toBeVisible();
     // Every skeleton has gone, so the page has loaded.
     await expect(page.locator(".skeleton")).toHaveCount(0);
-    for (const width of [375, 768, 1024, 1440]) {
+    for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 800 });
-      const extra = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect.soft(extra, `${path} at ${width} px`).toBeLessThanOrEqual(0);
+      expect.soft(await sideways(page), `${path} at ${width} px`).toEqual([]);
     }
+  }
+
+  // The study load's rows to check, read from a pasted list, since a file needs Storage.
+  await page.goto("/spaces/study-load");
+  // The file box turns on once the page's script runs, so the pasted list is read there.
+  await expect(page.getByLabel("Study load (PDF)")).toBeEnabled();
+  await page.getByText("Or paste the subject list").click();
+  await page
+    .getByRole("textbox", { name: /^One subject a line/ })
+    .fill(`IT 316 Systems Integration 3 MW 7:30-9:00 AM ${LONG_ROOM}`);
+  await page.getByRole("button", { name: "Read the list" }).click();
+  await expect(page.getByRole("textbox", { name: "Subject name" })).toHaveValue(
+    "Systems Integration",
+  );
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 800 });
+    expect.soft(await sideways(page), `study load rows at ${width} px`).toEqual([]);
   }
 });
 

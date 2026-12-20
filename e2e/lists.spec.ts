@@ -66,6 +66,8 @@ test("class times typed on a subject show on Home with what is due today", async
   await expect(page.getByText("Class times saved.")).toBeVisible();
 
   await menu(page, "Tasks").click();
+  // The subject page has its own Add task button, so wait for the Tasks page.
+  await expect(page).toHaveURL("/tasks");
   await page.getByRole("button", { name: "Add task" }).click();
   await page.getByRole("textbox", { name: "Task", exact: true }).fill("Bring the lab gown");
   // Today on this device, as the app reads it.

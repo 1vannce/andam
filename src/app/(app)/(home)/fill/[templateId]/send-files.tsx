@@ -155,7 +155,7 @@ export function SendFiles({
 
   if (files.length === 0) return null;
   return (
-    <fieldset className="space-y-3">
+    <fieldset className="min-w-0 space-y-3">
       <legend className="font-semibold">
         <Say k="send.title" />
       </legend>

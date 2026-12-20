@@ -102,7 +102,7 @@ async function TemplateList() {
             className="dog-ear flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4 hover:border-input active:bg-muted aria-[current=page]:border-input aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground"
           >
             <span className="min-w-0 space-y-1">
-              <span className="block text-xl font-semibold">{template.name}</span>
+              <span className="block text-xl font-semibold break-words">{template.name}</span>
               <span className="line-clamp-2 text-muted-foreground in-aria-[current=page]:text-accent-foreground">
                 {template.sections.map((section) => section.title).join(", ")}
               </span>

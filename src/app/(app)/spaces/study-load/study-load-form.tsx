@@ -221,7 +221,7 @@ export function StudyLoadForm({
             <li key={i}>
               <fieldset
                 className={cn(
-                  "space-y-3 rounded-xl border border-border bg-card p-4",
+                  "min-w-0 space-y-3 rounded-xl border border-border bg-card p-4",
                   !row.keep && "opacity-60",
                 )}
               >
