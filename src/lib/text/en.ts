@@ -334,7 +334,7 @@ export const en = {
   "load.notPdf": "Pick a PDF file.",
   "load.tooBig": "This file is over 10 MB. Use the PDF from your school portal.",
   "load.unreadable": "This file could not be read. Use the PDF from your school portal, or paste the subject list below.",
-  "load.noReader": "The PDF reader did not load. Check your connection, reload the page and try again, or paste the subject list below.",
+  "load.noReader": "The PDF reader did not load. Check your connection or update your browser, then reload the page and try again, or paste the subject list below.",
   "load.noText": "This PDF has no text to read, like a scan saved as a picture. Scan it again with an app that recognizes text (OCR), use the PDF from your school portal, or paste the subject list below.",
   "load.noSubjects": "No subjects were found. Check that it is your study load, or paste the subject list below, one subject a line.",
   "load.paste": "Or paste the subject list",

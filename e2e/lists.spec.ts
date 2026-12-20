@@ -316,7 +316,11 @@ test("a study load PDF sets up subjects after a check", async ({ home: page }) =
 
 test("a study load PDF is read in a browser without the newer Iterator", async ({ home: page }) => {
   // As in Chrome before 122 and Safari before 18.4.
-  await page.addInitScript(() => Reflect.deleteProperty(globalThis, "Iterator"));
+  await page.addInitScript(() => {
+    const helpers = ["map", "filter", "take", "drop", "flatMap", "reduce", "toArray", "forEach", "some", "every", "find"];
+    for (const name of helpers) Reflect.deleteProperty(Iterator.prototype, name);
+    Reflect.deleteProperty(globalThis, "Iterator");
+  });
   await page.goto("/spaces/study-load");
   expect(await page.evaluate(() => "Iterator" in globalThis)).toBe(false);
   const file = page.getByLabel("Study load (PDF)");

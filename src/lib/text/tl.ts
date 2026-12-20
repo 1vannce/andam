@@ -343,7 +343,7 @@ export const tl: Strings = {
   "load.notPdf": "Pumili ng PDF file.",
   "load.tooBig": "Lampas 10 MB ang file na ito. Gamitin ang PDF mula sa portal ng iyong paaralan.",
   "load.unreadable": "Hindi mabasa ang file na ito. Gamitin ang PDF mula sa portal ng iyong paaralan, o i-paste ang listahan ng subject sa ibaba.",
-  "load.noReader": "Hindi na-load ang tagabasa ng PDF. Tingnan ang iyong koneksyon, i-reload ang page at subukan ulit, o i-paste ang listahan ng subject sa ibaba.",
+  "load.noReader": "Hindi na-load ang tagabasa ng PDF. Tingnan ang iyong koneksyon o i-update ang iyong browser, saka i-reload ang page at subukan ulit, o i-paste ang listahan ng subject sa ibaba.",
   "load.noText": "Walang tekstong mababasa sa PDF na ito, gaya ng scan na na-save bilang larawan. I-scan ulit gamit ang app na nakakabasa ng teksto (OCR), gamitin ang PDF mula sa portal, o i-paste ang listahan ng subject sa ibaba.",
   "load.noSubjects": "Walang nakitang subject. Tingnan kung study load mo ito, o i-paste ang listahan ng subject sa ibaba, isang subject bawat linya.",
   "load.paste": "O i-paste ang listahan ng subject",
