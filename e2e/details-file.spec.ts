@@ -117,6 +117,39 @@ test("a file that could be anything asks what it is", async ({ home: page }) => 
   await expect(page.getByText("Nothing new was found")).toBeVisible();
 });
 
+test("a file read after leaving the page is not shown when coming back", async ({ home: page }) => {
+  await openSettings(page);
+  const file = page.getByLabel("Fill these from a file");
+  await expect(file).toBeEnabled();
+  // Holds back only the code that finds the details, as a slow connection would.
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  let waiting = false;
+  await page.route("**/_next/static/chunks/**", async (route) => {
+    const response = await route.fetch();
+    if ((await response.text()).includes("department of education|campus")) {
+      waiting = true;
+      await held;
+    }
+    await route.fulfill({ response });
+  });
+  await file.setInputFiles(await pdf(LOAD));
+  await expect.poll(() => waiting, { timeout: 20_000 }).toBe(true);
+  await menu(page, "Subjects").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Subjects" })).toBeVisible();
+  const arrived = page.waitForEvent("requestfinished");
+  release();
+  await arrived;
+  await page.waitForTimeout(500);
+  await openSettings(page);
+  await expect(file).toBeEnabled();
+  await expect(box(page, "New value for Name")).toHaveCount(0);
+
+  // Reading it again, and staying, does show it.
+  await file.setInputFiles(await pdf(LOAD));
+  await expect(box(page, "New value for Name")).toBeVisible({ timeout: 20_000 });
+});
+
 test("one study load sets up the subjects and the saved details", async ({ home: page }) => {
   const sent = watchSent(page);
   await page.goto("/spaces/study-load");
@@ -191,8 +224,14 @@ test("a photo and a scan of a study load are read on the device", async ({ home:
   await page.goto("/spaces/study-load");
   const file = page.getByLabel("Study load (PDF or photos)");
   await expect(file).toBeEnabled();
-  await file.setInputFiles({ name: "photo.jpg", mimeType: "image/jpeg", buffer: jpeg });
+  const pick = () =>
+    file.setInputFiles({ name: "photo.jpg", mimeType: "image/jpeg", buffer: jpeg });
+  await pick();
   await expect(page.getByText("Reading the photo on your device.")).toBeVisible();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(page.getByText("Reading the photo on your device.")).toHaveCount(0);
+  await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toHaveCount(0);
+  await pick();
   const names = page.getByRole("textbox", { name: "Subject name" });
   await expect(names).toHaveCount(3, { timeout: 60_000 });
   await expect(names.nth(1)).toHaveValue("Understanding the Self");

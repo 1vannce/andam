@@ -6,13 +6,14 @@ import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 import type { Found, Kind } from "@/lib/details-reader";
 import type { Piece } from "@/lib/page-lines";
+import { loaded } from "@/lib/read-file";
 import { useFileReader } from "@/lib/use-file-reader";
 import { DetailsReview, type DetailsPlace } from "./details-review";
 
 type Step =
   | { at: "pick"; saved?: boolean }
   // It could be a study load or an old work, so the user says which.
-  | { at: "ask"; pages: Piece[][] }
+  | { at: "ask"; pages: Piece[][]; signal: AbortSignal }
   | { at: "review"; found: Found[]; kind: Kind };
 
 // Fills the saved details from a study load, or an old worksheet or lesson plan, as a PDF
@@ -26,13 +27,15 @@ export function FillFromFile({ place }: { place: DetailsPlace }) {
   // in a hidden page.
   useLayoutEffect(() => () => setStep({ at: "pick" }), []);
 
-  async function show(pages: Piece[][], picked?: Kind) {
-    const { findDetails, kindOf } = await import("@/lib/details-reader");
+  async function show(pages: Piece[][], signal: AbortSignal, picked?: Kind) {
+    const { findDetails, kindOf } = await loaded(import("@/lib/details-reader"));
+    // The page was left while that loaded.
+    if (signal.aborted) return;
     const kind = picked ?? kindOf(pages);
     setStep(
       kind
         ? { at: "review", found: findDetails(pages, kind, place.labels), kind }
-        : { at: "ask", pages },
+        : { at: "ask", pages, signal },
     );
   }
 
@@ -51,7 +54,7 @@ export function FillFromFile({ place }: { place: DetailsPlace }) {
   }
 
   if (step.at === "ask") {
-    const choose = (kind: Kind) => show(step.pages, kind);
+    const choose = (kind: Kind) => show(step.pages, step.signal, kind);
     return (
       <Box>
         <p role="status" className="font-semibold">
@@ -86,7 +89,7 @@ export function FillFromFile({ place }: { place: DetailsPlace }) {
         reader={reader}
         onPick={(files) => {
           setStep({ at: "pick" });
-          reader.read(files, show);
+          reader.read(files, (pages, signal) => show(pages, signal));
         }}
       />
       <p role="status" className="text-muted-foreground empty:hidden">

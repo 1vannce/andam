@@ -42,17 +42,19 @@ async function prepare(photo: Blob): Promise<HTMLCanvasElement> {
   context.drawImage(bitmap, 0, 0, width, height);
 
   const grayOf = () => toGray(context.getImageData(0, 0, width, height).data, width, height);
-  const tilt = tiltOf(inkOf(evenLight(grayOf())), width, height);
+  let gray = grayOf();
+  const tilt = tiltOf(inkOf(evenLight(gray)), width, height);
   if (Math.abs(tilt) > 0.05) {
     context.fillRect(0, 0, width, height);
     context.translate(width / 2, height / 2);
     context.rotate((-tilt * Math.PI) / 180);
     context.drawImage(bitmap, -width / 2, -height / 2, width, height);
     context.resetTransform();
+    gray = grayOf();
   }
   bitmap.close();
 
-  const { data } = cleanPage(grayOf());
+  const { data } = cleanPage(gray);
   const image = context.createImageData(width, height);
   const points = image.data;
   for (let i = 0, at = 0; i < data.length; i++, at += 4) {

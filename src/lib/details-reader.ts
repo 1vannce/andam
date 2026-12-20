@@ -4,7 +4,7 @@ import { looksLikeSubject, parseStudyLoad } from "./study-load";
 // Finds saved details in a study load, or in an old worksheet or lesson plan. It runs in
 // the browser, and the user checks every value before anything is saved. What it cannot
 // find is left out, never guessed. A student ID, fees and the rest are never returned.
-// Loaded with import() when a file is picked.
+// Settings loads it with import() when a file is picked, since it brings in zod.
 
 export type Kind = "load" | "work";
 // `check` marks a value that can be wrong, such as one found by where it is on the page.
@@ -164,7 +164,11 @@ function pairsIn(lines: Line[], words: Words): Pair[] {
 const NAMES = ["Name", "Name of Student", "Teacher", "Name of Instructor"];
 const isSafe = ({ label, value }: Found) => {
   if (label === "Letterhead" || label === "Footer") return value.length <= 500;
-  if (label !== "A.Y." && /\d[\d -]{4,}\d|@/.test(value)) return false;
+  // A school year, such as in "1st Semester 2026-2027", is not an ID.
+  const rest = value.replace(/(?<![\d-])(20\d{2}) ?- ?(20\d{2})(?![\d-])/g, (years, from, to) =>
+    Number(to) === Number(from) + 1 ? "" : years,
+  );
+  if (label !== "A.Y." && /\d[\d -]{4,}\d|@/.test(rest)) return false;
   return !(NAMES.includes(label) && /\d/.test(value)) && value.length <= 800;
 };
 

@@ -17,8 +17,9 @@ export function toGray(rgba: ArrayLike<number>, width: number, height: number): 
 // a shadow across the page makes no difference.
 export function evenLight({ data, width, height }: Gray): Float32Array {
   const reach = Math.max(8, Math.round(width / 60));
-  // The sum of everything above and left of each point, to add up any box at once.
-  const sums = new Float64Array((width + 1) * (height + 1));
+  // The sum of everything above and left of each point, to add up any box at once. 32 bits
+  // hold it for up to 16 million points, and half the memory matters on a phone.
+  const sums = new Uint32Array((width + 1) * (height + 1));
   for (let y = 0; y < height; y++) {
     let row = 0;
     for (let x = 0; x < width; x++) {

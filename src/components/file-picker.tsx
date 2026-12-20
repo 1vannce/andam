@@ -1,6 +1,7 @@
 "use client";
 
 import { Say } from "@/components/say";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { READABLE } from "@/lib/read-file";
 import type { useFileReader } from "@/lib/use-file-reader";
@@ -11,7 +12,7 @@ import { useReady } from "@/lib/use-ready";
 export function FilePicker({
   id,
   describedBy,
-  reader: { reading, problem },
+  reader: { reading, problem, stop },
   onPick,
 }: {
   id: string;
@@ -35,6 +36,11 @@ export function FilePicker({
       <p role="status" className="text-muted-foreground empty:hidden">
         {reading && <Say k={reading === "photos" ? "read.readingPhotos" : "read.reading"} />}
       </p>
+      {reading && (
+        <Button variant="outline" onClick={stop}>
+          <Say k="common.cancel" />
+        </Button>
+      )}
       <p role="alert" className="text-destructive empty:hidden">
         {problem && <Say k={`read.${problem}`} />}
       </p>

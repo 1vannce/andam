@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { readFiles, type FileProblem } from "./read-file";
+import { ReaderNotLoaded, readFiles, type FileProblem } from "./read-file";
 import type { Piece } from "./page-lines";
 
 // Reads the files a person picks, one pick at a time. Leaving the page stops it, since
@@ -17,10 +17,11 @@ export function useFileReader() {
   }, []);
   useLayoutEffect(() => stop, [stop]);
 
-  // `onRead` gets the pages, unless the page was left or something else was picked.
+  // `onRead` gets the pages, unless the page was left or something else was picked. If it
+  // waits for anything, it must check `signal` before it shows them.
   async function read(
     picked: FileList | null,
-    onRead: (pages: Piece[][]) => void | Promise<void>,
+    onRead: (pages: Piece[][], signal: AbortSignal) => void | Promise<void>,
   ) {
     const files = [...(picked ?? [])];
     if (files.length === 0) return;
@@ -35,13 +36,13 @@ export function useFileReader() {
     });
     if (signal.aborted) return;
     try {
-      if (result.pages) await onRead(result.pages);
+      if (result.pages) await onRead(result.pages, signal);
       else setProblem(result.problem);
-    } catch {
-      // The code that finds the details loads here too.
-      setProblem("notLoaded");
+    } catch (error) {
+      if (signal.aborted) return;
+      setProblem(error instanceof ReaderNotLoaded ? "notLoaded" : "unreadable");
     }
-    setReading(undefined);
+    if (!signal.aborted) setReading(undefined);
   }
   return { reading, problem, read, stop };
 }

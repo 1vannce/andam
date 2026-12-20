@@ -197,6 +197,17 @@ describe("an old worksheet or lesson plan", () => {
   });
 });
 
+test("keeps a school year beside another detail, but never an ID", () => {
+  expect(work("WORKSHEET", "Sem: 1st Semester 2026-2027", "Subject: Biology")).toMatchObject({
+    Sem: "1st Semester 2026-2027",
+  });
+  for (const id of ["2020-12345", "2020-2026", "2020-2021-2022", "0917 123 4567"]) {
+    expect(work("WORKSHEET", `Course: Samples ${id}`, "Subject: Biology"), id).not.toHaveProperty(
+      "Course",
+    );
+  }
+});
+
 test("a file that could be either, or neither, is for the user to say", () => {
   expect(kindOf([page("Hello", "Just some text")])).toBeUndefined();
   expect(kindOf([page("Activity 1: read your study load", "Some text")])).toBeUndefined();

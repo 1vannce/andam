@@ -31,9 +31,14 @@ const isPhoto = ({ name, type }: File) =>
 const hasText = (pages: Piece[][]) =>
   pages.some((items) => items.some(({ str }) => /[\p{L}\p{N}]/u.test(str)));
 
+// A scan can still have a little text, such as the name of the app that made it.
+const isScan = (pages: Piece[][]) =>
+  pages.flat().reduce((count, { str }) => count + str.replace(/[^\p{L}\p{N}]/gu, "").length, 0) <
+  30 * Math.max(1, pages.length);
+
 // A reader did not load, such as with no connection, so the file is not to blame.
 export class ReaderNotLoaded extends Error {}
-const loaded = <T>(loading: Promise<T>): Promise<T> =>
+export const loaded = <T>(loading: Promise<T>): Promise<T> =>
   loading.catch((error) => {
     throw new ReaderNotLoaded(String(error));
   });
@@ -60,13 +65,13 @@ async function loadPdfReader() {
   return reader;
 }
 
-// The text in a PDF, or a picture of each page when it is a scan with no text.
+// The text in a PDF, or a picture of its first pages when it is a scan.
 async function readPdf(file: File): Promise<{ pages: Piece[][] } | { scans: Blob[] }> {
   const { extractTextItems, getDocumentProxy, renderPageAsImage } = await loaded(loadPdfReader());
   const pdf = await getDocumentProxy(new Uint8Array(await file.arrayBuffer()));
   try {
     const { items } = await extractTextItems(pdf);
-    if (hasText(items)) return { pages: items };
+    if (!isScan(items)) return { pages: items };
     const scans: Blob[] = [];
     for (let page = 1; page <= Math.min(MAX_PAGES, pdf.numPages); page++) {
       const image = await renderPageAsImage(pdf, page, { width: 2300, format: "jpeg" });
