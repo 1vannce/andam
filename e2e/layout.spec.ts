@@ -51,7 +51,13 @@ const sideways = (page: Page) =>
       if (overflowX !== "auto" && overflowX !== "scroll") continue;
       if (box.scrollWidth <= box.clientWidth + 1 || box.offsetParent === null) continue;
       if (box.querySelector("table, svg, mjx-container")) continue;
-      found.push(`${box.tagName.toLowerCase()}.${box.className}`.slice(0, 120));
+      // Name the last part that sticks out, so a failure says what to fix.
+      const edge = box.getBoundingClientRect().left + box.clientWidth;
+      const out = [...box.querySelectorAll<HTMLElement>("*")]
+        .filter((part) => part.getBoundingClientRect().right > edge + 1)
+        .at(-1);
+      const name = (el: Element) => `${el.tagName.toLowerCase()}.${el.className}`.slice(0, 80);
+      found.push(out ? `${name(box)} > ${name(out)}` : name(box));
     }
     return found;
   });
