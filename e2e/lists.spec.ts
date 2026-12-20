@@ -188,10 +188,13 @@ async function studyLoadPdf(lines: string[]) {
 test("a study load PDF sets up subjects after a check", async ({ home: page }) => {
   await page.goto("/spaces/study-load");
   const file = page.getByLabel("Study load (PDF)");
+  // The box turns on once the page's script runs, so the pick is not lost.
+  await expect(file).toBeEnabled();
 
   // A scan with no text says what to do instead.
   await file.setInputFiles({ name: "scan.pdf", mimeType: "application/pdf", buffer: await studyLoadPdf([]) });
-  await expect(page.getByText("This PDF has no text to read")).toBeVisible();
+  // The first read also loads the PDF reader, which can take a while.
+  await expect(page.getByText("This PDF has no text to read")).toBeVisible({ timeout: 20_000 });
 
   await file.setInputFiles({
     name: "study-load.pdf",

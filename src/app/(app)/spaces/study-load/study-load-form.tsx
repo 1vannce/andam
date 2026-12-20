@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useLayoutEffect, useState } from "react";
+import { useId, useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
@@ -44,6 +44,10 @@ async function readPdf(file: File): Promise<string> {
 
 const EMPTY_MEETING: Meeting = { days: "", time: "", room: "" };
 
+// True once the page's script runs, so a file picked before then is not lost.
+const noChange = () => () => {};
+const useReady = () => useSyncExternalStore(noChange, () => true, () => false);
+
 // Pick the study load (or paste its subject list), check every row, then set up the
 // subjects. Nothing is saved until the user confirms the rows.
 export function StudyLoadForm({
@@ -59,6 +63,7 @@ export function StudyLoadForm({
   const { pending, error, save } = useSave();
   const id = useId();
   const t = useText();
+  const ready = useReady();
 
   // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
   useLayoutEffect(
@@ -146,7 +151,7 @@ export function StudyLoadForm({
             type="file"
             accept="application/pdf,.pdf"
             aria-describedby={`${id}-file-note`}
-            disabled={reading}
+            disabled={!ready || reading}
             onChange={(event) => pickFile(event.target.files?.[0])}
             className="h-auto py-3"
           />
