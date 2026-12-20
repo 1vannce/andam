@@ -52,6 +52,40 @@ test("a task can be added, finished and deleted", async ({ home: page }) => {
   await expect(page.getByText("Wala kay buluhaton karon")).toBeVisible();
 });
 
+test("class times typed on a subject show on Home with what is due today", async ({
+  home: page,
+}) => {
+  await menu(page, "Subjects").click();
+  await page.getByRole("link", { name: "Sample Physics" }).click();
+  // "Daily", so the class is on Home whatever day the test runs.
+  await page.getByRole("textbox", { name: "Days" }).fill("Daily");
+  await expect(page.getByText("Read as Sun, Mon, Tue, Wed, Thu, Fri, Sat")).toBeVisible();
+  await page.getByRole("textbox", { name: "Time" }).fill("7:00-8:00 AM");
+  await page.getByRole("textbox", { name: "Room" }).fill("Lab 1");
+  await page.getByRole("button", { name: "Save class times" }).click();
+  await expect(page.getByText("Class times saved.")).toBeVisible();
+
+  await menu(page, "Tasks").click();
+  await page.getByRole("button", { name: "Add task" }).click();
+  await page.getByRole("textbox", { name: "Task", exact: true }).fill("Bring the lab gown");
+  // Today on this device, as the app reads it.
+  const today = await page.evaluate(() => {
+    const now = new Date();
+    const two = (n: number) => String(n).padStart(2, "0");
+    return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+  });
+  await page.getByLabel("Due date (optional)").fill(today);
+  await page.locator("form").getByRole("button", { name: "Add task" }).click();
+  await expect(page.getByText("Bring the lab gown")).toBeVisible();
+
+  await menu(page, "Home").click();
+  const todayPart = page.getByRole("region", { name: "Today" });
+  await expect(todayPart.getByRole("link", { name: "Sample Physics" })).toBeVisible();
+  await expect(todayPart.getByText("7:00-8:00 AM")).toBeVisible();
+  await expect(todayPart.getByText("Lab 1")).toBeVisible();
+  await expect(todayPart.getByText("Bring the lab gown")).toBeVisible();
+});
+
 test("a new look is saved to the account", async ({ home: page }) => {
   await openSettings(page);
   const look = page.locator("html");

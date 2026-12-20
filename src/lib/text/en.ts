@@ -1,5 +1,7 @@
 import { formatDay } from "@/lib/tasks";
 
+const WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
 // All app text in English, the source for the other languages.
 // A function fills in a count or a name. Keep the same words as the design guide.
 export const en = {
@@ -278,6 +280,28 @@ export const en = {
   "load.done": (count: number) => `${count} ${count === 1 ? "subject is" : "subjects are"} set up.`,
   "load.seeSubjects": "See your subjects",
   "spaces.fromLoad": "Set up from your study load",
+
+  // Today on Home and class times
+  "today.title": "Today",
+  "today.date": (date: string) => formatDay(date),
+  "today.classes": "Classes",
+  "today.now": "Now",
+  "today.noClasses": "No classes today.",
+  "today.noSchedule": "Add class times to your subjects, and today's classes show here.",
+  "today.addTimes": "Go to your subjects",
+  "today.due": "Due today",
+  "today.nothingDue": "Nothing is due today.",
+  "today.late": (count: number) => `${count} late ${count === 1 ? "task" : "tasks"}`,
+  "today.seeTasks": "See your tasks",
+  "schedule.title": "Class times",
+  "schedule.note": "Write the days like MWF, TTh or Sat, and the time like 7:30-9:00 AM. Home shows each class on its days.",
+  "schedule.none": "No class times yet.",
+  // `days` is the day numbers run together, Sunday as 0, such as "135".
+  "schedule.reads": (days: string) =>
+    `Read as ${[...days].map((d) => WEEK[Number(d)]).filter(Boolean).join(", ")}`,
+  "schedule.unreadable": "These days cannot be read yet.",
+  "schedule.save": "Save class times",
+  "schedule.saved": "Class times saved.",
   "fill.back": "All formats",
   "fill.task": "What is the task?",
   "fill.clear": "Clear",
@@ -421,6 +445,8 @@ export const en = {
   "msg.loadColor": "Pick one of the colors.",
   "msg.loadLong": "Use 40 characters or fewer for each day, time and room.",
   "msg.loadTimes": "Use 4 class times or fewer for each subject.",
+  "msg.scheduleDays": "Write the days like MWF, TTh or Sat.",
+  "msg.scheduleTime": "Write the time like 7:30-9:00 AM.",
   "msg.gone": "This is no longer here. Reload the page.",
   "msg.notSaved": "Not saved. Please try again.",
   "msg.notSavedConnection": "Not saved. Check your connection and try again.",

@@ -13,6 +13,7 @@ import { queryAsUser } from "@/db";
 import { firstName, getProfile } from "@/lib/profile";
 import { cn } from "@/lib/utils";
 import { listTemplates } from "../formats/list-templates";
+import { Today } from "./today";
 
 // Home is the list of templates. A picked one opens in ./fill.
 export default function HomeLayout({ children }: LayoutProps<"/">) {
@@ -49,6 +50,10 @@ export default function HomeLayout({ children }: LayoutProps<"/">) {
                 <Say k="nav.settings" />
               </Link>
             </div>
+            {/* On a laptop, Today is on the other side, in ./page.tsx. */}
+            <Suspense>
+              <Today className="lg:hidden" />
+            </Suspense>
             <Suspense
               fallback={
                 <Skeleton>

@@ -4,6 +4,7 @@ import { eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { spaces } from "@/db/schema";
 import { changeAsUser } from "@/lib/change-as-user";
+import { typedScheduleSchema } from "@/lib/class-times";
 import { detailsChangeSchema } from "@/lib/saved-details";
 import { SUBJECT_COLORS, nextColor } from "@/lib/subject-colors";
 
@@ -33,6 +34,23 @@ export async function setSpaceColor(input: { id: string; color: string | null })
     input,
     (tx, { id, color }) =>
       tx.update(spaces).set({ color }).where(eq(spaces.id, id)).returning(changed),
+  );
+}
+
+// Class times typed by hand. An empty list takes them all away.
+export async function setSpaceSchedule(input: {
+  id: string;
+  schedule: { days: string; time: string; room: string }[];
+}) {
+  return changeAsUser(
+    z.object({ id, schedule: typedScheduleSchema }),
+    input,
+    (tx, { id, schedule }) =>
+      tx
+        .update(spaces)
+        .set({ schedule: schedule.length > 0 ? schedule : null })
+        .where(eq(spaces.id, id))
+        .returning(changed),
   );
 }
 
