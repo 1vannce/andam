@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { DeleteButton } from "@/components/delete-button";
+import { Download } from "@/components/download";
 import { ErrorText } from "@/components/error-text";
 import { PageTitle } from "@/components/page-title";
 import { Say } from "@/components/say";
@@ -16,7 +17,6 @@ import type { SavedParts } from "@/lib/saved-details";
 import { useSave } from "@/lib/use-save";
 import type { WorkPhoto } from "@/lib/work";
 import { deleteWork, editWork, type WorkFields } from "../actions";
-import { Download } from "./download";
 import { WorkPhotos } from "./work-photos";
 
 type Props = {
@@ -79,11 +79,15 @@ export function Work({
       </div>
       <Download
         title={work.title}
-        text={work.text}
-        templateKind={work.templateKind}
-        parts={parts}
-        photos={current.filter(({ fileId }) => !missing.includes(fileId))}
-        saved={saved}
+        pieces={[
+          {
+            text: work.text,
+            templateKind: work.templateKind,
+            parts,
+            photos: current.filter(({ fileId }) => !missing.includes(fileId)),
+            saved,
+          },
+        ]}
         formulas={formulas}
       />
       {missingDetails && (

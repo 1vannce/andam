@@ -1,6 +1,6 @@
 # Format rules
 
-Rules for the thirteen starting templates. This file holds rules only: no names, grades, answers or samples. Anything about a real user (name, school, section, instructor, group members) is data that the user fills in.
+Rules for the fifteen starting templates. This file holds rules only: no names, grades, answers or samples. Anything about a real user (name, school, section, instructor, group members) is data that the user fills in.
 
 For every format: never make up lab readings, observations or results. Mark a blank for the user to fill.
 
@@ -27,6 +27,8 @@ Each part the AI must not write has one of three kinds (`blank` in `seed/templat
 | Quiz with answer key | none | none | none |
 | Flashcards | none | none | none |
 | Answer cleanup | none | none | none |
+| Teacher-made test | none | none | none |
+| Peer rating sheet | none | none | none |
 
 ## 1. Lab worksheet
 
@@ -206,3 +208,28 @@ The user's own answer, written better: correct grammar and clearer sentences, wi
 - Change only how it is written, never what it says. If a fact looks wrong, keep it and say so under Changes.
 - Keep the user's language and tone, and about the same length.
 - Do not answer the task again or add new points. If the user pasted no answer, ask for it.
+
+## 14. Teacher-made test
+
+A test a teacher gives to learners, with the answer key and a table of specifications after it.
+
+- **Learner lines:** start with lines for the learner to fill in, such as Name: ________, Section: ________, Date: ________ and Score: ________.
+- **Directions:** use the heading "Directions". Say in one or two lines how to answer each test part.
+- **Test:** use the heading "Test". Write the items in parts by type, such as I. Multiple choice, II. True or false and III. Identification, numbered from 1 across all parts. Give each multiple choice item four choices, a to d.
+- **Answer key:** use the heading "Answer key". Give the answer to each item, numbered the same.
+- **Table of specifications:** use the heading "Table of specifications". Write a table with each competency or topic, its item numbers and its number of items, then a total row.
+- Write 15 items, or the number the user asks for.
+- Match the items to the competencies and the grade level the user gives.
+- Put the answer key and the table of specifications after the test, never next to the items.
+
+## 15. Peer rating sheet
+
+A sheet group members use to rate each other's work on a project, filled in by hand.
+
+- **Title:** start with the title, then the project or activity being rated and the subject, as the user gives them.
+- **Directions:** use the heading "Directions". Say that each member rates every other member from 1 (lowest) to 5 (highest) on each criterion.
+- **Criteria:** use the heading "Criteria". List four to six criteria, such as Contribution, Cooperation, Timeliness and Quality of work, each with one line on what it means.
+- **Rating table:** use the heading "Rating table". Write a table with a row for each member the user names, a column for each criterion and a Total column, with the cells left empty. If the user names no members, write five rows, Member 1 to Member 5.
+- **Comments:** use the heading "Comments". Leave lines for the rater's name, the date and comments.
+- Use only the member names the user gives, written exactly as they are.
+- Never fill in a rating or a total. The cells stay empty for the raters.

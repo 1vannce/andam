@@ -9,33 +9,27 @@ import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { PAPER_KEY, store, useStored } from "@/lib/device-store";
 import { PAPERS, fileName, type Paper } from "@/lib/paper";
-import type { PhotoPart } from "@/lib/photos";
 import type { Formulas } from "@/lib/formulas";
-import type { SavedParts } from "@/lib/saved-details";
+import type { WorkPiece } from "@/lib/join-works";
 import { saveToDevice } from "@/lib/save-to-device";
 import { useText } from "@/lib/use-text";
-import type { WorkPhoto } from "@/lib/work";
 
 const KINDS = { word: "Word", pdf: "PDF" } as const;
 const ICONS = { word: FileDocIcon, pdf: FilePdfIcon };
 type Kind = keyof typeof KINDS;
 
+// One saved work in a file. See src/lib/join-works.ts.
+export type DownloadPiece = WorkPiece;
+
 // The files are made here in the browser. The libraries load on the first download.
+// Several pieces go in one file, in order, with a line between them and no words added.
 export function Download({
   title,
-  text,
-  templateKind,
-  parts,
-  photos,
-  saved,
+  pieces,
   formulas,
 }: {
   title: string;
-  text: string;
-  templateKind?: string;
-  parts: PhotoPart[];
-  photos: WorkPhoto[];
-  saved: SavedParts;
+  pieces: DownloadPiece[];
   formulas: Formulas;
 }) {
   const paper: Paper = useStored(PAPER_KEY) === "short" ? "short" : "a4";
@@ -67,18 +61,20 @@ export function Download({
     setPhotosFailed(0);
     setFinished(undefined);
     try {
-      const [{ readDocument }, { placePhotos }, { withSavedParts }] = await Promise.all([
-        import("@/lib/document"),
-        import("@/lib/photos"),
-        import("@/lib/saved-details"),
+      const [{ joinWorks }, { formulaKey, formulaRuns }] = await Promise.all([
+        import("@/lib/join-works"),
+        import("@/lib/formulas"),
       ]);
-      const blocks = withSavedParts(
-        placePhotos(readDocument(text, templateKind), parts, photos),
-        saved,
+      const blocks = joinWorks(pieces);
+      // Only the formulas in these works, when the page holds more works than the file.
+      const keys = new Set(formulaRuns(blocks).map(formulaKey));
+      const used = Object.fromEntries(
+        Object.entries(formulas).filter(([key]) => keys.has(key)),
       );
+      const photoIds = [...new Set(pieces.flatMap(({ photos }) => photos.map((p) => p.fileId)))];
       const { images, failed } =
-        photos.length > 0
-          ? await (await import("@/lib/photo-image")).loadPhotos(photos.map((p) => p.fileId))
+        photoIds.length > 0
+          ? await (await import("@/lib/photo-image")).loadPhotos(photoIds)
           : { images: new Map(), failed: 0 };
       setPhotosFailed(failed);
       if (kind === "word") {
@@ -86,12 +82,12 @@ export function Download({
           import("@/lib/export-word"),
           import("@/lib/formula-image"),
         ]);
-        const pictures = await formulaPictures(formulas);
+        const pictures = await formulaPictures(used);
         saveToDevice(await toWord(blocks, paper, images, pictures), fileName(title, "docx"));
         if (failed === 0) setFinished({ run: ++runs.current, kind });
       } else {
         const { toPdf } = await import("@/lib/export-pdf");
-        const pdf = await toPdf(blocks, paper, loadFont, images, formulas);
+        const pdf = await toPdf(blocks, paper, loadFont, images, used);
         const file = new Blob([pdf.bytes], { type: "application/pdf" });
         saveToDevice(file, fileName(title, "pdf"));
         setMissing(pdf.missing);

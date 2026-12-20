@@ -458,5 +458,68 @@
       "Keep the user's language and tone, and about the same length.",
       "Do not answer the task again or add new points. If the user pasted no answer, ask for it."
     ]
+  },
+  {
+    "name": "Teacher-made test",
+    "kind": "teacher-test",
+    "sections": [
+      {
+        "title": "Learner lines",
+        "instructions": "Start with lines for the learner to fill in, such as Name: ________, Section: ________, Date: ________ and Score: ________."
+      },
+      {
+        "title": "Directions",
+        "instructions": "Use the heading \"Directions\". Say in one or two lines how to answer each test part."
+      },
+      {
+        "title": "Test",
+        "instructions": "Use the heading \"Test\". Write the items in parts by type, such as I. Multiple choice, II. True or false and III. Identification, numbered from 1 across all parts. Give each multiple choice item four choices, a to d."
+      },
+      {
+        "title": "Answer key",
+        "instructions": "Use the heading \"Answer key\". Give the answer to each item, numbered the same."
+      },
+      {
+        "title": "Table of specifications",
+        "instructions": "Use the heading \"Table of specifications\". Write a table with each competency or topic, its item numbers and its number of items, then a total row."
+      }
+    ],
+    "rules": [
+      "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+      "Write 15 items, or the number the user asks for.",
+      "Match the items to the competencies and the grade level the user gives.",
+      "Put the answer key and the table of specifications after the test, never next to the items."
+    ]
+  },
+  {
+    "name": "Peer rating sheet",
+    "kind": "peer-rating",
+    "sections": [
+      {
+        "title": "Title",
+        "instructions": "Start with the title, then the project or activity being rated and the subject, as the user gives them."
+      },
+      {
+        "title": "Directions",
+        "instructions": "Use the heading \"Directions\". Say that each member rates every other member from 1 (lowest) to 5 (highest) on each criterion."
+      },
+      {
+        "title": "Criteria",
+        "instructions": "Use the heading \"Criteria\". List four to six criteria, such as Contribution, Cooperation, Timeliness and Quality of work, each with one line on what it means."
+      },
+      {
+        "title": "Rating table",
+        "instructions": "Use the heading \"Rating table\". Write a table with a row for each member the user names, a column for each criterion and a Total column, with the cells left empty. If the user names no members, write five rows, Member 1 to Member 5."
+      },
+      {
+        "title": "Comments",
+        "instructions": "Use the heading \"Comments\". Leave lines for the rater's name, the date and comments."
+      }
+    ],
+    "rules": [
+      "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+      "Use only the member names the user gives, written exactly as they are.",
+      "Never fill in a rating or a total. The cells stay empty for the raters."
+    ]
   }
 ]
