@@ -206,6 +206,9 @@ export const tl: Strings = {
   "details.subjectNote": "Mas mainam itong punan sa page ng bawat subject.",
   "details.settingsNote": "Gagamitin ng Andam ang nasa Settings, maliban kung punan mo rito.",
   "details.usedIn": (formats: string) => `Ginagamit sa: ${formats}`,
+  "details.alsoFills": (label: string) => `Ito rin ang gagamitin sa: ${label}`,
+  "details.differs": (label: string) =>
+    `Iba ang na-save mo sa ${label}. Burahin ang laman ng isa, o gawing magkapareho, para isang beses mo na lang i-type.`,
   "details.example": (value: string) => `Halimbawa: ${value}`,
   "details.help.name": "Buo mong pangalan, gaya ng isinusulat mo sa gawa",
   "details.help.studentName": "Buo mong pangalan, na hinihingi sa header ng worksheet",

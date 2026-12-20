@@ -200,6 +200,9 @@ export const en = {
   "details.subjectNote": "Best filled on each subject's page.",
   "details.settingsNote": "Andam uses Settings for these, unless you fill one here.",
   "details.usedIn": (formats: string) => `Used in: ${formats}`,
+  "details.alsoFills": (label: string) => `Also fills: ${label}`,
+  "details.differs": (label: string) =>
+    `You saved something else for ${label}. Clear one box, or make them the same, to type it once.`,
   "details.example": (value: string) => `Example: ${value}`,
   "details.help.name": "Your full name, as you write it on your work",
   "details.help.studentName": "Your full name, as a worksheet header asks for it",

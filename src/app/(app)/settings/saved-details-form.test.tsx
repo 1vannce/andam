@@ -49,3 +49,53 @@ test("a subject shows the value in Settings, and the example only without one", 
     "Not saved in Settings",
   ]);
 });
+
+const pair = ["Teacher", "Name of Instructor"];
+const textareas = (html: string) =>
+  [...html.matchAll(/<textarea[^>]*>([^<]*)<\/textarea>/g)].map(([, text]) => text);
+
+test("labels that ask for the same thing share one box", () => {
+  const html = renderToStaticMarkup(
+    <SavedDetailsForm
+      labels={pair}
+      usedIn={{ Teacher: ["Plan", "Both"], "Name of Instructor": ["Worksheet", "Both"] }}
+      saved={{ "Name of Instructor": "Sample Teacher" }}
+    />,
+  );
+  expect(textareas(html)).toEqual(["Sample Teacher"]);
+  expect(html).toContain("Also fills: Name of Instructor");
+  expect(html).toContain("Used in: Plan, Both, Worksheet");
+});
+
+test("two different saved values keep a box each, and say how to join them", () => {
+  const html = renderToStaticMarkup(
+    <SavedDetailsForm
+      labels={pair}
+      usedIn={{}}
+      saved={{ Teacher: "Sample Teacher", "Name of Instructor": "Other Teacher" }}
+    />,
+  );
+  expect(textareas(html)).toEqual(["Sample Teacher", "Other Teacher"]);
+  expect(html).toContain("You saved something else for Name of Instructor.");
+  expect(html).toContain("You saved something else for Teacher.");
+  expect(html).not.toContain("Also fills");
+});
+
+test("a subject's one box shows every value Settings has for it", () => {
+  const placeholdersFor = (fromSettings: Record<string, string>, labels = pair) =>
+    placeholders(
+      renderToStaticMarkup(
+        <SavedDetailsForm
+          labels={labels}
+          usedIn={{}}
+          saved={{}}
+          spaceId="sample"
+          fromSettings={fromSettings}
+        />,
+      ),
+    );
+  expect(placeholdersFor({ "Name of Instructor": "One" })).toEqual(["Settings: One"]);
+  const both = { Teacher: "One", "Name of Instructor": "Two" };
+  expect(placeholdersFor(both)).toEqual(["Settings: One / Two"]);
+  expect(placeholdersFor(both, ["Name of Instructor"])).toEqual(["Settings: Two"]);
+});
