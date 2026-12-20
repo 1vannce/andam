@@ -25,10 +25,13 @@ test("a format belongs to one module at most", () => {
   expect(moduleOf("lab-worksheet")).toBeUndefined();
 });
 
-test("flashcards and quizzes have their own way to use saved work", () => {
+test("study formats have their own way to use saved work", () => {
   expect(workViewFor("flashcards")).toBeDefined();
   expect(workViewFor("quiz")).toBeDefined();
-  expect(workViewFor("reviewer")).toBeUndefined();
+  // Notes and a reviewer can be made into flashcards or a quiz.
+  expect(workViewFor("reviewer")).toBeDefined();
+  expect(workViewFor("simple-notes")).toBeDefined();
+  expect(workViewFor("letter")).toBeUndefined();
   expect(workViewFor(undefined)).toBeUndefined();
 });
 

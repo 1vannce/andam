@@ -272,3 +272,24 @@ test("a saved quiz can be answered on the page and checked", async ({ home: page
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByLabel("b) Chloroplast")).not.toBeChecked();
 });
+
+test("the Study page lists saved quizzes and flashcards", async ({ home: page }) => {
+  await page.goto("/study");
+  await expect(page.getByText("No quizzes or flashcards yet")).toBeVisible();
+
+  await page.goto("/");
+  await page.getByRole("link", { name: /^Quiz with answer key/ }).click();
+  await page.getByLabel("What is the task?").fill("Cells");
+  await page.getByRole("button", { name: "Copy prompt" }).click();
+  await page.getByLabel("Title").fill("Cells quiz");
+  await page.getByLabel("The answer").fill("## Test items\n1. Cells are alive.\n\n## Answer key\n1. True");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Cells quiz" })).toBeVisible();
+
+  // A fresh load, since pages visited before stay in the page, hidden.
+  await page.goto("/formats");
+  await page.getByRole("link", { name: /^Open Study/ }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Quizzes" })).toBeVisible();
+  await page.getByRole("link", { name: /^Cells quiz/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Cells quiz" })).toBeVisible();
+});

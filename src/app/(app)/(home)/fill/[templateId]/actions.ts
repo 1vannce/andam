@@ -3,11 +3,11 @@
 import { eq } from "drizzle-orm";
 import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
-import { queryAsUser, releaseAiTurn } from "@/db";
+import { queryAsUser } from "@/db";
 import { describeError } from "@/db/describe-error";
 import { spaces, templates } from "@/db/schema";
 import { aiProvider, aiSettings } from "@/lib/ai";
-import { reserveTurn, startOfDay } from "@/lib/ai/usage";
+import { askWithTurn } from "@/lib/ai/turn";
 import { buildPrompt } from "@/lib/prompt";
 import { requireUser } from "@/lib/session";
 import { readSections } from "@/lib/template-sections";
@@ -82,21 +82,6 @@ export async function writeWithAi(input: unknown): Promise<AiHelpResult> {
   const { template, space, profile } = loaded;
   if (!template || (spaceId && !space)) return { error: MESSAGES.gone };
 
-  // The turn is taken before the AI is asked, so tries at the same moment cannot
-  // pass the limit together. A try that gets no answer gives it back.
-  let turn;
-  try {
-    turn = await queryAsUser((tx) =>
-      reserveTurn(tx, user.id, startOfDay(settings.timeZone), settings.limit),
-    );
-  } catch (error) {
-    unstable_rethrow(error);
-    console.error("AI help could not take a turn.", describeError(error));
-    return { error: MESSAGES.failed };
-  }
-  if (!turn) return { error: MESSAGES.usedUp, left: 0 };
-  const left = settings.limit - turn.used;
-
   const prompt = buildPrompt({
     template: {
       name: template.name,
@@ -112,19 +97,13 @@ export async function writeWithAi(input: unknown): Promise<AiHelpResult> {
     filesAttached: false,
   });
 
-  const result = await provider.answer(prompt);
-  if (result.status === "ok") return { answer: result.text, cut: result.cut, left };
-
-  let back = left;
-  try {
-    await releaseAiTurn(turn.id);
-    back = left + 1;
-  } catch (error) {
-    unstable_rethrow(error);
-    // The try still counts. It costs one turn today, never more.
-    console.error("An AI turn was not given back.", describeError(error));
-  }
-  if (result.status === "busy") return { error: MESSAGES.busy, left: back };
-  if (result.status === "too-long") return { error: MESSAGES.tooLong, left: back };
-  return { error: MESSAGES.failed, left: back };
+  const result = await askWithTurn({ userId: user.id, settings, provider, prompt });
+  if (result.status === "ok") return { answer: result.text, cut: result.cut, left: result.left };
+  const error = {
+    "used-up": MESSAGES.usedUp,
+    busy: MESSAGES.busy,
+    "too-long": MESSAGES.tooLong,
+    failed: MESSAGES.failed,
+  }[result.status];
+  return result.left === undefined ? { error } : { error, left: result.left };
 }

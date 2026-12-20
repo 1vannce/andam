@@ -1,0 +1,168 @@
+import { and, eq } from "drizzle-orm";
+import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
+import { queryAsUser, releaseAiTurn } from "@/db";
+import { releaseTurn } from "@/db/ai-turns";
+import { asUser, type Db } from "@/db/as-user";
+import { aiRequests, items, profiles, spaces, templates } from "@/db/schema";
+import { addUser, createTestDb } from "@/db/test-db";
+import { aiProvider, aiSettings, type AiAnswer } from "@/lib/ai";
+import { requireUser } from "@/lib/session";
+import { readWork } from "@/lib/work";
+import { makeFromWork } from "./actions";
+
+// The real action on a real (in-memory) database, with the session and the AI faked.
+vi.mock("@/db");
+vi.mock("@/lib/session");
+vi.mock("@/lib/ai");
+vi.mock("next/cache");
+
+let db: Db;
+let close: () => Promise<void>;
+let ana: { id: string; email: string };
+let ben: { id: string; email: string };
+let workId: string;
+let spaceId: string;
+const answer = vi.fn<(prompt: string) => Promise<AiAnswer>>();
+
+beforeAll(async () => {
+  ({ db, close } = await createTestDb());
+});
+afterAll(() => close());
+
+beforeEach(async () => {
+  vi.clearAllMocks();
+  ana = await addUser(db, "ana@example.com");
+  ben = await addUser(db, "ben@example.com");
+  await db.insert(profiles).values([{ ownerId: ana.id }, { ownerId: ben.id }]);
+  [{ id: spaceId }] = await db
+    .insert(spaces)
+    .values({ ownerId: ana.id, name: "Biology" })
+    .returning({ id: spaces.id });
+  await db.insert(templates).values([
+    {
+      ownerId: ana.id,
+      name: "Flashcards",
+      kind: "flashcards",
+      sections: [{ title: "Cards", instructions: "A table of cards." }],
+      rules: ["One idea a card."],
+    },
+    {
+      ownerId: ana.id,
+      name: "Quiz with answer key",
+      kind: "quiz",
+      sections: [{ title: "Test items", instructions: "Write the items." }],
+      rules: [],
+    },
+  ]);
+  [{ id: workId }] = await db
+    .insert(items)
+    .values({
+      ownerId: ana.id,
+      spaceId,
+      kind: "work",
+      title: "Cell notes",
+      content: {
+        text: "The cell membrane controls what goes in and out.",
+        templateKind: "reviewer",
+      },
+    })
+    .returning({ id: items.id });
+  signInAs(ana);
+  vi.mocked(releaseAiTurn).mockImplementation((id) => releaseTurn(db, ana.id, id));
+  vi.mocked(aiSettings).mockReturnValue({ enabled: true, limit: 2, timeZone: "Asia/Manila" });
+  vi.mocked(aiProvider).mockReturnValue({ name: "Fake", answer });
+  answer.mockResolvedValue({ status: "ok", text: "| Front | Back |", cut: false });
+});
+
+function signInAs(user: { id: string; email: string }) {
+  vi.mocked(requireUser).mockResolvedValue(user);
+  vi.mocked(queryAsUser).mockImplementation((query) => asUser(db, user.id, query));
+}
+
+const made = async (id: string) => (await db.query.items.findFirst({ where: eq(items.id, id) }))!;
+
+test("makes flashcards from the saved text and saves them in the same subject", async () => {
+  const result = await makeFromWork({ workId, kind: "flashcards" });
+  expect(result).toEqual({ id: expect.any(String), cut: false });
+  const prompt = answer.mock.calls[0][0];
+  expect(prompt).toContain("Make this for me: Flashcards.");
+  expect(prompt).toContain("The cell membrane controls what goes in and out.");
+  expect(prompt).toContain("For: Biology");
+  expect(prompt).toContain("One idea a card.");
+
+  const row = await made(result.id!);
+  expect(row).toMatchObject({
+    ownerId: ana.id,
+    spaceId,
+    kind: "work",
+    title: "Flashcards: Cell notes",
+  });
+  expect(readWork(row.content)).toMatchObject({
+    text: "| Front | Back |",
+    templateKind: "flashcards",
+  });
+  expect(readWork(row.content).savedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(await db.$count(aiRequests, eq(aiRequests.ownerId, ana.id))).toBe(1);
+});
+
+test("makes a quiz with the user's quiz format", async () => {
+  const result = await makeFromWork({ workId, kind: "quiz" });
+  expect(answer.mock.calls[0][0]).toContain("Make this for me: Quiz with answer key.");
+  expect((await made(result.id!)).title).toBe("Quiz: Cell notes");
+});
+
+test("never reads another user's work", async () => {
+  signInAs(ben);
+  expect(await makeFromWork({ workId, kind: "quiz" })).toEqual({
+    error: expect.stringContaining("no longer here"),
+  });
+  expect(answer).not.toHaveBeenCalled();
+});
+
+test("refuses a work too long for AI help, before it takes a turn", async () => {
+  await db
+    .update(items)
+    .set({ content: { text: "x".repeat(12_001), templateKind: "reviewer" } })
+    .where(eq(items.id, workId));
+  expect(await makeFromWork({ workId, kind: "quiz" })).toEqual({
+    error: expect.stringContaining("12,000 characters"),
+  });
+  expect(answer).not.toHaveBeenCalled();
+  expect(await db.$count(aiRequests, eq(aiRequests.ownerId, ana.id))).toBe(0);
+});
+
+test("says so when the user has no format of that kind", async () => {
+  await db.delete(templates).where(and(eq(templates.ownerId, ana.id), eq(templates.kind, "quiz")));
+  expect(await makeFromWork({ workId, kind: "quiz" })).toEqual({
+    error: "This format is not in your formats yet.",
+  });
+});
+
+test("a failed answer saves nothing and gives the turn back", async () => {
+  answer.mockResolvedValue({ status: "busy" });
+  expect(await makeFromWork({ workId, kind: "flashcards" })).toEqual({
+    error: expect.stringContaining("busy right now"),
+  });
+  expect(await db.$count(items, eq(items.ownerId, ana.id))).toBe(1);
+  expect(await db.$count(aiRequests, eq(aiRequests.ownerId, ana.id))).toBe(0);
+});
+
+test("stops at the daily limit", async () => {
+  await makeFromWork({ workId, kind: "quiz" });
+  await makeFromWork({ workId, kind: "quiz" });
+  expect(await makeFromWork({ workId, kind: "quiz" })).toEqual({
+    error: expect.stringContaining("today's AI help"),
+  });
+  expect(answer).toHaveBeenCalledTimes(2);
+});
+
+test("is off with no provider, and refuses an unknown kind", async () => {
+  expect(await makeFromWork({ workId, kind: "essay" })).toEqual({
+    error: expect.stringContaining("no longer here"),
+  });
+  vi.mocked(aiProvider).mockReturnValue(null);
+  expect(await makeFromWork({ workId, kind: "quiz" })).toEqual({
+    error: "AI help is off for now.",
+  });
+  expect(answer).not.toHaveBeenCalled();
+});

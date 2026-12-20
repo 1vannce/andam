@@ -11,5 +11,8 @@ export type ModuleManifest = {
   // The kinds of the starting formats it holds, from seed/templates.json.
   formats: string[];
   // A way to use saved work made with one of its formats, shown above the work.
-  workViews?: Record<string, (work: { text: string }) => ReactNode>;
+  // `aiOn` is whether built-in AI help is on.
+  workViews?: Record<string, (work: WorkViewProps) => ReactNode>;
 };
+
+export type WorkViewProps = { id: string; text: string; aiOn: boolean };

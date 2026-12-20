@@ -21,6 +21,7 @@ import {
   readDetails,
   withSavedParts,
 } from "@/lib/saved-details";
+import { aiSettings } from "@/lib/ai";
 import { readSections } from "@/lib/template-sections";
 import { PHOTO_EXTENSIONS, readWork } from "@/lib/work";
 import { workViewFor } from "@/modules";
@@ -151,7 +152,7 @@ async function Item({ params }: Pick<Props, "params">) {
       formulas={formulas}
     >
       {/* A module's way to use this work, such as flashcards to flip. */}
-      {workViewFor(templateKind)?.({ text })}
+      {workViewFor(templateKind)?.({ id: item.id, text, aiOn: aiSettings().enabled })}
       <DocumentView blocks={blocks} formulas={formulas} />
     </Work>
   );
