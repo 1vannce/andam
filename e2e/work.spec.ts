@@ -228,8 +228,9 @@ test("saved works in a subject are put together in one file", async ({ home: pag
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
   }
 
-  await menu(page, "Subjects").click();
-  await page.getByRole("link", { name: /Sample Biology/ }).first().click();
+  // A fresh load, since pages visited before stay in the page, hidden.
+  await page.goto("/spaces");
+  await page.getByRole("link", { name: "Sample Biology", exact: true }).click();
   await page.getByRole("link", { name: "Put together" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Put saved work together" })).toBeVisible();
   await expect(page.getByText("Tick at least one work to download.")).toBeVisible();
