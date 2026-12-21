@@ -11,7 +11,8 @@ import { cn } from "@/lib/utils";
 
 // The box to pick a PDF or photos to read on the device, with how it is going. Its label
 // and note are the caller's. A button in the app's language, since the browser's own
-// file box is in the browser's.
+// file box is in the browser's. As there, the button's words are not part of its name:
+// the caller's label is its one name.
 export function FilePicker({
   id,
   describedBy,
@@ -36,7 +37,9 @@ export function FilePicker({
         )}
       >
         <FileArrowUpIcon aria-hidden data-icon="inline-start" />
-        <Say k="read.pick" />
+        <span aria-hidden>
+          <Say k="read.pick" />
+        </span>
         <input
           id={id}
           type="file"
@@ -49,10 +52,16 @@ export function FilePicker({
             const { files } = event.target;
             setPicked([...(files ?? [])].map(({ name }) => name).join(", "));
             onPick(files);
+            // The reader has copied the files, so the same file can be picked again,
+            // such as after a problem.
+            event.target.value = "";
           }}
         />
       </label>
-      <p className="break-words text-sm text-muted-foreground empty:hidden">{picked}</p>
+      {/* Only while it is read: a file that could not be read is named by no line. */}
+      <p className="break-words text-sm text-muted-foreground empty:hidden">
+        {reading && picked}
+      </p>
       <p role="status" className="text-muted-foreground empty:hidden">
         {reading && <Say k={reading === "photos" ? "read.readingPhotos" : "read.reading"} />}
       </p>
