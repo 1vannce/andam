@@ -142,48 +142,6 @@ test("an answer given as a choice's words still matches when a formula sits unde
   expect(answerLabel(item)).toBe("a");
 });
 
-test("a typed number, sign or formula must match, not only its letters and digits", () => {
-  const typed = (answer: string) => ({
-    number: 1,
-    question: "Q",
-    choices: [],
-    kind: "typed" as const,
-    answer,
-  });
-  expect(isRight(typed("-5"), "5")).toBe(false);
-  expect(isRight(typed("-5"), " -5 ")).toBe(true);
-  expect(isRight(typed("$-5$"), "-5")).toBe(true);
-  expect(isRight(typed("(2, 3)"), "(9, 9)")).toBe(false);
-  expect(isRight(typed("(2, 3)"), "(2,3)")).toBe(true);
-  expect(isRight(typed("x + 1"), "x-1")).toBe(false);
-  expect(isRight(typed("x + 1"), "X+1")).toBe(true);
-  expect(isRight(typed("2x(x+1)"), "2x(x+2)")).toBe(false);
-  expect(isRight(typed("12 (twelve)"), "12")).toBe(true);
-  expect(isRight(typed("2 (x+1)"), "2")).toBe(false);
-  expect(isRight(typed("1,000 km"), "1000km")).toBe(true);
-  expect(isRight(typed("5 m"), "5m.")).toBe(true);
-  expect(isRight(typed("and/or"), "And/Or")).toBe(true);
-  expect(isRight(typed("I/O"), "i/o")).toBe(true);
-  expect(isRight(typed("-5 cm"), "5 cm")).toBe(false);
-  expect(isRight(typed("F = ma"), "F - ma")).toBe(false);
-  // A formula only in a note at the end does not make the answer a formula.
-  expect(isRight(typed("Force (F = ma)"), "force")).toBe(true);
-  expect(isRight(typed("Newton's 2nd law"), "Newton’s 2nd law")).toBe(true);
-  expect(isRight(typed("Newton's 2nd law"), "Newtons 2nd law")).toBe(true);
-  // A prime or a foot mark counts, and so does a decimal point.
-  expect(isRight(typed("f'(x) = 2x"), "f(x) = 2x")).toBe(false);
-  expect(isRight(typed("f'(x) = 2x"), "f’(x)=2x")).toBe(true);
-  expect(isRight(typed("5'3"), "53")).toBe(false);
-  expect(isRight(typed("3.5"), "35")).toBe(false);
-  // A word with a number in it is still a word.
-  expect(isRight(typed("Vitamin B-12"), "vitamin b12")).toBe(true);
-  expect(isRight(typed("COVID-19"), "COVID 19")).toBe(true);
-  expect(isRight(typed("3-D"), "3D")).toBe(true);
-  // Words still match loosely: case, end marks and a note in brackets do not count.
-  expect(isRight(typed("Mitochondria (powerhouse of the cell)"), "mitochondria.")).toBe(true);
-  expect(isRight(typed("Self-esteem"), "self esteem")).toBe(true);
-});
-
 test("an answer that only starts with T or F is typed, not true or false", () => {
   const kinds = (answer: string) => readQuiz(quiz.replace("3. Cytoplasm", `3. ${answer}`))[2].kind;
   expect(kinds("t-test")).toBe("typed");

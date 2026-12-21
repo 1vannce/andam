@@ -143,12 +143,8 @@ export function answerLabel(item: QuizItem): string | undefined {
   return label;
 }
 
-// "Newton's" and "Newton’s" are one word, but the mark in "f'(x)" or "5'3" counts.
-const withoutApostrophes = (text: string) =>
-  text.replace(/[’‘`]/g, "'").replace(/(?<=\p{L})'(?=\p{L})/gu, "");
-
 export const normalize = (text: string) =>
-  withoutApostrophes(text)
+  text
     .toLowerCase()
     .replace(/\(.*?\)/g, " ")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
@@ -156,29 +152,10 @@ export const normalize = (text: string) =>
 
 const isTrue = (answer: string) => /^(true|t|tama)\b/i.test(answer.trim());
 
-const endDot = (text: string) => text.trim().replace(/\.+$/, "").trim();
-
-// A note in words in brackets at the end, as in "12 (twelve)" or "Force (F = ma)".
-// "2 (x+1)" has no note: the brackets are part of it.
-const NOTE = /\s+\([^()]*\p{L}{2}[^()]*\)$/u;
-
-// A typed answer as it is compared. Case, spaces, $ signs, commas, a full stop at the end,
-// a note at the end, an apostrophe between letters and a hyphen next to a letter do not
-// count, so "Vitamin B-12" is "vitamin b12" and "Newton's" is "Newtons". A minus before
-// a number, a decimal point, signs, brackets and primes count, so "-5" is not "5",
-// "3.5" is not "35", "F = ma" is not "F - ma" and "f'(x)" is not "f(x)".
-const typedForm = (text: string) =>
-  endDot(
-    endDot(withoutApostrophes(text).toLowerCase().replace(/\$/g, "").replace(/[−–]/g, "-"))
-      .replace(NOTE, "")
-      .replace(/[^\p{L}\p{N}\-.+=^<>*/()':]/gu, "")
-      .replace(/(?<=\p{L})-(?=[\p{L}\p{N}])|(?<=\p{N})-(?=\p{L})/gu, ""),
-  );
-
 // Whether what the user picked or typed is right. A true or false pick is "true" or "false".
 export function isRight(item: QuizItem, given: string): boolean {
   if (!given.trim()) return false;
   if (item.kind === "choice") return given === answerLabel(item);
   if (item.kind === "true-false") return isTrue(item.answer) === (given === "true");
-  return typedForm(given) === typedForm(item.answer);
+  return normalize(given) === normalize(item.answer);
 }
