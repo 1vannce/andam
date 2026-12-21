@@ -282,3 +282,14 @@ test("reads days written in capitals, before or after the time", () => {
     "SAT",
   );
 });
+
+test("a subject with no class time is kept when its name has a word like fee or assess", () => {
+  expect(
+    parseStudyLoad(
+      ["PED 101 Assessment of Learning 3.00 TBA", "HM 104 Coffee and Tea Service 3"].join("\n"),
+    ).map(({ code, name }) => [code, name]),
+  ).toEqual([
+    ["PED 101", "Assessment of Learning"],
+    ["HM 104", "Coffee and Tea Service"],
+  ]);
+});
