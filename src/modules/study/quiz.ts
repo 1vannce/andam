@@ -36,10 +36,23 @@ export function readQuiz(text: string): QuizItem[] {
   const items: { number: number; question: string; choices: QuizItem["choices"] }[] = [];
   // Choices belong to the item just above them, until another kind of line comes.
   let takingChoices = false;
-  for (const raw of lines.slice(itemsAt + 1, keyAt)) {
-    const line = unbold(raw);
+  const body = lines.slice(itemsAt + 1, keyAt);
+  for (let at = 0; at < body.length; at++) {
+    const line = unbold(body[at]);
     if (!line) continue;
     const last = items.at(-1);
+    // A formula on lines of its own, as in "$$\nE = mc^2\n$$", belongs to the item or
+    // choice just above it, and choices may still follow.
+    if (last && body[at].trim().startsWith("$$")) {
+      let formula = body[at].trim();
+      while (!formula.slice(2).includes("$$") && at + 1 < body.length) {
+        formula += `\n${body[++at].trim()}`;
+      }
+      const choice = last.choices.at(-1);
+      if (choice) choice.text += `\n${formula}`;
+      else last.question += `\n${formula}`;
+      continue;
+    }
     const choice = line.match(CHOICE);
     // Only the next letter is a choice, so a heading like "B. True or false" is not.
     if (

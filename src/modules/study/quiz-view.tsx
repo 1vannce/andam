@@ -1,15 +1,18 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { answerLabel, isRight, readQuiz, type QuizItem } from "./quiz";
+import { answerLabel, isRight, type QuizItem } from "./quiz";
+
+// An item's question, choices and answer, drawn on the server by ./lines.tsx so their
+// formulas show. The answers are still checked against the text in `items`.
+export type DrawnItem = { question: ReactNode; choices: ReactNode[]; answer: ReactNode };
 
 // A saved quiz to answer on the page, then check. Nothing is saved, and the saved
 // text below never changes.
-export function QuizView({ text }: { text: string }) {
-  const items = readQuiz(text);
+export function QuizView({ items, drawn }: { items: QuizItem[]; drawn: DrawnItem[] }) {
   const [given, setGiven] = useState<string[]>([]);
   const [checked, setChecked] = useState(false);
   const id = useId();
@@ -31,17 +34,21 @@ export function QuizView({ text }: { text: string }) {
         {items.map((item, i) => (
           <li key={i}>
             <fieldset className="min-w-0 space-y-2 rounded-xl border border-border bg-card p-4">
-              <legend className="font-semibold">
-                {item.number}. {item.question}
+              <legend id={`${id}-${i}-question`} className="font-semibold">
+                {item.number}. {drawn[i].question}
               </legend>
               <Answer
                 item={item}
+                choices={drawn[i].choices}
+                labelledBy={`${id}-${i}-question`}
                 name={`${id}-${i}`}
                 value={given[i] ?? ""}
                 disabled={checked}
                 onChange={(value) => answer(i, value)}
               />
-              {checked && <Result item={item} right={isRight(item, given[i] ?? "")} />}
+              {checked && (
+                <Result item={item} drawn={drawn[i]} right={isRight(item, given[i] ?? "")} />
+              )}
             </fieldset>
           </li>
         ))}
@@ -70,12 +77,17 @@ export function QuizView({ text }: { text: string }) {
 
 function Answer({
   item,
+  choices,
+  labelledBy,
   name,
   value,
   disabled,
   onChange,
 }: {
   item: QuizItem;
+  choices: ReactNode[];
+  // The question, which names a typed answer's field.
+  labelledBy: string;
   name: string;
   value: string;
   disabled: boolean;
@@ -84,7 +96,7 @@ function Answer({
   if (item.kind === "typed") {
     return (
       <Input
-        aria-label={item.question}
+        aria-labelledby={labelledBy}
         value={value}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
@@ -92,11 +104,15 @@ function Answer({
       />
     );
   }
-  const options =
+  const options: { value: string; text: ReactNode }[] =
     item.kind === "choice"
-      ? item.choices.map(({ label, text }) => ({
+      ? item.choices.map(({ label }, i) => ({
           value: label,
-          text: `${label}) ${text}`,
+          text: (
+            <>
+              {label}) {choices[i]}
+            </>
+          ),
         }))
       : [
           { value: "true", text: "True" },
@@ -122,7 +138,7 @@ function Answer({
   );
 }
 
-function Result({ item, right }: { item: QuizItem; right: boolean }) {
+function Result({ item, drawn, right }: { item: QuizItem; drawn: DrawnItem; right: boolean }) {
   if (right) {
     return (
       <p className="font-semibold">
@@ -131,10 +147,17 @@ function Result({ item, right }: { item: QuizItem; right: boolean }) {
     );
   }
   const label = item.kind === "choice" ? answerLabel(item) : undefined;
-  const choice = item.choices.find((c) => c.label === label);
+  const at = item.choices.findIndex((c) => c.label === label);
   return (
     <p>
-      <Say k="quiz.wrong" args={[choice ? `${choice.label}) ${choice.text}` : item.answer]} />
+      <Say k="quiz.wrong" />{" "}
+      {at >= 0 ? (
+        <>
+          {label}) {drawn.choices[at]}
+        </>
+      ) : (
+        drawn.answer
+      )}
     </p>
   );
 }

@@ -117,3 +117,12 @@ test("an answer key that starts again at 1 is used only when it fits in order", 
   expect(readQuiz(quiz).map((item) => item.answer)).toEqual(["Uno", "Dos", "Tres"]);
   expect(readQuiz(quiz.replace("\n2. Tres", ""))).toEqual([]);
 });
+
+test("a formula on its own lines stays with its item, and choices may follow it", () => {
+  const [item] = readQuiz(
+    "## Test items\n1. Solve for x.\n$$\nx^2 = 4\n$$\na) 2\nb) 3\n## Answer key\n1. a",
+  );
+  expect(item.question).toBe("Solve for x.\n$$\nx^2 = 4\n$$");
+  expect(item.kind).toBe("choice");
+  expect(item.choices.map(({ text }) => text)).toEqual(["2", "3"]);
+});

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { plainText, readDocument, type Run } from "./document";
+import { plainText, readDocument, readLine, type Run } from "./document";
 import { drawFormula, drawFormulas } from "./draw-formulas";
 import { checkShape, formulaKey, formulaRuns, formulaSvg, measure, readTransform } from "./formulas";
 
@@ -50,6 +50,16 @@ describe("reading formulas", () => {
       "| $a$ | $9.8\\ \\text{m/s}^2$ |",
     ].join("\n\n");
     expect(mathIn(text).map(([, tex]) => tex)).toEqual(["F", "m", "r", "a", "9.8\\ \\text{m/s}^2"]);
+  });
+
+  test("one line, and text kept as HTML, read formulas too", () => {
+    expect(readLine("Edges: $n$ and **bold**")).toEqual([
+      { text: "Edges: " },
+      { text: "n", math: "inline" },
+      { text: " and " },
+      { text: "bold", bold: true },
+    ]);
+    expect(mathIn("<div>Area $x^2$ here</div>")).toEqual([["inline", "x^2"]]);
   });
 
   test("a | inside a formula in a table does not end the cell", () => {

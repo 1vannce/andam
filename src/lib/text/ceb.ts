@@ -458,7 +458,7 @@ export const ceb: Strings = {
   "quiz.again": "Sulayi pag-usab",
   "quiz.score": (score: number, total: number) => `Nakuha nimo ang ${score} sa ${total}.`,
   "quiz.right": "Sakto.",
-  "quiz.wrong": (answer: string) => `Dili pa sakto. Ang tubag kay ${answer}.`,
+  "quiz.wrong": "Dili pa sakto. Ang tubag:",
   "make.title": "Tun-i gikan niini",
   "make.note": "Ang AI help maghimo og flashcards o quiz gikan niining sulat ug i-save kini isip bag-ong work. Mogamit kini og usa sa mga tubag karong adlawa, ug kining sulat, ang titulo niini ug ang ngalan sa subject ra ang ipadala.",
   "make.tooLong": "Taas kaayo kining work para sa AI help. Paghimo og flashcards o quiz gikan sa work nga 12,000 ka letra o mubo pa.",

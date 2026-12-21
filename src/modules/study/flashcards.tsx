@@ -1,15 +1,16 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
-import { readCards } from "./cards";
 
-// Saved flashcards, one at a time: read the front, then show the back. The text
-// is shown as it is, never changed. It reads fine without motion, so there is none.
+// Saved flashcards, one at a time: read the front, then show the back. Each side is
+// drawn on the server by ./lines.tsx, formulas included, and never changed. It reads
+// fine without motion, so there is none.
 // Next and Previous go round, so they never turn off under the keyboard's focus.
-export function Flashcards({ text }: { text: string }) {
-  const cards = readCards(text);
+export type DrawnCard = { front: ReactNode; back: ReactNode };
+
+export function Flashcards({ cards }: { cards: DrawnCard[] }) {
   const [at, setAt] = useState(0);
   const [showBack, setShowBack] = useState(false);
   const id = useId();
