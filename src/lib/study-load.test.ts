@@ -271,3 +271,14 @@ test("a row whose code cannot be read is not added to the name above it", () => 
   );
   expect(subjects.map(({ name }) => name)).toEqual(["SAMPLE ENGLISH"]);
 });
+
+test("reads days written in capitals, before or after the time", () => {
+  const [before, after] = parseStudyLoad(
+    "IT 316 Web Systems 3.00 TTH 7:30-9:00 AM NGE 301\nGE 102 Purposive Communication 3.00 1:00-2:30 PM MTH RM 5",
+  );
+  expect(before.meetings).toEqual([{ days: "TTH", time: "7:30-9:00 AM", room: "NGE 301" }]);
+  expect(after.meetings).toEqual([{ days: "MTH", time: "1:00-2:30 PM", room: "RM 5" }]);
+  expect(parseStudyLoad("PE 4 Team Sports 2.00 SAT 8:00-10:00 AM GYM")[0].meetings[0].days).toBe(
+    "SAT",
+  );
+});

@@ -57,8 +57,10 @@ const ONE_TIME =
 const CUT_TIME = "\\d{1,2}(?::\\d{1,2})?\\s*[-–]\\s*\\d{1,2}(?::\\d{1,2})?(?![\\d:A-Za-z])";
 // One class time, or several with slashes, such as "1-4pm/1-3pm".
 const TIMES = new RegExp(`${ONE_TIME}(?:\\s*/\\s*(?:${ONE_TIME}|${CUT_TIME}))*`, "gi");
-// Days as most schools write them, run together or with slashes: "MWF", "TTh", "M/W".
-const DAY = "(?:Mon|Tue|Tu|Wed|Thu|Th|Fri|Sat|Sa|Sun|Su|M|T|W|F|S)";
+// Days as most schools write them, run together or with slashes: "MWF", "TTh", "M/W",
+// or in capitals: "TTH", "SAT".
+const DAY =
+  "(?:Mon|MON|Tue|TUE|Tu|TU|Wed|WED|Thu|THU|Th|TH|Fri|FRI|Sat|SAT|Sa|SA|Sun|SUN|Su|SU|M|T|W|F|S)";
 const DAYS_BEFORE = new RegExp(`(?:^|\\s)(${DAY}(?:/?${DAY})*)\\s*$`);
 // Days in their own column after the time, one group for each time: "F/Sat".
 const DAYS_AFTER = new RegExp(`^\\s*(${DAY}(?:/?${DAY})*)(?=\\s|$)`);

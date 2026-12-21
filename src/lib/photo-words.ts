@@ -12,7 +12,8 @@ export type ReadBlock = {
 // Below this, a "word" is mostly a smudge or the edge of the table.
 const MIN_CONFIDENCE = 30;
 
-const DAYS = /^(?:(?:Mon|Tue|Tu|Wed|Thu|Th|Fri|Sat|Sa|Sun|Su|M|T|W|F|S)\/?)+$/;
+const DAYS =
+  /^(?:(?:Mon|MON|Tue|TUE|Tu|TU|Wed|WED|Thu|THU|Th|TH|Fri|FRI|Sat|SAT|Sa|SA|Sun|SUN|Su|SU|M|T|W|F|S)\/?)+$/;
 const HOUR = "(1[0-2]|0?[1-9])";
 const MINUTES = "([0-5][05])";
 // A class time whose small dots were lost: "7.30-9.00 AM", "900-10 30 AM", "100230PM".
