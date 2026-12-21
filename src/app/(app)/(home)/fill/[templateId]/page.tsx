@@ -20,6 +20,7 @@ import { extensionOf } from "@/lib/files";
 import { mergeDetails, missingDetails, readDetails } from "@/lib/saved-details";
 import { requireUser } from "@/lib/session";
 import { readSections } from "@/lib/template-sections";
+import { Tour } from "../../../tour";
 import { FillForm } from "./fill-form";
 
 export const metadata: Metadata = { title: "New prompt" };
@@ -57,6 +58,7 @@ export default function FillPage({ params }: Props) {
       >
         <Fill params={params} />
       </Suspense>
+      <Tour page="fill" />
     </div>
   );
 }

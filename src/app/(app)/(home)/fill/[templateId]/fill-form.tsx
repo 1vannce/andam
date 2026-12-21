@@ -148,7 +148,7 @@ export function FillForm({
       <PageTitle>{template.name}</PageTitle>
 
       {spaces.length > 0 && (
-        <div className="space-y-2">
+        <div data-tour="fill-subject" className="space-y-2">
           <label htmlFor={`${id}-space`} className="block font-semibold">
             <Say k="space.optional" />
           </label>
@@ -168,7 +168,7 @@ export function FillForm({
         </div>
       )}
 
-      <div className="space-y-2">
+      <div data-tour="fill-task" className="space-y-2">
         <div className="flex min-h-12 items-center justify-between gap-4">
           <label htmlFor={`${id}-details`} className="font-semibold">
             <Say k="fill.task" />
@@ -228,6 +228,7 @@ export function FillForm({
           variant={asked || answer ? "outline" : "default"}
           className="w-full sm:w-auto"
           onClick={copyPrompt}
+          data-tour="fill-copy"
         >
           <CopyIcon aria-hidden data-icon="inline-start" />
           <Say k="fill.copy" />

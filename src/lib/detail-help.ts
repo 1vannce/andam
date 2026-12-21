@@ -108,3 +108,14 @@ export function groupDetails(labels: string[], inSubject: boolean): GroupOfDetai
     }))
     .filter((found) => found.labels.length > 0);
 }
+
+// In Settings, what changes per subject is filled on each subject's page, so Settings
+// shows one line about it instead of its boxes. A box that already holds a value there,
+// or is being typed in, still shows, so nothing saved is hidden.
+export function keptInSettings(
+  labels: string[],
+  saved: Record<string, string>,
+  typing: Record<string, string> = {},
+): string[] {
+  return labels.filter((label) => label in typing || Boolean(saved[label]?.trim()));
+}

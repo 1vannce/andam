@@ -12,9 +12,9 @@ import { firstName, getProfile } from "@/lib/profile";
 import { requireUser } from "@/lib/session";
 import type { PlainKey } from "@/lib/text";
 import { cn } from "@/lib/utils";
-import { Guide } from "../guide";
 import { WorkCards, listWork } from "../items/work-cards";
 import { listSubjects } from "../spaces/list-subjects";
+import { Tour } from "../tour";
 import { Due, Today } from "./today";
 import { TodayDate } from "./today-date";
 import { TodayBones } from "./today-view";
@@ -49,7 +49,11 @@ export default function HomePage() {
             <Say k="nav.settings" />
           </Link>
         </div>
-        <Link href="/formats" className={cn(buttonVariants(), "max-sm:w-full")}>
+        <Link
+          href="/formats"
+          data-tour="home-start"
+          className={cn(buttonVariants(), "max-sm:w-full")}
+        >
           <Say k="home.start" />
         </Link>
       </div>
@@ -57,7 +61,7 @@ export default function HomePage() {
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-12">
         <div className="min-w-0 lg:col-start-2">
           <Suspense fallback={<TodayBones />}>
-            <div className="space-y-8">
+            <div data-tour="home-today" className="space-y-8">
               <Due />
               <Today />
             </div>
@@ -82,6 +86,7 @@ export default function HomePage() {
       <Suspense>
         <FirstVisit />
       </Suspense>
+      <Tour page="home" />
     </div>
   );
 }
@@ -120,7 +125,7 @@ async function Subjects() {
     );
   }
   return (
-    <section className="space-y-3">
+    <section data-tour="home-subjects" className="space-y-3">
       <SeeAll title="home.subjects" href="/spaces" />
       <SubjectTiles subjects={active.slice(0, MAX_SUBJECTS)} className={SUBJECT_COLUMNS} />
     </section>
@@ -138,13 +143,9 @@ async function RecentWork() {
   );
 }
 
+// The welcome message, once. The page tour's invite waits for it (../tour.tsx).
 async function FirstVisit() {
   const user = await requireUser();
   const message = (await getProfile())?.welcomeMessage;
-  return (
-    <>
-      {message && <Welcome userId={user.id} message={message} />}
-      <Guide userId={user.id} afterWelcome={Boolean(message)} />
-    </>
-  );
+  return message ? <Welcome userId={user.id} message={message} /> : null;
 }

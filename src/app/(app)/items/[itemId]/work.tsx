@@ -77,19 +77,21 @@ export function Work({
           </Link>
         )}
       </div>
-      <Download
-        title={work.title}
-        pieces={[
-          {
-            text: work.text,
-            templateKind: work.templateKind,
-            parts,
-            photos: current.filter(({ fileId }) => !missing.includes(fileId)),
-            saved,
-          },
-        ]}
-        formulas={formulas}
-      />
+      <div data-tour="item-download">
+        <Download
+          title={work.title}
+          pieces={[
+            {
+              text: work.text,
+              templateKind: work.templateKind,
+              parts,
+              photos: current.filter(({ fileId }) => !missing.includes(fileId)),
+              saved,
+            },
+          ]}
+          formulas={formulas}
+        />
+      </div>
       {missingDetails && (
         <p className="text-muted-foreground">
           {missingDetails.length === 0 ? (

@@ -86,7 +86,8 @@ export function TaskList({
 
   return (
     <div className={cn("space-y-8", beside && "lg:mr-[26rem]")}>
-      <div className="relative">
+      {/* The page tour points at these on the Tasks page only. */}
+      <div data-tour={beside ? "tasks-add" : undefined} className="relative">
         <div className={cn(adding && (beside ? "max-lg:hidden" : "hidden"))}>
           {tasks.length === 0 ? (
             <EmptyState
@@ -113,7 +114,7 @@ export function TaskList({
         )}
       </div>
       {unfinished.length > 0 && (
-        <div className="space-y-4">
+        <div data-tour={beside ? "tasks-list" : undefined} className="space-y-4">
           {/* Only on the Tasks page: a subject's own list is short. */}
           {beside && (
             <div role="group" aria-label={t("tasks.show")} className="flex flex-wrap gap-2">
