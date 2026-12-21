@@ -30,7 +30,7 @@ export const ceb: Strings = {
   "delete.sure": "Oo, papasa",
   "delete.busy": "Gipapas...",
   "delete.named": (label: string, name: string) => `${label}: ${name}`,
-  "signOut.start": "Sign out",
+  "signOut.start": "Mo-sign out",
   "signOut.busy": "Nag-sign out...",
   "notHere.title": "Wala ni nga page",
   "notHere.text": "Basin karaan na ang link, o natangtang na ang item.",
@@ -443,7 +443,7 @@ export const ceb: Strings = {
   "fill.kept":
     "Niini nga device lang matipig, hangtod imong limpyohan o mo-sign out ka.",
   "fill.typeTask": "I-type usa kung unsa ang buluhaton.",
-  "fill.filesTitle": (template: string) => `${template} files`,
+  "fill.filesTitle": (template: string) => `Mga file sa ${template}`,
   "fill.copy": "Kopyaha ang prompt",
   "fill.copied": "Andam na! Nakopya na. I-paste na sa imong AI chat.",
   "fill.blocked":

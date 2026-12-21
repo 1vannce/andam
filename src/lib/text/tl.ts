@@ -443,7 +443,7 @@ export const tl: Strings = {
   "fill.kept":
     "Sa device na ito lang itatago, hanggang burahin mo o mag-sign out ka.",
   "fill.typeTask": "I-type muna kung ano ang gawain.",
-  "fill.filesTitle": (template: string) => `${template} files`,
+  "fill.filesTitle": (template: string) => `Mga file ng ${template}`,
   "fill.copy": "Kopyahin ang prompt",
   "fill.copied": "Andam na! Nakopya na. I-paste na sa iyong AI chat.",
   "fill.blocked":
