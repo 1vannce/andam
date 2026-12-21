@@ -183,4 +183,6 @@ test("an answer that only starts with T or F is typed, not true or false", () =>
   expect(kinds("True, all of them")).toBe("true-false");
   expect(kinds("F – cytoplasm is not rigid")).toBe("true-false");
   expect(kinds("T because all cells have one")).toBe("true-false");
+  expect(kinds("T since all cells have one")).toBe("true-false");
+  expect(kinds("F as mitochondria make energy")).toBe("true-false");
 });
