@@ -159,6 +159,10 @@ test("a typed number, sign or formula must match, not only its letters and digit
   expect(isRight(typed("x + 1"), "X+1")).toBe(true);
   expect(isRight(typed("2x(x+1)"), "2x(x+2)")).toBe(false);
   expect(isRight(typed("12 (twelve)"), "12")).toBe(true);
+  expect(isRight(typed("2 (x+1)"), "2")).toBe(false);
+  expect(isRight(typed("1,000 km"), "1000km")).toBe(true);
+  expect(isRight(typed("5 m"), "5m.")).toBe(true);
+  expect(isRight(typed("and/or"), "and or")).toBe(true);
   // Words still match loosely: case, end marks and a note in brackets do not count.
   expect(isRight(typed("Mitochondria (powerhouse of the cell)"), "mitochondria.")).toBe(true);
   expect(isRight(typed("Self-esteem"), "self esteem")).toBe(true);
@@ -173,4 +177,6 @@ test("an answer that only starts with T or F is typed, not true or false", () =>
   expect(kinds("F.")).toBe("true-false");
   expect(kinds("Mali")).toBe("true-false");
   expect(kinds("True, all of them")).toBe("true-false");
+  expect(kinds("F – cytoplasm is not rigid")).toBe("true-false");
+  expect(kinds("T because all cells have one")).toBe("true-false");
 });

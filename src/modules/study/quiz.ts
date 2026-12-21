@@ -15,9 +15,10 @@ export type QuizItem = {
 const unbold = (line: string) => line.replace(/\*\*|__/g, "").trim();
 const ITEM = /^(?:[-*+]\s+)?(\d+)[.)]\s+(.+)$/;
 const CHOICE = /^(?:[-*+]\s+)?\(?([a-d])[.)]\s+(.+)$/i;
-// "True", "Mali", "T" or "F.", but not an answer that only starts with T or F, such as
-// "t-test" or "T cell".
-const TRUE_FALSE = /^(?:(?:true|false|tama|mali)\b|[tf](?:$|[.,:;)]))/i;
+// "True", "Mali", "T", "F." or "F - the reason", but not an answer that only starts with
+// T or F, such as "t-test" or "T cell".
+const TRUE_FALSE =
+  /^(?:(?:true|false|tama|mali)\b|[tf](?:$|[.,:;)]|\s+(?:[-–—(]|because\b)))/i;
 
 // A heading such as "## Answer key", "**Answer Key:**" or "### 🔑 Answer key".
 const headingText = (line: string) =>
@@ -147,16 +148,19 @@ export const normalize = (text: string) =>
 const isTrue = (answer: string) => /^(true|t|tama)\b/i.test(answer.trim());
 
 // An answer with a number, sign or formula in it, such as "-5", "(2, 3)" or "x + 1".
-const MATH = /[\d+=/^<>*]|^\s*[-−–]/;
-const endMarks = (text: string) => text.trim().replace(/[.!?]+$/, "").trim();
+const MATH = /[\d+=^<>*]|^\s*[-−–]/;
+const endDot = (text: string) => text.trim().replace(/\.+$/, "").trim();
 
-// A number, sign or formula counts in full: only case, spaces, end marks, $ signs and a
-// note in brackets at the end, as in "12 (twelve)", do not count.
+// A number, sign or formula counts in full. Only case, spaces, a full stop at the end, $
+// signs, commas between thousands and a note in words in brackets at the end, as in
+// "12 (twelve)", do not count. "2 (x+1)" keeps its brackets.
 const exact = (text: string) =>
-  endMarks(
-    endMarks(text.toLowerCase().replace(/\$/g, "").replace(/[−–]/g, "-"))
-      .replace(/\s+\([^()]*\)$/, "")
+  endDot(
+    endDot(text.toLowerCase().replace(/\$/g, "").replace(/[−–]/g, "-"))
+      .replace(/\s+\([^()\d+=^<>*/-]*\)$/, "")
+      .replace(/(\d),(?=\d{3}(?!\d))/g, "$1")
       .replace(/\s*([^\p{L}\p{N}\s])\s*/gu, "$1")
+      .replace(/(\p{N})\s+(?=\p{L})/gu, "$1")
       .replace(/\s+/g, " "),
   );
 
