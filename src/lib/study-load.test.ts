@@ -3,6 +3,7 @@ import { itemsToLines } from "./page-lines";
 import {
   describeMeeting,
   looksLikeSubject,
+  meetingSchema,
   parseStudyLoad,
   readSchedule,
 } from "./study-load";
@@ -292,4 +293,13 @@ test("a subject with no class time is kept when its name has a word like fee or 
     ["PED 101", "Assessment of Learning"],
     ["HM 104", "Coffee and Tea Service"],
   ]);
+});
+
+test("each day, time and room may be as long as the message says", () => {
+  const meeting = { days: "M".repeat(40), time: "7:30-9:00 AM", room: "NGE 301" };
+  expect(meetingSchema.safeParse(meeting).success).toBe(true);
+  const long = meetingSchema.safeParse({ ...meeting, days: "M".repeat(41) });
+  expect(long.error?.issues[0].message).toBe(
+    "Use 40 characters or fewer for each day, time and room.",
+  );
 });

@@ -8,8 +8,9 @@ const LONG = "Use 40 characters or fewer for each day, time and room.";
 const field = (max: number) => z.string().trim().max(max, LONG);
 
 export const meetingSchema = z.object({
-  // As written on the study load, such as "MW" or "TTh".
-  days: field(20),
+  // As written on the study load, such as "MW" or "TTh". The cap is the one the
+  // message names, so a refused value is never shorter than the message says.
+  days: field(40),
   // Such as "7:30-9:00 AM".
   time: field(40),
   room: field(40),
