@@ -148,7 +148,8 @@ function BlockView({ block, formulas }: { block: Block } & Drawn) {
   }
 }
 
-const Text = ({ runs, formulas }: { runs: Run[] } & Drawn) =>
+// One line of runs, with its formulas drawn. Also used for a flashcard's side.
+export const Text = ({ runs, formulas }: { runs: Run[] } & Drawn) =>
   runs.map((run, i) => {
     if (run.math) {
       const formula = formulas[formulaKey(run)];

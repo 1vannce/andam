@@ -50,7 +50,7 @@ const MATH_SPAN = /\$\$(?:\\.|[^$\\])+?\$\$|\$(?!\s)(?:\\.|[^$\\\n])+?(?<!\s)\$(
 // In a table row, a | inside a formula, as in $P(A|B)$, is not the end of a cell.
 // Markdown splits cells first, so it would cut the formula and drop the cells after
 // it. Each one is marked as \|, which Markdown turns back into | inside the cell.
-function withTablePipesInMath(text: string) {
+export function withTablePipesInMath(text: string) {
   if (!text.includes("$") || !text.includes("|")) return text;
   return text
     .split("\n")
@@ -164,7 +164,7 @@ function readBlock(token: Tokens.Generic): Block[] {
       return [
         {
           type: "paragraph",
-          runs: readRuns(markdown.Lexer.lexInline(token.raw.trim())),
+          runs: readLine(token.raw.trim()),
         },
       ];
   }
@@ -219,6 +219,12 @@ function readTable(original: Tokens.Table): Block[] {
   const align = table.align.map((align) => align ?? "left");
   return [{ type: "table", header, rows, align, borders: true }];
 }
+
+// One line of saved text, such as a flashcard's side, read as it would be in a paragraph:
+// formulas, bold and blanks, and no lists or headings. The instance's own settings are
+// passed, since the bare lexer has no formulas.
+export const readLine = (text: string): Run[] =>
+  readRuns(markdown.Lexer.lexInline(text, markdown.defaults));
 
 type Style = Omit<Run, "text" | "blank">;
 

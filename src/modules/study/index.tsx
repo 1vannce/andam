@@ -1,7 +1,10 @@
 import type { ModuleManifest, WorkViewProps } from "../types";
+import { readCards } from "./cards";
 import { Flashcards } from "./flashcards";
+import { drawLines } from "./lines";
 import { MAKE_FROM } from "./make";
 import { MakeFromWork } from "./make-from-work";
+import { readQuiz } from "./quiz";
 import { QuizView } from "./quiz-view";
 
 // Study: reviewers, quizzes, simple notes and flashcards made from her modules.
@@ -11,9 +14,33 @@ export const study: ModuleManifest = {
   about: "module.studyAbout",
   formats: ["simple-notes", "reviewer", "quiz", "flashcards"],
   workViews: {
-    flashcards: ({ text }) => <Flashcards text={text} />,
+    flashcards: ({ text }) => {
+      const cards = readCards(text);
+      const sides = drawLines(cards.flatMap(({ front, back }) => [front, back]));
+      return (
+        <Flashcards
+          cards={cards.map((_, i) => ({ front: sides[2 * i], back: sides[2 * i + 1] }))}
+        />
+      );
+    },
     // A new quiz after the work is edited, so old answers do not stay.
-    quiz: ({ text }) => <QuizView key={text} text={text} />,
+    quiz: ({ text }) => {
+      const items = readQuiz(text);
+      const lines = drawLines(
+        items.flatMap(({ question, choices, answer }) => [
+          question,
+          answer,
+          ...choices.map((choice) => choice.text),
+        ]),
+      );
+      let at = 0;
+      const drawn = items.map(({ choices }) => ({
+        question: lines[at++],
+        answer: lines[at++],
+        choices: choices.map(() => lines[at++]),
+      }));
+      return <QuizView key={text} items={items} drawn={drawn} />;
+    },
     // Flashcards and a quiz made from notes or a reviewer, by AI help.
     ...Object.fromEntries(
       MAKE_FROM.map((kind) => [

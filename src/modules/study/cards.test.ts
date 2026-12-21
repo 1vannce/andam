@@ -31,3 +31,8 @@ test("keeps an escaped | inside a cell and skips rows with an empty side", () =>
 test("finds no cards in text with no table", () => {
   expect(readCards("Just notes.\n- one\n- two\n| not | a table |")).toEqual([]);
 });
+
+test("a | inside a formula does not split the card", () => {
+  const text = "| F | B |\n|---|---|\n| $P(A|B)$ | Chance of A given B |";
+  expect(readCards(text)).toEqual([{ front: "$P(A|B)$", back: "Chance of A given B" }]);
+});
