@@ -59,9 +59,11 @@ const CUT_TIME = "\\d{1,2}(?::\\d{1,2})?\\s*[-–]\\s*\\d{1,2}(?::\\d{1,2})?(?![
 // One class time, or several with slashes, such as "1-4pm/1-3pm".
 const TIMES = new RegExp(`${ONE_TIME}(?:\\s*/\\s*(?:${ONE_TIME}|${CUT_TIME}))*`, "gi");
 // Days as most schools write them, run together or with slashes: "MWF", "TTh", "M/W",
-// or in capitals: "TTH", "SAT".
-const DAY =
+// or in capitals: "TTH", "SAT". Photos read days with it too (./photo-words.ts).
+const CASED_DAY = "(?:Mon|Tue|Tu|Wed|Thu|Th|Fri|Sat|Sa|Sun|Su|M|T|W|F|S)";
+export const DAY =
   "(?:Mon|MON|Tue|TUE|Tu|TU|Wed|WED|Thu|THU|Th|TH|Fri|FRI|Sat|SAT|Sa|SA|Sun|SUN|Su|SU|M|T|W|F|S)";
+const CASED_DAYS = new RegExp(`^${CASED_DAY}(?:/?${CASED_DAY})*$`);
 const DAYS_BEFORE = new RegExp(`(?:^|\\s)(${DAY}(?:/?${DAY})*)\\s*$`);
 // Days in their own column after the time, one group for each time: "F/Sat".
 const DAYS_AFTER = new RegExp(`^\\s*(${DAY}(?:/?${DAY})*)(?=\\s|$)`);
@@ -80,7 +82,7 @@ const NOT_A_NAME =
 function roomOf(after: string): string {
   const words = after
     .split(/[\s,;]+/)
-    .filter((word) => /[A-Za-z0-9]/.test(word))
+    .filter((word) => /[\p{L}\p{N}]/u.test(word))
     .slice(0, 3);
   const end = words.findIndex((word) => /\d/.test(word));
   return (end >= 0 ? words.slice(0, end + 1) : words.slice(0, 1)).join(" ").slice(0, 40);
@@ -97,7 +99,13 @@ const withMinutes = (time: string) =>
 function meetingsOf(times: string, before: string, after: string): Meeting[] {
   const each = times.split("/");
   const lead = before.replace(/[/|]\s*$/, "").match(DAYS_BEFORE);
-  const trail = lead ? null : after.match(DAYS_AFTER);
+  const found = lead ? null : after.match(DAYS_AFTER);
+  // After the time, capital days such as "SU" or "TH" right before a word with a digit
+  // are a room, as in "SU 201". Before a room such as "NGE 301", "TTH" is days.
+  const trail =
+    found && (CASED_DAYS.test(found[1]) || !/^\s+\S*\d/.test(after.slice(found[0].length)))
+      ? found
+      : null;
   const days = lead?.[1] ?? trail?.[1] ?? "";
   // "F/Sat" with two times is one day for each. Otherwise every time has all of them.
   const split = days.split("/");
