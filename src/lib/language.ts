@@ -17,7 +17,7 @@ export const LANGUAGE_COOKIE = "andam-language";
 export const LANGUAGE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 export const isLanguage = (value: unknown): value is Language =>
-  typeof value === "string" && value in LANGUAGE_NAMES;
+  typeof value === "string" && Object.hasOwn(LANGUAGE_NAMES, value);
 
 // With "Bisaya touches" off, a few friendly Bisaya lines, such as "Andam na!", are
 // written plainly in the app's language. A wording is a language, plus "-plain" when off.
