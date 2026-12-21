@@ -47,7 +47,10 @@ export function TodayView({
               return (
                 <li
                   key={`${item.spaceId}-${i}`}
-                  className={cn("flex items-start gap-3 py-3", over && "text-muted-foreground")}
+                  className={cn(
+                    "relative flex items-start gap-3 py-3 has-focus-visible:ring-3 has-focus-visible:ring-ring has-[a:active]:bg-muted",
+                    over && "text-muted-foreground",
+                  )}
                 >
                   <span className="w-28 shrink-0 font-semibold tabular-nums">{item.time}</span>
                   <span className="min-w-0 flex-1 space-y-1">
@@ -61,9 +64,10 @@ export function TodayView({
                           )}
                         />
                       )}
+                      {/* The link covers the whole row, so the tap target is the row. */}
                       <Link
                         href={`/spaces/${item.spaceId}`}
-                        className="min-w-0 font-semibold break-words underline decoration-input underline-offset-4 outline-none hover:decoration-current focus-visible:ring-3 focus-visible:ring-ring"
+                        className="min-w-0 font-semibold break-words underline decoration-input underline-offset-4 outline-none after:absolute after:inset-0 hover:decoration-current"
                       >
                         {item.name}
                       </Link>
