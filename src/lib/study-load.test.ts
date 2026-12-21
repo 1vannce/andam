@@ -303,3 +303,11 @@ test("each day, time and room may be as long as the message says", () => {
     "Use 40 characters or fewer for each day, time and room.",
   );
 });
+
+test("a slash between two class times is not read as a room", () => {
+  const [math] = parseStudyLoad("MATH 101 Calculus 3.00 M 7:30-9:00 AM / Th 1:00-2:30 PM Rm 5");
+  expect(math.meetings).toEqual([
+    { days: "M", time: "7:30-9:00 AM", room: "" },
+    { days: "Th", time: "1:00-2:30 PM", room: "Rm 5" },
+  ]);
+});

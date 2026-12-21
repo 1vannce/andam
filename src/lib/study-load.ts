@@ -75,11 +75,12 @@ const NOT_A_NAME =
   /\b(?:total|units?|fees?|assess(?:ment)?|tuition|amount|balance|signature)\b/i;
 
 // The room is the first word, or the words up to the first one with a digit, such as
-// "NGE 301" or "GYM". What follows, such as an instructor's name, is left out.
+// "NGE 301" or "GYM". What follows, such as an instructor's name, is left out, and so
+// is a slash or bar between two class times.
 function roomOf(after: string): string {
   const words = after
     .split(/[\s,;]+/)
-    .filter(Boolean)
+    .filter((word) => /[A-Za-z0-9]/.test(word))
     .slice(0, 3);
   const end = words.findIndex((word) => /\d/.test(word));
   return (end >= 0 ? words.slice(0, end + 1) : words.slice(0, 1)).join(" ").slice(0, 40);
