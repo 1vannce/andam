@@ -357,3 +357,7 @@ test("capital days before a room with a digit in it are still days", () => {
     { days: "TTH", time: "1:00-2:30 PM", room: "NGE-301" },
   ]);
 });
+
+test("a fee or a subtotal with units is not a subject", () => {
+  expect(parseStudyLoad(["SUBTOTAL 21", "LIB 1 Library Fee 5.00"].join("\n"))).toEqual([]);
+});

@@ -75,6 +75,8 @@ const OWN_UNITS = /\s\d\.\d{2}(?=\s|$)/;
 // Whole words only, so "Coffee" or "Biofeedback" in a subject's name still reads.
 const NOT_A_NAME =
   /\b(?:totals?|units?|fees?|assess(?:ed|ments?)?|tuitions?|amounts?|balances?|signatures?)\b/i;
+// A fee or a total, even with units, as in "LIB 1 Library Fee 5.00" or "SUBTOTAL 21".
+const FEE_OR_TOTAL = /\b(?:(?:sub)?totals?|fees?|tuitions?)\b/i;
 // A line of only such words and numbers, as in "TOTAL 21 6.00".
 const onlyNotAName = (line: string) =>
   !/\p{L}/u.test(line.replace(new RegExp(NOT_A_NAME.source, "gi"), " "));
@@ -132,6 +134,7 @@ function readLine(line: string, pattern: RegExp): StudyLoadSubject | undefined {
   // the line is such words too.
   const notASubject =
     MONEY.test(rest) ||
+    FEE_OR_TOTAL.test(line) ||
     (NOT_A_NAME.test(line) && (!OWN_UNITS.test(line) || onlyNotAName(line)));
   if (times.length === 0 && notASubject) return undefined;
 
