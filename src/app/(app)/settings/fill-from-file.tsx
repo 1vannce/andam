@@ -77,7 +77,7 @@ export function FillFromFile({ place }: { place: DetailsPlace }) {
 
   return (
     <Box>
-      <label htmlFor={`${id}-file`} className="block font-semibold">
+      <label id={`${id}-file-label`} htmlFor={`${id}-file`} className="block font-semibold">
         <Say k="read.file" />
       </label>
       <p id={`${id}-note`} className="text-muted-foreground">
@@ -85,6 +85,7 @@ export function FillFromFile({ place }: { place: DetailsPlace }) {
       </p>
       <FilePicker
         id={`${id}-file`}
+        labelId={`${id}-file-label`}
         describedBy={`${id}-note`}
         reader={reader}
         onPick={(files) => {

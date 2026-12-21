@@ -52,12 +52,20 @@ export function PageTour({
 }) {
   const stored = useStored(tourKey(userId));
   const welcomed = useStored(welcomeKey(userId));
+  // The welcome is open on this page now. Once it closes, the invite takes the focus.
+  const [afterWelcome, setAfterWelcome] = useState(false);
+  if (waitForWelcome && welcomed === null && !afterWelcome) setAfterWelcome(true);
   // `undefined` means not known yet, as in ./(home)/welcome.tsx.
   if (stored === undefined || welcomed === undefined) return null;
   if (waitForWelcome && welcomed === null) return null;
   const state = readTour(stored);
   if (!state.invite && state.pages[page] !== "again") {
-    return <Invite onAnswer={(yes) => change(userId, (now) => answerInvite(now, yes))} />;
+    return (
+      <Invite
+        takeFocus={afterWelcome}
+        onAnswer={(yes) => change(userId, (now) => answerInvite(now, yes))}
+      />
+    );
   }
   return (
     <Bubbles
@@ -79,15 +87,35 @@ export function PageTourHint({ userId, page }: { userId: string; page: "fill" | 
   );
 }
 
-function Invite({ onAnswer }: { onAnswer: (yes: boolean) => void }) {
+function Invite({
+  takeFocus,
+  onAnswer,
+}: {
+  takeFocus: boolean;
+  onAnswer: (yes: boolean) => void;
+}) {
   // Next.js keeps visited pages, each with its own invite until it is answered.
   const id = useId();
+  const box = useRef<HTMLElement>(null);
+  // Once only: Next.js keeps the page, and coming back to it runs this again.
+  const tookFocus = useRef(false);
+  // The welcome closed and left nothing focused. The invite takes the focus, so a
+  // keyboard reaches it without going through the whole page. Typing is never moved.
+  useEffect(() => {
+    if (!takeFocus || tookFocus.current || document.activeElement !== document.body) return;
+    if (box.current && visible(box.current)) {
+      tookFocus.current = true;
+      box.current.focus();
+    }
+  }, [takeFocus]);
   return (
     // Above the phone's bottom bar. Not modal: the page stays usable.
     <section
+      ref={box}
       role="dialog"
       aria-labelledby={id}
-      className="tour-rise fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+5rem)] z-20 space-y-2 rounded-xl border-2 border-foreground bg-card p-4 text-card-foreground shadow-lg md:inset-x-auto md:right-8 md:bottom-8 md:w-96"
+      tabIndex={-1}
+      className="tour-rise fixed outline-none focus-visible:ring-3 focus-visible:ring-ring inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+5rem)] z-20 space-y-2 rounded-xl border-2 border-foreground bg-card p-4 text-card-foreground shadow-lg md:inset-x-auto md:right-8 md:bottom-8 md:w-96"
     >
       <Sheets className="size-8 text-foreground [--sheets-check:var(--card)]" />
       <h2 id={id} className="text-xl font-semibold">

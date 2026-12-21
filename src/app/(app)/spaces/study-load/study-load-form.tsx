@@ -155,7 +155,7 @@ export function StudyLoadForm({
     return (
       <div className="space-y-8">
         <div className="space-y-2">
-          <label htmlFor={`${id}-file`} className="block font-semibold">
+          <label id={`${id}-file-label`} htmlFor={`${id}-file`} className="block font-semibold">
             <Say k="load.file" />
           </label>
           <p id={`${id}-file-note`} className="text-muted-foreground">
@@ -163,6 +163,7 @@ export function StudyLoadForm({
           </p>
           <FilePicker
             id={`${id}-file`}
+            labelId={`${id}-file-label`}
             describedBy={`${id}-file-note`}
             reader={reader}
             onPick={(files) => {
@@ -310,7 +311,7 @@ export function StudyLoadForm({
                           id={`${id}-${i}-${m}-${part}`}
                           value={meeting[part]}
                           onChange={(event) => changeMeeting(i, m, { [part]: event.target.value })}
-                          maxLength={part === "days" ? 20 : 40}
+                          maxLength={40}
                           autoComplete="off"
                           className="bg-background"
                         />
