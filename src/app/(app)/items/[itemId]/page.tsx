@@ -25,6 +25,7 @@ import { aiSettings } from "@/lib/ai";
 import { readSections } from "@/lib/template-sections";
 import { PHOTO_EXTENSIONS, readWork } from "@/lib/work";
 import { workViewFor } from "@/modules";
+import { Tour } from "../../tour";
 import { Work } from "./work";
 
 export const metadata: Metadata = { title: "Saved work" };
@@ -51,6 +52,7 @@ export default function ItemPage({ params }: Props) {
       >
         <Item params={params} />
       </Suspense>
+      <Tour page="item" />
     </div>
   );
 }
@@ -157,7 +159,9 @@ async function Item({ params }: Pick<Props, "params">) {
     >
       {/* A module's way to use this work, such as flashcards to flip. */}
       {workViewFor(templateKind)?.({ id: item.id, text, aiOn: aiSettings().enabled })}
-      <DocumentView blocks={blocks} formulas={formulas} />
+      <div data-tour="item-paper">
+        <DocumentView blocks={blocks} formulas={formulas} />
+      </div>
     </Work>
   );
 }

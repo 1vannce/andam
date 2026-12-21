@@ -13,6 +13,7 @@ import { OWN_KIND } from "@/lib/template-sections";
 import type { PlainKey } from "@/lib/text";
 import { cn } from "@/lib/utils";
 import { MODULES, moduleOf } from "@/modules";
+import { Tour, TourHint } from "../tour";
 import { listTemplates } from "./list-templates";
 
 export const metadata: Metadata = { title: "Formats" };
@@ -27,11 +28,16 @@ export default function FormatsPage() {
         <PageTitle>
           <Say k="nav.formats" />
         </PageTitle>
-        <Link href="/formats/new" className={cn(buttonVariants({ variant: "outline" }))}>
+        <Link
+          href="/formats/new"
+          data-tour="formats-own"
+          className={cn(buttonVariants({ variant: "outline" }))}
+        >
           <PlusIcon aria-hidden data-icon="inline-start" />
           <Say k="own.make" />
         </Link>
       </div>
+      <TourHint page="fill" />
       <Suspense
         fallback={
           <Skeleton>
@@ -45,6 +51,7 @@ export default function FormatsPage() {
       >
         <FormatList />
       </Suspense>
+      <Tour page="formats" />
     </div>
   );
 }
@@ -85,7 +92,7 @@ async function FormatList() {
   ].filter((group) => group.list.length > 0);
 
   return (
-    <div className="space-y-8">
+    <div data-tour="formats-list" className="space-y-8">
       {groups.map((group) => (
         <section key={group.id} className="space-y-3">
           <div className="space-y-1">

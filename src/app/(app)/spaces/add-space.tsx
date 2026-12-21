@@ -15,6 +15,7 @@ export function AddSpace() {
 
   return (
     <form
+      data-tour="subjects-add"
       className="max-w-xl space-y-2"
       onSubmit={(event) => {
         event.preventDefault();

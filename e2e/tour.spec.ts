@@ -1,0 +1,79 @@
+import { expect, greeting, menu, openSettings, signIn, test, type Student } from "./fixtures";
+import type { Page } from "@playwright/test";
+
+const bubble = (page: Page) => page.getByRole("dialog", { name: "Page tour" });
+
+// A new person past the welcome message, with the invite on the screen.
+async function firstVisit(page: Page, student: Student) {
+  await signIn(page, student.email);
+  await page.getByRole("button", { name: "Open Andam" }).click();
+  await expect(page.getByRole("dialog", { name: "New here?" })).toBeVisible();
+}
+
+test("Show me around shows each page's tour once", async ({ page, nextStudent }) => {
+  await firstVisit(page, await nextStudent());
+  await page.getByRole("button", { name: "Show me around" }).click();
+
+  await expect(bubble(page)).toContainText("Step 1 of 3");
+  await expect(bubble(page)).toContainText("Today's classes and what is due show here.");
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(bubble(page)).toContainText("Your subjects.");
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(bubble(page)).toContainText("Start here: pick a format.");
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(bubble(page)).toHaveCount(0);
+
+  await page.reload();
+  await expect(greeting(page)).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  // The next page has its own, and using the real part counts as Next.
+  await menu(page, "Formats").click();
+  await expect(bubble(page)).toContainText("Each card is the layout of one kind of task.");
+  await page.getByRole("link", { name: /^Lab worksheet/ }).click();
+  await expect(bubble(page)).toContainText("Pick the subject.");
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(bubble(page)).toContainText("Type what the task is.");
+  const task = page.getByLabel("What is the task?");
+  await task.click();
+  await expect(bubble(page)).toContainText("Copy the prompt into your AI chat.");
+  // Typing goes on: the new bubble does not take the focus.
+  await expect(task).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(bubble(page)).toHaveCount(0);
+});
+
+test("Skip turns tours off, and Settings shows one or all again", async ({
+  page,
+  nextStudent,
+}) => {
+  await firstVisit(page, await nextStudent());
+  await page.getByRole("button", { name: "Skip" }).click();
+  await menu(page, "Subjects").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Subjects" })).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(bubble(page)).toHaveCount(0);
+
+  await openSettings(page);
+  await expect(page.getByText("Turned off with Skip").first()).toBeVisible();
+  await page.getByRole("button", { name: "Show the Subjects tour again" }).click();
+  await expect(page).toHaveURL("/spaces");
+  await expect(bubble(page)).toContainText("Set up all subjects from your study load PDF.");
+  // Skip in a bubble ends only this page's tour.
+  await bubble(page).getByRole("button", { name: "Skip" }).click();
+  await expect(bubble(page)).toHaveCount(0);
+  await menu(page, "Tasks").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Tasks" })).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(bubble(page)).toHaveCount(0);
+
+  await openSettings(page);
+  await page.getByRole("button", { name: "Show all again" }).click();
+  await expect(greeting(page)).toBeVisible();
+  await expect(bubble(page)).toContainText("Step 1 of 3");
+  await bubble(page).getByRole("button", { name: "Skip" }).click();
+  await menu(page, "Tasks").click();
+  await expect(bubble(page)).toContainText("Add a task with its due date.");
+});
+

@@ -9,10 +9,11 @@ import { readDetails } from "@/lib/saved-details";
 import { readSavedLabels } from "@/lib/saved-labels";
 import { getProfile } from "@/lib/profile";
 import { requireUser } from "@/lib/session";
-import { OpenGuide } from "../guide";
+import { TOUR_PAGES } from "@/lib/tour";
 import { LanguagePicker } from "./language-picker";
 import { LookPicker } from "./look-picker";
 import { SavedDetailsForm } from "./saved-details-form";
+import { TourReplay } from "./tour-replay";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -67,10 +68,27 @@ export default function SettingsPage() {
         <SavedDetails />
       </Suspense>
       <section className="space-y-4">
-        <h2 className="text-xl font-semibold">
-          <Say k="settings.guide" />
-        </h2>
-        <OpenGuide />
+        <div className="space-y-1">
+          <h2 className="text-xl font-semibold">
+            <Say k="settings.guide" />
+          </h2>
+          <p className="text-muted-foreground">
+            <Say k="tour.settingsText" />
+          </p>
+        </div>
+        <Suspense
+          fallback={
+            <Skeleton>
+              <div className="space-y-2">
+                {TOUR_PAGES.map((page) => (
+                  <Bone key={page} className="h-12 rounded-lg" />
+                ))}
+              </div>
+            </Skeleton>
+          }
+        >
+          <Tours />
+        </Suspense>
       </section>
       {/* Already installed: nothing to explain. */}
       <section className="space-y-3 [@media(display-mode:standalone)]:hidden">
@@ -158,6 +176,11 @@ const LookBones = () => (
     </div>
   </div>
 );
+
+async function Tours() {
+  const user = await requireUser();
+  return <TourReplay userId={user.id} />;
+}
 
 async function Email() {
   const user = await requireUser();

@@ -8,6 +8,7 @@ import { CardBones, Skeleton } from "@/components/skeleton";
 import { buttonVariants } from "@/components/ui/button";
 import { queryAsUser } from "@/db";
 import { cn } from "@/lib/utils";
+import { TourHint } from "../tour";
 import { WorkCards, listWork } from "./work-cards";
 
 export const metadata: Metadata = { title: "Saved work" };
@@ -18,6 +19,7 @@ export default function ItemsPage() {
       <PageTitle>
         <Say k="nav.items" />
       </PageTitle>
+      <TourHint page="item" />
       <Suspense
         fallback={
           <Skeleton>

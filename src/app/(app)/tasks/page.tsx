@@ -6,6 +6,7 @@ import { ButtonBone, CardBones, Skeleton } from "@/components/skeleton";
 import { Say } from "@/components/say";
 import { queryAsUser } from "@/db";
 import { spaces } from "@/db/schema";
+import { Tour } from "../tour";
 import { TaskList } from "./task-list";
 
 export const metadata: Metadata = { title: "Tasks" };
@@ -26,6 +27,7 @@ export default function TasksPage() {
       >
         <Tasks />
       </Suspense>
+      <Tour page="tasks" />
     </div>
   );
 }
