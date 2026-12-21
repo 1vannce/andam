@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { templatesFileSchema } from "@/db/starter-data";
-import { detailBoxes, detailId, groupDetails, joinPairs } from "./detail-help";
+import { detailBoxes, detailId, groupDetails, joinPairs, keptInSettings } from "./detail-help";
 import { savedLabels } from "./saved-details";
 import { TEXT } from "./text";
 
@@ -128,4 +128,18 @@ describe("labels that ask for the same thing", () => {
       "Name of Student": "Sample Student",
     });
   });
+});
+
+test("Settings keeps only the subject boxes that hold a value or are being typed in", () => {
+  const subject = ["Subject", "Teacher", "Name of Instructor", "Course"];
+  expect(keptInSettings(subject, {})).toEqual([]);
+  expect(keptInSettings(subject, { Course: "  " })).toEqual([]);
+  // A pair's other label fills the box too, once joined.
+  expect(keptInSettings(subject, joinPairs({ "Name of Instructor": "Sample Teacher" }))).toEqual([
+    "Teacher",
+    "Name of Instructor",
+  ]);
+  // Emptied while typing: still there until saved.
+  expect(keptInSettings(subject, { Subject: "Biology" }, { Subject: "" })).toEqual(["Subject"]);
+  expect(keptInSettings(subject, {}, { Course: "BSED" })).toEqual(["Course"]);
 });

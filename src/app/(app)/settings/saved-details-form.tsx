@@ -1,11 +1,19 @@
 "use client";
 
-import { useId, useLayoutEffect, useState } from "react";
+import Link from "next/link";
+import { type ReactNode, useId, useLayoutEffect, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { detailBoxes, detailId, groupDetails, joinPairs, type DetailBox } from "@/lib/detail-help";
+import {
+  detailBoxes,
+  detailId,
+  groupDetails,
+  joinPairs,
+  keptInSettings,
+  type DetailBox,
+} from "@/lib/detail-help";
 import { useSave } from "@/lib/use-save";
 import { useText } from "@/lib/use-text";
 import { saveSpaceDetails } from "../spaces/actions";
@@ -136,23 +144,31 @@ export function SavedDetailsForm({
         {groupDetails(
           boxes.map(({ label }) => label),
           spaceId !== undefined,
-        ).map(({ group, open, labels }) => (
-          <details key={group} open={open}>
-            <summary className="min-h-12 cursor-pointer rounded-lg py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring">
-              <h3 className="inline font-semibold">
-                <Say k={`details.group.${group}`} />
-              </h3>
-              {!open && (
-                <span className="block text-sm text-muted-foreground">
-                  <Say k={spaceId ? "details.settingsNote" : "details.subjectNote"} />
-                </span>
+        ).map(({ group, open, labels }) =>
+          group === "subject" && spaceId === undefined ? (
+            <SubjectLine key={group}>
+              {keptInSettings(labels, joined, typed).map((label) =>
+                field(boxes.find((box) => box.label === label)!),
               )}
-            </summary>
-            <div className="grid gap-4 pt-2 lg:grid-cols-2">
-              {labels.map((label) => field(boxes.find((box) => box.label === label)!))}
-            </div>
-          </details>
-        ))}
+            </SubjectLine>
+          ) : (
+            <details key={group} open={open}>
+              <summary className="min-h-12 cursor-pointer rounded-lg py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring">
+                <h3 className="inline font-semibold">
+                  <Say k={`details.group.${group}`} />
+                </h3>
+                {!open && (
+                  <span className="block text-sm text-muted-foreground">
+                    <Say k="details.settingsNote" />
+                  </span>
+                )}
+              </summary>
+              <div className="grid gap-4 pt-2 lg:grid-cols-2">
+                {labels.map((label) => field(boxes.find((box) => box.label === label)!))}
+              </div>
+            </details>
+          ),
+        )}
         <ErrorText>{error}</ErrorText>
         <div className="flex flex-wrap items-center gap-4">
           <Button type="submit" disabled={pending}>
@@ -163,6 +179,28 @@ export function SavedDetailsForm({
           </p>
         </div>
       </form>
+    </div>
+  );
+}
+
+// In Settings, the details that change per subject are filled on each subject's page.
+// `children` are the boxes that already hold a value here, kept so nothing is hidden.
+function SubjectLine({ children }: { children: ReactNode[] }) {
+  return (
+    <div className="space-y-2">
+      <h3 className="font-semibold">
+        <Say k="details.group.subject" />
+      </h3>
+      <p>
+        <Say k="details.subjectLine" />{" "}
+        <Link
+          href="/spaces"
+          className="-mx-2 inline-flex min-h-12 items-center rounded-lg px-2 font-semibold underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+        >
+          <Say k="details.toSubjects" />
+        </Link>
+      </p>
+      {children.length > 0 && <div className="grid gap-4 pt-2 lg:grid-cols-2">{children}</div>}
     </div>
   );
 }

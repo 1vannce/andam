@@ -541,3 +541,48 @@
 [data-language="tl"][data-touches="off"] [data-say~="tl-plain"] {
   display: inline;
 }
+
+/*
+ * The page tour (src/app/(app)/page-tour.tsx). The part a bubble points at gets an ink
+ * ring, and the bubble and the invite rise in. With reduced motion they just show.
+ */
+[data-tour-on] {
+  outline: 3px solid var(--foreground);
+  outline-offset: 4px;
+}
+.tour-rise {
+  animation: tour-rise 0.22s ease-out;
+}
+@keyframes tour-rise {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+/* The bubble's point: a square turned on its corner, with two sides inked. */
+.tour-arrow {
+  width: 14px;
+  height: 14px;
+  rotate: 45deg;
+  background: var(--card);
+}
+.tour-arrow[data-side="bottom"] {
+  top: -9px;
+  border-top: 2px solid var(--foreground);
+  border-left: 2px solid var(--foreground);
+}
+.tour-arrow[data-side="top"] {
+  bottom: -9px;
+  border-right: 2px solid var(--foreground);
+  border-bottom: 2px solid var(--foreground);
+}
+.tour-arrow[data-side="left"] {
+  right: -9px;
+  border-top: 2px solid var(--foreground);
+  border-right: 2px solid var(--foreground);
+}
+.tour-arrow[data-side="right"] {
+  left: -9px;
+  border-bottom: 2px solid var(--foreground);
+  border-left: 2px solid var(--foreground);
+}

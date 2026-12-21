@@ -8,6 +8,7 @@ import { Bone, ButtonBone, Skeleton, TileBones } from "@/components/skeleton";
 import { SubjectTiles } from "@/components/subject-tiles";
 import { queryAsUser } from "@/db";
 import { AddSpace } from "./add-space";
+import { Tour } from "../tour";
 import { listSubjects } from "./list-subjects";
 
 export const metadata: Metadata = { title: "Subjects" };
@@ -24,6 +25,7 @@ export default function SpacesPage() {
         </p>
         <Link
           href="/spaces/study-load"
+          data-tour="subjects-load"
           className="-mx-2 inline-flex min-h-12 items-center rounded-lg px-2 font-semibold underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring"
         >
           <Say k="spaces.fromLoad" />
@@ -46,6 +48,7 @@ export default function SpacesPage() {
       >
         <SpaceList />
       </Suspense>
+      <Tour page="subjects" />
     </div>
   );
 }
@@ -65,7 +68,9 @@ async function SpaceList() {
       ) : (
         <>
           <AddSpace />
-          <SubjectTiles subjects={active} />
+          <div data-tour="subjects-tiles">
+            <SubjectTiles subjects={active} />
+          </div>
         </>
       )}
       {archived.length > 0 && (

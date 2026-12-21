@@ -83,7 +83,7 @@ export function AiHelp({
   }
 
   return (
-    <section aria-labelledby={`${id}-title`} className="space-y-3">
+    <section data-tour="fill-ai" aria-labelledby={`${id}-title`} className="space-y-3">
       <h2 id={`${id}-title`} className="text-xl font-semibold">
         <Say k="fill.ai" />
       </h2>

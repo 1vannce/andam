@@ -7,7 +7,8 @@ const DRAFTS = "andam:draft:";
 export const draftKey = (userId: string, templateId: string, field: string) =>
   `${DRAFTS}${userId}:${templateId}:${field}`;
 export const welcomeKey = (userId: string) => `andam:welcome-seen:${userId}`;
-export const guideKey = (userId: string) => `andam:guide-seen:${userId}`;
+// The page tours (src/lib/tour.ts), as JSON. Not private, so sign-out keeps it.
+export const tourKey = (userId: string) => `andam:tour:${userId}`;
 // The paper size picked last for a download.
 export const PAPER_KEY = "andam:paper";
 

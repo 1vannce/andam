@@ -1,5 +1,6 @@
 import { test as base, expect, type Page } from "@playwright/test";
-import { guideKey, welcomeKey } from "../src/lib/device-store";
+import { tourKey, welcomeKey } from "../src/lib/device-store";
+import { answerInvite, readTour, writeTour } from "../src/lib/tour";
 import { AUTH_URL, FIRST_NAME } from "./settings";
 
 export type Student = { id: string; email: string };
@@ -8,8 +9,8 @@ type Fixtures = {
   pageErrors: Error[];
   // Gives a person with starter data who has never signed in.
   nextStudent: () => Promise<Student>;
-  // A page that is signed in as a new person and on Home, with the welcome message and
-  // the guide closed.
+  // A page that is signed in as a new person and on Home, with the welcome message
+  // closed and the page tours turned off.
   home: Page;
 };
 
@@ -34,9 +35,15 @@ export const test = base.extend<Fixtures>({
   },
   home: async ({ page, nextStudent }, provide) => {
     const { id, email } = await nextStudent();
-    await page.addInitScript((keys) => {
-      for (const key of keys) localStorage.setItem(key, "1");
-    }, [welcomeKey(id), guideKey(id)]);
+    await page.addInitScript(
+      (pairs) => {
+        for (const [key, value] of pairs) localStorage.setItem(key, value);
+      },
+      [
+        [welcomeKey(id), "1"],
+        [tourKey(id), writeTour(answerInvite(readTour(null), false))],
+      ],
+    );
     await signIn(page, email);
     await expect(greeting(page)).toBeVisible();
     await provide(page);

@@ -13,19 +13,29 @@ const groupsOf = (html: string) => html.match(/<details.*?<\/details>/g)!;
 const placeholders = (html: string) =>
   [...html.matchAll(/placeholder="([^"]*)"/g)].map(([, text]) => text);
 
-test("Settings explains each known field, and keeps a closed group's fields", () => {
+test("Settings explains each known field, and keeps a subject box that holds a value", () => {
   const html = renderToStaticMarkup(
     <SavedDetailsForm labels={labels} usedIn={usedIn} saved={{ Teacher: "Sample Teacher" }} />,
   );
-  const [you, subject, formats] = groupsOf(html);
+  const [you, formats] = groupsOf(html);
   expect(you).toMatch(/^<details open=""/);
   expect(you).toContain("Your full name, as you write it on your work");
   expect(you).toContain("Used in: Sample format, Other format");
-  expect(subject).toMatch(/^<details>/);
-  expect(subject).toContain("Best filled on each subject");
-  expect(subject).toMatch(/<textarea[^>]*>Sample Teacher<\/textarea>/);
+  // What changes per subject is one line with a link, outside the groups.
+  expect(html).toContain("Teacher, course and group are filled on each subject&#x27;s page.");
+  expect(html).toContain('href="/spaces"');
+  expect(html).toMatch(/<textarea[^>]*>Sample Teacher<\/textarea>/);
   expect(formats).toContain("Used in: Own format");
   expect(placeholders(html)).toEqual(["Example: Sample Student", "Example: Sample Teacher"]);
+});
+
+test("Settings hides an empty subject box", () => {
+  const html = renderToStaticMarkup(
+    <SavedDetailsForm labels={labels} usedIn={usedIn} saved={{}} />,
+  );
+  expect(html).toContain("Teacher, course and group are filled on each subject&#x27;s page.");
+  expect(textareas(html)).toEqual(["", ""]);
+  expect(placeholders(html)).toEqual(["Example: Sample Student"]);
 });
 
 test("a subject shows the value in Settings, and the example only without one", () => {
