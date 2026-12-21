@@ -1,0 +1,25 @@
+Copyright (c) 2026 Ivan Rey Tagalicud. All rights reserved.
+
+This repository is public so that its code can be read. It is not open source,
+and no license is granted.
+
+You may not copy, change, run, deploy, host, publish, distribute, sublicense or
+sell this software or any part of it, or make works based on it, without the
+copyright holder's written permission. This covers the code, text, designs and
+images in this repository.
+
+Third-party files keep their own licenses, such as the fonts in public/fonts
+(see public/fonts/LICENSE.txt), the components from shadcn/ui and the npm
+packages this app uses.
+
+The only exception is what GitHub's Terms of Service allow for public
+repositories: viewing the code on GitHub and forking it within GitHub. A fork
+grants no other rights.
+
+To ask for permission, contact the copyright holder through GitHub (1vannce).
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF
+OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
