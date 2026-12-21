@@ -144,10 +144,25 @@ export const normalize = (text: string) =>
 
 const isTrue = (answer: string) => /^(true|t|tama)\b/i.test(answer.trim());
 
+// An answer with a number, sign or formula in it, such as "-5", "(2, 3)" or "x + 1".
+const MATH = /[\d+=/^<>*]|^\s*[-−–]/;
+const endMarks = (text: string) => text.trim().replace(/[.!?]+$/, "").trim();
+
+// A number, sign or formula counts in full: only case, spaces, end marks, $ signs and a
+// note in brackets at the end, as in "12 (twelve)", do not count.
+const exact = (text: string) =>
+  endMarks(
+    endMarks(text.toLowerCase().replace(/\$/g, "").replace(/[−–]/g, "-"))
+      .replace(/\s+\([^()]*\)$/, "")
+      .replace(/\s*([^\p{L}\p{N}\s])\s*/gu, "$1")
+      .replace(/\s+/g, " "),
+  );
+
 // Whether what the user picked or typed is right. A true or false pick is "true" or "false".
 export function isRight(item: QuizItem, given: string): boolean {
   if (!given.trim()) return false;
   if (item.kind === "choice") return given === answerLabel(item);
   if (item.kind === "true-false") return isTrue(item.answer) === (given === "true");
+  if (MATH.test(item.answer) || MATH.test(given)) return exact(given) === exact(item.answer);
   return normalize(given) === normalize(item.answer);
 }

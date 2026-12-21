@@ -141,3 +141,25 @@ test("an answer given as a choice's words still matches when a formula sits unde
   expect(item.choices[0].text).toBe("Mass\n$$\nm\n$$");
   expect(answerLabel(item)).toBe("a");
 });
+
+test("a typed number, sign or formula must match, not only its letters and digits", () => {
+  const typed = (answer: string) => ({
+    number: 1,
+    question: "Q",
+    choices: [],
+    kind: "typed" as const,
+    answer,
+  });
+  expect(isRight(typed("-5"), "5")).toBe(false);
+  expect(isRight(typed("-5"), " -5 ")).toBe(true);
+  expect(isRight(typed("$-5$"), "-5")).toBe(true);
+  expect(isRight(typed("(2, 3)"), "(9, 9)")).toBe(false);
+  expect(isRight(typed("(2, 3)"), "(2,3)")).toBe(true);
+  expect(isRight(typed("x + 1"), "x-1")).toBe(false);
+  expect(isRight(typed("x + 1"), "X+1")).toBe(true);
+  expect(isRight(typed("2x(x+1)"), "2x(x+2)")).toBe(false);
+  expect(isRight(typed("12 (twelve)"), "12")).toBe(true);
+  // Words still match loosely: case, end marks and a note in brackets do not count.
+  expect(isRight(typed("Mitochondria (powerhouse of the cell)"), "mitochondria.")).toBe(true);
+  expect(isRight(typed("Self-esteem"), "self esteem")).toBe(true);
+});
