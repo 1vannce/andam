@@ -14,6 +14,7 @@ const DAYS: DayNames = {
 export const tl: Strings = {
   // App shell
   "app.skip": "Pumunta sa page",
+  "app.rights": "Nakalaan ang lahat ng karapatan.",
   "nav.main": "Main",
   "nav.home": "Home",
   "nav.spaces": "Subjects",

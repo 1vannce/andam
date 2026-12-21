@@ -15,7 +15,8 @@ to undo. That includes:
   from it on the page, in Word or in the PDF
 - Lab data, observations or results made up by the app, instead of a marked blank
 - A real name, email, subject, message, grade or answer in the code, tests, example
-  seed or docs
+  seed or docs. The owner's copyright notice in `LICENSE`, `README.md` and
+  `src/lib/copyright.ts` is the one exception
 - A secret or server-only value that reaches the browser, a log or git
 - A migration that loses data, or fails on a database that already has rows
 
