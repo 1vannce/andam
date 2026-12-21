@@ -32,3 +32,6 @@ HANDOFF-STATUS.md
 *.pem
 npm-debug.log*
 .vercel
+
+# the photo reader, copied by scripts/copy-reader.mjs
+/public/reader/

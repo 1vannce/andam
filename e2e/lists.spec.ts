@@ -285,14 +285,14 @@ async function studyLoadPdf(lines: string[]) {
 
 test("a study load PDF sets up subjects after a check", async ({ home: page }) => {
   await page.goto("/spaces/study-load");
-  const file = page.getByLabel("Study load (PDF)");
+  const file = page.getByLabel("Study load (PDF or photos)");
   // The box turns on once the page's script runs, so the pick is not lost.
   await expect(file).toBeEnabled();
 
-  // A scan with no text says what to do instead.
+  // An empty page, like a scan of the back, says how to take a better photo.
   await file.setInputFiles({ name: "scan.pdf", mimeType: "application/pdf", buffer: await studyLoadPdf([]) });
-  // The first read also loads the PDF reader, which can take a while.
-  await expect(page.getByText("This PDF has no text to read")).toBeVisible({ timeout: 20_000 });
+  // The first read also loads the PDF reader and the photo reader, which can take a while.
+  await expect(page.getByText("No text could be read")).toBeVisible({ timeout: 25_000 });
 
   await file.setInputFiles({
     name: "study-load.pdf",
@@ -323,7 +323,7 @@ test("a study load PDF is read in a browser without the newer Iterator", async (
   });
   await page.goto("/spaces/study-load");
   expect(await page.evaluate(() => "Iterator" in globalThis)).toBe(false);
-  const file = page.getByLabel("Study load (PDF)");
+  const file = page.getByLabel("Study load (PDF or photos)");
   await expect(file).toBeEnabled();
   await file.setInputFiles({
     name: "study-load.pdf",
@@ -335,7 +335,7 @@ test("a study load PDF is read in a browser without the newer Iterator", async (
 
 test("a PDF reader that does not download is not blamed on the file", async ({ home: page }) => {
   await page.goto("/spaces/study-load");
-  const file = page.getByLabel("Study load (PDF)");
+  const file = page.getByLabel("Study load (PDF or photos)");
   await expect(file).toBeEnabled();
   await page.route("**/_next/static/chunks/**", (route) => route.abort());
   await file.setInputFiles({
@@ -343,5 +343,5 @@ test("a PDF reader that does not download is not blamed on the file", async ({ h
     mimeType: "application/pdf",
     buffer: await studyLoadPdf(["IT 316 Systems Integration 3 MW 7:30-9:00 AM NGE 301"]),
   });
-  await expect(page.getByText("The PDF reader did not load")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("The reader did not load")).toBeVisible({ timeout: 20_000 });
 });

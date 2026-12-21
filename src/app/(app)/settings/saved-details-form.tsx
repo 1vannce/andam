@@ -10,6 +10,7 @@ import { useSave } from "@/lib/use-save";
 import { useText } from "@/lib/use-text";
 import { saveSpaceDetails } from "../spaces/actions";
 import { saveDetails } from "./actions";
+import { FillFromFile } from "./fill-from-file";
 
 // The same as in src/lib/saved-details.ts, which the server checks. Not imported, so
 // zod stays out of the page.
@@ -107,58 +108,61 @@ export function SavedDetailsForm({
   };
 
   return (
-    <form
-      className="space-y-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        setDone(false);
-        // Only the details changed here, so a page left open elsewhere cannot clear
-        // the ones saved since.
-        const details = typed;
-        save(
-          () =>
-            spaceId
-              ? saveSpaceDetails({ id: spaceId, details })
-              : saveDetails({ details }),
-          {
-            onSaved: () => {
-              setTyped({});
-              setDone(true);
+    <div className="space-y-4">
+      <FillFromFile place={{ labels, saved, spaceId, fromSettings }} />
+      <form
+        className="space-y-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setDone(false);
+          // Only the details changed here, so a page left open elsewhere cannot clear
+          // the ones saved since.
+          const details = typed;
+          save(
+            () =>
+              spaceId
+                ? saveSpaceDetails({ id: spaceId, details })
+                : saveDetails({ details }),
+            {
+              onSaved: () => {
+                setTyped({});
+                setDone(true);
+              },
             },
-          },
-        );
-      }}
-    >
-      {/* A closed group keeps its fields in the form, so they still save. */}
-      {groupDetails(
-        boxes.map(({ label }) => label),
-        spaceId !== undefined,
-      ).map(({ group, open, labels }) => (
-        <details key={group} open={open}>
-          <summary className="min-h-12 cursor-pointer rounded-lg py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring">
-            <h3 className="inline font-semibold">
-              <Say k={`details.group.${group}`} />
-            </h3>
-            {!open && (
-              <span className="block text-sm text-muted-foreground">
-                <Say k={spaceId ? "details.settingsNote" : "details.subjectNote"} />
-              </span>
-            )}
-          </summary>
-          <div className="grid gap-4 pt-2 lg:grid-cols-2">
-            {labels.map((label) => field(boxes.find((box) => box.label === label)!))}
-          </div>
-        </details>
-      ))}
-      <ErrorText>{error}</ErrorText>
-      <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" disabled={pending}>
-          <Say k={pending ? "common.saving" : "details.save"} />
-        </Button>
-        <p role="status" className="text-muted-foreground empty:hidden">
-          {done && <Say k="details.saved" />}
-        </p>
-      </div>
-    </form>
+          );
+        }}
+      >
+        {/* A closed group keeps its fields in the form, so they still save. */}
+        {groupDetails(
+          boxes.map(({ label }) => label),
+          spaceId !== undefined,
+        ).map(({ group, open, labels }) => (
+          <details key={group} open={open}>
+            <summary className="min-h-12 cursor-pointer rounded-lg py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring">
+              <h3 className="inline font-semibold">
+                <Say k={`details.group.${group}`} />
+              </h3>
+              {!open && (
+                <span className="block text-sm text-muted-foreground">
+                  <Say k={spaceId ? "details.settingsNote" : "details.subjectNote"} />
+                </span>
+              )}
+            </summary>
+            <div className="grid gap-4 pt-2 lg:grid-cols-2">
+              {labels.map((label) => field(boxes.find((box) => box.label === label)!))}
+            </div>
+          </details>
+        ))}
+        <ErrorText>{error}</ErrorText>
+        <div className="flex flex-wrap items-center gap-4">
+          <Button type="submit" disabled={pending}>
+            <Say k={pending ? "common.saving" : "details.save"} />
+          </Button>
+          <p role="status" className="text-muted-foreground empty:hidden">
+            {done && <Say k="details.saved" />}
+          </p>
+        </div>
+      </form>
+    </div>
   );
 }

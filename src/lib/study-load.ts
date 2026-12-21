@@ -80,68 +80,6 @@ function roomOf(after: string): string {
   return (end >= 0 ? words.slice(0, end + 1) : words.slice(0, 1)).join(" ").slice(0, 40);
 }
 
-// Lines from a PDF's text, rebuilt from where each piece sits on the page, since a
-// school's table can be drawn one column at a time. Pieces at about the same height
-// are one line, read left to right. A fee table beside the subjects is left out, and a
-// subject code that wraps inside its column goes back on the line it started on.
-export function itemsToLines(
-  pages: { str: string; x: number; y: number; fontSize: number }[][],
-): string {
-  return pages
-    .map((items) => {
-      const rows: { y: number; size: number; items: { str: string; x: number }[] }[] = [];
-      // Where a school prints the fees to the right of the subjects, its header says so.
-      const section = items.find(({ str }) => str.trim().toUpperCase() === "SECTION");
-      const fee =
-        section &&
-        items.find(
-          ({ str, y }) => str.trim().toUpperCase() === "FEE" && Math.abs(y - section.y) <= 2,
-        );
-      for (const item of items) {
-        if (!item.str.trim()) continue;
-        if (fee && item.x >= fee.x - 2 && item.y <= fee.y + 2) continue;
-        const row = rows.find(
-          (r) => Math.abs(r.y - item.y) <= Math.max(2, Math.min(r.size, item.fontSize) / 2),
-        );
-        // A copy, since a wrapped code changes the text of its piece below.
-        const piece = { str: item.str, x: item.x };
-        if (row) row.items.push(piece);
-        else rows.push({ y: item.y, size: item.fontSize, items: [piece] });
-      }
-      rows.sort((a, b) => b.y - a.y);
-      const subject =
-        section &&
-        items.find(
-          ({ str, y }) => str.trim().toUpperCase() === "SUBJECT" && Math.abs(y - section.y) <= 2,
-        );
-      if (subject) {
-        const inColumn = (row: (typeof rows)[number], x: number) =>
-          row.items.find((item) => Math.abs(item.x - x) <= 2);
-        rows.forEach((row, n) => {
-          const above = rows[n - 1];
-          if (!above || above.y >= subject.y - 2 || above.y - row.y > row.size * 2) return;
-          const start = inColumn(above, subject.x);
-          const end = inColumn(row, subject.x);
-          // A row with its own section is the next subject.
-          if (!start || !end || inColumn(row, section.x)) return;
-          if (/\d/.test(start.str) || !/^[A-Za-z-]*\d[\w/-]*$/.test(end.str.trim())) return;
-          start.str = `${start.str.trim()} ${end.str.trim()}`;
-          row.items = row.items.filter((item) => item !== end);
-        });
-      }
-      return rows
-        .filter((row) => row.items.length > 0)
-        .map((row) =>
-          row.items
-            .sort((a, b) => a.x - b.x)
-            .map(({ str }) => str.trim())
-            .join(" "),
-        )
-        .join("\n");
-    })
-    .join("\n");
-}
-
 // Home reads a time only with its minutes, so "8-12nn" becomes "8:00-12:00nn".
 const withMinutes = (time: string) =>
   time
