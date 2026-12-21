@@ -11,15 +11,16 @@ import { cn } from "@/lib/utils";
 
 // The box to pick a PDF or photos to read on the device, with how it is going. Its label
 // and note are the caller's. A button in the app's language, since the browser's own
-// file box is in the browser's. As there, the button's words are not part of its name:
-// the caller's label is its one name.
+// file box is in the browser's. Its name is the caller's label, then the button's words.
 export function FilePicker({
   id,
+  labelId,
   describedBy,
   reader: { reading, problem, stop },
   onPick,
 }: {
   id: string;
+  labelId: string;
   describedBy: string;
   reader: ReturnType<typeof useFileReader>;
   onPick: (files: FileList | null) => void;
@@ -37,7 +38,7 @@ export function FilePicker({
         )}
       >
         <FileArrowUpIcon aria-hidden data-icon="inline-start" />
-        <span aria-hidden>
+        <span id={`${id}-pick`}>
           <Say k="read.pick" />
         </span>
         <input
@@ -45,16 +46,18 @@ export function FilePicker({
           type="file"
           accept={READABLE}
           multiple
+          aria-labelledby={`${labelId} ${id}-pick`}
           aria-describedby={describedBy}
           disabled={off}
           className="sr-only"
           onChange={(event) => {
-            const { files } = event.target;
-            setPicked([...(files ?? [])].map(({ name }) => name).join(", "));
-            onPick(files);
-            // The reader has copied the files, so the same file can be picked again,
-            // such as after a problem.
+            // A copy, since clearing the box below empties its own list. Cleared so the
+            // same file can be picked again, such as after a problem.
+            const copy = new DataTransfer();
+            for (const file of event.target.files ?? []) copy.items.add(file);
             event.target.value = "";
+            setPicked([...copy.files].map(({ name }) => name).join(", "));
+            onPick(copy.files);
           }}
         />
       </label>
