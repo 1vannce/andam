@@ -163,6 +163,10 @@ test("a typed number, sign or formula must match, not only its letters and digit
   expect(isRight(typed("1,000 km"), "1000km")).toBe(true);
   expect(isRight(typed("5 m"), "5m.")).toBe(true);
   expect(isRight(typed("and/or"), "and or")).toBe(true);
+  // A formula only in a note at the end does not make the answer a formula.
+  expect(isRight(typed("Force (F = ma)"), "force")).toBe(true);
+  expect(isRight(typed("Newton's 2nd law"), "Newton’s 2nd law")).toBe(true);
+  expect(isRight(typed("Newton's 2nd law"), "Newtons 2nd law")).toBe(true);
   // Words still match loosely: case, end marks and a note in brackets do not count.
   expect(isRight(typed("Mitochondria (powerhouse of the cell)"), "mitochondria.")).toBe(true);
   expect(isRight(typed("Self-esteem"), "self esteem")).toBe(true);

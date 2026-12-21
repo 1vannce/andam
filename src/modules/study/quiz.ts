@@ -151,12 +151,16 @@ const isTrue = (answer: string) => /^(true|t|tama)\b/i.test(answer.trim());
 const MATH = /[\d+=^<>*]|^\s*[-−–]/;
 const endDot = (text: string) => text.trim().replace(/\.+$/, "").trim();
 
+// A note in brackets at the end, as in "Force (F = ma)", is left out when deciding
+// whether an answer is a number or formula.
+const withoutNote = (text: string) => endDot(text).replace(/\s+\([^()]*\)$/, "");
+
 // A number, sign or formula counts in full. Only case, spaces, a full stop at the end, $
-// signs, commas between thousands and a note in words in brackets at the end, as in
-// "12 (twelve)", do not count. "2 (x+1)" keeps its brackets.
+// signs, apostrophes, commas between thousands and a note in words in brackets at the
+// end, as in "12 (twelve)", do not count. "2 (x+1)" keeps its brackets.
 const exact = (text: string) =>
   endDot(
-    endDot(text.toLowerCase().replace(/\$/g, "").replace(/[−–]/g, "-"))
+    endDot(text.toLowerCase().replace(/[$'’‘`]/g, "").replace(/[−–]/g, "-"))
       .replace(/\s+\([^()\d+=^<>*/-]*\)$/, "")
       .replace(/(\d),(?=\d{3}(?!\d))/g, "$1")
       .replace(/\s*([^\p{L}\p{N}\s])\s*/gu, "$1")
@@ -169,6 +173,7 @@ export function isRight(item: QuizItem, given: string): boolean {
   if (!given.trim()) return false;
   if (item.kind === "choice") return given === answerLabel(item);
   if (item.kind === "true-false") return isTrue(item.answer) === (given === "true");
-  if (MATH.test(item.answer) || MATH.test(given)) return exact(given) === exact(item.answer);
+  const math = MATH.test(withoutNote(item.answer)) || MATH.test(withoutNote(given));
+  if (math) return exact(given) === exact(item.answer);
   return normalize(given) === normalize(item.answer);
 }
