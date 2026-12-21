@@ -26,6 +26,20 @@ const headingText = (line: string) =>
     .trim()
     .toLowerCase();
 
+// The line where a formula that starts on line `at` with $$ closes. -1 when it does not
+// start there, or does not close before the next item or choice, such as "$$5 each".
+function formulaEnd(lines: string[], at: number): number {
+  const first = lines[at].trim();
+  if (!first.startsWith("$$")) return -1;
+  if (first.slice(2).includes("$$")) return at;
+  for (let next = at + 1; next < lines.length; next++) {
+    const line = unbold(lines[next]);
+    if (ITEM.test(line) || CHOICE.test(line)) return -1;
+    if (line.includes("$$")) return next;
+  }
+  return -1;
+}
+
 export function readQuiz(text: string): QuizItem[] {
   const lines = text.split(/\r?\n/);
   const keyAt = lines.findIndex((line) => headingText(line) === "answer key");
@@ -43,14 +57,16 @@ export function readQuiz(text: string): QuizItem[] {
     const last = items.at(-1);
     // A formula on lines of its own, as in "$$\nE = mc^2\n$$", belongs to the item or
     // choice just above it, and choices may still follow.
-    if (last && body[at].trim().startsWith("$$")) {
-      let formula = body[at].trim();
-      while (!formula.slice(2).includes("$$") && at + 1 < body.length) {
-        formula += `\n${body[++at].trim()}`;
-      }
+    const end = last ? formulaEnd(body, at) : -1;
+    if (last && end >= 0) {
+      const formula = body
+        .slice(at, end + 1)
+        .map((part) => part.trim())
+        .join("\n");
       const choice = last.choices.at(-1);
       if (choice) choice.text += `\n${formula}`;
       else last.question += `\n${formula}`;
+      at = end;
       continue;
     }
     const choice = line.match(CHOICE);
@@ -100,7 +116,9 @@ export function readQuiz(text: string): QuizItem[] {
 // choice whose text the answer gives.
 export function answerLabel(item: QuizItem): string | undefined {
   const said = normalize(item.answer);
-  const byText = item.choices.find(({ text }) => normalize(text) === said);
+  // A choice's own words, without a formula on lines of its own under it.
+  const own = (text: string) => normalize(text.split("\n")[0]);
+  const byText = item.choices.find(({ text }) => normalize(text) === said || own(text) === said);
   if (byText) return byText.label;
   const letter = item.answer.match(/^\(?([a-d])(?:[.)]\s*(.*)|\s+(.*)|)$/i);
   if (!letter) return undefined;
@@ -109,7 +127,10 @@ export function answerLabel(item: QuizItem): string | undefined {
   // "b" and "b) Chloroplast" give b. "A nucleus" is text, not the letter a.
   if (letter[3] !== undefined) {
     const choice = item.choices.find((c) => c.label === label);
-    return choice && normalize(choice.text) === normalize(rest ?? "") ? label : undefined;
+    const given = normalize(rest ?? "");
+    return choice && (normalize(choice.text) === given || own(choice.text) === given)
+      ? label
+      : undefined;
   }
   return label;
 }

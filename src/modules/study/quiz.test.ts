@@ -126,3 +126,18 @@ test("a formula on its own lines stays with its item, and choices may follow it"
   expect(item.kind).toBe("choice");
   expect(item.choices.map(({ text }) => text)).toEqual(["2", "3"]);
 });
+
+test("a $$ that never closes is plain text, and the items after it are still read", () => {
+  const items = readQuiz(
+    "## Test items\n1. Pens cost\n$$5 each.\n2. Cells are alive.\n## Answer key\n1. Five\n2. True",
+  );
+  expect(items.map((item) => item.question)).toEqual(["Pens cost", "Cells are alive."]);
+});
+
+test("an answer given as a choice's words still matches when a formula sits under it", () => {
+  const [item] = readQuiz(
+    "## Test items\n1. Which is energy?\na) Mass\n$$\nm\n$$\nb) Work\n## Answer key\n1. Mass",
+  );
+  expect(item.choices[0].text).toBe("Mass\n$$\nm\n$$");
+  expect(answerLabel(item)).toBe("a");
+});

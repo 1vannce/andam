@@ -5,7 +5,7 @@ import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 
 // Saved flashcards, one at a time: read the front, then show the back. Each side is
-// drawn on the server by ./lines.tsx, formulas included, and never changed. It reads
+// drawn on the server by ./lines.tsx as the paper draws it, with every word kept. It reads
 // fine without motion, so there is none.
 // Next and Previous go round, so they never turn off under the keyboard's focus.
 export type DrawnCard = { front: ReactNode; back: ReactNode };
