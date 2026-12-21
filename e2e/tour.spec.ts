@@ -60,7 +60,10 @@ test("the invite takes the focus once, not again on coming back", async ({
   await expect(greeting(page)).toBeVisible();
   const invite = page.getByRole("dialog", { name: "New here?" }).filter({ visible: true });
   await expect(invite).toBeVisible();
-  await page.waitForTimeout(500);
+  // Two frames after Home shows again, its effects have run: the focus stays put.
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
   await expect(invite).not.toBeFocused();
 });
 
