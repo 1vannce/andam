@@ -332,6 +332,12 @@ test("a capital building code after the time is a room, not days", () => {
   expect(nge.meetings[0]).toEqual({ days: "TTH", time: "7:30-9:00 AM", room: "NGE 301" });
 });
 
+test("a total with units, and nothing else, is not a subject", () => {
+  expect(parseStudyLoad(["Total Units 6.00", "TOTAL 9.00", "TOTAL 21 6.00"].join("\n"))).toEqual(
+    [],
+  );
+});
+
 test("a room word with only accented letters is kept", () => {
   const [row] = parseStudyLoad("IT 316 Web Systems 3.00 MW 7:30-9:00 AM É 4");
   expect(row.meetings[0].room).toBe("É 4");

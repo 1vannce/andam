@@ -75,6 +75,9 @@ const OWN_UNITS = /\s\d\.\d{2}(?=\s|$)/;
 // Whole words only, so "Coffee" or "Biofeedback" in a subject's name still reads.
 const NOT_A_NAME =
   /\b(?:totals?|units?|fees?|assess(?:ed|ments?)?|tuitions?|amounts?|balances?|signatures?)\b/i;
+// A line of only such words and numbers, as in "TOTAL 21 6.00".
+const onlyNotAName = (line: string) =>
+  !/\p{L}/u.test(line.replace(new RegExp(NOT_A_NAME.source, "gi"), " "));
 
 // The room is the first word, or the words up to the first one with a digit, such as
 // "NGE 301" or "GYM". What follows, such as an instructor's name, is left out, and so
@@ -126,8 +129,11 @@ function readLine(line: string, pattern: RegExp): StudyLoadSubject | undefined {
   let rest = line.slice(code[0].length);
   const times = [...rest.matchAll(TIMES)];
   // A fee, a total or a signature line with no class time is not a subject. Units such
-  // as "3.00" still make it one, as in "Assessment of Learning 3.00".
-  const notASubject = MONEY.test(rest) || (NOT_A_NAME.test(line) && !OWN_UNITS.test(line));
+  // as "3.00" still make it one, as in "Assessment of Learning 3.00", unless the rest of
+  // the line is such words too.
+  const notASubject =
+    MONEY.test(rest) ||
+    (NOT_A_NAME.test(line) && (!OWN_UNITS.test(line) || onlyNotAName(line)));
   if (times.length === 0 && notASubject) return undefined;
 
   const meetings = times.flatMap((time, n) => {
