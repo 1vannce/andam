@@ -362,6 +362,7 @@ export const tl: Strings = {
   "color.purple": "Lila",
   "color.pink": "Rosas",
   "read.file": "Punan ito mula sa file",
+  "read.pick": "Pumili ng PDF o litrato",
   "read.note": "Piliin ang iyong study load, o isang lumang worksheet o lesson plan, bilang PDF o hanggang 3 litrato. Babasahin ito ng Andam sa iyong device, at susuriin mo ang bawat detalye bago ma-save. Hindi kailanman itatago ang mismong file. Sa na-scan na PDF, ang unang 3 page lang ang babasahin.",
   "read.reading": "Binabasa ang file...",
   "read.readingPhotos": "Binabasa ang litrato sa iyong device. Maaaring abutin ng isang minuto, at sa unang beses ay magda-download din ng mga 5 MB.",

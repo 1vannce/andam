@@ -353,6 +353,7 @@ export const en = {
   "color.purple": "Purple",
   "color.pink": "Pink",
   "read.file": "Fill these from a file",
+  "read.pick": "Choose a PDF or photos",
   "read.note": "Pick your study load, or an old worksheet or lesson plan, as a PDF or up to 3 photos. Andam reads it on your device, and you check each detail before it is saved. The file itself is never kept. Only the first 3 pages of a scanned PDF are read.",
   "read.reading": "Reading the file...",
   "read.readingPhotos": "Reading the photo on your device. This can take a minute, and the first time also downloads about 5 MB.",

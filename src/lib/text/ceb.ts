@@ -362,6 +362,7 @@ export const ceb: Strings = {
   "color.purple": "Ube",
   "color.pink": "Pink",
   "read.file": "Sulati kini gikan sa file",
+  "read.pick": "Pili og PDF o litrato",
   "read.note": "Pilia ang imong study load, o usa ka karaan nga worksheet o lesson plan, isip PDF o hangtod 3 ka litrato. Basahon kini sa Andam diha sa imong device, ug susihon nimo ang matag detalye sa dili pa ma-save. Dili gyud tipigan ang file mismo. Sa gi-scan nga PDF, ang unang 3 ka page ra ang basahon.",
   "read.reading": "Ginabasa ang file...",
   "read.readingPhotos": "Ginabasa ang litrato diha sa imong device. Mahimong moabot og usa ka minuto, ug sa unang higayon mo-download sab og mga 5 MB.",
