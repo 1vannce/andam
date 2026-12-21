@@ -97,11 +97,16 @@ function Invite({
   // Next.js keeps visited pages, each with its own invite until it is answered.
   const id = useId();
   const box = useRef<HTMLElement>(null);
+  // Once only: Next.js keeps the page, and coming back to it runs this again.
+  const tookFocus = useRef(false);
   // The welcome closed and left nothing focused. The invite takes the focus, so a
   // keyboard reaches it without going through the whole page. Typing is never moved.
   useEffect(() => {
-    if (!takeFocus || document.activeElement !== document.body) return;
-    if (box.current && visible(box.current)) box.current.focus();
+    if (!takeFocus || tookFocus.current || document.activeElement !== document.body) return;
+    if (box.current && visible(box.current)) {
+      tookFocus.current = true;
+      box.current.focus();
+    }
   }, [takeFocus]);
   return (
     // Above the phone's bottom bar. Not modal: the page stays usable.
