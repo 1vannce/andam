@@ -8,6 +8,8 @@ async function firstVisit(page: Page, student: Student) {
   await signIn(page, student.email);
   await page.getByRole("button", { name: "Open Andam" }).click();
   await expect(page.getByRole("dialog", { name: "New here?" })).toBeVisible();
+  // The welcome left nothing focused, so a keyboard starts at the invite.
+  await expect(page.getByRole("dialog", { name: "New here?" })).toBeFocused();
 }
 
 test("Show me around shows each page's tour once", async ({ page, nextStudent }) => {
