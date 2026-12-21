@@ -46,7 +46,7 @@ export const ceb: Strings = {
   // Page tour (src/lib/tour.ts)
   "tour.label": "Tour sa page",
   "tour.inviteTitle": "Bag-o ka dinhi?",
-  "tour.inviteText": "Ipakita sa Andam ang matag page sa unang higayon nga ablihan nimo kini. Pipila lang ka tap matag page.",
+  "tour.inviteText": "Makapakita ang Andam nimo sa matag page sa unang higayon nga ablihan nimo kini. Pipila lang ka tap matag page.",
   "tour.inviteYes": "Ipakita",
   "tour.step": (step: number, total: number) => `Lakang ${step} sa ${total}`,
   "tour.skip": "Laktawi",
