@@ -1,5 +1,5 @@
 import { eq, sql } from "drizzle-orm";
-import { refresh } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { queryAsUser } from "@/db";
 import { asUser, type Db, type Tx } from "@/db/as-user";
@@ -131,7 +131,7 @@ describe("adding a file", () => {
     expect(await rowsOf(ana)).toMatchObject([
       { id: finished.id, kind: "file", title: "Notes.pdf", filePath: path, spaceId },
     ]);
-    expect(refresh).toHaveBeenCalledOnce();
+    expect(revalidatePath).toHaveBeenCalledOnce();
   });
 
   test.each([
@@ -177,7 +177,7 @@ describe("giving up on an upload", () => {
     const { path } = await addFile(ana);
     expect(await dropUpload({ path })).toEqual({ saved: true });
     expect(await storedPaths()).toEqual([path]);
-    expect(refresh).toHaveBeenCalledOnce();
+    expect(revalidatePath).toHaveBeenCalledOnce();
   });
 
   test("never deletes another user's file", async () => {

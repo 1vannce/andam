@@ -1,11 +1,16 @@
 import "server-only";
-import { refresh } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import type { z } from "zod";
 import { queryAsUser } from "@/db";
 import type { Tx } from "@/db/as-user";
 import { describeError } from "@/db/describe-error";
 import { requireUser } from "./session";
+
+// After a save, every page shows it. `refresh` would redraw only this page: a page
+// kept in the browser (next.config.ts keeps them 30 minutes) or prefetched before the
+// save would still show the old rows when the user goes to it.
+export const showChange = () => revalidatePath("/", "layout");
 
 // `error` is a sentence to show the user. Without it, the change was saved.
 export type ChangeResult = { error?: string };
@@ -38,6 +43,6 @@ export async function changeAsUser<Schema extends z.ZodType>(
     console.error("A change was not saved.", describeError(error));
     return { error: "Not saved. Please try again." };
   }
-  refresh();
+  showChange();
   return {};
 }

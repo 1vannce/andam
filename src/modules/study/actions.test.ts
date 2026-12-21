@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { queryAsUser, releaseAiTurn } from "@/db";
 import { releaseTurn } from "@/db/ai-turns";
@@ -85,6 +86,8 @@ const made = async (id: string) => (await db.query.items.findFirst({ where: eq(i
 test("makes flashcards from the saved text and saves them in the same subject", async () => {
   const result = await makeFromWork({ workId, kind: "flashcards", savedOn: DAY });
   expect(result).toEqual({ id: expect.any(String), cut: false });
+  // Every page kept in the browser shows the new set, not only this one.
+  expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
   const prompt = answer.mock.calls[0][0];
   expect(prompt).toContain("Make this for me: Flashcards.");
   expect(prompt).toContain("The cell membrane controls what goes in and out.");

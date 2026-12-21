@@ -2,13 +2,12 @@
 
 import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
-import { refresh } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 import { queryAsUser } from "@/db";
 import { describeError } from "@/db/describe-error";
 import { items } from "@/db/schema";
-import { changeAsUser, type ChangeResult } from "@/lib/change-as-user";
+import { changeAsUser, showChange, type ChangeResult } from "@/lib/change-as-user";
 import { EXTENSIONS, MAX_BYTES, type Extension } from "@/lib/files";
 import { requireUser } from "@/lib/session";
 import {
@@ -89,7 +88,7 @@ export async function dropUpload(input: { path: string }): Promise<{ saved: bool
     await removeFile(tx, parsed.data.path);
     return false;
   });
-  if (saved) refresh();
+  if (saved) showChange();
   return { saved };
 }
 
