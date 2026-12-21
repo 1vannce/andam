@@ -18,7 +18,10 @@ const CHOICE = /^(?:[-*+]\s+)?\(?([a-d])[.)]\s+(.+)$/i;
 // "True", "Mali", "T", "F.", "F - the reason" or "T since ...", but not an answer that only
 // starts with T or F, such as "t-test" or "T cell".
 const REASON = "(?:[-–—(]|(?:because|since|as|kay|kasi|dahil)\\b)";
-const TRUE_FALSE = new RegExp(`^(?:(?:true|false|tama|mali)\\b|[tf](?:$|[.,:;)]|\\s+${REASON}))`, "i");
+const TRUE_FALSE = new RegExp(
+  `^(?:(?:true|false|tama|mali)\\b|[tf](?:$|[.,:;)—–(]|\\s+${REASON}))`,
+  "i",
+);
 
 // A heading such as "## Answer key", "**Answer Key:**" or "### 🔑 Answer key".
 const headingText = (line: string) =>
