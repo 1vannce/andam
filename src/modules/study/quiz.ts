@@ -15,7 +15,9 @@ export type QuizItem = {
 const unbold = (line: string) => line.replace(/\*\*|__/g, "").trim();
 const ITEM = /^(?:[-*+]\s+)?(\d+)[.)]\s+(.+)$/;
 const CHOICE = /^(?:[-*+]\s+)?\(?([a-d])[.)]\s+(.+)$/i;
-const TRUE_FALSE = /^(true|false|t|f|tama|mali)\b/i;
+// "True", "Mali", "T" or "F.", but not an answer that only starts with T or F, such as
+// "t-test" or "T cell".
+const TRUE_FALSE = /^(?:(?:true|false|tama|mali)\b|[tf](?:$|[.,:;)]))/i;
 
 // A heading such as "## Answer key", "**Answer Key:**" or "### 🔑 Answer key".
 const headingText = (line: string) =>

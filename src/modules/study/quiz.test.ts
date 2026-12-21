@@ -163,3 +163,14 @@ test("a typed number, sign or formula must match, not only its letters and digit
   expect(isRight(typed("Mitochondria (powerhouse of the cell)"), "mitochondria.")).toBe(true);
   expect(isRight(typed("Self-esteem"), "self esteem")).toBe(true);
 });
+
+test("an answer that only starts with T or F is typed, not true or false", () => {
+  const kinds = (answer: string) => readQuiz(quiz.replace("3. Cytoplasm", `3. ${answer}`))[2].kind;
+  expect(kinds("t-test")).toBe("typed");
+  expect(kinds("T cell")).toBe("typed");
+  expect(kinds("F-statistic")).toBe("typed");
+  expect(kinds("T")).toBe("true-false");
+  expect(kinds("F.")).toBe("true-false");
+  expect(kinds("Mali")).toBe("true-false");
+  expect(kinds("True, all of them")).toBe("true-false");
+});
