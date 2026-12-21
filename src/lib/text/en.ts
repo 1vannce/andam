@@ -7,7 +7,6 @@ const WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 export const en = {
   // App shell
   "app.skip": "Skip to the page",
-  "app.rights": "All rights reserved.",
   "nav.main": "Main",
   "nav.home": "Home",
   "nav.spaces": "Subjects",

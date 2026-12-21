@@ -14,7 +14,6 @@ const DAYS: DayNames = {
 export const ceb: Strings = {
   // App shell
   "app.skip": "Adto sa page",
-  "app.rights": "Tanang katungod gireserba.",
   "nav.main": "Main",
   "nav.home": "Home",
   "nav.spaces": "Subjects",

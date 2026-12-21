@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Copyright } from "@/components/copyright";
 import { Say } from "@/components/say";
 import { Sheets } from "@/components/sheets";
 import { getProfile } from "@/lib/profile";
@@ -33,9 +32,6 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <main id="main" tabIndex={-1} className="min-w-0 flex-1 outline-none">
         <div className="mx-auto w-full max-w-3xl px-4 pt-6 pb-32 md:px-8 md:pt-8 md:pb-12 lg:max-w-7xl">
           {children}
-          <footer className="mt-12 border-t border-border pt-4">
-            <Copyright />
-          </footer>
         </div>
       </main>
       <Suspense>
