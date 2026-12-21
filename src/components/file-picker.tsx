@@ -51,13 +51,14 @@ export function FilePicker({
           disabled={off}
           className="sr-only"
           onChange={(event) => {
-            // A copy, since clearing the box below empties its own list. Cleared so the
-            // same file can be picked again, such as after a problem.
-            const copy = new DataTransfer();
-            for (const file of event.target.files ?? []) copy.items.add(file);
-            event.target.value = "";
-            setPicked([...copy.files].map(({ name }) => name).join(", "));
-            onPick(copy.files);
+            // A copy, since clearing the box empties its own list. Cleared so the same
+            // file can be picked again, such as after a problem. An older Safari cannot
+            // copy: it gets the box's own list, and the box is not cleared.
+            const copy = copyOf(event.target.files);
+            if (copy) event.target.value = "";
+            const files = copy ?? event.target.files;
+            setPicked([...(files ?? [])].map(({ name }) => name).join(", "));
+            onPick(files);
           }}
         />
       </label>
@@ -78,4 +79,16 @@ export function FilePicker({
       </p>
     </>
   );
+}
+
+// A new list with the same files, or nothing where the browser has no DataTransfer.
+function copyOf(files: FileList | null): FileList | null {
+  if (!files || typeof DataTransfer === "undefined") return null;
+  try {
+    const copy = new DataTransfer();
+    for (const file of files) copy.items.add(file);
+    return copy.files;
+  } catch {
+    return null;
+  }
 }
