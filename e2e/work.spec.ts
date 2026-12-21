@@ -143,7 +143,7 @@ test("saved details are typed once and drawn in the work's header", async ({
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
 
-  await test.step("one in Settings, one in a Space", async () => {
+  await test.step("one in Settings, the rest in a subject", async () => {
     await openSettings(page);
     const program = page.getByRole("textbox", { name: "Program", exact: true });
     await program.fill("Sample Program");
@@ -151,29 +151,22 @@ test("saved details are typed once and drawn in the work's header", async ({
     await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
     await expect(program).toHaveValue("Sample Program");
 
-    // A field in a group that starts closed saves too, even once the group is closed again.
-    const group = page.getByRole("heading", { name: "Changes per subject" });
-    const teacher = page.getByRole("textbox", { name: "Teacher", exact: true });
-    await expect(teacher).toBeHidden();
-    await group.click();
-    await teacher.fill("Sample Teacher");
-    await group.click();
-    await expect(teacher).toBeHidden();
-    await page.getByRole("button", { name: "Save details" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
-    await page.reload();
-    await group.click();
-    await expect(teacher).toHaveValue("Sample Teacher");
-    // The worksheet's own label for it has no box of its own.
-    await expect(page.getByText("Also fills: Name of Instructor")).toBeVisible();
+    // What changes per subject is one line in Settings, and filled on the subject's page.
     await expect(
-      page.getByRole("textbox", { name: "Name of Instructor", exact: true }),
-    ).toHaveCount(0);
+      page.getByText("Teacher, course and group are filled on each subject's page."),
+    ).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Teacher", exact: true })).toHaveCount(0);
 
     await menu(page, "Subjects").click();
     // Home lists the subjects too, so wait for the Subjects page before picking one.
     await expect(page).toHaveURL("/spaces");
     await page.getByRole("link", { name: "Sample Biology" }).click();
+    await page.getByRole("textbox", { name: "Teacher", exact: true }).fill("Sample Teacher");
+    // The worksheet's own label for it has no box of its own.
+    await expect(page.getByText("Also fills: Name of Instructor")).toBeVisible();
+    await expect(
+      page.getByRole("textbox", { name: "Name of Instructor", exact: true }),
+    ).toHaveCount(0);
     const course = page.getByRole("textbox", { name: "Course", exact: true });
     await expect(course).toHaveAttribute("placeholder", "Example: SAMPLE 101");
     await course.fill("Sample Course 101");
@@ -217,8 +210,8 @@ test("saved details are typed once and drawn in the work's header", async ({
 
   await test.step("clearing the one box clears both labels, and the work keeps its own", async () => {
     const work = page.url();
-    await page.goto("/settings");
-    await page.getByRole("heading", { name: "Changes per subject" }).click();
+    await page.goto("/spaces");
+    await page.getByRole("link", { name: "Sample Biology" }).click();
     const teacher = page.getByRole("textbox", { name: "Teacher", exact: true });
     await expect(teacher).toHaveValue("Sample Teacher");
     await teacher.fill("");
@@ -226,6 +219,7 @@ test("saved details are typed once and drawn in the work's header", async ({
     await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
 
     await openFormat(page, /^Lab worksheet/);
+    await page.getByLabel("Subject (optional)").selectOption("Sample Biology");
     await expect(page.getByText(/^Not saved yet:/)).toContainText("Name of Instructor");
     await page.goto(work);
     await expect(
