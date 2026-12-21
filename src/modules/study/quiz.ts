@@ -15,7 +15,12 @@ export type QuizItem = {
 const unbold = (line: string) => line.replace(/\*\*|__/g, "").trim();
 const ITEM = /^(?:[-*+]\s+)?(\d+)[.)]\s+(.+)$/;
 const CHOICE = /^(?:[-*+]\s+)?\(?([a-d])[.)]\s+(.+)$/i;
-const TRUE_FALSE = /^(true|false|t|f|tama|mali)\b/i;
+// "True", "Mali", "T", "F.", "F - the reason", "T (because ...)" or "T since ...", but not
+// an answer that only starts with T or F, such as "t-test", "T cell", "f (x) = x^2" or
+// "T. rex". A "(" or "." counts only before a reason or nothing.
+const WHY = "(?:because|since|as|kay|kasi|dahil)\\b";
+const AFTER_T_OR_F = `$|[,:;)—–]|[.(]\\s*(?:$|${WHY})|\\s+(?:[-–—]|\\(\\s*${WHY}|${WHY})`;
+const TRUE_FALSE = new RegExp(`^(?:(?:true|false|tama|mali)\\b|[tf](?:${AFTER_T_OR_F}))`, "i");
 
 // A heading such as "## Answer key", "**Answer Key:**" or "### 🔑 Answer key".
 const headingText = (line: string) =>

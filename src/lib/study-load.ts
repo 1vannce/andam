@@ -8,8 +8,9 @@ const LONG = "Use 40 characters or fewer for each day, time and room.";
 const field = (max: number) => z.string().trim().max(max, LONG);
 
 export const meetingSchema = z.object({
-  // As written on the study load, such as "MW" or "TTh".
-  days: field(20),
+  // As written on the study load, such as "MW" or "TTh". The cap is the one the
+  // message names, so a refused value is never shorter than the message says.
+  days: field(40),
   // Such as "7:30-9:00 AM".
   time: field(40),
   room: field(40),
@@ -57,8 +58,12 @@ const ONE_TIME =
 const CUT_TIME = "\\d{1,2}(?::\\d{1,2})?\\s*[-–]\\s*\\d{1,2}(?::\\d{1,2})?(?![\\d:A-Za-z])";
 // One class time, or several with slashes, such as "1-4pm/1-3pm".
 const TIMES = new RegExp(`${ONE_TIME}(?:\\s*/\\s*(?:${ONE_TIME}|${CUT_TIME}))*`, "gi");
-// Days as most schools write them, run together or with slashes: "MWF", "TTh", "M/W".
-const DAY = "(?:Mon|Tue|Tu|Wed|Thu|Th|Fri|Sat|Sa|Sun|Su|M|T|W|F|S)";
+// Days as most schools write them, run together or with slashes: "MWF", "TTh", "M/W",
+// or in capitals: "TTH", "SAT". Photos read days with it too (./photo-words.ts).
+export const DAY =
+  "(?:Mon|MON|Tue|TUE|Tu|TU|Wed|WED|Thu|THU|Th|TH|Fri|FRI|Sat|SAT|Sa|SA|Sun|SUN|Su|SU|M|T|W|F|S)";
+// Also a building code when a room number follows, as in "SU 201".
+const BUILDING_OR_DAY = /^(?:SU|SA|TH|TU)$/;
 const DAYS_BEFORE = new RegExp(`(?:^|\\s)(${DAY}(?:/?${DAY})*)\\s*$`);
 // Days in their own column after the time, one group for each time: "F/Sat".
 const DAYS_AFTER = new RegExp(`^\\s*(${DAY}(?:/?${DAY})*)(?=\\s|$)`);
@@ -67,14 +72,22 @@ const HEADER = /^(subject\s*code|code|course\s*code)\b/i;
 const MONEY = /\b(?:\d{1,3}(?:,\d{3})+|\d{2,})\.\d{2}\b/;
 // Units such as "3.00" mean the line is a subject of its own.
 const OWN_UNITS = /\s\d\.\d{2}(?=\s|$)/;
-const NOT_A_NAME = /total|units|fee|assess|tuition|amount|balance|signature/i;
+// Whole words only, so "Coffee" or "Biofeedback" in a subject's name still reads.
+const NOT_A_NAME =
+  /\b(?:totals?|units?|fees?|assess(?:ed|ments?)?|tuitions?|amounts?|balances?|signatures?)\b/i;
+// A fee or a total, even with units, as in "LIB 1 Library Fee 5.00" or "SUBTOTAL 21".
+const FEE_OR_TOTAL = /\b(?:(?:sub)?totals?|fees?|tuitions?)\b/i;
+// A line of only such words and numbers, as in "TOTAL 21 6.00".
+const onlyNotAName = (line: string) =>
+  !/\p{L}/u.test(line.replace(new RegExp(NOT_A_NAME.source, "gi"), " "));
 
 // The room is the first word, or the words up to the first one with a digit, such as
-// "NGE 301" or "GYM". What follows, such as an instructor's name, is left out.
+// "NGE 301" or "GYM". What follows, such as an instructor's name, is left out, and so
+// is a slash or bar between two class times.
 function roomOf(after: string): string {
   const words = after
     .split(/[\s,;]+/)
-    .filter(Boolean)
+    .filter((word) => /[\p{L}\p{N}]/u.test(word))
     .slice(0, 3);
   const end = words.findIndex((word) => /\d/.test(word));
   return (end >= 0 ? words.slice(0, end + 1) : words.slice(0, 1)).join(" ").slice(0, 40);
@@ -91,7 +104,14 @@ const withMinutes = (time: string) =>
 function meetingsOf(times: string, before: string, after: string): Meeting[] {
   const each = times.split("/");
   const lead = before.replace(/[/|]\s*$/, "").match(DAYS_BEFORE);
-  const trail = lead ? null : after.match(DAYS_AFTER);
+  const found = lead ? null : after.match(DAYS_AFTER);
+  // After the time, "SU", "SA", "TH" or "TU" before a room number is a room, as in "SU 201",
+  // "TH 105A" or "SA 2-01". "TTH RM101" or "SAT GYM2" is still days.
+  const building =
+    found &&
+    BUILDING_OR_DAY.test(found[1]) &&
+    /^\s+\d[\w-]*(?=[\s,;]|$)/.test(after.slice(found[0].length));
+  const trail = building ? null : found;
   const days = lead?.[1] ?? trail?.[1] ?? "";
   // "F/Sat" with two times is one day for each. Otherwise every time has all of them.
   const split = days.split("/");
@@ -111,8 +131,14 @@ function readLine(line: string, pattern: RegExp): StudyLoadSubject | undefined {
   if (!code) return undefined;
   let rest = line.slice(code[0].length);
   const times = [...rest.matchAll(TIMES)];
-  // A fee, a total or a signature line with no class time is not a subject.
-  if (times.length === 0 && (MONEY.test(rest) || NOT_A_NAME.test(line))) return undefined;
+  // A fee, a total or a signature line with no class time is not a subject. Units such
+  // as "3.00" still make it one, as in "Assessment of Learning 3.00", unless the rest of
+  // the line is such words too.
+  const notASubject =
+    MONEY.test(rest) ||
+    FEE_OR_TOTAL.test(line) ||
+    (NOT_A_NAME.test(line) && (!OWN_UNITS.test(line) || onlyNotAName(line)));
+  if (times.length === 0 && notASubject) return undefined;
 
   const meetings = times.flatMap((time, n) => {
     const start = n === 0 ? 0 : times[n - 1].index! + times[n - 1][0].length;

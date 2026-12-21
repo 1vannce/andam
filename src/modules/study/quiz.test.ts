@@ -141,3 +141,27 @@ test("an answer given as a choice's words still matches when a formula sits unde
   expect(item.choices[0].text).toBe("Mass\n$$\nm\n$$");
   expect(answerLabel(item)).toBe("a");
 });
+
+test("an answer that only starts with T or F is typed, not true or false", () => {
+  const kinds = (answer: string) => readQuiz(quiz.replace("3. Cytoplasm", `3. ${answer}`))[2].kind;
+  expect(kinds("t-test")).toBe("typed");
+  expect(kinds("T cell")).toBe("typed");
+  expect(kinds("F-statistic")).toBe("typed");
+  expect(kinds("T")).toBe("true-false");
+  expect(kinds("F.")).toBe("true-false");
+  expect(kinds("Mali")).toBe("true-false");
+  expect(kinds("True, all of them")).toBe("true-false");
+  expect(kinds("F – cytoplasm is not rigid")).toBe("true-false");
+  expect(kinds("T because all cells have one")).toBe("true-false");
+  expect(kinds("T since all cells have one")).toBe("true-false");
+  expect(kinds("F as mitochondria make energy")).toBe("true-false");
+  expect(kinds("F— the cytoplasm is not rigid")).toBe("true-false");
+  expect(kinds("T(because all cells have one)")).toBe("true-false");
+  expect(kinds("f(x) = x^2")).toBe("typed");
+  expect(kinds("T(n) = 2n")).toBe("typed");
+  expect(kinds("f (x) = x^2")).toBe("typed");
+  expect(kinds("T (n) = 2n")).toBe("typed");
+  expect(kinds("T (because all cells have one)")).toBe("true-false");
+  expect(kinds("F. Scott Fitzgerald")).toBe("typed");
+  expect(kinds("T. rex")).toBe("typed");
+});

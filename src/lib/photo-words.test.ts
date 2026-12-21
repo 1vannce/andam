@@ -35,6 +35,7 @@ test("puts back the dots lost in a class time and in units", () => {
   expect(time("1030-1200 PM")).toBe("10:30-12:00 PM");
   expect(time("Networking 30 MW")).toBe("Networking 3.0 MW");
   expect(time("Networking 3 0 TTh")).toBe("Networking 3.0 TTh");
+  expect(time("Networking 30 TTH")).toBe("Networking 3.0 TTH");
 });
 
 test("leaves other numbers as they were read", () => {

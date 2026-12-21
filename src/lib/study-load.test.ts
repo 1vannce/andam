@@ -3,6 +3,7 @@ import { itemsToLines } from "./page-lines";
 import {
   describeMeeting,
   looksLikeSubject,
+  meetingSchema,
   parseStudyLoad,
   readSchedule,
 } from "./study-load";
@@ -113,6 +114,8 @@ test("fees, totals and section lines are not subjects", () => {
         "BSIT 3-1 First Semester",
         "Total Units 21",
         "TOTAL 21",
+        "MISC 2 Fees Assessed",
+        "STUDENT 1 Signatures",
       ].join("\n"),
     ),
   ).toEqual([]);
@@ -270,4 +273,97 @@ test("a row whose code cannot be read is not added to the name above it", () => 
     "SECTION SUBJECT DESCRIPTION UNIT\nAB101 GEX-AB SAMPLE ENGLISH 3.00\nAB102 ED THE SAMPLE TEACHER 3.00 AM-AM",
   );
   expect(subjects.map(({ name }) => name)).toEqual(["SAMPLE ENGLISH"]);
+});
+
+test("reads days written in capitals, before or after the time", () => {
+  const [before, after] = parseStudyLoad(
+    "IT 316 Web Systems 3.00 TTH 7:30-9:00 AM NGE 301\nGE 102 Purposive Communication 3.00 1:00-2:30 PM MTH RM 5",
+  );
+  expect(before.meetings).toEqual([{ days: "TTH", time: "7:30-9:00 AM", room: "NGE 301" }]);
+  expect(after.meetings).toEqual([{ days: "MTH", time: "1:00-2:30 PM", room: "RM 5" }]);
+  expect(parseStudyLoad("PE 4 Team Sports 2.00 SAT 8:00-10:00 AM GYM")[0].meetings[0].days).toBe(
+    "SAT",
+  );
+});
+
+test("a subject with no class time is kept when its name has a word like fee or assess", () => {
+  expect(
+    parseStudyLoad(
+      ["PED 101 Assessment of Learning 3.00 TBA", "HM 104 Coffee and Tea Service 3"].join("\n"),
+    ).map(({ code, name }) => [code, name]),
+  ).toEqual([
+    ["PED 101", "Assessment of Learning"],
+    ["HM 104", "Coffee and Tea Service"],
+  ]);
+});
+
+test("each day, time and room may be as long as the message says", () => {
+  const meeting = { days: "M".repeat(40), time: "7:30-9:00 AM", room: "NGE 301" };
+  expect(meetingSchema.safeParse(meeting).success).toBe(true);
+  const long = meetingSchema.safeParse({ ...meeting, days: "M".repeat(41) });
+  expect(long.error?.issues[0].message).toBe(
+    "Use 40 characters or fewer for each day, time and room.",
+  );
+});
+
+test("a slash between two class times is not read as a room", () => {
+  const [math] = parseStudyLoad("MATH 101 Calculus 3.00 M 7:30-9:00 AM / Th 1:00-2:30 PM Rm 5");
+  expect(math.meetings).toEqual([
+    { days: "M", time: "7:30-9:00 AM", room: "" },
+    { days: "Th", time: "1:00-2:30 PM", room: "Rm 5" },
+  ]);
+});
+
+test("a capital building code after the time is a room, not days", () => {
+  const rooms = parseStudyLoad(
+    [
+      "IT 316 Web Systems 3.00 7:30-9:00 AM SU 201",
+      "IT 317 Networks 3.00 1:00-2:30 PM TH 105",
+      "IT 318 Databases 3.00 9:00-10:30 AM SA 2",
+      "IT 319 Design 3.00 7:30-9:00 AM SU 201B",
+      "IT 320 Security 3.00 1:00-2:30 PM TH 105A, Bldg 2",
+      "IT 321 Ethics 3.00 9:00-10:30 AM SA 2-01",
+    ].join("\n"),
+  ).map(({ meetings }) => meetings[0]);
+  expect(rooms).toEqual([
+    { days: "", time: "7:30-9:00 AM", room: "SU 201" },
+    { days: "", time: "1:00-2:30 PM", room: "TH 105" },
+    { days: "", time: "9:00-10:30 AM", room: "SA 2" },
+    { days: "", time: "7:30-9:00 AM", room: "SU 201B" },
+    { days: "", time: "1:00-2:30 PM", room: "TH 105A" },
+    { days: "", time: "9:00-10:30 AM", room: "SA 2-01" },
+  ]);
+  // Days in capitals before a room with no digit in its first word still read.
+  const [nge] = parseStudyLoad("IT 316 Web Systems 3.00 7:30-9:00 AM TTH NGE 301");
+  expect(nge.meetings[0]).toEqual({ days: "TTH", time: "7:30-9:00 AM", room: "NGE 301" });
+});
+
+test("a total with units, and nothing else, is not a subject", () => {
+  expect(parseStudyLoad(["Total Units 6.00", "TOTAL 9.00", "TOTAL 21 6.00"].join("\n"))).toEqual(
+    [],
+  );
+});
+
+test("a room word with only accented letters is kept", () => {
+  const [row] = parseStudyLoad("IT 316 Web Systems 3.00 MW 7:30-9:00 AM É 4");
+  expect(row.meetings[0].room).toBe("É 4");
+});
+
+test("capital days before a room with a digit in it are still days", () => {
+  const meetings = parseStudyLoad(
+    [
+      "IT 316 Web Systems 3.00 7:30-9:00 AM TTH RM101",
+      "PE 4 Team Sports 2.00 8:00-10:00 AM SAT GYM2",
+      "IT 317 Networks 3.00 1:00-2:30 PM TTH NGE-301",
+    ].join("\n"),
+  ).map(({ meetings }) => meetings[0]);
+  expect(meetings).toEqual([
+    { days: "TTH", time: "7:30-9:00 AM", room: "RM101" },
+    { days: "SAT", time: "8:00-10:00 AM", room: "GYM2" },
+    { days: "TTH", time: "1:00-2:30 PM", room: "NGE-301" },
+  ]);
+});
+
+test("a fee or a subtotal with units is not a subject", () => {
+  expect(parseStudyLoad(["SUBTOTAL 21", "LIB 1 Library Fee 5.00"].join("\n"))).toEqual([]);
 });

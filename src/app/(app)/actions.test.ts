@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { refresh } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { queryAsUser } from "@/db";
 import { asUser, type Db } from "@/db/as-user";
@@ -88,7 +88,7 @@ test("a database error is reported without its private details", async () => {
     error: "Not saved. Please try again.",
   });
   expect(JSON.stringify(log.mock.calls)).not.toContain("secret");
-  expect(refresh).not.toHaveBeenCalled();
+  expect(revalidatePath).not.toHaveBeenCalled();
   log.mockRestore();
 });
 
@@ -286,7 +286,9 @@ describe("Spaces", () => {
     ]);
     expect(await archiveSpace({ id, archived: false })).toEqual({});
     expect(await spacesOf(ana)).toMatchObject([{ name: "Botany", archivedAt: null }]);
-    expect(refresh).toHaveBeenCalledTimes(4);
+    expect(revalidatePath).toHaveBeenCalledTimes(4);
+    // Every page kept in the browser shows the change, not only this one.
+    expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
   });
 
   test.each(["", "   ", "x".repeat(81)])("the name %j is refused", async (name) => {
@@ -479,7 +481,7 @@ describe("saved work", () => {
 
     await expect(deleteWork({ id: id! })).rejects.toThrow("NEXT_REDIRECT");
     expect(await workOf(ana)).toEqual([]);
-    expect(refresh).toHaveBeenCalledTimes(3);
+    expect(revalidatePath).toHaveBeenCalledTimes(3);
   });
 
   test("keeps the saved details of that day, the Space's before the profile's", async () => {

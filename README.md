@@ -111,3 +111,7 @@ npm run test:e2e
 The last one opens the app in a real browser, with made-up people. See [e2e/README.md](e2e/README.md).
 
 The database tests run on a throwaway in-memory database, never on the hosted one.
+
+## License
+
+Copyright (c) 2026 Ivan Rey Tagalicud. All rights reserved. The code is public to read, not to reuse: do not copy, run, publish or deploy it without written permission. See [LICENSE](LICENSE).
