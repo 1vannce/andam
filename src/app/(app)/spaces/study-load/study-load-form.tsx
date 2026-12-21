@@ -311,7 +311,7 @@ export function StudyLoadForm({
                           id={`${id}-${i}-${m}-${part}`}
                           value={meeting[part]}
                           onChange={(event) => changeMeeting(i, m, { [part]: event.target.value })}
-                          maxLength={part === "days" ? 20 : 40}
+                          maxLength={40}
                           autoComplete="off"
                           className="bg-background"
                         />

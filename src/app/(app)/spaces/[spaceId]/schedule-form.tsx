@@ -74,7 +74,7 @@ export function ScheduleForm({ spaceId, schedule }: { spaceId: string; schedule:
                       id={`${id}-${i}-${part}`}
                       value={row[part]}
                       onChange={(event) => change(i, { [part]: event.target.value })}
-                      maxLength={part === "days" ? 20 : 40}
+                      maxLength={40}
                       autoComplete="off"
                       aria-invalid={wrong[part] || undefined}
                       aria-describedby={
