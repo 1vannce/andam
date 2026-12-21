@@ -1,4 +1,5 @@
 import { pageRows, type Piece } from "./page-lines";
+import { DAY } from "./study-load";
 
 // Turns the words read from a photo into pieces of a page, like the ones a PDF gives.
 
@@ -12,7 +13,7 @@ export type ReadBlock = {
 // Below this, a "word" is mostly a smudge or the edge of the table.
 const MIN_CONFIDENCE = 30;
 
-const DAYS = /^(?:(?:Mon|Tue|Tu|Wed|Thu|Th|Fri|Sat|Sa|Sun|Su|M|T|W|F|S)\/?)+$/;
+const DAYS = new RegExp(`^(?:${DAY}\\/?)+$`);
 const HOUR = "(1[0-2]|0?[1-9])";
 const MINUTES = "([0-5][05])";
 // A class time whose small dots were lost: "7.30-9.00 AM", "900-10 30 AM", "100230PM".

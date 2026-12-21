@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   experimental: {
     // Keep a visited page in the browser for 30 minutes, so going back to it does
-    // not show "Loading..." again. `refresh` in src/lib/change-as-user.ts clears
+    // not show "Loading..." again. `showChange` in src/lib/change-as-user.ts clears
     // the kept pages after a save, and so does reloading.
     staleTimes: { dynamic: 30 * 60 },
   },

@@ -1,6 +1,6 @@
 import { runInNewContext } from "node:vm";
 import { expect, test } from "vitest";
-import { LANGUAGE_SCRIPT, languageOf, wordingOf } from "./language";
+import { isLanguage, LANGUAGE_SCRIPT, languageOf, wordingOf } from "./language";
 
 // Runs the <head> script in a made-up browser.
 function load(cookie = "") {
@@ -52,4 +52,11 @@ test("a wording is a language, plain when the touches are off", () => {
   expect(wordingOf("tl", false)).toBe("tl-plain");
   expect(languageOf("tl-plain")).toBe("tl");
   expect(languageOf("ceb")).toBe("ceb");
+});
+
+test("only the three languages are languages, not names an object has from its prototype", () => {
+  expect(["en", "ceb", "tl"].every(isLanguage)).toBe(true);
+  for (const value of ["constructor", "toString", "__proto__", "fr", "", null]) {
+    expect(isLanguage(value)).toBe(false);
+  }
 });

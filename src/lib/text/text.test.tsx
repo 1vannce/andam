@@ -1,7 +1,15 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
+import {
+  MAX_PART_INSTRUCTIONS,
+  MAX_PART_TITLE,
+  MAX_PARTS,
+  MAX_RULE,
+  MAX_RULES,
+} from "@/app/(app)/formats/limits";
 import { Say, SayMessage } from "@/components/say";
 import { MAX_DETAIL_LENGTH } from "@/lib/saved-details";
+import { MAX_MEETINGS, MAX_SUBJECTS } from "@/lib/study-load";
 import { MAX_CAPTION_LENGTH, MAX_PHOTOS, MAX_WORK_LENGTH } from "@/lib/work";
 import { PLAIN, TEXT, say, translateMessage } from ".";
 import { en } from "./en";
@@ -57,6 +65,32 @@ describe("app text", () => {
     expect(en["msg.captionLength"]).toContain(String(MAX_CAPTION_LENGTH));
     expect(en["msg.tooManyPhotos"]).toContain(String(MAX_PHOTOS));
     expect(en["msg.detailLength"]).toContain(String(MAX_DETAIL_LENGTH));
+    expect(en["msg.partLength"]).toContain(String(MAX_PART_INSTRUCTIONS));
+    expect(en["msg.ruleLength"]).toContain(String(MAX_RULE));
+    expect(en["msg.tooManyRules"]).toContain(String(MAX_RULES));
+    expect(en["msg.partTitleLength"]).toContain(String(MAX_PART_TITLE));
+    expect(en["msg.tooManyParts"]).toContain(String(MAX_PARTS));
+    expect(en["msg.loadMany"]).toContain(String(MAX_SUBJECTS));
+    expect(en["msg.loadTimes"]).toContain(String(MAX_MEETINGS));
+  });
+
+  test("a name or number put in a line shows in every language", () => {
+    const given = ["Ⓐ1", "Ⓑ2", "Ⓒ3"];
+    for (const [key, line] of Object.entries(en)) {
+      if (typeof line !== "function") continue;
+      let english: string;
+      try {
+        english = (line as (...a: string[]) => string)(...given);
+      } catch {
+        // A line that reads a date or a number cannot take a made-up value.
+        continue;
+      }
+      const shown = given.filter((value) => english.includes(value));
+      for (const strings of Object.values(TEXT)) {
+        const other = (strings as Record<string, unknown>)[key] as (...a: string[]) => string;
+        for (const value of shown) expect(other(...given), key).toContain(value);
+      }
+    }
   });
 });
 

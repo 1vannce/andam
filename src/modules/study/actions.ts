@@ -2,7 +2,6 @@
 
 import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
-import { refresh } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 import { queryAsUser, releaseAiTurn } from "@/db";
@@ -10,6 +9,7 @@ import { describeError } from "@/db/describe-error";
 import { items, spaces, templates } from "@/db/schema";
 import { aiProvider, aiSettings } from "@/lib/ai";
 import { askWithTurn } from "@/lib/ai/turn";
+import { showChange } from "@/lib/change-as-user";
 import { buildPrompt } from "@/lib/prompt";
 import { daySchema, mergeDetails, readDetails } from "@/lib/saved-details";
 import { requireUser } from "@/lib/session";
@@ -145,6 +145,6 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
     }
     return { error: "Not saved. Please try again." };
   }
-  refresh();
+  showChange();
   return { id, cut: result.cut };
 }
