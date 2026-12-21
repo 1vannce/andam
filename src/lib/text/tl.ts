@@ -2,7 +2,7 @@ import { type DayNames, formatDay } from "@/lib/tasks";
 import type { Strings } from "./en";
 
 // All app text in Tagalog.
-// NEEDS CHECK: Clabelle checks this wording before it ships to anyone else.
+// NEEDS CHECK: a native speaker checks this wording before it ships to anyone else.
 // Product words (subject, format, prompt, AI) stay in English, as in the design guide.
 
 // Short names for dates, Sunday first.
