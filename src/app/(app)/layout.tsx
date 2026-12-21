@@ -12,7 +12,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
     <div className="flex flex-1 flex-col md:flex-row">
       <a
         href="#main"
-        className="sr-only rounded-lg bg-accent px-4 py-3 text-accent-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-20"
+        className="sr-only rounded-lg bg-accent text-accent-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-20 focus:px-4 focus:py-3"
       >
         <Say k="app.skip" />
       </a>
