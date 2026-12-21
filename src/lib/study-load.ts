@@ -72,7 +72,7 @@ const MONEY = /\b(?:\d{1,3}(?:,\d{3})+|\d{2,})\.\d{2}\b/;
 const OWN_UNITS = /\s\d\.\d{2}(?=\s|$)/;
 // Whole words only, so "Coffee" or "Biofeedback" in a subject's name still reads.
 const NOT_A_NAME =
-  /\b(?:total|units?|fees?|assess(?:ment)?|tuition|amount|balance|signature)\b/i;
+  /\b(?:totals?|units?|fees?|assess(?:ed|ments?)?|tuitions?|amounts?|balances?|signatures?)\b/i;
 
 // The room is the first word, or the words up to the first one with a digit, such as
 // "NGE 301" or "GYM". What follows, such as an instructor's name, is left out, and so

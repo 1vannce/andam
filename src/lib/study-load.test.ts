@@ -114,6 +114,8 @@ test("fees, totals and section lines are not subjects", () => {
         "BSIT 3-1 First Semester",
         "Total Units 21",
         "TOTAL 21",
+        "MISC 2 Fees Assessed",
+        "STUDENT 1 Signatures",
       ].join("\n"),
     ),
   ).toEqual([]);
