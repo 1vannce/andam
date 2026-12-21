@@ -71,7 +71,7 @@ export const en = {
   "tour.page.item": "Saved work",
   "tour.page.tasks": "Tasks",
   "tour.status.seen": "Seen",
-  "tour.status.off": "Turned off with Skip",
+  "tour.status.off": "Turned off",
   "tour.status.new": "Not seen yet",
   "tour.again": "Show again",
   "tour.againNamed": (page: string) => `Show the ${page} tour again`,

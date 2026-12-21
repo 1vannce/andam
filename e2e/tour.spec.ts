@@ -58,7 +58,7 @@ test("Skip turns tours off, and Settings shows one or all again", async ({
   await expect(bubble(page)).toHaveCount(0);
 
   await openSettings(page);
-  await expect(page.getByText("Turned off with Skip").first()).toBeVisible();
+  await expect(page.getByText("Turned off", { exact: true }).first()).toBeVisible();
   await page.getByRole("button", { name: "Show the Subjects tour again" }).click();
   await expect(page).toHaveURL("/spaces");
   await expect(bubble(page)).toContainText("Set up all subjects from your study load PDF.");
