@@ -106,10 +106,11 @@ function meetingsOf(times: string, before: string, after: string): Meeting[] {
   const lead = before.replace(/[/|]\s*$/, "").match(DAYS_BEFORE);
   const found = lead ? null : after.match(DAYS_AFTER);
   // After the time, "SU", "SA", "TH" or "TU" before a room number is a room, as in "SU 201",
-  // "TH 105A" or "SA 2-01".
-  // "TTH RM101" or "SAT GYM2" is still days.
+  // "TH 105A" or "SA 2-01". "TTH RM101" or "SAT GYM2" is still days.
   const building =
-    found && BUILDING_OR_DAY.test(found[1]) && /^\s+\d[\w-]*(?=[\s,;]|$)/.test(after.slice(found[0].length));
+    found &&
+    BUILDING_OR_DAY.test(found[1]) &&
+    /^\s+\d[\w-]*(?=[\s,;]|$)/.test(after.slice(found[0].length));
   const trail = building ? null : found;
   const days = lead?.[1] ?? trail?.[1] ?? "";
   // "F/Sat" with two times is one day for each. Otherwise every time has all of them.
