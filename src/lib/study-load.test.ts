@@ -320,12 +320,18 @@ test("a capital building code after the time is a room, not days", () => {
       "IT 316 Web Systems 3.00 7:30-9:00 AM SU 201",
       "IT 317 Networks 3.00 1:00-2:30 PM TH 105",
       "IT 318 Databases 3.00 9:00-10:30 AM SA 2",
+      "IT 319 Design 3.00 7:30-9:00 AM SU 201B",
+      "IT 320 Security 3.00 1:00-2:30 PM TH 105A, Bldg 2",
+      "IT 321 Ethics 3.00 9:00-10:30 AM SA 2-01",
     ].join("\n"),
   ).map(({ meetings }) => meetings[0]);
   expect(rooms).toEqual([
     { days: "", time: "7:30-9:00 AM", room: "SU 201" },
     { days: "", time: "1:00-2:30 PM", room: "TH 105" },
     { days: "", time: "9:00-10:30 AM", room: "SA 2" },
+    { days: "", time: "7:30-9:00 AM", room: "SU 201B" },
+    { days: "", time: "1:00-2:30 PM", room: "TH 105A" },
+    { days: "", time: "9:00-10:30 AM", room: "SA 2-01" },
   ]);
   // Days in capitals before a room with no digit in its first word still read.
   const [nge] = parseStudyLoad("IT 316 Web Systems 3.00 7:30-9:00 AM TTH NGE 301");
