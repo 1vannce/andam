@@ -160,27 +160,17 @@ const endDot = (text: string) => text.trim().replace(/\.+$/, "").trim();
 // "2 (x+1)" has no note: the brackets are part of it.
 const NOTE = /\s+\([^()]*\p{L}{2}[^()]*\)$/u;
 
-// A sign, a decimal point, a minus before a number, a foot or prime mark, or a number in
-// brackets, as in "-5", "3.5", "x + 1", "5'3" or "(2, 3)".
-const SIGNS = /[+=^<>*/]|[-−–]\s*\d|\d\s*[.,:]\s*\d|\d['’]|\([^()]*\d[^()]*\)/;
-
-// A number or formula: signs and no word of two letters or more, once a note is left out.
-// "COVID-19", "3-D" and "Vitamin B-12" are words.
-const isMath = (text: string) => {
-  const plain = endDot(text).replace(NOTE, "").replace(/\$/g, "");
-  return SIGNS.test(plain) && !/\p{L}{2}/u.test(plain);
-};
-
-// A number or formula counts in full. Only case, spaces, a full stop at the end, $ signs,
-// commas between thousands and a note at the end do not count.
-const exact = (text: string) =>
+// A typed answer as it is compared. Case, spaces, $ signs, commas, a full stop at the end,
+// a note at the end, an apostrophe between letters and a hyphen next to a letter do not
+// count, so "Vitamin B-12" is "vitamin b12" and "Newton's" is "Newtons". A minus before
+// a number, a decimal point, signs, brackets and primes count, so "-5" is not "5",
+// "3.5" is not "35", "F = ma" is not "F - ma" and "f'(x)" is not "f(x)".
+const typedForm = (text: string) =>
   endDot(
     endDot(withoutApostrophes(text).toLowerCase().replace(/\$/g, "").replace(/[−–]/g, "-"))
       .replace(NOTE, "")
-      .replace(/(\d),(?=\d{3}(?!\d))/g, "$1")
-      .replace(/\s*([^\p{L}\p{N}\s])\s*/gu, "$1")
-      .replace(/(\p{N})\s+(?=\p{L})/gu, "$1")
-      .replace(/\s+/g, " "),
+      .replace(/[^\p{L}\p{N}\-.+=^<>*/()':]/gu, "")
+      .replace(/(?<=\p{L})-(?=[\p{L}\p{N}])|(?<=\p{N})-(?=\p{L})/gu, ""),
   );
 
 // Whether what the user picked or typed is right. A true or false pick is "true" or "false".
@@ -188,8 +178,5 @@ export function isRight(item: QuizItem, given: string): boolean {
   if (!given.trim()) return false;
   if (item.kind === "choice") return given === answerLabel(item);
   if (item.kind === "true-false") return isTrue(item.answer) === (given === "true");
-  if (isMath(item.answer) || isMath(given)) return exact(given) === exact(item.answer);
-  // Words: spaces and marks do not count, so "COVID 19" is "COVID-19".
-  const loose = (text: string) => normalize(text).replace(/\s+/g, "");
-  return loose(given) === loose(item.answer);
+  return typedForm(given) === typedForm(item.answer);
 }
