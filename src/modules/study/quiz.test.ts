@@ -198,5 +198,9 @@ test("an answer that only starts with T or F is typed, not true or false", () =>
   expect(kinds("T since all cells have one")).toBe("true-false");
   expect(kinds("F as mitochondria make energy")).toBe("true-false");
   expect(kinds("F— the cytoplasm is not rigid")).toBe("true-false");
-  expect(kinds("T(all cells have one)")).toBe("true-false");
+  expect(kinds("T(because all cells have one)")).toBe("true-false");
+  expect(kinds("f(x) = x^2")).toBe("typed");
+  expect(kinds("T(n) = 2n")).toBe("typed");
+  expect(kinds("F. Scott Fitzgerald")).toBe("typed");
+  expect(kinds("T. rex")).toBe("typed");
 });

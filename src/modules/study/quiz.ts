@@ -15,11 +15,13 @@ export type QuizItem = {
 const unbold = (line: string) => line.replace(/\*\*|__/g, "").trim();
 const ITEM = /^(?:[-*+]\s+)?(\d+)[.)]\s+(.+)$/;
 const CHOICE = /^(?:[-*+]\s+)?\(?([a-d])[.)]\s+(.+)$/i;
-// "True", "Mali", "T", "F.", "F - the reason" or "T since ...", but not an answer that only
-// starts with T or F, such as "t-test" or "T cell".
-const REASON = "(?:[-–—(]|(?:because|since|as|kay|kasi|dahil)\\b)";
+// "True", "Mali", "T", "F.", "F - the reason", "T(because ...)" or "T since ...", but not
+// an answer that only starts with T or F, such as "t-test", "T cell", "f(x) = x^2" or
+// "T. rex".
+const WHY = "(?:because|since|as|kay|kasi|dahil)\\b";
+const REASON = `(?:[-–—(]|${WHY})`;
 const TRUE_FALSE = new RegExp(
-  `^(?:(?:true|false|tama|mali)\\b|[tf](?:$|[.,:;)—–(]|\\s+${REASON}))`,
+  `^(?:(?:true|false|tama|mali)\\b|[tf](?:$|[,:;)—–]|[.(]\\s*(?:$|${WHY})|\\s+${REASON}))`,
   "i",
 );
 
