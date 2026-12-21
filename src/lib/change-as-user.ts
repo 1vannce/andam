@@ -9,7 +9,8 @@ import { requireUser } from "./session";
 
 // After a save, every page shows it. `refresh` would redraw only this page: a page
 // kept in the browser (next.config.ts keeps them 30 minutes) or prefetched before the
-// save would still show the old rows when the user goes to it.
+// save would still show the old rows when the user goes to it. It is the whole layout
+// because one save can change Home, a subject's page and a list at once.
 export const showChange = () => revalidatePath("/", "layout");
 
 // `error` is a sentence to show the user. Without it, the change was saved.
