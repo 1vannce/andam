@@ -138,8 +138,12 @@ export function answerLabel(item: QuizItem): string | undefined {
   return label;
 }
 
+// "Newton's" and "Newton’s" are one word, but the mark in "f'(x)" or "5'3" counts.
+const withoutApostrophes = (text: string) =>
+  text.replace(/[’‘`]/g, "'").replace(/(?<=\p{L})'(?=\p{L})/gu, "");
+
 export const normalize = (text: string) =>
-  text
+  withoutApostrophes(text)
     .toLowerCase()
     .replace(/\(.*?\)/g, " ")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
@@ -147,21 +151,29 @@ export const normalize = (text: string) =>
 
 const isTrue = (answer: string) => /^(true|t|tama)\b/i.test(answer.trim());
 
-// An answer with a number, sign or formula in it, such as "-5", "(2, 3)" or "x + 1".
-const MATH = /[\d+=^<>*]|^\s*[-−–]/;
 const endDot = (text: string) => text.trim().replace(/\.+$/, "").trim();
 
-// A note in brackets at the end, as in "Force (F = ma)", is left out when deciding
-// whether an answer is a number or formula.
-const withoutNote = (text: string) => endDot(text).replace(/\s+\([^()]*\)$/, "");
+// A note in words in brackets at the end, as in "12 (twelve)" or "Force (F = ma)".
+// "2 (x+1)" has no note: the brackets are part of it.
+const NOTE = /\s+\([^()]*\p{L}{2}[^()]*\)$/u;
 
-// A number, sign or formula counts in full. Only case, spaces, a full stop at the end, $
-// signs, apostrophes, commas between thousands and a note in words in brackets at the
-// end, as in "12 (twelve)", do not count. "2 (x+1)" keeps its brackets.
+// A sign, a decimal point, a minus before a number, a foot or prime mark, or a number in
+// brackets, as in "-5", "3.5", "x + 1", "5'3" or "(2, 3)".
+const SIGNS = /[+=^<>*/]|[-−–]\s*\d|\d\s*[.,:]\s*\d|\d['’]|\([^()]*\d[^()]*\)/;
+
+// A number or formula: signs and no word of two letters or more, once a note is left out.
+// "COVID-19", "3-D" and "Vitamin B-12" are words.
+const isMath = (text: string) => {
+  const plain = endDot(text).replace(NOTE, "").replace(/\$/g, "");
+  return SIGNS.test(plain) && !/\p{L}{2}/u.test(plain);
+};
+
+// A number or formula counts in full. Only case, spaces, a full stop at the end, $ signs,
+// commas between thousands and a note at the end do not count.
 const exact = (text: string) =>
   endDot(
-    endDot(text.toLowerCase().replace(/[$'’‘`]/g, "").replace(/[−–]/g, "-"))
-      .replace(/\s+\([^()\d+=^<>*/-]*\)$/, "")
+    endDot(withoutApostrophes(text).toLowerCase().replace(/\$/g, "").replace(/[−–]/g, "-"))
+      .replace(NOTE, "")
       .replace(/(\d),(?=\d{3}(?!\d))/g, "$1")
       .replace(/\s*([^\p{L}\p{N}\s])\s*/gu, "$1")
       .replace(/(\p{N})\s+(?=\p{L})/gu, "$1")
@@ -173,7 +185,8 @@ export function isRight(item: QuizItem, given: string): boolean {
   if (!given.trim()) return false;
   if (item.kind === "choice") return given === answerLabel(item);
   if (item.kind === "true-false") return isTrue(item.answer) === (given === "true");
-  const math = MATH.test(withoutNote(item.answer)) || MATH.test(withoutNote(given));
-  if (math) return exact(given) === exact(item.answer);
-  return normalize(given) === normalize(item.answer);
+  if (isMath(item.answer) || isMath(given)) return exact(given) === exact(item.answer);
+  // Words: spaces and marks do not count, so "COVID 19" is "COVID-19".
+  const loose = (text: string) => normalize(text).replace(/\s+/g, "");
+  return loose(given) === loose(item.answer);
 }

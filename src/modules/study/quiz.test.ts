@@ -167,6 +167,15 @@ test("a typed number, sign or formula must match, not only its letters and digit
   expect(isRight(typed("Force (F = ma)"), "force")).toBe(true);
   expect(isRight(typed("Newton's 2nd law"), "Newton’s 2nd law")).toBe(true);
   expect(isRight(typed("Newton's 2nd law"), "Newtons 2nd law")).toBe(true);
+  // A prime or a foot mark counts, and so does a decimal point.
+  expect(isRight(typed("f'(x) = 2x"), "f(x) = 2x")).toBe(false);
+  expect(isRight(typed("f'(x) = 2x"), "f’(x)=2x")).toBe(true);
+  expect(isRight(typed("5'3"), "53")).toBe(false);
+  expect(isRight(typed("3.5"), "35")).toBe(false);
+  // A word with a number in it is still a word.
+  expect(isRight(typed("Vitamin B-12"), "vitamin b12")).toBe(true);
+  expect(isRight(typed("COVID-19"), "COVID 19")).toBe(true);
+  expect(isRight(typed("3-D"), "3D")).toBe(true);
   // Words still match loosely: case, end marks and a note in brackets do not count.
   expect(isRight(typed("Mitochondria (powerhouse of the cell)"), "mitochondria.")).toBe(true);
   expect(isRight(typed("Self-esteem"), "self esteem")).toBe(true);
