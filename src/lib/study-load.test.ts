@@ -342,3 +342,18 @@ test("a room word with only accented letters is kept", () => {
   const [row] = parseStudyLoad("IT 316 Web Systems 3.00 MW 7:30-9:00 AM É 4");
   expect(row.meetings[0].room).toBe("É 4");
 });
+
+test("capital days before a room with a digit in it are still days", () => {
+  const meetings = parseStudyLoad(
+    [
+      "IT 316 Web Systems 3.00 7:30-9:00 AM TTH RM101",
+      "PE 4 Team Sports 2.00 8:00-10:00 AM SAT GYM2",
+      "IT 317 Networks 3.00 1:00-2:30 PM TTH NGE-301",
+    ].join("\n"),
+  ).map(({ meetings }) => meetings[0]);
+  expect(meetings).toEqual([
+    { days: "TTH", time: "7:30-9:00 AM", room: "RM101" },
+    { days: "SAT", time: "8:00-10:00 AM", room: "GYM2" },
+    { days: "TTH", time: "1:00-2:30 PM", room: "NGE-301" },
+  ]);
+});
