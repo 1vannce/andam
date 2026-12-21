@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { signIn } from "@/app/auth/actions";
 import { Sheets } from "@/components/sheets";
-import { COPYRIGHT } from "@/lib/copyright";
 import { SignInButton } from "./sign-in-button";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -32,9 +31,6 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
         <form action={signIn}>
           <SignInButton />
         </form>
-        <p className="text-xs text-muted-foreground">
-          {COPYRIGHT} All rights reserved.
-        </p>
       </div>
     </main>
   );

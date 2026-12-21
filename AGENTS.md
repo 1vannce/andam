@@ -72,7 +72,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Boundaries
 
 - Never read or commit `.env` files. Only `.env.example` is tracked, with key names and no values (a test checks this).
-- Never commit `seed/private.json`, `HANDOFF-STATUS.md`, real names, emails, grades or answers. The one real name allowed is the owner's copyright notice, in `LICENSE`, `README.md` and `src/lib/copyright.ts`.
+- Never commit `seed/private.json`, `HANDOFF-STATUS.md`, real names, emails, grades or answers. The one real name allowed is the owner's copyright notice, in `LICENSE` and `README.md`.
 - Never push to `main`. Open a PR. Changes to auth, the database, storage rules or CI are high risk and need a full review by the owner.
 
 ## Verification
