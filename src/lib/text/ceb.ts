@@ -627,6 +627,7 @@ export const ceb: Strings = {
   "nav.itemsShort": "Na-save",
   "nav.tasksShort": "Buluhaton",
   "popup.missing": "Sulati kini nga field.",
+  "popup.date": "Dili pa kompleto o dili sakto kini nga petsa.",
   "popup.box": "I-check kini nga box aron makapadayon.",
   "popup.file": "Pagpili og file.",
   "popup.type": "Susiha ang imong gi-type. Dili pa sakto ang porma.",

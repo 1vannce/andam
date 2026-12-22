@@ -615,6 +615,7 @@ export const en = {
   "nav.itemsShort": "Saved work",
   "nav.tasksShort": "Tasks",
   "popup.missing": "Fill in this field.",
+  "popup.date": "This date is not complete or not valid.",
   "popup.box": "Tick this box to go on.",
   "popup.file": "Pick a file.",
   "popup.type": "Check what you typed. It is not in the right form.",

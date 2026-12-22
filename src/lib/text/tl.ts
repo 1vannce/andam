@@ -628,6 +628,7 @@ export const tl: Strings = {
   "nav.itemsShort": "Naka-save",
   "nav.tasksShort": "Mga gawain",
   "popup.missing": "Punan ang field na ito.",
+  "popup.date": "Kulang o hindi tama ang petsang ito.",
   "popup.box": "I-check ang box na ito para makapagpatuloy.",
   "popup.file": "Pumili ng file.",
   "popup.type": "Tingnan ang tinype mo. Hindi pa tama ang porma.",

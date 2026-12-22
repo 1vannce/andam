@@ -14,6 +14,8 @@ function problem({ type, validity }: Field): PlainKey {
   if (validity.typeMismatch) return "popup.type";
   if (validity.tooLong) return "popup.long";
   if (validity.patternMismatch) return "popup.pattern";
+  // A half-typed date, or one past the limit.
+  if (type === "date" && (validity.badInput || validity.rangeOverflow)) return "popup.date";
   return "popup.other";
 }
 
