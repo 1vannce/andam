@@ -7,6 +7,7 @@ import {
   parseStudyLoad,
   readSchedule,
   readStudyLoad,
+  titleCase,
 } from "./study-load";
 
 const load = `Cebu Sample University
@@ -438,6 +439,23 @@ test("says when everything ran together into one row", () => {
   expect(merged("XY 4507 KITE MAKING 3.00", "AND FLYING")).toBe(false);
   expect(merged("XY 4507 KITE MAKING", "XY 4508 PAPER BOATS")).toBe(false);
   expect(merged("Nothing here")).toBe(false);
+});
+
+test("writes a name in capitals as Title Case, but for codes and Roman numerals", () => {
+  for (const [name, title] of [
+    ["THE BAKER AND THE PAPER BOAT", "The Baker and the Paper Boat"],
+    ["KITE MAKING II: THE WINDY DAY", "Kite Making II: The Windy Day"],
+    ["KNITTING FOR IT 2A (LEC)", "Knitting for IT 2A (Lec)"],
+    ["NSTP 1/CWTS", "NSTP 1/CWTS"],
+    ["THE BAKER'S E-GARDEN", "The Baker's E-Garden"],
+    ["PAPEL NA PIÑATA", "Papel Na Piñata"],
+    ["CIVIL MIX XIV", "Civil Mix XIV"],
+    // Not in capitals, or too short to tell.
+    ["Kites in the IT Room", "Kites in the IT Room"],
+    ["PE 3", "PE 3"],
+  ]) {
+    expect(titleCase(name), name).toBe(title);
+  }
 });
 
 test("the lecture wins when its lab comes first", () => {

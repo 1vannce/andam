@@ -401,6 +401,11 @@ export const en = {
   "load.startOver": "Start over",
   "load.done": (count: number) => `${count} ${count === 1 ? "subject is" : "subjects are"} set up.`,
   "load.seeSubjects": "See your subjects",
+  // S1
+  "load.merged": "This file could not be split into subjects. Try a photo, or paste the list.",
+  "load.unread": (count: number) => `${count} ${count === 1 ? "line was" : "lines were"} not read`,
+  "load.unreadNote": "They are shown only here, on your device. If one is a subject you take, add it below the list.",
+  "load.titleCase": "Write names in ALL CAPS as Title Case",
   "spaces.fromLoad": "Set up from your study load",
 
   // Today on Home and class times

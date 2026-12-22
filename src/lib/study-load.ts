@@ -318,3 +318,25 @@ export const looksLikeSubject = (subject: StudyLoadSubject) =>
 // One line for a schedule, such as "MW 7:30-9:00 AM, NGE 301".
 export const describeMeeting = ({ days, time, room }: Meeting) =>
   [[days, time].filter(Boolean).join(" "), room].filter(Boolean).join(", ");
+
+// Words that stay small inside a title, and short ones that are always capitals.
+const SMALL = new Set("a an and as at by for from in of on or the to with".split(" "));
+const CAPITALS = new Set(["IT", "ICT", "PE", "AI", "UI", "UX", "TLE", "ROTC", "ASEAN", "STEM"]);
+const ROMAN = /^(?=[IVX])X{0,3}(?:IX|IV|V?I{0,3})$/;
+
+const isAllCaps = (name: string) => /\p{Lu}{3}/u.test(name) && !/\p{Ll}/u.test(name);
+
+// "ART OF KITES II (LEC)" as "Art of Kites II (Lec)". A name with small letters
+// already, codes, Roman numerals and words with no vowels, such as "NSTP", stay as they are.
+export function titleCase(name: string): string {
+  if (!isAllCaps(name)) return name;
+  return name.replace(/[^\s/]+/g, (word, at: number) => {
+    if (/\d/.test(word)) return word;
+    return word.replace(/\p{L}+(?:['’]\p{L}+)*/gu, (part: string, inWord: number) => {
+      if (ROMAN.test(part) || CAPITALS.has(part) || !/[AEIOUYÀ-Ý]/.test(part)) return part;
+      const small = part.toLowerCase();
+      const isFirst = at + inWord === 0 || /[:.(-]\s*$/.test(name.slice(0, at + inWord));
+      return SMALL.has(small) && !isFirst ? small : part[0] + small.slice(1);
+    });
+  });
+}
