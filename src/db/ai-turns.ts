@@ -42,8 +42,9 @@ export function shareOut(
 async function countUse(tx: Tx, ownerId: string, { limit, since }: AiRules): Promise<Use> {
   // Today and the 6 days before it.
   const weekStart = new Date(since.getTime() - 6 * DAY);
-  // Anyone with a Google account can add rows through the Data API, even one the app
-  // refused. Only the app adds a profile, when it lets someone in, so others do not count.
+  // Before drizzle/0014_ai_requests_read_only.sql, anyone with a Google account could add
+  // rows, even one the app refused. Only people the app let in have a profile, so rows of
+  // others still do not count.
   const isLetIn = exists(
     tx.select({ ownerId: profiles.ownerId }).from(profiles).where(eq(profiles.ownerId, aiRequests.ownerId)),
   );
@@ -62,8 +63,8 @@ async function countUse(tx: Tx, ownerId: string, { limit, since }: AiRules): Pro
   const [use] = await tx
     .select({
       own: sql`coalesce(sum(${person.used}) filter (where ${isAsking}), 0)`.mapWith(Number),
-      // A user can add their own rows through the Data API, past the app. Counting only up
-      // to the limit of each person keeps one of them from using up everyone's.
+      // Counting only up to the limit of each person keeps rows added before 0014, or a
+      // lower limit set during the day, from using up everyone's.
       everyone: sql`coalesce(sum(least(${person.used}, ${limit})), 0)`.mapWith(Number),
       others: sql`count(*) filter (where not ${isAsking})`.mapWith(Number),
     })
@@ -103,7 +104,7 @@ export function takeTurn(db: Db, ownerId: string, rules: AiRules): Promise<Taken
 }
 
 // Gives back a turn of the daily AI limit when the AI gave no answer, such as when it
-// was busy. Users cannot delete these rows themselves, or they could undo the limit,
+// was busy. Users cannot add or delete these rows themselves, or they could undo the limit,
 // so this runs as the database owner. It removes only that user's row, and only a
 // fresh one, made in the last few minutes for the try that just failed.
 export async function releaseTurn(db: Db, ownerId: string, turnId: string): Promise<void> {

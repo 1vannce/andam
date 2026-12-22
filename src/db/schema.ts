@@ -221,8 +221,8 @@ export const items = pgTable(
 );
 
 // One row for each answer the built-in AI gave, to keep to the daily limit in
-// src/lib/ai/usage.ts. Users may read and add only their own rows. With no update
-// or delete, a used turn cannot be taken back.
+// ./ai-turns.ts. Users may only read their own rows. The app adds and gives back a turn as
+// the database owner, so nobody can add turns past it, or take back a used one.
 export const aiRequests = pgTable(
   "ai_requests",
   {
@@ -238,11 +238,6 @@ export const aiRequests = pgTable(
       for: "select",
       to: authenticatedRole,
       using: sql`${t.ownerId} = ${authUid}`,
-    }),
-    pgPolicy("ai_requests_insert_own", {
-      for: "insert",
-      to: authenticatedRole,
-      withCheck: sql`${t.ownerId} = ${authUid}`,
     }),
   ],
 );

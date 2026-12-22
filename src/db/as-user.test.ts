@@ -237,12 +237,17 @@ test("only signed-in users have grants, and only the ones needed", async () => {
     where table_schema = 'public' and grantee in ('anon', 'authenticated', 'service_role', 'PUBLIC')
     group by 1, 2 order by 2
   `)) as unknown as { rows: unknown[] };
-  // A used turn of the daily AI limit can be counted, never taken back.
+  // A turn of the daily AI limit can be counted, never added past the app or taken back.
   const privileges: Record<string, string> = {
-    // INSERT is granted on owner_id alone, a column grant this list does not show.
     ai_requests: "SELECT",
     profiles: "DELETE,SELECT,UPDATE",
   };
+  // The list above leaves out grants on single columns.
+  const { rows: columns } = (await db.execute(sql`
+    select 1 from information_schema.role_column_grants
+    where table_name = 'ai_requests' and grantee <> 'postgres' and privilege_type <> 'SELECT'
+  `)) as unknown as { rows: unknown[] };
+  expect(columns).toEqual([]);
   expect(rows).toEqual(
     ["ai_requests", "items", "profiles", "spaces", "tasks", "templates"].map(
       (table_name) => ({

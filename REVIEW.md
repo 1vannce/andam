@@ -58,7 +58,8 @@ Access and data:
 - A new table has an `owner_id`, `ownerPolicies`, a migration that revokes
   everything and then grants only what is needed, and a case in
   `src/db/as-user.test.ts`
-- Nothing grants `authenticated` insert on `profiles`. The storage rules rely on it
+- Nothing grants `authenticated` insert on `profiles`, which the storage rules rely on, or on
+  `ai_requests`, or a user could use up everyone's AI answers
 - Migration SQL is safe with data in place: flag `DROP`, a column type change, a
   rename written as drop and add, or `NOT NULL` without a default
 - `drizzle/meta/` is not edited by hand
