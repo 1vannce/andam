@@ -82,12 +82,23 @@ export async function signIn(page: Page, email: string, invite?: string) {
 export const menu = (page: Page, name: string) =>
   page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true });
 
-// A phone's bottom bar has room for four tabs. Settings is then in Home's header.
-export async function openSettings(page: Page) {
-  if ((page.viewportSize()?.width ?? 0) >= 768) return menu(page, "Settings").click();
-  await menu(page, "Home").click();
-  await page.getByRole("main").getByRole("link", { name: "Settings", exact: true }).click();
+// From 768 px every page is in the menu. Below that, these are under More.
+export const isWide = (page: Page) => (page.viewportSize()?.width ?? 0) >= 768;
+const UNDER_MORE = {
+  Tasks: "/tasks",
+  Formats: "/formats",
+  "Saved work": "/items",
+  Settings: "/settings",
+};
+
+export async function openFromMenu(page: Page, name: keyof typeof UNDER_MORE) {
+  if (isWide(page)) return menu(page, name).click();
+  // Found by place and address, since their names change with the language.
+  await page.getByRole("navigation", { name: "Main" }).getByRole("button").click();
+  await page.getByRole("dialog").locator(`a[href="${UNDER_MORE[name]}"]`).click();
 }
+
+export const openSettings = (page: Page) => openFromMenu(page, "Settings");
 
 // Opens a format to fill in, from the Formats page. A fresh load, since pages visited
 // before stay in the page, hidden.

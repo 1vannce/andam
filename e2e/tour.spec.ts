@@ -1,4 +1,13 @@
-import { expect, greeting, menu, openSettings, signIn, test, type Student } from "./fixtures";
+import {
+  expect,
+  greeting,
+  menu,
+  openFromMenu,
+  openSettings,
+  signIn,
+  test,
+  type Student,
+} from "./fixtures";
 import type { Page } from "@playwright/test";
 
 const bubble = (page: Page) => page.getByRole("dialog", { name: "Page tour" });
@@ -31,7 +40,7 @@ test("Show me around shows each page's tour once", async ({ page, nextStudent })
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   // The next page has its own, and using the real part counts as Next.
-  await menu(page, "Formats").click();
+  await openFromMenu(page, "Formats");
   await expect(bubble(page)).toContainText("Each card is the layout of one kind of task.");
   await page.getByRole("link", { name: /^Lab worksheet/ }).click();
   await expect(bubble(page)).toContainText("Pick the subject.");
@@ -51,7 +60,7 @@ test("the invite takes the focus once, not again on coming back", async ({
   nextStudent,
 }) => {
   await firstVisit(page, await nextStudent());
-  await menu(page, "Tasks").click();
+  await openFromMenu(page, "Tasks");
   await expect(page.getByRole("heading", { level: 1, name: "Tasks" })).toBeVisible();
   // Home was kept, hidden, with its invite still open. Nothing has the focus when it
   // comes back, as after a tap on an empty spot, so only "once" keeps it in place.
@@ -94,7 +103,7 @@ test("Skip turns tours off, and Settings shows one or all again", async ({
   // Skip in a bubble ends only this page's tour.
   await bubble(page).getByRole("button", { name: "Skip" }).click();
   await expect(bubble(page)).toHaveCount(0);
-  await menu(page, "Tasks").click();
+  await openFromMenu(page, "Tasks");
   await expect(page.getByRole("heading", { level: 1, name: "Tasks" })).toBeVisible();
   await page.waitForTimeout(500);
   await expect(bubble(page)).toHaveCount(0);
@@ -105,7 +114,7 @@ test("Skip turns tours off, and Settings shows one or all again", async ({
   await expect(greeting(page)).toBeVisible();
   await expect(bubble(page)).toContainText("Step 1 of 3");
   await bubble(page).getByRole("button", { name: "Skip" }).click();
-  await menu(page, "Tasks").click();
+  await openFromMenu(page, "Tasks");
   await expect(bubble(page)).toContainText("Add a task with its due date.");
 });
 

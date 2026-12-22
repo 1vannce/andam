@@ -109,13 +109,13 @@ function Invite({
     }
   }, [takeFocus]);
   return (
-    // Above the phone's bottom bar. Not modal: the page stays usable.
+    // Above the phone's bottom bar, over the round +. Not modal: the page stays usable.
     <section
       ref={box}
       role="dialog"
       aria-labelledby={id}
       tabIndex={-1}
-      className="tour-rise fixed outline-none focus-visible:ring-3 focus-visible:ring-ring inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+5rem)] z-20 space-y-2 rounded-xl border-2 border-foreground bg-card p-4 text-card-foreground shadow-lg md:inset-x-auto md:right-8 md:bottom-8 md:w-96"
+      className="tour-rise fixed outline-none focus-visible:ring-3 focus-visible:ring-ring inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] z-20 space-y-2 rounded-xl border-2 border-foreground bg-card p-4 text-card-foreground shadow-lg md:inset-x-auto md:right-8 md:bottom-8 md:w-96"
     >
       <Sheets className="size-8 text-foreground [--sheets-check:var(--card)]" />
       <h2 id={id} className="text-xl font-semibold">
@@ -163,8 +163,15 @@ function Bubbles({
   useEffect(() => {
     if (!due || run) return;
     const began = Date.now();
+    let ready = false;
     const timer = setInterval(() => {
       if (!loaded() && Date.now() - began < LONGEST_WAIT) return;
+      // A page can open with its form ready to type in, such as /tasks#add. The tour
+      // would take the focus out of it, so it looks once more and waits for the form.
+      if (!ready || document.activeElement?.matches("input, select, textarea")) {
+        ready = true;
+        return;
+      }
       clearInterval(timer);
       const found = steps.filter(({ target }) => findTarget(target));
       // Started counts as seen, so leaving the page halfway does not show it again.

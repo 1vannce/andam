@@ -1,5 +1,5 @@
 import { PDFDocument, StandardFonts } from "pdf-lib";
-import { expect, menu, openFormat, openSettings, test } from "./fixtures";
+import { expect, isWide, menu, openFormat, openFromMenu, openSettings, test } from "./fixtures";
 import { FIRST_NAME } from "./settings";
 
 test("a Space can be added, renamed, archived and restored", async ({ home: page }) => {
@@ -96,7 +96,7 @@ test("a subject's name suggests formats, which open with the subject picked", as
 });
 
 test("a task can be added, finished and deleted", async ({ home: page }) => {
-  await menu(page, "Tasks").click();
+  await openFromMenu(page, "Tasks");
   await page.getByRole("button", { name: "Add task" }).click();
   // A role name skips the hidden languages; a label match would read them too.
   await page.getByRole("textbox", { name: "Task", exact: true }).fill("Finish the worksheet");
@@ -146,7 +146,7 @@ test("class times typed on a subject show on Home with what is due today", async
   await page.getByRole("button", { name: "Save class times" }).click();
   await expect(page.getByText("Class times saved.")).toBeVisible();
 
-  await menu(page, "Tasks").click();
+  await openFromMenu(page, "Tasks");
   // The subject page has its own Add task button, so wait for the Tasks page.
   await expect(page).toHaveURL("/tasks");
   await page.getByRole("button", { name: "Add task" }).click();
@@ -250,20 +250,21 @@ test("the Bisaya touches can be turned off, on the account", async ({ home: page
 });
 
 test("the tabs lead to Formats, and a format opens from there", async ({ home: page }) => {
-  const tabs = ["Home", "Subjects", "Tasks", "Formats"];
-  // The side menu from 768 px also has Study, and keeps the rest below.
-  const wide = (page.viewportSize()?.width ?? 0) >= 768;
-  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveText(
-    wide ? ["Home", "Subjects", "Tasks", "Study", "Formats", "Saved work", "Settings"] : tabs,
-    { useInnerText: true },
-  );
+  const tabs = ["Home", "Subjects", "Notes", "Study"];
+  // The side menu from 768 px also has what a phone keeps under More.
+  const more = ["Tasks", "Formats", "Saved work", "Settings"];
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await expect(nav.getByRole("link")).toHaveText(isWide(page) ? [...tabs, ...more] : tabs, {
+    useInnerText: true,
+  });
 
-  await menu(page, "Formats").click();
+  await openFromMenu(page, "Formats");
   await expect(page.getByRole("heading", { level: 1, name: "Formats" })).toBeVisible();
   await page.getByRole("link", { name: /^Lab worksheet/ }).click();
   await expect(page).toHaveURL(/\/fill\//);
   await expect(page.getByLabel("What is the task?")).toBeVisible();
-  await expect(menu(page, "Formats")).toHaveAttribute("aria-current", "true");
+  const current = isWide(page) ? menu(page, "Formats") : nav.getByRole("button", { name: "More" });
+  await expect(current).toHaveAttribute("aria-current", "true");
 });
 
 test("empty screens lead to the formats that fill them", async ({ home: page }) => {
@@ -349,7 +350,7 @@ test("she can make her own format, change it and delete it", async ({ home: page
 });
 
 test("research and field study formats are grouped on Formats", async ({ home: page }) => {
-  await menu(page, "Formats").click();
+  await openFromMenu(page, "Formats");
   await expect(page.getByRole("heading", { level: 2, name: "Research and field study" })).toBeVisible();
   const names = ["Research outline", "Consent and permission letter", "Observation log", "Reflection journal"];
   for (const name of names) {

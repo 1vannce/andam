@@ -16,7 +16,7 @@ async function choose(page: Page, language: string) {
 test("an address with no page keeps the menu, in the user's language", async ({ home: page }) => {
   await page.goto("/nope/deeper");
   await expect(page.getByRole("heading", { level: 1, name: "This page is not here" })).toBeVisible();
-  await expect(menu(page, "Tasks")).toBeVisible();
+  await expect(menu(page, "Study")).toBeVisible();
 
   await choose(page, "Tagalog");
   await page.goto("/nope");
@@ -93,9 +93,9 @@ test("a long class time and the menu names stay on one line", async ({ home: pag
     await expect(page.getByText("10:30 AM-12:00 PM")).toBeVisible();
     expect(await lines(page, "main li p > span.inline-block"), language).toEqual([1]);
     // Tabs at the bottom of a phone, then the side rail of a tablet.
-    for (const [width, links] of [[375, 4], [768, 7], [1024, 7]]) {
+    for (const [width, links] of [[360, 5], [375, 5], [768, 8], [1024, 8]]) {
       await page.setViewportSize({ width, height: 800 });
-      expect(await lines(page, "nav li a"), `${language} at ${width} px`).toEqual(Array(links).fill(1));
+      expect(await lines(page, "nav li :is(a, button)"), `${language} at ${width} px`).toEqual(Array(links).fill(1));
     }
   }
 });

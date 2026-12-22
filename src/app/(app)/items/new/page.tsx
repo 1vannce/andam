@@ -19,8 +19,8 @@ type Props = PageProps<"/items/new">;
 export default function NewNotePage({ searchParams }: Props) {
   return (
     <div className="max-w-4xl space-y-4">
-      <BackLink href="/items">
-        <Say k="items.all" />
+      <BackLink href="/notes">
+        <Say k="notes.all" />
       </BackLink>
       <div className="space-y-6">
         <PageTitle>

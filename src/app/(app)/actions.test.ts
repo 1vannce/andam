@@ -484,6 +484,18 @@ describe("saved work", () => {
     expect(revalidatePath).toHaveBeenCalledTimes(3);
   });
 
+  test("deleting leads back to the list it was in", async () => {
+    const note = { title: "Cells", text: "My own words.", spaceId: null };
+    const written = await saveNote(note);
+    await expect(deleteWork({ id: written.id! })).rejects.toMatchObject({
+      digest: expect.stringContaining(";/notes;"),
+    });
+    const saved = await saveWork(answer);
+    await expect(deleteWork({ id: saved.id! })).rejects.toMatchObject({
+      digest: expect.stringContaining(";/items;"),
+    });
+  });
+
   test("keeps the saved details of that day, the Space's before the profile's", async () => {
     await db
       .update(profiles)

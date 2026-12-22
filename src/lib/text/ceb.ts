@@ -209,6 +209,11 @@ export const ceb: Strings = {
     `Gipadala ang ${name}: ${percent < 100 ? `${percent}%` : "nag-save..."}`,
 
   // The user's own notes
+  "nav.notes": "Notes",
+  "notes.pageText": "Ang mga note nga ikaw mismo ang nagsulat, ang pinakaulahing giusab una.",
+  "notes.empty": "Wala pay note",
+  "notes.emptyText": "Isulat ang imong nakat-onan sa kaugalingon nimong pulong, naa man o walay subject.",
+  "notes.all": "Tanang note",
   "note.start": "Pagsulat og note",
   "note.new": "Bag-ong note",
   "note.editTitle": "Usba ang note",
@@ -685,6 +690,10 @@ export const ceb: Strings = {
   // S3
   "nav.itemsShort": "Na-save",
   "nav.tasksShort": "Buluhaton",
+  "nav.more": "Uban pa",
+  "quick.open": "Pagdugang og bag-o",
+  "quick.format": "Paggamit og format",
+  "quick.task": "Pagdugang og buluhaton",
   "popup.missing": "Sulati kini nga field.",
   "popup.date": "Dili pa kompleto o dili sakto kini nga petsa.",
   "popup.box": "I-check kini nga box aron makapadayon.",

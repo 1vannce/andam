@@ -209,9 +209,17 @@ export async function setWorkPhotos(input: { id: string; photos: WorkPhoto[] }) 
 
 // Leads to the list, since the page it was deleted from is gone.
 export async function deleteWork(input: { id: string }) {
-  const result = await changeAsUser(z.object({ id: z.uuid() }), input, (tx, { id }) =>
-    tx.delete(items).where(isWork(id)).returning(changed),
-  );
+  let list = "/items";
+  const result = await changeAsUser(z.object({ id: z.uuid() }), input, async (tx, { id }) => {
+    const deleted = await tx
+      .delete(items)
+      .where(isWork(id))
+      .returning({ content: items.content });
+    if (deleted.some(({ content }) => readWork(content).templateKind === NOTE_KIND)) {
+      list = "/notes";
+    }
+    return deleted;
+  });
   if (result.error) return result;
-  redirect("/items");
+  redirect(list);
 }

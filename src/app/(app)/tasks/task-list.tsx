@@ -1,13 +1,22 @@
 "use client";
 
 import { PlusIcon } from "@phosphor-icons/react/ssr";
-import { useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { Say } from "@/components/say";
 import type { SpaceChoice } from "@/components/space-select";
 import { Button } from "@/components/ui/button";
 import { today } from "@/lib/day";
-import { filterTasks, sortTasks, TASK_FILTERS, type Task, type TaskFilter } from "@/lib/tasks";
+import {
+  ADD_TASK,
+  ADD_TASK_HASH,
+  filterTasks,
+  sortTasks,
+  TASK_FILTERS,
+  type Task,
+  type TaskFilter,
+} from "@/lib/tasks";
 import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
 import { addTask } from "./actions";
@@ -46,6 +55,44 @@ export function TaskList({
   const close = () => setOpen(undefined);
   const today = useToday();
   const [filter, setFilter] = useState<TaskFilter>("all");
+
+  // "Add a task" under the round + (../nav.tsx). From another page it leads to
+  // /tasks#add. The mark is then taken off the address, so going back or a reload does
+  // not open the form again. Next.js keeps this page after leaving it, and runs this
+  // again on coming back.
+  const router = useRouter();
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!beside) return;
+    let frame = 0;
+    const add = () => {
+      frame = requestAnimationFrame(() => {
+        setFilter("all");
+        // A form that was already open, also of another task, keeps what was typed. It
+        // may be out of sight, and the focus brings it back.
+        setOpen((now) => now ?? "new");
+        frame = requestAnimationFrame(() =>
+          root.current?.querySelector<HTMLInputElement>("form input")?.focus(),
+        );
+      });
+    };
+    // Tells the + that the form opens here, so its link does not lead anywhere.
+    const onAdd = (event: Event) => {
+      event.preventDefault();
+      add();
+    };
+    if (window.location.hash === ADD_TASK_HASH) {
+      // Next.js does not scroll up for an address with a mark.
+      window.scrollTo(0, 0);
+      add();
+      router.replace("/tasks", { scroll: false });
+    }
+    window.addEventListener(ADD_TASK, onAdd);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener(ADD_TASK, onAdd);
+    };
+  }, [beside, router]);
 
   const sorted = sortTasks(tasks);
   const unfinished = sorted.filter((task) => task.status !== "done");
@@ -86,7 +133,7 @@ export function TaskList({
   );
 
   return (
-    <div className={cn("space-y-8", beside && "lg:mr-[26rem]")}>
+    <div ref={root} className={cn("space-y-8", beside && "lg:mr-[26rem]")}>
       {/* The page tour points at these on the Tasks page only. */}
       <div data-tour={beside ? "tasks-add" : undefined} className="relative">
         <div className={cn(adding && (beside ? "max-lg:hidden" : "hidden"))}>
