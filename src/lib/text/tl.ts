@@ -538,7 +538,7 @@ export const tl: Strings = {
   "fill.aiLeft": (left: number, limit: number) =>
     `${left} sa ${limit} na sagot ng AI ang natitira ngayong araw.`,
   "fill.aiSharedUsedUp":
-    "Ubos na ngayong araw ang AI help na pinaghahatian ng lahat. Kopyahin ang prompt o ipadala sa AI app, o subukan ulit bukas.",
+    "Ubos na ngayong araw ang AI help na pinaghahatian ng lahat. Kopyahin na lang ang prompt, o subukan ulit bukas.",
   "fill.aiNote":
     "Ang iyong gawain lang ang ipinapadala sa Groq, isang libreng AI. Nandito lang ang iyong mga file, litrato at note.",
   "fill.aiNoResults": (parts: string) =>

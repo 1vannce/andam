@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { BackLink } from "@/components/back-link";
@@ -13,6 +13,7 @@ import {
 } from "@/components/skeleton";
 import { Say } from "@/components/say";
 import { aiShare, queryAsUser } from "@/db";
+import { describeError } from "@/db/describe-error";
 import { items, spaces, templates } from "@/db/schema";
 import { aiSettings } from "@/lib/ai";
 import { todaysRules } from "@/lib/ai/usage";
@@ -62,6 +63,17 @@ export default function FillPage({ params }: Props) {
       <Tour page="fill" />
     </div>
   );
+}
+
+// Null, which hides AI help, when the count fails: Copy prompt must work without it.
+async function readAiShare(ai: ReturnType<typeof aiSettings>) {
+  try {
+    return await aiShare(todaysRules(ai));
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("AI help could not count today's turns.", describeError(error));
+    return null;
+  }
 }
 
 async function Fill({ params }: Pick<Props, "params">) {
@@ -130,7 +142,7 @@ async function Fill({ params }: Pick<Props, "params">) {
   });
   const [{ template, activeSpaces, profile, uploads, notes }, share] = await Promise.all([
     rows,
-    ai.enabled ? aiShare(todaysRules(ai)) : null,
+    ai.enabled ? readAiShare(ai) : null,
   ]);
   if (!template) notFound();
 

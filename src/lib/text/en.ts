@@ -530,7 +530,7 @@ export const en = {
   "fill.aiLeft": (left: number, limit: number) =>
     `${left} of ${limit} AI answers left today.`,
   "fill.aiSharedUsedUp":
-    "The AI help everyone shares is used up for today. Use Copy prompt or Send to AI instead, or try again tomorrow.",
+    "The AI help everyone shares is used up for today. Use Copy prompt instead, or try again tomorrow.",
   "fill.aiNote":
     "Andam sends only your task to Groq, a free AI service. Your files, photos and notes stay here.",
   "fill.aiNoResults": (parts: string) =>

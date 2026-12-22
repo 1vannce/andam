@@ -537,7 +537,7 @@ export const ceb: Strings = {
   "fill.aiLeft": (left: number, limit: number) =>
     `${left} sa ${limit} ka AI nga tubag ang nabilin karon.`,
   "fill.aiSharedUsedUp":
-    "Nahurot na karong adlawa ang AI help nga gipaambitan sa tanan. Kopyaha ang prompt o ipadala sa AI app, o sulayi usab ugma.",
+    "Nahurot na karong adlawa ang AI help nga gipaambitan sa tanan. Kopyaha hinuon ang prompt, o sulayi usab ugma.",
   "fill.aiNote":
     "Ang imong buluhaton ra ang ipadala sa Groq, usa ka libre nga AI. Ang imong mga file, litrato ug note magpabilin dinhi.",
   "fill.aiNoResults": (parts: string) =>
