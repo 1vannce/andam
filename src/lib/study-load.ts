@@ -73,6 +73,9 @@ const BUILDING_OR_DAY = /^(?:SU|SA|TH|TU)$/;
 const DAYS_BEFORE = new RegExp(`(?:^|\\s)(${DAY}(?:/?${DAY})*)\\s*$`);
 // Days in their own column after the time, one group for each time: "F/Sat".
 const DAYS_AFTER = new RegExp(`^\\s*(${DAY}(?:/?${DAY})*)(?=\\s|$)`);
+// A name that wrapped, such as "Design 1" under "Graphics and". It has the shape of a code, but
+// a code alone on its line is in capitals, as in "PATHFit 1", or short, as in "Math 1".
+const WRAPPED_NAME = /^[A-Z][a-z]{4,} \d$/;
 const UNITS = /(?:^|\s)(\d(?:\.\d{1,2})?)(?=\s|$)/g;
 const HEADER = /^(subject\s*code|code|course\s*code)\b/i;
 const MONEY = /\b(?:\d{1,3}(?:,\d{3})+|\d{2,})\.\d{2}\b/;
@@ -252,8 +255,10 @@ export function readStudyLoad(text: string): StudyLoadReading {
       continue;
     }
     const hasOwn = OWN_UNITS.test(line) || line.search(TIMES) >= 0;
-    const row =
-      readLine(line, pattern) ?? (loose && hasOwn ? readLine(line, LOOSE_CODE) : undefined);
+    const isWrapped = !!last?.name && WRAPPED_NAME.test(line);
+    const row = isWrapped
+      ? undefined
+      : readLine(line, pattern) ?? (loose && hasOwn ? readLine(line, LOOSE_CODE) : undefined);
     if (row) {
       rows.push(row);
       inList = true;

@@ -244,6 +244,16 @@ test("leaves out a fee table beside the subjects", () => {
   ]);
 });
 
+test("a short name line with a number goes on with the name above it", () => {
+  const read = (last: string) =>
+    parseStudyLoad(`AB 101 Sample Kites and 3 MW 7:30-9:00 AM R1\n${last}`).map(({ name }) => name);
+  expect(read("Design 1")).toEqual(["Sample Kites and Design 1"]);
+  // These can be subjects with only a code.
+  for (const code of ["PATHFit 1", "Math 1", "NSTP 1", "Design 1 Sample Name 3"]) {
+    expect(read(code), code).toHaveLength(2);
+  }
+});
+
 test("reads codes that wrap in their column or have one letter after the dash", () => {
   const item = (str: string, x: number, y: number) => ({ str, x, y, fontSize: 6.5 });
   const row = (y: number, ...cells: string[]) =>
