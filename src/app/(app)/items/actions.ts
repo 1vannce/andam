@@ -64,15 +64,14 @@ export async function saveWork(
     async (tx, { title, spaceId, text, templateKind, templateId, savedOn }, ownerId) => {
       const template = templateId
         ? await tx.query.templates.findFirst({
-            columns: { kind: true, sections: true },
+            columns: { kind: true, name: true, sections: true },
             where: eq(templates.id, templateId),
           })
         : undefined;
-      // Only the parts of a format of the same kind, so the two never disagree.
-      const parts =
-        template?.kind === templateKind
-          ? readSections(template.kind, template.sections)
-          : undefined;
+      // Only a format of the same kind, so the two never disagree. Its name is kept too,
+      // for the label on the work's card.
+      const used = template?.kind === templateKind ? template : undefined;
+      const parts = used && readSections(used.kind, used.sections);
       const [profile] = await tx
         .select({ details: profiles.details })
         .from(profiles)
@@ -89,7 +88,13 @@ export async function saveWork(
           spaceId,
           kind: "work",
           title,
-          content: { text, templateKind, savedOn, details, ...(parts && { parts }) },
+          content: {
+            text,
+            templateKind,
+            savedOn,
+            details,
+            ...(used && { parts, formatName: used.name }),
+          },
         })
         .returning(changed);
     },
