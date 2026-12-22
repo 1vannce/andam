@@ -184,7 +184,8 @@ const NOT_A_TICK = /^\s*(?:[=+/×·≈≤≥→^]|[<>](?=[\s\d=]))/;
 export function isTickBox(typed: string, list: () => string[]): boolean {
   const isBox = (item: string, marks: string) => {
     const [, mark, after] = BOX.exec(item) ?? [];
-    return mark !== undefined && marks.includes(mark) && !NOT_A_TICK.test(after);
+    if (mark === undefined || !marks.includes(mark)) return false;
+    return mark === " " || !NOT_A_TICK.test(after);
   };
   return isBox(typed, " x") || (isBox(typed, "X") && list().some((item) => isBox(item, " x")));
 }
