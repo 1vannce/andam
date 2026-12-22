@@ -12,6 +12,7 @@ import { Button, buttonVariants, WRAPPING } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { draftKey, store, useStored } from "@/lib/device-store";
+import type { AiShare } from "@/db/ai-turns";
 import type { LanguageChoice } from "@/lib/language";
 import { buildPrompt, type PromptInput } from "@/lib/prompt";
 import type { BlankKind } from "@/lib/template-sections";
@@ -36,8 +37,8 @@ type Props = {
   files: Record<string, SendFile[]>;
   // The user's own notes, newest first.
   notes: NoteChoice[];
-  // Built-in AI help and what is left of today's limit, or null when it is off.
-  ai: { left: number; limit: number } | null;
+  // Built-in AI help and what the user has left today, or null when it is off.
+  ai: AiShare | null;
 };
 
 // What each part the AI leaves blank means for the user.
@@ -315,8 +316,7 @@ export function FillForm({
           spaceId={space?.id ?? null}
           details={details}
           results={results}
-          initialLeft={ai.left}
-          limit={ai.limit}
+          initialShare={ai}
           ready={ready}
           answerKey={answerKey}
           beforeKey={beforeKey}

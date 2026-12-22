@@ -1,13 +1,14 @@
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
-import { queryAsUser, releaseAiTurn } from "@/db";
-import { releaseTurn } from "@/db/ai-turns";
+import { queryAsUser, releaseAiTurn, takeAiTurn } from "@/db";
+import { releaseTurn, takeTurn } from "@/db/ai-turns";
 import { asUser, type Db } from "@/db/as-user";
 import { aiRequests, items, profiles, spaces, templates } from "@/db/schema";
 import { addUser, createTestDb } from "@/db/test-db";
 import { aiProvider, aiSettings, type AiAnswer } from "@/lib/ai";
 import { requireUser } from "@/lib/session";
+import { translateMessage } from "@/lib/text";
 import { readWork } from "@/lib/work";
 import { makeFromWork } from "./actions";
 
@@ -24,6 +25,7 @@ let ben: { id: string; email: string };
 let workId: string;
 let spaceId: string;
 const DAY = "2026-12-20";
+const SETTINGS = { enabled: true, limit: 2, total: 10, timeZone: "Asia/Manila" };
 const answer = vi.fn<(prompt: string) => Promise<AiAnswer>>();
 
 beforeAll(async () => {
@@ -33,6 +35,8 @@ afterAll(() => close());
 
 beforeEach(async () => {
   vi.clearAllMocks();
+  // The app's total counts everyone, so each test starts with nobody's turns.
+  await db.delete(aiRequests);
   ana = await addUser(db, "ana@example.com");
   ben = await addUser(db, "ben@example.com");
   await db.insert(profiles).values([{ ownerId: ana.id }, { ownerId: ben.id }]);
@@ -70,8 +74,9 @@ beforeEach(async () => {
     })
     .returning({ id: items.id });
   signInAs(ana);
+  vi.mocked(takeAiTurn).mockImplementation((rules) => takeTurn(db, ana.id, rules));
   vi.mocked(releaseAiTurn).mockImplementation((id) => releaseTurn(db, ana.id, id));
-  vi.mocked(aiSettings).mockReturnValue({ enabled: true, limit: 2, timeZone: "Asia/Manila" });
+  vi.mocked(aiSettings).mockReturnValue(SETTINGS);
   vi.mocked(aiProvider).mockReturnValue({ name: "Fake", answer });
   answer.mockResolvedValue({ status: "ok", text: "| Front | Back |", cut: false });
 });
@@ -158,6 +163,29 @@ test("stops at the daily limit", async () => {
     error: expect.stringContaining("today's AI help"),
   });
   expect(answer).toHaveBeenCalledTimes(2);
+});
+
+test("stops at the app's total, and names no button that Study does not have", async () => {
+  vi.mocked(aiSettings).mockReturnValue({ ...SETTINGS, total: 1 });
+  await db.insert(aiRequests).values({ ownerId: ben.id });
+  const { error } = await makeFromWork({ workId, kind: "quiz", savedOn: DAY });
+  expect(error).toBe("The AI help everyone shares is used up for today. Try again tomorrow.");
+  expect(translateMessage("ceb", error!)).not.toBe(error);
+  expect(answer).not.toHaveBeenCalled();
+});
+
+test("gives the turn back when the new work cannot be saved", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  // The first query reads the work, and the second saves the new one.
+  vi.mocked(queryAsUser)
+    .mockImplementationOnce((query) => asUser(db, ana.id, query))
+    .mockRejectedValueOnce(new Error("offline"));
+  expect(await makeFromWork({ workId, kind: "quiz", savedOn: DAY })).toEqual({
+    error: "Not saved. Please try again.",
+  });
+  expect(answer).toHaveBeenCalledTimes(1);
+  expect(await db.$count(aiRequests)).toBe(0);
+  log.mockRestore();
 });
 
 test("is off with no provider, and refuses an unknown kind", async () => {

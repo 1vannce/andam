@@ -1,55 +1,56 @@
 import "server-only";
 import { unstable_rethrow } from "next/navigation";
-import { queryAsUser, releaseAiTurn } from "@/db";
+import { releaseAiTurn, takeAiTurn } from "@/db";
+import type { AiShare, TakenTurn } from "@/db/ai-turns";
 import { describeError } from "@/db/describe-error";
 import type { AiProvider } from "./provider";
-import { reserveTurn, startOfDay } from "./usage";
+import { todaysRules } from "./usage";
 
-// What came of one try. `left` is what remains of today's limit, when it is known.
+// What came of one try. `share` is what the user has left today, when it is known.
 export type TurnResult =
-  | { status: "ok"; text: string; cut: boolean; left: number; turnId: string }
-  | { status: "used-up" | "busy" | "too-long" | "failed"; left?: number };
+  | { status: "ok"; text: string; cut: boolean; share: AiShare; turnId: string }
+  | {
+      // "used-up" is the user's own share, and "shared-used-up" the whole app's total.
+      status: "used-up" | "shared-used-up" | "busy" | "too-long" | "failed";
+      share?: AiShare;
+    };
 
-// Asks the AI once for this user, inside today's limit. The turn is taken before the
-// AI is asked, so tries at the same moment cannot pass the limit together. A try
+// Asks the AI once for the signed-in user, inside today's limits. The turn is taken before the
+// AI is asked, so tries at the same moment cannot pass a limit together. A try
 // that gets no answer gives it back.
 export async function askWithTurn({
-  userId,
   settings,
   provider,
   prompt,
 }: {
-  userId: string;
-  settings: { limit: number; timeZone: string };
+  settings: { limit: number; total: number; timeZone: string };
   provider: AiProvider;
   prompt: string;
 }): Promise<TurnResult> {
-  let turn;
+  let turn: TakenTurn;
   try {
-    turn = await queryAsUser((tx) =>
-      reserveTurn(tx, userId, startOfDay(settings.timeZone), settings.limit),
-    );
+    turn = await takeAiTurn(todaysRules(settings));
   } catch (error) {
     unstable_rethrow(error);
     console.error("AI help could not take a turn.", describeError(error));
     return { status: "failed" };
   }
-  if (!turn) return { status: "used-up", left: 0 };
-  const left = settings.limit - turn.used;
+  if (turn.status !== "ok") return turn;
+  const { share } = turn;
 
   const result = await provider.answer(prompt);
   if (result.status === "ok") {
-    return { status: "ok", text: result.text, cut: result.cut, left, turnId: turn.id };
+    return { status: "ok", text: result.text, cut: result.cut, share, turnId: turn.id };
   }
 
-  let back = left;
+  let back = share;
   try {
     await releaseAiTurn(turn.id);
-    back = left + 1;
+    back = { ...share, left: share.left + 1, sharedUsedUp: false };
   } catch (error) {
     unstable_rethrow(error);
     // The try still counts. It costs one turn today, never more.
     console.error("An AI turn was not given back.", describeError(error));
   }
-  return { status: result.status, left: back };
+  return { status: result.status, share: back };
 }

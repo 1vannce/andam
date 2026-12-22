@@ -546,8 +546,10 @@ export const en = {
   "fill.aiWriting": "Writing...",
   "fill.aiLeft": (left: number, limit: number) =>
     `${left} of ${limit} AI answers left today.`,
+  "fill.aiSharedUsedUp":
+    "The AI help everyone shares is used up for today. Use Copy prompt instead, or try again tomorrow.",
   "fill.aiNote":
-    "Andam sends only your task to Groq, a free AI service. Your files, photos and notes stay here.",
+    "Andam sends your task, the format, the subject's name and the language to Groq, a free AI service. Your files, photos and notes stay here.",
   "fill.aiNoResults": (parts: string) =>
     `AI help cannot see your files, so ${parts} stay blank. Use Send to AI or your own AI chat for those.`,
   "fill.aiDone": "Done. The answer is below. Check it, then save it.",
@@ -660,6 +662,7 @@ export const en = {
   "msg.tooManyParts": "Use 30 parts or fewer.",
   "msg.aiOffShort": "AI help is off for now.",
   "msg.aiUsedUpShort": "You used all of today's AI help. Try again tomorrow.",
+  "msg.aiSharedUsedUpShort": "The AI help everyone shares is used up for today. Try again tomorrow.",
   "msg.aiBusyShort": "The free AI is busy right now. Try again in a minute.",
   "msg.aiWorkTooLong": "This work is too long for AI help. Use one of 12,000 characters or fewer.",
   "msg.aiFailedShort": "AI help did not work this time. Try again.",

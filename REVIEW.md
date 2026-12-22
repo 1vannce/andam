@@ -43,9 +43,10 @@ Access and data:
 
 - The user ID comes from the session, never from input
 - The plain database connection, which skips row level security, is used only in
-  `src/db/` and `scripts/`. `src/db/index.ts` offers app code four ways in:
-  `queryAsUser`, `prepareAccount` and `joinWithCode` for the sign-in callback, and
-  `releaseAiTurn`, which gives back a turn of the daily AI limit. `src/db/joined.ts`
+  `src/db/` and `scripts/`. `src/db/index.ts` offers app code six ways in:
+  `queryAsUser`, `prepareAccount` and `joinWithCode` for the sign-in callback, and three
+  for the daily AI limit: `aiShare` and `takeAiTurn`, which count everyone's turns and
+  give back numbers only, never whose they are, and `releaseAiTurn`, which gives one back. `src/db/joined.ts`
   has one more, `hasJoined`, for `checkAccess` only. Flag any new one
 - Only `checkAccess` decides who gets in, and it never trusts `user_metadata` or
   `user.email`
