@@ -173,6 +173,20 @@ test("every list has one scrollbar on a laptop", async ({ home: page }) => {
   }
 });
 
+test("in high contrast, the main button and subject cards have an edge", async ({ home: page }) => {
+  // Windows high contrast drops every fill, so only a border shows where they end.
+  await page.goto("/spaces");
+  const parts = [
+    page.getByRole("button", { name: "Add a subject" }),
+    page.getByRole("listitem").filter({ hasText: "Sample Biology" }),
+  ];
+  const border = "border-top-width";
+  for (const part of parts) await expect(part).toHaveCSS(border, "0px");
+  await page.emulateMedia({ forcedColors: "active", colorScheme: "dark" });
+  for (const part of parts) await expect(part).toHaveCSS(border, "1px");
+  await expect(parts[1].locator(".subject-chip > svg")).toHaveCSS("color", "rgb(255, 255, 255)");
+});
+
 test("reduced motion stops every effect", async ({ page, nextStudent }) => {
   // A skeleton's wait before it shows (skeleton-wait) is not motion, so it is not counted.
   const running = () =>

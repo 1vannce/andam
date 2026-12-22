@@ -95,7 +95,8 @@ function NameBox({ onCancel }: { onCancel: () => void }) {
         <Button type="submit" disabled={pending}>
           <Say k={pending ? "common.adding" : "spaces.add"} />
         </Button>
-        <Button variant="ghost" onClick={onCancel}>
+        {/* Closing it now would hide whether the subject was added. */}
+        <Button variant="ghost" disabled={pending} onClick={onCancel}>
           <Say k="common.cancel" />
         </Button>
       </div>

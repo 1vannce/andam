@@ -44,6 +44,25 @@ test("a Space can be added, renamed, archived and restored", async ({ home: page
   await expect(page.getByRole("link", { name: "Research" })).toBeVisible();
 });
 
+test("Cancel waits while a new subject is saved", async ({ home: page }) => {
+  await page.goto("/spaces");
+  await page.getByRole("button", { name: "Add a subject" }).click();
+  await page.getByLabel("Name of the new subject").fill("Slow save");
+  let release = () => {};
+  const held = new Promise<void>((done) => (release = done));
+  await page.route("**/spaces", async (route) => {
+    if (route.request().method() === "POST") await held;
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Add a subject" }).click();
+  const cancel = page.getByRole("button", { name: "Cancel" });
+  await expect(page.getByRole("button", { name: "Adding..." })).toBeVisible();
+  await expect(cancel).toBeDisabled();
+  release();
+  await expect(page.getByRole("link", { name: "Slow save" })).toBeVisible();
+  await expect(cancel).toBeEnabled();
+});
+
 test("a subject's name suggests formats, which open with the subject picked", async ({
   home: page,
 }) => {

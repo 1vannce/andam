@@ -30,9 +30,10 @@ const PAPER: Record<SubjectColor, string> = {
 };
 
 // Gray paper for a subject with no color. The link inside covers the whole card, so the
-// card shows its focus ring, with a gap so it stays clear on every paper.
+// card shows its focus ring, with a gap so it stays clear on every paper. Windows high
+// contrast drops the paper's color, so the card gets an edge there.
 export const paper = (color: SubjectColor | null) =>
-  `colored-paper relative rounded-xl has-focus-visible:ring-3 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-background ${color ? PAPER[color] : "bg-paper-gray"}`;
+  `colored-paper relative rounded-xl forced-colors:border has-focus-visible:ring-3 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-background ${color ? PAPER[color] : "bg-paper-gray"}`;
 
 // A dot, where a color is picked.
 export const DOT: Record<SubjectColor, string> = {

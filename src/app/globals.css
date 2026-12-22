@@ -462,6 +462,12 @@
   .colored-paper .subject-chip > svg {
     color: var(--foreground);
   }
+  /* Windows high contrast drops the paper, so its dark ink would not show on a dark page. */
+  @media (forced-colors: active) {
+    .colored-paper .subject-chip > svg {
+      color: CanvasText;
+    }
+  }
 
   /* The tick box (src/components/tick-box.tsx): the check draws itself in 0.3 s. */
   .tick path {
