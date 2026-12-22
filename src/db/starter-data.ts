@@ -1,12 +1,15 @@
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { normalizeEmail } from "../lib/allowlist";
 import { SUBJECT_COLORS } from "../lib/subject-colors";
-import { PACKS, formatsOfPacks, readSections, storedSectionSchema } from "../lib/template-sections";
+import { OWN_KIND, PACKS, formatsOfPacks, readSections, storedSectionSchema } from "../lib/template-sections";
 import { switchToUser, type Db, type Tx } from "./as-user";
+import { addMissingFormats, startCourse } from "./course";
 import {
   MODES,
   THEMES,
+  inviteCodes,
+  inviteUses,
   profiles,
   spaces,
   starterData,
@@ -110,30 +113,18 @@ async function addMissingTemplates(
   const ownerId = claim?.ownerId;
   // Empty when the account was deleted after the claim.
   if (!ownerId) return 0;
-
-  // This runs as the database owner, who sees every user's rows, so name the user.
-  const owned = await tx
-    .select({ kind: templates.kind })
-    .from(templates)
-    .where(eq(templates.ownerId, ownerId));
-  const missing = starterTemplates.filter(
-    ({ kind }) => !owned.some((template) => template.kind === kind),
-  );
-  if (missing.length > 0) {
-    await tx
-      .insert(templates)
-      .values(missing.map((template) => ({ ownerId, ...template })));
-  }
-  return missing.length;
+  return addMissingFormats(tx, ownerId, starterTemplates);
 }
 
 // Runs at every sign-in. `email` must be the verified one from the session.
 // The first time starter data is waiting for it, that data becomes the user's own rows.
+// Someone new who joined with a course's invite code starts with that course.
+// Returns whether the user still has to pick a course.
 export async function setUpAccount(
   db: Db,
   user: { id: string; email: string },
-): Promise<void> {
-  await db.transaction(async (tx) => {
+): Promise<{ needsCourse: boolean }> {
+  return db.transaction(async (tx) => {
     // Marks and reads in one statement, so two sign-ins at once cannot both claim.
     // If anything below fails, the claim rolls back too.
     const [claimed] = await tx
@@ -150,11 +141,20 @@ export async function setUpAccount(
     // A profile is the database's proof that the app let this user in: the Storage
     // rules ask for one. So users may not add their own, and this runs as the owner.
     if (!claimed) {
-      await tx
+      const [added] = await tx
         .insert(profiles)
         .values({ ownerId: user.id })
-        .onConflictDoNothing();
-      return;
+        .onConflictDoNothing()
+        .returning({ ownerId: profiles.ownerId });
+      if (added) {
+        const [invite] = await tx
+          .select({ course: inviteCodes.course })
+          .from(inviteUses)
+          .innerJoin(inviteCodes, eq(inviteCodes.code, inviteUses.code))
+          .where(eq(inviteUses.ownerId, user.id));
+        if (invite?.course) await startCourse(tx, user.id, { course: invite.course });
+      }
+      return { needsCourse: await hasNoCourse(tx, user.id) };
     }
 
     const data = storedSchema.parse(claimed.data);
@@ -192,5 +192,21 @@ export async function setUpAccount(
         .insert(templates)
         .values(data.templates.map((t) => ({ ownerId: user.id, ...t })));
     }
+    return { needsCourse: false };
   });
+}
+
+// Accounts from before the course page have no course, but their formats came with the
+// seed. So only an account with neither is asked. A format they made does not count.
+async function hasNoCourse(tx: Tx, ownerId: string): Promise<boolean> {
+  const [profile] = await tx
+    .select({ course: profiles.course })
+    .from(profiles)
+    .where(eq(profiles.ownerId, ownerId));
+  if (profile?.course) return false;
+  const formats = await tx.$count(
+    templates,
+    and(eq(templates.ownerId, ownerId), ne(templates.kind, OWN_KIND)),
+  );
+  return formats === 0;
 }

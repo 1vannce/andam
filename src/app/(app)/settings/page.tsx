@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { PageTitle } from "@/components/page-title";
 import { Bone, FieldBones, SectionBones, Skeleton } from "@/components/skeleton";
 import { Say } from "@/components/say";
 import { SignOutButton } from "@/components/sign-out-button";
+import { buttonVariants } from "@/components/ui/button";
 import { queryAsUser } from "@/db";
 import { readDetails } from "@/lib/saved-details";
 import { readSavedLabels } from "@/lib/saved-labels";
 import { getProfile } from "@/lib/profile";
 import { requireUser } from "@/lib/session";
+import { COURSES } from "@/lib/template-sections";
 import { TOUR_PAGES } from "@/lib/tour";
+import { cn } from "@/lib/utils";
 import { LanguagePicker } from "./language-picker";
 import { LookPicker } from "./look-picker";
 import { SavedDetailsForm } from "./saved-details-form";
@@ -49,6 +53,21 @@ export default function SettingsPage() {
           }
         >
           <SavedLook />
+        </Suspense>
+      </section>
+      <section className="space-y-4">
+        <h2 className="text-xl font-semibold">
+          <Say k="course.title" />
+        </h2>
+        <Suspense
+          fallback={
+            <Skeleton>
+              <Bone className="w-64 max-w-full" />
+              <Bone className="h-13 w-48 rounded-lg" />
+            </Skeleton>
+          }
+        >
+          <SavedCourse />
         </Suspense>
       </section>
       <Suspense
@@ -214,6 +233,20 @@ async function SavedDetails() {
         saved={readDetails(profile?.details)}
       />
     </section>
+  );
+}
+
+async function SavedCourse() {
+  const profile = await getProfile();
+  const name =
+    profile?.courseName ?? COURSES.find(({ id }) => id === profile?.course)?.name;
+  return (
+    <>
+      <p className="break-words">{name ?? <Say k="course.none" />}</p>
+      <Link href="/course" className={cn(buttonVariants({ variant: "outline" }))}>
+        <Say k={name ? "course.change" : "course.pick"} />
+      </Link>
+    </>
   );
 }
 

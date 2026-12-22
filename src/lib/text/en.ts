@@ -84,7 +84,7 @@ export const en = {
   "home.question": "Andam na ka?",
   "home.noTemplates": "No formats yet",
   "home.noTemplatesText":
-    "A format keeps the layout of one kind of task, such as a report with 5 parts. Yours are added when you sign in, so sign out and in again to get them.",
+    "A format keeps the layout of one kind of task, such as a report with 5 parts. Pick your course to get the ones that fit it.",
   "home.start": "Pick a format to start",
   "home.subjects": "Your subjects",
   "home.seeAll": "See all",
@@ -265,6 +265,18 @@ export const en = {
     "Andam puts these in your saved work, such as in a header, so you never type them in a task. A subject can have its own. The date is added for you.",
 
   // Settings
+  "course.title": "Your course",
+  "course.question": "What course are you taking?",
+  "course.text":
+    "Andam adds the formats that fit it, such as a lesson plan or a lab report. You can change it later in Settings.",
+  "course.other": "My course isn't here",
+  "course.otherName": "Name of your course",
+  "course.otherNote":
+    "You get the formats that fit any course, such as notes and a reviewer. You can also make your own.",
+  "course.keeps": "Changing it adds formats. The ones you have now stay.",
+  "course.pick": "Pick your course",
+  "course.change": "Change your course",
+  "course.none": "Not picked yet",
   "settings.guide": "How Andam works",
   "settings.account": "Account",
   "settings.signedInAs": (email: string) => `Signed in as ${email}`,
@@ -563,6 +575,9 @@ export const en = {
 
   // Messages from the server, in English there. translateMessage finds them by their text,
   // so each must match the message word for word.
+  "msg.pickCourse": "Pick a course.",
+  "msg.courseName": "Type the name of your course.",
+  "msg.courseNameLength": "Use a course name of 80 characters or fewer.",
   "msg.formatName": "Type a name for the format.",
   "msg.partInstructions": "Type the instructions for each part.",
   "msg.partLength": "Use 2000 characters or fewer for each part.",

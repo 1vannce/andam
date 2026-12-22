@@ -2,11 +2,9 @@ import "server-only";
 import { requireUser } from "@/lib/session";
 import { releaseTurn } from "./ai-turns";
 import { asUser, type Tx } from "./as-user";
-import { connect } from "./client";
+import { takeSeat } from "./invites";
+import { getDb } from "./owner";
 import { setUpAccount } from "./starter-data";
-
-let connection: ReturnType<typeof connect> | undefined;
-const getDb = () => (connection ??= connect()).db;
 
 // The one way app code reads or changes a user's rows. The user comes from the
 // session, never from the caller, and row level security is on inside `query`.
@@ -17,7 +15,12 @@ export async function queryAsUser<T>(
   return asUser(getDb(), user.id, query);
 }
 
-// Called by the sign-in callback, after the allowlist check.
+// Called by the sign-in callback, only for a user `checkAccess` refused. It takes a seat
+// of the code, and `checkAccess` then lets them in. False when the code does not work.
+export const joinWithCode = (user: { id: string }, code: string) =>
+  takeSeat(getDb(), user.id, code);
+
+// Called by the sign-in callback, after `checkAccess` let the user in.
 export const prepareAccount = (user: { id: string; email: string }) =>
   setUpAccount(getDb(), user);
 

@@ -1,9 +1,10 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { NextRequest } from "next/server";
-import { prepareAccount } from "@/db";
+import { joinWithCode, prepareAccount } from "@/db";
 import { describeError } from "@/db/describe-error";
 import { checkAccess } from "@/lib/access";
+import { INVITE_COOKIE, INVITE_COOKIE_OPTIONS } from "@/lib/invite-cookie";
 import {
   LANGUAGE_COOKIE,
   LANGUAGE_COOKIE_MAX_AGE,
@@ -16,25 +17,35 @@ import { createSessionClient } from "@/lib/session";
 const FAILED = "/sign-in?error=1";
 
 export async function GET(request: NextRequest) {
-  redirect(await finishSignIn(request.nextUrl.searchParams.get("code")));
+  const invite = request.cookies.get(INVITE_COOKIE)?.value;
+  if (invite) {
+    // One try for each time it is typed.
+    (await cookies()).set(INVITE_COOKIE, "", { ...INVITE_COOKIE_OPTIONS, maxAge: 0 });
+  }
+  redirect(await finishSignIn(request.nextUrl.searchParams.get("code"), invite));
 }
 
 // Returns where to go next. Anyone who may not stay is signed out first.
-async function finishSignIn(code: string | null): Promise<string> {
+async function finishSignIn(code: string | null, invite?: string): Promise<string> {
   if (!code) return FAILED;
 
   const supabase = await createSessionClient();
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) return FAILED;
 
-  const access = await checkAccess(supabase);
-  if (access.status !== "allowed") {
-    await supabase.auth.signOut({ scope: "local" });
-    return access.status === "refused" ? "/not-open" : FAILED;
-  }
-
+  let needsCourse: boolean;
   try {
-    await prepareAccount(access.user);
+    let access = await checkAccess(supabase);
+    if (access.status === "refused" && access.user && invite) {
+      // `checkAccess` still decides. The code only gives it a reason to say yes.
+      if (await joinWithCode(access.user, invite)) access = await checkAccess(supabase);
+    }
+    if (access.status !== "allowed") {
+      await supabase.auth.signOut({ scope: "local" });
+      if (access.status === "signed-out") return FAILED;
+      return invite ? "/not-open?invite=1" : "/not-open";
+    }
+    ({ needsCourse } = await prepareAccount(access.user));
   } catch (error) {
     // Sign out, so the next try runs this again instead of opening an empty account.
     console.error("Account setup failed.", describeError(error));
@@ -42,7 +53,7 @@ async function finishSignIn(code: string | null): Promise<string> {
     return FAILED;
   }
   await rememberLook();
-  return "/";
+  return needsCourse ? "/course" : "/";
 }
 
 // Gives this device the account's look, language and Bisaya touches, so the first

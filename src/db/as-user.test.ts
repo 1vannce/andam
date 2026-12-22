@@ -1,7 +1,16 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { asUser, type Db, type Tx } from "./as-user";
-import { items, profiles, spaces, starterData, tasks, templates } from "./schema";
+import {
+  inviteCodes,
+  inviteUses,
+  items,
+  profiles,
+  spaces,
+  starterData,
+  tasks,
+  templates,
+} from "./schema";
 import { addUser, createTestDb } from "./test-db";
 
 let db: Db;
@@ -176,6 +185,24 @@ test("users cannot touch starter data", async () => {
   await expect(
     asUser(db, ana.id, (tx) => tx.select().from(starterData)),
   ).rejects.toEqual(failsWith(RLS_OR_GRANT_DENIED));
+});
+
+test("users cannot read invite codes, or let themselves or others in", async () => {
+  await db
+    .insert(inviteCodes)
+    .values({ code: "OPEN", seats: 5 })
+    .onConflictDoNothing();
+  for (const query of [
+    (tx: Tx) => tx.select().from(inviteCodes),
+    (tx: Tx) => tx.select().from(inviteUses),
+    (tx: Tx) => tx.insert(inviteUses).values({ ownerId: ana.id, code: "OPEN" }),
+    (tx: Tx) => tx.insert(inviteCodes).values({ code: "MINE", seats: 5 }),
+    (tx: Tx) => tx.update(inviteCodes).set({ seats: 100 }),
+  ]) {
+    await expect(asUser(db, ana.id, async (tx) => query(tx))).rejects.toEqual(
+      failsWith(RLS_OR_GRANT_DENIED),
+    );
+  }
 });
 
 test("an empty user ID is refused", async () => {

@@ -1,12 +1,22 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { z } from "zod";
+import { INVITE_COOKIE, INVITE_COOKIE_OPTIONS } from "@/lib/invite-cookie";
 import { createSessionClient } from "@/lib/session";
 
-export async function signIn() {
+export async function signIn(form: FormData) {
   const origin = (await headers()).get("origin");
   if (!origin) redirect("/sign-in?error=1");
+
+  // Google's page comes next, so the code waits in a cookie for src/app/auth/callback/.
+  // With no code, one from an earlier try is taken out.
+  const code = z.string().trim().max(40).catch("").parse(form.get("code"));
+  (await cookies()).set(INVITE_COOKIE, code, {
+    ...INVITE_COOKIE_OPTIONS,
+    maxAge: code ? INVITE_COOKIE_OPTIONS.maxAge : 0,
+  });
 
   const supabase = await createSessionClient();
   const { data, error } = await supabase.auth.signInWithOAuth({

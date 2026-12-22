@@ -90,7 +90,7 @@ export const ceb: Strings = {
   "home.question": "Andam na ka?",
   "home.noTemplates": "Wala pay format",
   "home.noTemplatesText":
-    "Ang format nagtipig sa han-ay sa usa ka klase sa buluhaton, sama sa report nga naay 5 ka bahin. Madugang ang imo inig sign in, busa sign out ug sign in pag-usab aron makuha kini.",
+    "Ang format nagtipig sa han-ay sa usa ka klase sa buluhaton, sama sa report nga naay 5 ka bahin. Pilia imong kurso aron makuha ang mga haom niini.",
   "home.start": "Pili og format aron magsugod",
   "home.subjects": "Imong mga subject",
   "home.seeAll": "Tan-awa tanan",
@@ -271,6 +271,18 @@ export const ceb: Strings = {
     "Ibutang kini sa Andam sa imong na-save nga trabaho, sama sa header, aron dili na nimo i-type sa buluhaton. Ang subject pwede adunay iyaha. Ang petsa automatic na.",
 
   // Settings
+  "course.title": "Imong kurso",
+  "course.question": "Unsa imong kurso?",
+  "course.text":
+    "Idugang sa Andam ang mga format nga haom niini, sama sa lesson plan o lab report. Mausab nimo kini unya sa Settings.",
+  "course.other": "Wala dinhi akong kurso",
+  "course.otherName": "Ngalan sa imong kurso",
+  "course.otherNote":
+    "Makuha nimo ang mga format nga haom sa bisan unsang kurso, sama sa notes ug reviewer. Makahimo pud ka og imong kaugalingon.",
+  "course.keeps": "Kung usbon nimo, madugangan ang mga format. Magpabilin ang naa nimo karon.",
+  "course.pick": "Pilia imong kurso",
+  "course.change": "Usba imong kurso",
+  "course.none": "Wala pa mapili",
   "settings.guide": "Unsaon paggamit ang Andam",
   "settings.account": "Account",
   "settings.signedInAs": (email: string) => `Naka-sign in isip ${email}`,
@@ -573,6 +585,9 @@ export const ceb: Strings = {
     "Wala nahimo ang PDF. Tan-awa ang imong connection ug sulayi pag-usab.",
 
   // Messages from the server
+  "msg.pickCourse": "Pili og kurso.",
+  "msg.courseName": "I-type ang ngalan sa imong kurso.",
+  "msg.courseNameLength": "Gamit og ngalan sa kurso nga 80 ka letra o mubo pa.",
   "msg.formatName": "I-type ang ngalan sa format.",
   "msg.partInstructions": "I-type ang instruksiyon sa matag bahin.",
   "msg.partLength": "Gamit og 2000 ka letra o mubo pa sa matag bahin.",

@@ -1,17 +1,23 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { prepareAccount, queryAsUser } from "@/db";
+import { joinWithCode, prepareAccount, queryAsUser } from "@/db";
+import { hasJoined } from "@/db/joined";
 import { fakeSupabase, googleUser } from "@/lib/fake-auth";
 import { createSessionClient } from "@/lib/session";
 import { GET } from "./route";
 
 vi.mock("@/db");
+vi.mock("@/db/joined");
 vi.mock("@/lib/session");
 
 const setCookie = vi.hoisted(() => vi.fn());
 vi.mock("next/headers", () => ({ cookies: async () => ({ set: setCookie }) }));
 
-beforeEach(() => vi.stubEnv("ALLOWED_EMAILS", "ana@example.com"));
+beforeEach(() => {
+  vi.stubEnv("ALLOWED_EMAILS", "ana@example.com");
+  vi.mocked(hasJoined).mockResolvedValue(false);
+  vi.mocked(prepareAccount).mockResolvedValue({ needsCourse: false });
+});
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.resetAllMocks();
@@ -25,8 +31,10 @@ const useUser = (user: object | null) => {
 };
 
 // Next.js signals a redirect by throwing an error that holds the address.
-async function callback(query: string): Promise<string> {
-  const request = new NextRequest(`http://localhost:3000/auth/callback${query}`);
+async function callback(query: string, invite?: string): Promise<string> {
+  const request = new NextRequest(`http://localhost:3000/auth/callback${query}`, {
+    headers: invite ? { cookie: `andam-invite=${invite}` } : {},
+  });
   const error = await GET(request).then(
     () => undefined,
     (thrown: { digest?: string }) => thrown,
@@ -54,6 +62,47 @@ test.each([
   expect(await callback("?code=abc")).toBe("/not-open");
   expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
   expect(prepareAccount).not.toHaveBeenCalled();
+});
+
+test("an account with no course yet picks one first", async () => {
+  useUser(googleUser("ana@example.com"));
+  vi.mocked(prepareAccount).mockResolvedValue({ needsCourse: true });
+  expect(await callback("?code=abc")).toBe("/course");
+});
+
+test("a working invite code lets in an email off the list, and is used up", async () => {
+  const auth = useUser(googleUser("ben@example.com"));
+  vi.mocked(joinWithCode).mockImplementation(async () => {
+    vi.mocked(hasJoined).mockResolvedValue(true);
+    return true;
+  });
+  expect(await callback("?code=abc", "ABCDE-FGHJK")).toBe("/");
+  const user = { id: "user-1", email: "ben@example.com" };
+  expect(joinWithCode).toHaveBeenCalledWith(user, "ABCDE-FGHJK");
+  expect(prepareAccount).toHaveBeenCalledWith(user);
+  expect(auth.signOut).not.toHaveBeenCalled();
+  expect(setCookie).toHaveBeenCalledWith(
+    "andam-invite",
+    "",
+    expect.objectContaining({ path: "/auth/callback", maxAge: 0 }),
+  );
+});
+
+test("a wrong or full invite code is refused and signed out", async () => {
+  const auth = useUser(googleUser("ben@example.com"));
+  vi.mocked(joinWithCode).mockResolvedValue(false);
+  expect(await callback("?code=abc", "WRONG")).toBe("/not-open?invite=1");
+  expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+  expect(prepareAccount).not.toHaveBeenCalled();
+});
+
+test.each([
+  ["who is already let in", googleUser("ana@example.com"), "/"],
+  ["whose email Google did not verify", googleUser("ben@example.com", false), "/not-open?invite=1"],
+])("an invite code takes no seat for someone %s", async (_case, user, path) => {
+  useUser(user);
+  expect(await callback("?code=abc", "ABCDE-FGHJK")).toBe(path);
+  expect(joinWithCode).not.toHaveBeenCalled();
 });
 
 test("a missing or bad code goes back to the sign-in page", async () => {

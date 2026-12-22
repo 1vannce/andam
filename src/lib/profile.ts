@@ -12,6 +12,8 @@ export const getProfile = cache(() =>
     tx.query.profiles.findFirst({
       columns: {
         name: true,
+        course: true,
+        courseName: true,
         theme: true,
         mode: true,
         language: true,

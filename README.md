@@ -26,7 +26,8 @@ What works now:
 - **Language.** The app's text comes in English, Bisaya or Tagalog. "Mix in a second language" changes only how the AI explains, such as Taglish, and never the buttons or menus. "Bisaya touches", on by default, keeps a few friendly Bisaya lines, such as "Andam na ka?" on Home. Turn it off to see them plainly in the app's language.
 - **AI help.** On a format's page, "Write it here" asks a free AI (Groq) for the answer and puts it in the answer box to check and save. Andam builds the same prompt as "Copy prompt" on the server and sends only the typed task, never files or photos. Each user gets 20 answers a day by default, and the page shows how many are left. With no `GROQ_API_KEY` it is off, and "Copy prompt" and "Send to AI" work as before.
 - **Andam na!** A finished Word or PDF download, or a Send to AI where every picked file went, gets a short stamp. With reduced motion on, the stamp just shows.
-- **Settings.** Pick one of four color themes, then light, dark or the same as the device. Settings also holds the language, your saved details, the short guide, install help and sign-out.
+- **Course.** Someone new picks their course at their first sign-in and gets its formats. If it is not listed, they type its name and get the formats that fit any course. Changing it in Settings adds formats and removes none.
+- **Settings.** Pick one of four color themes, then light, dark or the same as the device. Settings also holds the language, the course, your saved details, the short guide, install help and sign-out.
 - **Edit a format.** "Edit this format" on a format's page changes its name, what each part asks the AI to write, and its rules. The parts, their order and what is left blank stay the same. An edited format says so, and "Reset to the original" puts back the starting format. One version of a format is used for every subject.
 - **Make your own format.** "Make your own format" on Formats starts from a blank page or a copy of one of your formats. Name it, list its parts in order, and say who fills each one: the AI, your own data copied exactly, or your photos. Your own formats come first on Formats, and "Edit this format" changes all of one or deletes it. Work saved with it stays.
 
@@ -39,7 +40,7 @@ npm install
 npm run dev
 ```
 
-Copy `.env.example` to `.env.local` and fill it in, then open http://localhost:3000. Only emails in `ALLOWED_EMAILS` can sign in, and an empty list lets nobody in.
+Copy `.env.example` to `.env.local` and fill it in, then open http://localhost:3000. Only emails in `ALLOWED_EMAILS`, and people who joined with an invite code, can sign in.
 
 In Supabase, go to Authentication > URL Configuration and add `http://localhost:3000/auth/callback` to the redirect URLs. Add the same path for each deployed address.
 
@@ -65,6 +66,19 @@ npm run db:seed
 - The seed stores each person's data by email. They get it the first time they sign in. Running it again updates data that nobody has claimed yet.
 - For someone who already claimed their data, the seed only adds the formats of their packs whose `kind` they do not have. It never changes or removes what they have. If they delete one of these templates, the next seed adds it again.
 
+### Invite people
+
+An invite code lets in people who are not in `ALLOWED_EMAILS`, one seat each. They open "I have an invite code" on the sign-in page, type it, and continue with Google. They need it only once.
+
+```bash
+npm run invite -- --seats 10 --course it   # a new code, for people in one course
+npm run invite -- --seats 5                # a new code, and each person picks a course
+npm run invite                             # every code, with the seats used
+npm run invite -- --close ABCDE-FGHJK      # nobody new can join with it
+```
+
+The course IDs are in `seed/packs/`. Closing a code does not shut out people who already joined. The seed does not reach people who joined with a code: when a pack grows, they get its new formats by saving their course again in Settings.
+
 ### Uploaded files
 
 The migrations also make a private Storage bucket named `uploads`: 25 MB per file, and only images, PDF, Word and PowerPoint. Its rules are in `drizzle/0004_uploads.sql`. Each user reaches only the folder named with their own user ID, and only if the app made a profile for them.
@@ -75,7 +89,7 @@ A file opens through a private link that works for 5 minutes.
 
 ### Remove someone
 
-1. Take their email out of `ALLOWED_EMAILS`. The app stops letting them in.
+1. Take their email out of `ALLOWED_EMAILS`. If they joined with an invite code, close the code, then delete their row in `invite_uses`. The app stops letting them in.
 2. Delete their row in `profiles`. Until then they can still reach their own folder by calling Storage directly, past the app.
 
 To remove their data too, delete their files in Storage, then their user in Authentication. That also deletes all their rows.

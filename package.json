@@ -17,6 +17,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx --env-file-if-exists=.env.local scripts/seed.ts",
+    "invite": "tsx --env-file-if-exists=.env.local scripts/invite.ts",
     "db:export": "tsx --env-file-if-exists=.env.local scripts/export.ts"
   },
   "dependencies": {

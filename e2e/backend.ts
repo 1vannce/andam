@@ -2,9 +2,21 @@ import { randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage } from "node:http";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 import { readSeedFiles } from "../src/db/seed-files";
+import { normalizeCode } from "../src/db/invites";
+import { inviteCodes } from "../src/db/schema";
 import { saveStarterData } from "../src/db/starter-data";
 import { addUser, createTestDb } from "../src/db/test-db";
-import { AUTH_PORT, AUTH_URL, DATABASE_PORT, FIRST_NAME, OUTSIDER, STUDENTS, WELCOME } from "./settings";
+import {
+  AUTH_PORT,
+  AUTH_URL,
+  DATABASE_PORT,
+  FIRST_NAME,
+  INVITED,
+  INVITES,
+  OUTSIDER,
+  STUDENTS,
+  WELCOME,
+} from "./settings";
 
 // Stands in for Supabase in the browser tests: a throwaway in-memory database with the
 // real migrations, and an Auth server with only the calls that the app makes.
@@ -15,10 +27,18 @@ const users = new Map<string, User>();
 const codes = new Map<string, User>();
 const sessions = new Map<string, User>();
 let handedOut = 0;
+let invitedOut = 0;
 
 async function main() {
   const { db, client } = await createTestDb();
-  for (const email of [...STUDENTS, OUTSIDER]) users.set(email, await addUser(db, email));
+  for (const email of [...STUDENTS, ...INVITED, OUTSIDER]) {
+    users.set(email, await addUser(db, email));
+  }
+  await db.insert(inviteCodes).values([
+    { code: normalizeCode(INVITES.any), seats: INVITED.length },
+    { code: normalizeCode(INVITES.it), seats: INVITED.length, course: "it" },
+    { code: normalizeCode(INVITES.full), seats: 0 },
+  ]);
   await saveStarterData(
     db,
     STUDENTS.map((email) => ({
@@ -66,6 +86,13 @@ async function answer(request: IncomingMessage): Promise<Answer> {
     case "POST /next-student": {
       const email = STUDENTS[handedOut++];
       if (!email) return { status: 500, body: "Add more STUDENTS in e2e/settings.ts." };
+      return { status: 200, body: users.get(email) };
+    }
+
+    // The same, for a person who needs an invite code.
+    case "POST /next-invited": {
+      const email = INVITED[invitedOut++];
+      if (!email) return { status: 500, body: "Add more INVITED in e2e/settings.ts." };
       return { status: 200, body: users.get(email) };
     }
 

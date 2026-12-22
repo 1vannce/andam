@@ -5,6 +5,7 @@ import {
   date,
   foreignKey,
   index,
+  integer,
   jsonb,
   pgPolicy,
   pgTable,
@@ -85,6 +86,10 @@ export const profiles = pgTable(
     // On: a few friendly lines stay in Bisaya, as in "Andam na!". Off: plain text in `language`.
     bisayaTouches: boolean("bisaya_touches").notNull().default(true),
     welcomeMessage: text("welcome_message"),
+    // The course the user picked: the ID of a course pack, or "other" with the name they
+    // typed. Empty until they pick, and for accounts from before there was a picker.
+    course: text("course"),
+    courseName: text("course_name"),
     // Used in every Space, unless the Space has its own.
     details: details(),
     ...timestamps,
@@ -258,4 +263,39 @@ export const starterData = pgTable(
   (t) => [
     check("starter_data_email_normalized", sql`${t.email} = lower(btrim(${t.email}))`),
   ],
+).enableRLS();
+
+// Lets people in who are not in ALLOWED_EMAILS, one seat each. Made with `npm run invite`.
+// Like `starter_data`: no policies and no grants, so only the server's own connection
+// can reach either table, and nobody can read a code or give themselves a seat.
+export const inviteCodes = pgTable(
+  "invite_codes",
+  {
+    // In the form that `normalizeCode` in ./invites.ts gives.
+    code: text("code").primaryKey(),
+    // 0 closes the code. People who already joined stay in.
+    seats: integer("seats").notNull(),
+    // The ID of the course pack its people start with. Without one, they pick.
+    course: text("course"),
+    ...timestamps,
+  },
+  (t) => [
+    check("invite_codes_code_normalized", sql`${t.code} ~ '^[A-Z0-9]+$'`),
+    check("invite_codes_seats_allowed", sql`${t.seats} >= 0`),
+  ],
+).enableRLS();
+
+// Who joined with a code. A row here lets its user in, so deleting it shuts them out.
+export const inviteUses = pgTable(
+  "invite_uses",
+  {
+    ownerId: ownerId().primaryKey(),
+    code: text("code")
+      .notNull()
+      .references(() => inviteCodes.code),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index("invite_uses_code_idx").on(t.code)],
 ).enableRLS();

@@ -3,11 +3,13 @@ import type { CookieMethodsServer } from "@supabase/ssr";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import manifest from "./app/manifest";
+import { hasJoined } from "./db/joined";
 import { fakeSupabase, googleUser } from "./lib/fake-auth";
 import { createSupabase } from "./lib/supabase";
 import { config, proxy } from "./proxy";
 
 vi.mock("./lib/supabase");
+vi.mock("./db/joined");
 
 beforeEach(() => vi.stubEnv("ALLOWED_EMAILS", "ana@example.com"));
 afterEach(() => {
@@ -69,7 +71,14 @@ test("an email outside the list is signed out and sees the not open page", async
   });
 });
 
-test("an empty list signs everyone out", async () => {
+test("someone who joined with an invite code passes", async () => {
+  vi.mocked(hasJoined).mockResolvedValue(true);
+  const { auth, response } = await visit("/", googleUser("ben@example.com"));
+  expect(goesTo(response)).toBeNull();
+  expect(auth.signOut).not.toHaveBeenCalled();
+});
+
+test("an empty list signs out everyone who did not join with a code", async () => {
   vi.stubEnv("ALLOWED_EMAILS", "");
   const { auth, response } = await visit("/", googleUser("ana@example.com"));
   expect(auth.signOut).toHaveBeenCalledOnce();

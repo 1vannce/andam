@@ -90,7 +90,7 @@ export const tl: Strings = {
   "home.question": "Handa ka na?",
   "home.noTemplates": "Wala pang format",
   "home.noTemplatesText":
-    "Nagtatago ang format ng ayos ng isang uri ng gawain, gaya ng report na may 5 bahagi. Idinadagdag ang sa iyo pag nag-sign in ka, kaya mag-sign out at sign in ulit para makuha ang mga ito.",
+    "Nagtatago ang format ng ayos ng isang uri ng gawain, gaya ng report na may 5 bahagi. Piliin ang kurso mo para makuha ang mga bagay dito.",
   "home.start": "Pumili ng format para magsimula",
   "home.subjects": "Iyong mga subject",
   "home.seeAll": "Tingnan lahat",
@@ -271,6 +271,19 @@ export const tl: Strings = {
     "Inilalagay ito ng Andam sa iyong naka-save na gawa, gaya ng sa header, para hindi mo na i-type sa gawain. Puwedeng may sariling ganito ang isang subject. Kusang nilalagay ang petsa.",
 
   // Settings
+  "course.title": "Kurso mo",
+  "course.question": "Ano ang kurso mo?",
+  "course.text":
+    "Idaragdag ng Andam ang mga format na bagay dito, tulad ng lesson plan o lab report. Mababago mo ito mamaya sa Settings.",
+  "course.other": "Wala rito ang kurso ko",
+  "course.otherName": "Pangalan ng kurso mo",
+  "course.otherNote":
+    "Makukuha mo ang mga format na bagay sa kahit anong kurso, tulad ng notes at reviewer. Puwede ka ring gumawa ng sarili mo.",
+  "course.keeps":
+    "Kapag binago mo ito, madaragdagan ang mga format. Mananatili ang mga nasa iyo ngayon.",
+  "course.pick": "Piliin ang kurso mo",
+  "course.change": "Baguhin ang kurso mo",
+  "course.none": "Wala pang napili",
   "settings.guide": "Paano gamitin ang Andam",
   "settings.account": "Account",
   "settings.signedInAs": (email: string) => `Naka-sign in bilang ${email}`,
@@ -573,6 +586,9 @@ export const tl: Strings = {
     "Hindi nagawa ang PDF. Tingnan ang iyong connection at subukan ulit.",
 
   // Messages from the server
+  "msg.pickCourse": "Pumili ng kurso.",
+  "msg.courseName": "I-type ang pangalan ng kurso mo.",
+  "msg.courseNameLength": "Gumamit ng pangalan ng kurso na 80 letra o mas maikli.",
   "msg.formatName": "I-type ang pangalan ng format.",
   "msg.partInstructions": "I-type ang mga tagubilin sa bawat bahagi.",
   "msg.partLength": "Gumamit ng 2000 letra o mas maikli sa bawat bahagi.",
