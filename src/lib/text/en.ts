@@ -499,6 +499,9 @@ export const en = {
   "quiz.score": (score: number, total: number) => `You got ${score} of ${total}.`,
   "quiz.right": "Right.",
   "quiz.wrong": "Not quite. The answer is:",
+  // S2
+  "quiz.typed": "You typed:",
+  "quiz.key": "The answer key:",
   "make.title": "Study from this",
   "make.note": "AI help makes flashcards or a quiz from this text and saves them as new work. It uses one of today's answers, and only this text, its title and the subject's name are sent.",
   "make.tooLong": "This work is too long for AI help. Make flashcards or a quiz from a work of 12,000 characters or fewer.",

@@ -509,6 +509,9 @@ export const tl: Strings = {
   "quiz.score": (score: number, total: number) => `Nakakuha ka ng ${score} sa ${total}.`,
   "quiz.right": "Tama.",
   "quiz.wrong": "Hindi pa tama. Ang sagot:",
+  // S2
+  "quiz.typed": "Ang na-type mo:",
+  "quiz.key": "Ang sagot sa answer key:",
   "make.title": "Mag-aral mula rito",
   "make.note": "Gagawa ang AI help ng flashcards o quiz mula sa tekstong ito at ise-save ito bilang bagong work. Gagamit ito ng isa sa mga sagot ngayong araw, at ang tekstong ito, ang pamagat nito at ang pangalan ng subject lang ang ipapadala.",
   "make.tooLong": "Masyadong mahaba ang work na ito para sa AI help. Gumawa ng flashcards o quiz mula sa work na 12,000 letra o mas maikli.",

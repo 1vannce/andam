@@ -42,8 +42,10 @@ export function Flashcards({ cards }: { cards: DrawnCard[] }) {
           </p>
         )}
       </div>
-      <div className="flex flex-wrap gap-3">
+      {/* On a phone the flip button has its own row, above Previous and Next. */}
+      <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
         <Button
+          className="max-sm:col-span-2"
           onClick={() => setShowBack(!showBack)}
           aria-expanded={showBack}
           aria-controls={showBack ? `${id}-back` : undefined}
@@ -52,10 +54,10 @@ export function Flashcards({ cards }: { cards: DrawnCard[] }) {
         </Button>
         {cards.length > 1 && (
           <>
-            <Button variant="outline" onClick={() => go(-1)}>
+            <Button variant="outline" className="max-sm:px-2" onClick={() => go(-1)}>
               <Say k="study.previous" />
             </Button>
-            <Button variant="outline" onClick={() => go(1)}>
+            <Button variant="outline" className="max-sm:px-2" onClick={() => go(1)}>
               <Say k="study.next" />
             </Button>
           </>
