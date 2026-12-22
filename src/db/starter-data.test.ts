@@ -1,13 +1,14 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { formatsOfPacks, STARTING_FORMATS } from "../lib/template-sections";
 import { asUser, type Db } from "./as-user";
 import { readAllRows } from "./export-rows";
 import { profiles, spaces, starterData, tasks, templates } from "./schema";
-import { readSeedFiles } from "./seed-files";
 import { saveStarterData, setUpAccount } from "./starter-data";
 import { addUser, createTestDb } from "./test-db";
 
-const { templates: starterTemplates } = readSeedFiles();
+// What a person with no `packs` gets.
+const starterTemplates = formatsOfPacks(["education"]);
 
 let db: Db;
 let close: () => Promise<void>;
@@ -82,6 +83,35 @@ test("the right email claims the data as its own rows", async () => {
   const starter = starterTemplates.find((t) => t.kind === "lab-worksheet")!;
   expect(lab.sections).toEqual(starter.sections);
   expect(lab.rules).toEqual(starter.rules);
+});
+
+test("each person gets the core pack and their own packs, Education if none is named", async () => {
+  const kindsFor = async (email: string, packs?: string[]) => {
+    await saveStarterData(db, [{ ...person(email), packs }], STARTING_FORMATS);
+    const user = await addUser(db, email);
+    await setUpAccount(db, user);
+    return (await ownRows(user.id)).templates.map((t) => t.kind);
+  };
+  const it = await kindsFor("it@example.com", ["it"]);
+  expect(it).toEqual(expect.arrayContaining(["reviewer", "networking-lab"]));
+  expect(it).not.toContain("lesson-plan");
+  const usual = await kindsFor("usual@example.com");
+  expect(usual).toEqual(expect.arrayContaining(["reviewer", "lesson-plan"]));
+  expect(usual).not.toContain("networking-lab");
+
+  // A pack added later reaches an account that already claimed its data.
+  await saveStarterData(
+    db,
+    [{ ...person("it@example.com"), packs: ["it", "education"] }],
+    STARTING_FORMATS,
+  );
+  const [claim] = await db
+    .select()
+    .from(starterData)
+    .where(eq(starterData.email, "it@example.com"));
+  const kinds = (await ownRows(claim.claimedBy!)).templates.map((t) => t.kind);
+  expect(kinds).toContain("lesson-plan");
+  expect(new Set(kinds).size).toBe(kinds.length);
 });
 
 test("another email gets an empty profile and leaves the data waiting", async () => {

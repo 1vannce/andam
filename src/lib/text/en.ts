@@ -478,6 +478,8 @@ export const en = {
   "module.groupAbout": "Peer rating sheets. To hand in your group's parts as one file, use Put together on the subject's page.",
   "module.research": "Research and field study",
   "module.researchAbout": "A research outline, consent letters, observation logs, reflection journals, and logs of field study and practice teaching. Your own notes are copied as they are.",
+  "module.it": "IT and systems",
+  "module.itAbout": "Networking labs, code exercises, and database, system and testing documents. Your own results and screenshots stay yours to add.",
   "module.more": "More formats",
   "together.link": "Put together",
   "together.title": "Put saved work together",

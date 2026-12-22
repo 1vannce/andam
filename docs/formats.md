@@ -1,6 +1,6 @@
 # Format rules
 
-Rules for the twenty-one starting templates. This file holds rules only: no names, grades, answers or samples. Anything about a real user (name, school, section, instructor, group members) is data that the user fills in.
+Rules for the twenty-seven starting templates. This file holds rules only: no names, grades, answers or samples. Anything about a real user (name, school, section, instructor, group members) is data that the user fills in.
 
 For every format: never make up lab readings, observations or results. Mark a blank for the user to fill.
 
@@ -35,6 +35,12 @@ Each part the AI must not write has one of three kinds (`blank` in `seed/packs/`
 | Reflection journal | none | none | none |
 | Field study log | none | none | none |
 | Practice teaching log | none | none | none |
+| Networking lab | Header | Screenshots | Test results |
+| Programming activity | Header | Sample output | none |
+| Database design | Header | Diagram | none |
+| Use case document | none | Diagram | none |
+| System flow | none | Flowcharts | none |
+| Test checklist | none | none | none |
 
 ## 1. Lab worksheet
 
@@ -321,3 +327,80 @@ A log of one lesson taught in practice teaching, with the cooperating teacher's 
 - **Checked by:** use the heading "Checked by". Leave lines for the cooperating teacher's printed name, signature and date.
 - Never make up an event, a score, a comment or a quote.
 - Never write a learner's name, even in a part copied from the notes. Write "a learner" in its place, and keep the rest as it is.
+
+## 22. Networking lab
+
+A lab on routers, switches and other network devices, done on real devices or in a simulator such as Packet Tracer.
+
+- **Header:** above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Date. The app draws it from the user's saved details.
+- **Addressing table:** use the heading "Addressing table". Write a table with the columns Device, Interface, IP address, Subnet mask and Default gateway, using only the addresses the user gives. Write N/A where one does not apply.
+- **Configuration:** use the heading "Configuration". Give the commands for each device in order, in a code block under the device's name, with one short line on what each group of commands does.
+- **Test results:** the user's own results of each test, such as a ping or a show command, in a table with the columns No., Source, Destination, Expected result and Actual result. Copy the actual results exactly from what the user attaches.
+- **Screenshots:** the user's own screenshots of the topology and the tests, with captions.
+- **Questions:** use the heading "Questions". Write each question of the lab sheet, then its answer in one to three plain sentences.
+- Never write a predicted result as an actual result. An actual result comes only from a test the user ran.
+- Use only the device names, interfaces and addresses in the lab sheet.
+
+## 23. Programming activity
+
+A coding exercise turned in as a document, with the code of each file and its output.
+
+- **Header:** above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Date. The app draws it from the user's saved details.
+- **Problem:** use the heading "Problem". Say in two or three sentences what the program must do, from the activity sheet.
+- **Source code:** use the heading "Source code". Put each file in its own code block under its file name. If the user gives their own code, copy it exactly and list any bug under How it works instead of fixing it.
+- **How it works:** use the heading "How it works". Explain the main steps of the code in short, plain sentences the user can say in class.
+- **Sample output:** the user's own screenshots of the running program, with captions.
+- Use only the language and the tools the activity names, at the level of the class.
+- Never say the program was run or tested. The user runs it.
+- Never write a made-up output. The user adds a screenshot.
+
+## 24. Database design
+
+The design of a database, from business rules to tables.
+
+- **Header:** above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Date. The app draws it from the user's saved details.
+- **Business rules:** use the heading "Business rules". Write numbered rules, one sentence each, from what the user says about how the business works.
+- **Data dictionary:** use the heading "Data dictionary". Write a table with the columns Table name, Attribute name, Contents, Type, Format, Range, Required, PK or FK and FK referenced table, with one row for each attribute.
+- **Relationships:** use the heading "Relationships". Write a table with the columns Entity A, Relationship, Entity B and Type, such as 1:1, 1:M or M:N. Turn each M:N into an associative table and name its keys.
+- **Relational schema:** use the heading "Relational schema". Write one line for each table, such as ROOM (roomID PK, roomNumber, roomStatus).
+- **Diagram:** the user's own entity relationship diagram, with a caption.
+- **Integrity rules:** use the heading "Integrity rules". Say in two or three sentences each how the design keeps entity integrity and referential integrity, with an example from its own tables.
+- Use the same table and attribute names in every part.
+- If a rule of the business is not clear, write [BLANK: ask the client] instead of guessing.
+
+## 25. Use case document
+
+What a system does for the people who use it, written as use cases.
+
+- **Introduction:** use the heading "Introduction". Say in one short paragraph what the system is, who it is for and what this document covers.
+- **Actors:** use the heading "Actors". List each actor with one or two sentences on what they do, and say which are primary and which are secondary.
+- **Main use case:** use the heading "Main use case". Give the ID, name, actors, description, trigger, pre-conditions and post-conditions, then the basic flow as numbered steps and the alternative flows, each with the step it starts from.
+- **Other use cases:** use the heading "Other use cases". List the rest with their ID, name, actor and a one-sentence description.
+- **Diagram:** the user's own use case diagram, with a caption.
+- Use IDs in order, such as UC-001, and use each ID and name the same way everywhere.
+- Include only features the user names. Never add one they did not mention.
+
+## 26. System flow
+
+How a client works now and how a proposed system would change it, module by module.
+
+- **Client background:** use the heading "Client background". Describe the client's business, size and departments, using only what the user gives.
+- **Existing system:** use the heading "Existing system". For each module, tell the steps in order, who does each one, and the forms or records used.
+- **Problems found:** use the heading "Problems found". List each problem with the module it is in and what the client said about it.
+- **Proposed system:** use the heading "Proposed system". For each module, tell the new steps in order, the decisions with their yes and no paths, and which problem it answers.
+- **Flowcharts:** the user's own flowcharts of the existing and the proposed system, with captions.
+- **To confirm with the client:** use the heading "To confirm with the client". List what the notes leave unclear, as questions.
+- Never make up a fact about the client, such as a number, a name or a policy. Write [BLANK: ask the client] instead.
+- Keep what the client does now apart from what is proposed.
+
+## 27. Test checklist
+
+A manual test of a system, with a bug report form and a summary for the tester to fill in.
+
+- **Test details:** use the heading "Test details". Give lines for the system, the testing type, the environment, the date, the tester and the version, such as Tester: ________. Fill in only what the user gives.
+- **Checklist:** use the heading "Checklist". For each module, write a table with the columns No., Test, Expected result and Result. Cover correct input, wrong or empty input, and what each role may and may not do. Leave every Result cell empty.
+- **Result legend:** use the heading "Result legend". Explain PASS, FAIL, BLOCKED and N/A in one line each.
+- **Bug report:** use the heading "Bug report". Write one empty form with lines for the bug ID, module, reported by, date, severity, status, description, steps to reproduce, expected result, actual result, evidence and retest result.
+- **Summary:** use the heading "Summary". Write a table with the rows Total tests, Passed, Failed, Blocked, Not tested and Open bugs, with the counts left empty, then a line for the tester's remarks.
+- Never fill in a result, a count or a bug. They come only from the user's own testing.
+- Test only the modules and roles the user names.

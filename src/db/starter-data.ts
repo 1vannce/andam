@@ -2,7 +2,7 @@ import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { normalizeEmail } from "../lib/allowlist";
 import { SUBJECT_COLORS } from "../lib/subject-colors";
-import { readSections, storedSectionSchema } from "../lib/template-sections";
+import { PACKS, formatsOfPacks, readSections, storedSectionSchema } from "../lib/template-sections";
 import { switchToUser, type Db, type Tx } from "./as-user";
 import {
   MODES,
@@ -33,6 +33,8 @@ const personSchema = z.strictObject({
   theme: z.enum(THEMES).optional(),
   mode: z.enum(MODES).optional(),
   welcomeMessage: z.string().min(1).optional(),
+  // The course packs they get, by ID, besides the core pack. Education if left out.
+  packs: z.array(z.string().refine((id) => PACKS.some((pack) => pack.id === id))).optional(),
   spaces: z.array(
     z.strictObject({
       name: z.string().min(1),
@@ -55,12 +57,12 @@ export const peopleFileSchema = z.strictObject({
 });
 
 const storedSchema = personSchema
-  .omit({ email: true })
+  .omit({ email: true, packs: true })
   .extend({ templates: templatesFileSchema });
 
 // Stores each person's data until they sign in. Safe to run again: it updates
 // data nobody has claimed yet. An account that already claimed its data only gets
-// the templates of a kind it does not have. Nothing it has is changed.
+// the templates of its packs of a kind it does not have. Nothing it has is changed.
 export async function saveStarterData(
   db: Db,
   people: z.infer<typeof peopleFileSchema>["people"],
@@ -69,10 +71,12 @@ export async function saveStarterData(
   return db.transaction(async (tx) => {
     let saved = 0;
     let templatesAdded = 0;
-    for (const { email, ...person } of people) {
+    for (const { email, packs = ["education"], ...person } of people) {
+      const kinds = new Set(formatsOfPacks(packs).map(({ kind }) => kind));
+      const formats = starterTemplates.filter(({ kind }) => kinds.has(kind));
       const data = storedSchema.parse({
         ...person,
-        templates: starterTemplates,
+        templates: formats,
       });
       const rows = await tx
         .insert(starterData)
@@ -87,7 +91,7 @@ export async function saveStarterData(
       // The statement above locks the row even when it changes nothing, so a
       // second seed or a first sign-in at the same time cannot add duplicates.
       if (rows.length === 0) {
-        templatesAdded += await addMissingTemplates(tx, email, starterTemplates);
+        templatesAdded += await addMissingTemplates(tx, email, formats);
       }
     }
     return { saved, alreadyClaimed: people.length - saved, templatesAdded };

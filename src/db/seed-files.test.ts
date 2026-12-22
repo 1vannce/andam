@@ -84,6 +84,12 @@ test("the templates match docs/formats.md", () => {
     "reflection-journal",
     "field-study-log",
     "practice-teaching-log",
+    "networking-lab",
+    "programming-activity",
+    "database-design",
+    "use-case-document",
+    "system-flow",
+    "test-checklist",
   ];
   expect(templates.map((t) => t.kind).sort()).toEqual(kinds.sort());
   const calculations = templates.find((t) => t.kind === "calculations")!;
@@ -131,6 +137,12 @@ test("the templates match docs/formats.md", () => {
     "reflection-journal": "## 19. Reflection journal",
     "field-study-log": "## 20. Field study log",
     "practice-teaching-log": "## 21. Practice teaching log",
+    "networking-lab": "## 22. Networking lab",
+    "programming-activity": "## 23. Programming activity",
+    "database-design": "## 24. Database design",
+    "use-case-document": "## 25. Use case document",
+    "system-flow": "## 26. System flow",
+    "test-checklist": "## 27. Test checklist",
   };
   for (const [kind, heading] of Object.entries(headings)) {
     const { sections, rules } = templates.find((t) => t.kind === kind)!;
@@ -307,6 +319,12 @@ test("each template marks the parts only the user can supply, by kind", () => {
     "reflection-journal": [],
     "field-study-log": [],
     "practice-teaching-log": [],
+    "networking-lab": [["Header", "saved"], ["Test results", "result"], ["Screenshots", "file"]],
+    "programming-activity": [["Header", "saved"], ["Sample output", "file"]],
+    "database-design": [["Header", "saved"], ["Diagram", "file"]],
+    "use-case-document": [["Diagram", "file"]],
+    "system-flow": [["Flowcharts", "file"]],
+    "test-checklist": [],
   });
 
   // The lab header's labels are the ones the worksheet header is drawn from.

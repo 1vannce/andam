@@ -14,6 +14,12 @@ test.each([
     ["practice-teaching-log", "reflection-journal", "lesson-plan-ilaw", "module"],
   ],
   ["Assessment in Learning 2", ["teacher-test"]],
+  ["NETWORKING 2", ["networking-lab"]],
+  ["Information Management", ["database-design"]],
+  [
+    "Systems Integration and Architecture 1",
+    ["system-flow", "use-case-document", "database-design", "test-checklist"],
+  ],
   ["Methods of Research", ["research-outline", "consent-letter"]],
 ])("%s suggests its formats", (name, kinds) => {
   expect(kindsFor(name)).toEqual(kinds);

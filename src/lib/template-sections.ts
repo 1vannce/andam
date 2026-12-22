@@ -1,6 +1,7 @@
 import { z } from "zod";
 import corePack from "../../seed/packs/core.json";
 import educationPack from "../../seed/packs/education.json";
+import itPack from "../../seed/packs/it.json";
 
 // The kinds of parts the AI leaves for the user. See docs/formats.md, "Blank parts".
 // - saved: details that stay the same, such as a name or a letterhead. Filled by the app.
@@ -61,7 +62,14 @@ const packSchema = z.strictObject({
 });
 
 // "core" fits any course. The rest are for one course each.
-export const PACKS = z.array(packSchema).parse([corePack, educationPack]);
+export const PACKS = z.array(packSchema).parse([corePack, educationPack, itPack]);
+
+// The formats of the core pack and the named ones.
+export function formatsOfPacks(ids: string[]) {
+  return PACKS.filter(({ id }) => id === "core" || ids.includes(id)).flatMap(
+    ({ formats }) => formats,
+  );
+}
 
 // Every starting format, from all packs.
 export const STARTING_FORMATS = PACKS.flatMap(({ formats }) => formats);

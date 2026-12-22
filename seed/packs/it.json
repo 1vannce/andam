@@ -1,0 +1,286 @@
+{
+  "id": "it",
+  "name": "IT and computer science",
+  "subjectHints": [
+    {
+      "words": [
+        "networking",
+        "network",
+        "networks"
+      ],
+      "formats": [
+        "networking-lab"
+      ]
+    },
+    {
+      "words": [
+        "programming",
+        "applications development",
+        "web development",
+        "data structures"
+      ],
+      "formats": [
+        "programming-activity"
+      ]
+    },
+    {
+      "words": [
+        "database",
+        "databases",
+        "information management"
+      ],
+      "formats": [
+        "database-design"
+      ]
+    },
+    {
+      "words": [
+        "systems integration",
+        "systems analysis",
+        "software engineering",
+        "capstone"
+      ],
+      "formats": [
+        "system-flow",
+        "use-case-document",
+        "database-design",
+        "test-checklist"
+      ]
+    },
+    {
+      "words": [
+        "human computer interaction"
+      ],
+      "formats": [
+        "use-case-document",
+        "test-checklist"
+      ]
+    }
+  ],
+  "formats": [
+    {
+      "name": "Networking lab",
+      "kind": "networking-lab",
+      "sections": [
+        {
+          "title": "Header",
+          "instructions": "Above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Date. The app draws it from the user's saved details.",
+          "blank": "saved",
+          "fields": [
+            "Name of Student",
+            "Course",
+            "Year & Section",
+            "Date"
+          ]
+        },
+        {
+          "title": "Addressing table",
+          "instructions": "Use the heading \"Addressing table\". Write a table with the columns Device, Interface, IP address, Subnet mask and Default gateway, using only the addresses the user gives. Write N/A where one does not apply."
+        },
+        {
+          "title": "Configuration",
+          "instructions": "Use the heading \"Configuration\". Give the commands for each device in order, in a code block under the device's name, with one short line on what each group of commands does."
+        },
+        {
+          "title": "Test results",
+          "instructions": "The user's own results of each test, such as a ping or a show command, in a table with the columns No., Source, Destination, Expected result and Actual result. Copy the actual results exactly from what the user attaches.",
+          "blank": "result"
+        },
+        {
+          "title": "Screenshots",
+          "instructions": "The user's own screenshots of the topology and the tests, with captions.",
+          "blank": "file"
+        },
+        {
+          "title": "Questions",
+          "instructions": "Use the heading \"Questions\". Write each question of the lab sheet, then its answer in one to three plain sentences."
+        }
+      ],
+      "rules": [
+        "Never write a predicted result as an actual result. An actual result comes only from a test the user ran.",
+        "Use only the device names, interfaces and addresses in the lab sheet."
+      ]
+    },
+    {
+      "name": "Programming activity",
+      "kind": "programming-activity",
+      "sections": [
+        {
+          "title": "Header",
+          "instructions": "Above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Date. The app draws it from the user's saved details.",
+          "blank": "saved",
+          "fields": [
+            "Name of Student",
+            "Course",
+            "Year & Section",
+            "Date"
+          ]
+        },
+        {
+          "title": "Problem",
+          "instructions": "Use the heading \"Problem\". Say in two or three sentences what the program must do, from the activity sheet."
+        },
+        {
+          "title": "Source code",
+          "instructions": "Use the heading \"Source code\". Put each file in its own code block under its file name. If the user gives their own code, copy it exactly and list any bug under How it works instead of fixing it."
+        },
+        {
+          "title": "How it works",
+          "instructions": "Use the heading \"How it works\". Explain the main steps of the code in short, plain sentences the user can say in class."
+        },
+        {
+          "title": "Sample output",
+          "instructions": "The user's own screenshots of the running program, with captions.",
+          "blank": "file"
+        }
+      ],
+      "rules": [
+        "Use only the language and the tools the activity names, at the level of the class.",
+        "Never say the program was run or tested. The user runs it.",
+        "Never write a made-up output. The user adds a screenshot."
+      ]
+    },
+    {
+      "name": "Database design",
+      "kind": "database-design",
+      "sections": [
+        {
+          "title": "Header",
+          "instructions": "Above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Date. The app draws it from the user's saved details.",
+          "blank": "saved",
+          "fields": [
+            "Name of Student",
+            "Course",
+            "Year & Section",
+            "Date"
+          ]
+        },
+        {
+          "title": "Business rules",
+          "instructions": "Use the heading \"Business rules\". Write numbered rules, one sentence each, from what the user says about how the business works."
+        },
+        {
+          "title": "Data dictionary",
+          "instructions": "Use the heading \"Data dictionary\". Write a table with the columns Table name, Attribute name, Contents, Type, Format, Range, Required, PK or FK and FK referenced table, with one row for each attribute."
+        },
+        {
+          "title": "Relationships",
+          "instructions": "Use the heading \"Relationships\". Write a table with the columns Entity A, Relationship, Entity B and Type, such as 1:1, 1:M or M:N. Turn each M:N into an associative table and name its keys."
+        },
+        {
+          "title": "Relational schema",
+          "instructions": "Use the heading \"Relational schema\". Write one line for each table, such as ROOM (roomID PK, roomNumber, roomStatus)."
+        },
+        {
+          "title": "Diagram",
+          "instructions": "The user's own entity relationship diagram, with a caption.",
+          "blank": "file"
+        },
+        {
+          "title": "Integrity rules",
+          "instructions": "Use the heading \"Integrity rules\". Say in two or three sentences each how the design keeps entity integrity and referential integrity, with an example from its own tables."
+        }
+      ],
+      "rules": [
+        "Use the same table and attribute names in every part.",
+        "If a rule of the business is not clear, write [BLANK: ask the client] instead of guessing."
+      ]
+    },
+    {
+      "name": "Use case document",
+      "kind": "use-case-document",
+      "sections": [
+        {
+          "title": "Introduction",
+          "instructions": "Use the heading \"Introduction\". Say in one short paragraph what the system is, who it is for and what this document covers."
+        },
+        {
+          "title": "Actors",
+          "instructions": "Use the heading \"Actors\". List each actor with one or two sentences on what they do, and say which are primary and which are secondary."
+        },
+        {
+          "title": "Main use case",
+          "instructions": "Use the heading \"Main use case\". Give the ID, name, actors, description, trigger, pre-conditions and post-conditions, then the basic flow as numbered steps and the alternative flows, each with the step it starts from."
+        },
+        {
+          "title": "Other use cases",
+          "instructions": "Use the heading \"Other use cases\". List the rest with their ID, name, actor and a one-sentence description."
+        },
+        {
+          "title": "Diagram",
+          "instructions": "The user's own use case diagram, with a caption.",
+          "blank": "file"
+        }
+      ],
+      "rules": [
+        "Use IDs in order, such as UC-001, and use each ID and name the same way everywhere.",
+        "Include only features the user names. Never add one they did not mention."
+      ]
+    },
+    {
+      "name": "System flow",
+      "kind": "system-flow",
+      "sections": [
+        {
+          "title": "Client background",
+          "instructions": "Use the heading \"Client background\". Describe the client's business, size and departments, using only what the user gives."
+        },
+        {
+          "title": "Existing system",
+          "instructions": "Use the heading \"Existing system\". For each module, tell the steps in order, who does each one, and the forms or records used."
+        },
+        {
+          "title": "Problems found",
+          "instructions": "Use the heading \"Problems found\". List each problem with the module it is in and what the client said about it."
+        },
+        {
+          "title": "Proposed system",
+          "instructions": "Use the heading \"Proposed system\". For each module, tell the new steps in order, the decisions with their yes and no paths, and which problem it answers."
+        },
+        {
+          "title": "Flowcharts",
+          "instructions": "The user's own flowcharts of the existing and the proposed system, with captions.",
+          "blank": "file"
+        },
+        {
+          "title": "To confirm with the client",
+          "instructions": "Use the heading \"To confirm with the client\". List what the notes leave unclear, as questions."
+        }
+      ],
+      "rules": [
+        "Never make up a fact about the client, such as a number, a name or a policy. Write [BLANK: ask the client] instead.",
+        "Keep what the client does now apart from what is proposed."
+      ]
+    },
+    {
+      "name": "Test checklist",
+      "kind": "test-checklist",
+      "sections": [
+        {
+          "title": "Test details",
+          "instructions": "Use the heading \"Test details\". Give lines for the system, the testing type, the environment, the date, the tester and the version, such as Tester: ________. Fill in only what the user gives."
+        },
+        {
+          "title": "Checklist",
+          "instructions": "Use the heading \"Checklist\". For each module, write a table with the columns No., Test, Expected result and Result. Cover correct input, wrong or empty input, and what each role may and may not do. Leave every Result cell empty."
+        },
+        {
+          "title": "Result legend",
+          "instructions": "Use the heading \"Result legend\". Explain PASS, FAIL, BLOCKED and N/A in one line each."
+        },
+        {
+          "title": "Bug report",
+          "instructions": "Use the heading \"Bug report\". Write one empty form with lines for the bug ID, module, reported by, date, severity, status, description, steps to reproduce, expected result, actual result, evidence and retest result."
+        },
+        {
+          "title": "Summary",
+          "instructions": "Use the heading \"Summary\". Write a table with the rows Total tests, Passed, Failed, Blocked, Not tested and Open bugs, with the counts left empty, then a line for the tester's remarks."
+        }
+      ],
+      "rules": [
+        "Never fill in a result, a count or a bug. They come only from the user's own testing.",
+        "Test only the modules and roles the user names."
+      ]
+    }
+  ]
+}
