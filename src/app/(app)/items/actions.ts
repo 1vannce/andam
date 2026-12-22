@@ -2,18 +2,24 @@
 
 import { randomUUID } from "node:crypto";
 import { and, eq, inArray, sql } from "drizzle-orm";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { z } from "zod";
+import { queryAsUser } from "@/db";
+import { describeError } from "@/db/describe-error";
 import { items, profiles, spaces, templates } from "@/db/schema";
 import { changeAsUser, type ChangeResult } from "@/lib/change-as-user";
 import { extensionOf } from "@/lib/files";
 import { daySchema, mergeDetails, readDetails } from "@/lib/saved-details";
+import { requireUser } from "@/lib/session";
 import { readSections } from "@/lib/template-sections";
 import {
   MAX_CAPTION_LENGTH,
+  MAX_NOTES,
   MAX_PHOTOS,
   MAX_WORK_LENGTH,
+  NOTE_KIND,
   PHOTO_EXTENSIONS,
+  readWork,
   type WorkPhoto,
 } from "@/lib/work";
 
@@ -30,7 +36,7 @@ const fields = z.object({
     .max(200, "Use a title of 200 characters or fewer."),
   text: z
     .string()
-    .refine((text) => text.trim(), "Paste the finished work first.")
+    .refine((text) => text.trim(), "Write or paste the text first.")
     .refine(
       (text) => text.length <= MAX_WORK_LENGTH,
       `This is too long. Use ${MAX_WORK_LENGTH.toLocaleString("en-US")} characters or fewer.`,
@@ -89,6 +95,53 @@ export async function saveWork(
     },
   );
   return result.error ? result : { id };
+}
+
+// A note the user wrote in the app. It has no format, so no parts and no saved details.
+// Edit and delete it with the actions for saved work.
+export async function saveNote(input: WorkFields): Promise<ChangeResult & { id?: string }> {
+  const id = randomUUID();
+  const result = await changeAsUser(fields, input, (tx, { title, spaceId, text }, ownerId) =>
+    tx
+      .insert(items)
+      .values({
+        id,
+        ownerId,
+        spaceId,
+        kind: "work",
+        title,
+        content: { text, templateKind: NOTE_KIND, parts: [] },
+      })
+      .returning(changed),
+  );
+  return result.error ? result : { id };
+}
+
+// The text of the user's own notes, to put in a prompt. A deleted one is left out, and
+// null means they did not load.
+export async function readNotes(ids: string[]): Promise<{ id: string; text: string }[] | null> {
+  await requireUser();
+  const parsed = z.array(z.uuid()).min(1).max(MAX_NOTES).safeParse(ids);
+  if (!parsed.success) return null;
+  try {
+    const rows = await queryAsUser((tx) =>
+      tx
+        .select({ id: items.id, content: items.content })
+        .from(items)
+        .where(
+          and(
+            inArray(items.id, parsed.data),
+            eq(items.kind, "work"),
+            sql`${items.content}->>'templateKind' = ${NOTE_KIND}`,
+          ),
+        ),
+    );
+    return rows.map(({ id, content }) => ({ id, text: readWork(content).text }));
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("The notes did not load.", describeError(error));
+    return null;
+  }
 }
 
 export async function editWork(input: WorkFields & { id: string }) {

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -20,6 +20,7 @@ import { extensionOf } from "@/lib/files";
 import { mergeDetails, missingDetails, readDetails } from "@/lib/saved-details";
 import { requireUser } from "@/lib/session";
 import { readSections } from "@/lib/template-sections";
+import { NOTE_KIND } from "@/lib/work";
 import { Tour } from "../../../tour";
 import { FillForm } from "./fill-form";
 
@@ -69,7 +70,7 @@ async function Fill({ params }: Pick<Props, "params">) {
 
   const user = await requireUser();
   const ai = aiSettings();
-  const { template, activeSpaces, profile, uploads, aiUsed } = await queryAsUser(async (tx) => {
+  const { template, activeSpaces, profile, uploads, notes, aiUsed } = await queryAsUser(async (tx) => {
     const activeSpaces = await tx.query.spaces.findMany({
       columns: { id: true, name: true, details: true },
       where: isNull(spaces.archivedAt),
@@ -107,6 +108,24 @@ async function Fill({ params }: Pick<Props, "params">) {
               )
               .orderBy(desc(items.createdAt))
           : [],
+      // The user's own notes, to put in the prompt. Their text loads once one is ticked.
+      notes: await tx
+        .select({ id: items.id, title: items.title, spaceId: items.spaceId })
+        .from(items)
+        .where(
+          and(
+            eq(items.kind, "work"),
+            sql`${items.content}->>'templateKind' = ${NOTE_KIND}`,
+            or(
+              isNull(items.spaceId),
+              inArray(
+                items.spaceId,
+                activeSpaces.map(({ id }) => id),
+              ),
+            ),
+          ),
+        )
+        .orderBy(desc(items.updatedAt)),
       aiUsed: ai.enabled ? await usedToday(tx, user.id, startOfDay(ai.timeZone)) : 0,
     };
   });
@@ -134,6 +153,7 @@ async function Fill({ params }: Pick<Props, "params">) {
       template={{ ...template, sections }}
       spaces={activeSpaces.map(({ id, name }) => ({ id, name }))}
       missingDetails={missing}
+      notes={notes}
       ai={ai.enabled ? { left: Math.max(ai.limit - aiUsed, 0), limit: ai.limit } : null}
       files={Object.fromEntries(
         activeSpaces.map(({ id }) => [

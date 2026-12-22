@@ -27,6 +27,12 @@ async function fillIn(page: Page): Promise<string> {
   await page.getByRole("button", { name: "Save and use it" }).click();
   await expect(page).toHaveURL(/\/fill\//);
 
+  // A note with a long word, not saved, so it waits in the box for a new one.
+  await page.goto("/items/new");
+  await expect(page.getByRole("button", { name: "Bold" })).toBeEnabled();
+  await page.getByRole("textbox", { name: "Note", exact: true }).click();
+  await page.keyboard.type(`- ${LONG_TITLE}${LONG_TITLE}`);
+
   // Flashcards, so the Study page has something on it. The long title is saved last.
   const saves = [
     { format: /^Flashcards/, title: `${LONG_TITLE}cards` },
@@ -104,6 +110,7 @@ test("no screen scrolls sideways at any width", async ({ home: page, context }) 
     space!,
     `${space!}/together`,
     "/items",
+    "/items/new",
     work,
     "/tasks",
     "/formats",

@@ -1,4 +1,4 @@
-import { ArrowRightIcon, GearSixIcon } from "@phosphor-icons/react/ssr";
+import { ArrowRightIcon, GearSixIcon, NotePencilIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
@@ -49,13 +49,22 @@ export default function HomePage() {
             <Say k="nav.settings" />
           </Link>
         </div>
-        <Link
-          href="/formats"
-          data-tour="home-start"
-          className={cn(buttonVariants(), "max-sm:w-full")}
-        >
-          <Say k="home.start" />
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/formats"
+            data-tour="home-start"
+            className={cn(buttonVariants(), "max-sm:w-full")}
+          >
+            <Say k="home.start" />
+          </Link>
+          <Link
+            href="/items/new"
+            className={cn(buttonVariants({ variant: "outline" }), "max-sm:w-full")}
+          >
+            <NotePencilIcon aria-hidden data-icon="inline-start" />
+            <Say k="note.start" />
+          </Link>
+        </div>
       </div>
       {/* On a laptop, today's classes are on the right. The page scrolls as one. */}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-12">

@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { DeleteButton } from "@/components/delete-button";
 import { Download } from "@/components/download";
 import { ErrorText } from "@/components/error-text";
+import { NoteEditor } from "@/components/note-editor";
 import { PageTitle } from "@/components/page-title";
 import { Say } from "@/components/say";
 import { SpaceSelect, type SpaceChoice } from "@/components/space-select";
@@ -24,6 +25,8 @@ type Props = {
   // `templateKind` is set when the text has the AI's own lab worksheet header to lay out.
   work: WorkFields & { id: string; templateKind?: string };
   spaces: SpaceChoice[];
+  // A note the user wrote, which is edited in the note editor.
+  isNote: boolean;
 };
 
 type PhotoProps = {
@@ -48,6 +51,7 @@ type SavedProps = {
 export function Work({
   work,
   spaces,
+  isNote,
   parts,
   photos,
   missing,
@@ -61,7 +65,14 @@ export function Work({
   // The photos as they are on the page now, captions being typed included.
   const [current, setCurrent] = useState(photos);
   if (editing) {
-    return <WorkForm work={work} spaces={spaces} onClose={() => setEditing(false)} />;
+    return (
+      <WorkForm
+        work={work}
+        spaces={spaces}
+        isNote={isNote}
+        onClose={() => setEditing(false)}
+      />
+    );
   }
 
   const space = spaces.find(({ id }) => id === work.spaceId);
@@ -139,7 +150,7 @@ export function Work({
   );
 }
 
-function WorkForm({ work, spaces, onClose }: Props & { onClose: () => void }) {
+function WorkForm({ work, spaces, isNote, onClose }: Props & { onClose: () => void }) {
   const [title, setTitle] = useState(work.title);
   const [text, setText] = useState(work.text);
   const [spaceId, setSpaceId] = useState(work.spaceId);
@@ -163,7 +174,7 @@ function WorkForm({ work, spaces, onClose }: Props & { onClose: () => void }) {
       }}
     >
       <PageTitle>
-        <Say k="work.editTitle" />
+        <Say k={isNote ? "note.editTitle" : "work.editTitle"} />
       </PageTitle>
       <div className="space-y-2">
         <label htmlFor={`${id}-title`} className="block font-semibold">
@@ -186,22 +197,37 @@ function WorkForm({ work, spaces, onClose }: Props & { onClose: () => void }) {
         onChange={setSpaceId}
         className="sm:w-72"
       />
-      <div className="space-y-2">
-        <label htmlFor={`${id}-text`} className="block font-semibold">
-          <Say k="work.text" />
-        </label>
-        <Textarea
-          id={`${id}-text`}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          required
-          aria-describedby={`${id}-marks`}
-          className="field-sizing-fixed h-[60dvh] bg-card leading-relaxed"
-        />
-        <p id={`${id}-marks`} className="text-sm text-muted-foreground">
-          <Say k="work.marks" />
-        </p>
-      </div>
+      {isNote ? (
+        <>
+          <NoteEditor
+            label={<Say k="note.text" />}
+            hintId={`${id}-marks`}
+            value={text}
+            busy={pending}
+            onChange={setText}
+          />
+          <p id={`${id}-marks`} className="text-sm text-muted-foreground">
+            <Say k="note.hint" />
+          </p>
+        </>
+      ) : (
+        <div className="space-y-2">
+          <label htmlFor={`${id}-text`} className="block font-semibold">
+            <Say k="work.text" />
+          </label>
+          <Textarea
+            id={`${id}-text`}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            required
+            aria-describedby={`${id}-marks`}
+            className="field-sizing-fixed h-[60dvh] bg-card leading-relaxed"
+          />
+          <p id={`${id}-marks`} className="text-sm text-muted-foreground">
+            <Say k="work.marks" />
+          </p>
+        </div>
+      )}
       <ErrorText>{error}</ErrorText>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={pending}>

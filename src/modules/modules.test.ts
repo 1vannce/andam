@@ -1,8 +1,9 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import { STARTING_FORMATS } from "../lib/template-sections";
+import { OWN_KIND, STARTING_FORMATS } from "../lib/template-sections";
 import { en } from "../lib/text/en";
+import { NOTE_KIND } from "../lib/work";
 import { MODULES, moduleOf, workViewFor } from ".";
 
 const kinds = STARTING_FORMATS.map(({ kind }) => kind);
@@ -13,6 +14,12 @@ test("every format a module holds is a starting format", () => {
     expect(en[entry.name]).toBeTruthy();
     expect(en[entry.about]).toBeTruthy();
   }
+});
+
+// A note the user wrote is saved work with a kind of its own.
+test("no format has the kind of a note", () => {
+  expect([...kinds, OWN_KIND]).not.toContain(NOTE_KIND);
+  expect(moduleOf(NOTE_KIND)).toBeUndefined();
 });
 
 test("a format belongs to one module at most", () => {
