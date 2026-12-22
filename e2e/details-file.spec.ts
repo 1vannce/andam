@@ -9,7 +9,7 @@ const LOAD = [
   "Program: BS Samples     Year & Section: BSIT 3-1",
   "First Semester, A.Y. 2026-2027",
   "Subject Code     Description     Units     Days     Time     Room",
-  "IT 316     Systems Integration     3     MW     7:30-9:00 AM     NGE 301",
+  "IT 316     Signal Routing     3     MW     7:30-9:00 AM     NGE 301",
   "GE 101     Understanding the Self     3     TTh     10:30-12:00 PM     RM 204",
   "Tuition Fee     43,210.00",
 ];
@@ -192,9 +192,9 @@ async function photo(page: Page) {
     const columns = [200, 420, 1150, 1300, 1480, 1900];
     const rows = [
       ["CODE", "DESCRIPTION", "UNITS", "DAYS", "TIME", "ROOM"],
-      ["IT 316", "Systems Integration", "3.0", "MW", "7:30-9:00 AM", "NGE 301"],
+      ["IT 316", "Signal Routing", "3.0", "MW", "7:30-9:00 AM", "NGE 301"],
       ["GE 101", "Understanding the Self", "3.0", "TTh", "10:30-12:00 PM", "RM 204"],
-      ["CC 316", "Application Development", "3.0", "F", "1:00-4:00 PM", "CL 2"],
+      ["CC 381", "Interface Building", "3.0", "F", "1:00-4:00 PM", "CL 2"],
     ];
     rows.forEach((row, i) => {
       const y = 600 + i * 80;

@@ -29,7 +29,7 @@ beforeEach(async () => {
   ben = await addUser(db, "ben@example.com");
   [{ id: spaceId }] = await db
     .insert(spaces)
-    .values({ ownerId: ana.id, name: "Networking 2" })
+    .values({ ownerId: ana.id, name: "Radio Basics 2" })
     .returning({ id: spaces.id });
   signInAs(ana);
 });
