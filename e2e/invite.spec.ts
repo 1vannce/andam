@@ -37,7 +37,12 @@ test("a code for a course skips the picker, and Settings can change the course",
   await expect(page.getByLabel("What is the task?")).toBeVisible();
 
   await page.goto("/settings");
-  await page.getByRole("link", { name: /^Your course/ }).click();
+  const row = page.getByRole("link", { name: /^Your course/ });
+  await row.click();
+  await expect(page).toHaveURL("/course");
+  await page.getByRole("main").getByRole("link", { name: "Settings" }).click();
+  await expect(page).toHaveURL("/settings");
+  await row.click();
   await expect(page.getByRole("radio", { name: "IT and computer science" })).toBeChecked();
   await page.getByText("Education").click();
   await page.getByRole("button", { name: "Save" }).click();
