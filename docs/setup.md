@@ -65,7 +65,9 @@ A file opens through a private link that works for 5 minutes.
 1. Take their email out of `ALLOWED_EMAILS`. If they joined with an invite code, close the code, then delete their row in `invite_uses`. The app stops letting them in.
 2. Delete their row in `profiles`. Until then they can still reach their own folder by calling Storage directly, past the app.
 
-To remove their data too:
+They can do this themselves: Settings, "Delete my account" deletes their files, account and rows, their `starter_data` row too. Steps 1 and 4 below are still yours then.
+
+To remove their data yourself:
 
 1. Take them out of `seed/private.json`, if they are in it. Otherwise the next `npm run db:seed` puts their email, name and subjects back.
 2. Delete their files in Storage, then their user in Authentication. That deletes all their rows but one.

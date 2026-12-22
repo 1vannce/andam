@@ -122,6 +122,7 @@ test("no screen scrolls sideways at any width", async ({ home: page, context }) 
     "/settings/look",
     "/settings/language",
     "/settings/help",
+    "/settings/delete",
     "/privacy",
   ];
   for (const path of paths) {

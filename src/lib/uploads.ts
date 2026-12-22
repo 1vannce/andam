@@ -75,3 +75,26 @@ export async function removeLeftovers(): Promise<void> {
   const { error } = await (await uploadsBucket()).remove(leftovers.map(({ name }) => name));
   if (error) throw new Error("Storage did not delete leftover files.");
 }
+
+// Deletes every file in the signed-in user's folder, with or without a row, and then looks
+// again. Throws while any is left. Only for deleting the whole account.
+export async function removeEveryFile(): Promise<void> {
+  const bucket = await uploadsBucket();
+  let before: string | undefined;
+  for (;;) {
+    const files = await queryAsUser((tx) =>
+      tx
+        .select({ name: storedFiles.name })
+        .from(storedFiles)
+        .where(eq(storedFiles.bucketId, BUCKET))
+        .orderBy(storedFiles.name)
+        .limit(100),
+    );
+    if (files.length === 0) return;
+    // The same first file twice means that Storage said yes and kept it.
+    if (files[0].name === before) throw new Error("Storage kept files it was told to delete.");
+    before = files[0].name;
+    const { error } = await bucket.remove(files.map(({ name }) => name));
+    if (error) throw new Error("Storage did not delete every file.");
+  }
+}

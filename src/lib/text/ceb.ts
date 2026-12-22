@@ -373,6 +373,19 @@ export const ceb: Strings = {
   "privacy.text": "Unsay gitipigan sa Andam, kinsay naggunit niini, ug unsaon pagpapapas. English ang page.",
   "privacy.open": "Basaha ang privacy page",
 
+  // Delete my account
+  "deleteAccount.title": "Papasa ang akong account",
+  "deleteAccount.text": "Papason niini ang imong account ug ang tanan nga naa niini, dayon. Dili na kini mabalik.",
+  "deleteAccount.goes": "Unsa ang mawala",
+  "deleteAccount.goesWork": "Ang imong mga subject, buluhaton, notes, na-save nga work ug saved details",
+  "deleteAccount.goesFiles": "Ang mga file nga imong gi-upload",
+  "deleteAccount.goesFormats": "Ang imong mga format, apil ang imong mga gibag-o",
+  "deleteAccount.goesProfile": "Ang imong settings, ug ang imong ngalan ug email address sa Andam",
+  "deleteAccount.download": "Kinahanglan ba nimo ang imong work sunod? I-download una, isip Word o PDF.",
+  "deleteAccount.seeWork": "Tan-awa ang na-save nga work",
+  "deleteAccount.type": (word: string) => `I-type ang ${word} aron makumpirma`,
+  "deleteAccount.now": "Papasa na ang akong account",
+
   // New prompt
   "formats.editTitle": "Usba ang format",
   "formats.edit": "Usba kining format",
@@ -683,6 +696,9 @@ export const ceb: Strings = {
   "msg.loadTimes": "Gamit og 4 ka oras sa klase o gamay pa sa matag subject.",
   "msg.scheduleDays": "Isulat ang adlaw sama sa MWF, TTh o Sat.",
   "msg.scheduleTime": "Isulat ang oras sama sa 7:30-9:00 AM.",
+  "msg.deleteWord": "I-type ang pulong nga DELETE aron makumpirma.",
+  "msg.accountNotDeleted":
+    "Wala mapapas ang imong account. Basin naay mga file nga napapas na. Palihug sulayi pag-usab.",
   "msg.gone": "Wala na ni dinhi. I-reload ang page.",
   "msg.notSaved": "Wala na-save. Palihug sulayi pag-usab.",
   "msg.notSavedConnection":

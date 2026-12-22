@@ -366,6 +366,19 @@ export const en = {
   "privacy.text": "What Andam keeps, who handles it, and how to have it deleted.",
   "privacy.open": "Read the privacy page",
 
+  // Delete my account
+  "deleteAccount.title": "Delete my account",
+  "deleteAccount.text": "This deletes your account and everything in it, right away. It cannot be undone.",
+  "deleteAccount.goes": "What goes",
+  "deleteAccount.goesWork": "Your subjects, tasks, notes, saved work and saved details",
+  "deleteAccount.goesFiles": "Your uploaded files",
+  "deleteAccount.goesFormats": "Your formats, with the changes you made",
+  "deleteAccount.goesProfile": "Your settings, and your name and email address in Andam",
+  "deleteAccount.download": "Need any of your work later? Download it first, as Word or PDF.",
+  "deleteAccount.seeWork": "See saved work",
+  "deleteAccount.type": (word: string) => `Type ${word} to confirm`,
+  "deleteAccount.now": "Delete my account now",
+
   // New prompt
   "formats.editTitle": "Edit format",
   "formats.edit": "Edit this format",
@@ -676,6 +689,9 @@ export const en = {
   "msg.loadTimes": "Use 4 class times or fewer for each subject.",
   "msg.scheduleDays": "Write the days like MWF, TTh or Sat.",
   "msg.scheduleTime": "Write the time like 7:30-9:00 AM.",
+  "msg.deleteWord": "Type the word DELETE to confirm.",
+  "msg.accountNotDeleted":
+    "Your account was not deleted. Some files may be gone. Please try again.",
   "msg.gone": "This is no longer here. Reload the page.",
   "msg.notSaved": "Not saved. Please try again.",
   "msg.notSavedConnection": "Not saved. Check your connection and try again.",

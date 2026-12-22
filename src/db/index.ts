@@ -2,6 +2,7 @@ import "server-only";
 import { requireUser } from "@/lib/session";
 import { readShare, releaseTurn, takeTurn, type AiRules } from "./ai-turns";
 import { asUser, type Tx } from "./as-user";
+import { canDeleteAccounts, removeAccount } from "./delete-account";
 import { takeSeat } from "./invites";
 import { getDb } from "./owner";
 import { setUpAccount } from "./starter-data";
@@ -23,6 +24,17 @@ export const joinWithCode = (user: { id: string }, code: string) =>
 // Called by the sign-in callback, after `checkAccess` let the user in.
 export const prepareAccount = (user: { id: string; email: string }) =>
   setUpAccount(getDb(), user);
+
+// Deletes the signed-in user's account and all its rows, as the database owner. `removeFiles`
+// runs first: the account stays when it throws. See ./delete-account.ts.
+export async function deleteOwnAccount(removeFiles: () => Promise<void>): Promise<void> {
+  const user = await requireUser();
+  if (!(await canDeleteAccounts(getDb()))) {
+    throw new Error("This database connection may not delete accounts.");
+  }
+  await removeFiles();
+  await removeAccount(getDb(), user);
+}
 
 // What the signed-in user has left of today's AI help. It counts everyone's turns, so it
 // runs as the database owner, and gives back numbers only. See src/db/ai-turns.ts.

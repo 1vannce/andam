@@ -145,8 +145,9 @@ export default function PrivacyPage() {
           you made yourself in the app. A subject can be archived, which hides it but keeps it.
         </p>
         <p>
-          To delete your whole account and everything in it, ask the maker of Andam. See Contact
-          below.
+          To delete your whole account, open Settings, then &quot;Delete my account&quot;. Your
+          files, your work, your profile and your sign-in record are deleted right away. If you
+          cannot sign in, ask the maker of Andam. See Contact below.
         </p>
         <p>
           The maker may also hold backup copies of the database and of uploaded files, such as
@@ -182,14 +183,15 @@ async function Contact() {
   const email = await contactEmail();
   return email ? (
     <>
-      <p>For a question, or to have your account deleted, email the maker of Andam:</p>
+      <p>For a question, or if you cannot delete your account yourself, email the maker of Andam:</p>
       <a href={`mailto:${email}`} className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}>
         {email}
       </a>
     </>
   ) : (
     <p>
-      For a question, or to have your account deleted, ask the person who told you about Andam.
+      For a question, or if you cannot delete your account yourself, ask the person who told you
+      about Andam.
     </p>
   );
 }

@@ -374,6 +374,19 @@ export const tl: Strings = {
   "privacy.text": "Ano ang sine-save ng Andam, sino ang humahawak nito, at paano ito ipapabura. Nasa English ang page.",
   "privacy.open": "Basahin ang privacy page",
 
+  // Delete my account
+  "deleteAccount.title": "Burahin ang account ko",
+  "deleteAccount.text": "Buburahin nito agad ang account mo at lahat ng laman nito. Hindi na ito maibabalik.",
+  "deleteAccount.goes": "Ano ang mawawala",
+  "deleteAccount.goesWork": "Ang mga subject, gawain, notes, naka-save na work at saved details mo",
+  "deleteAccount.goesFiles": "Ang mga file na in-upload mo",
+  "deleteAccount.goesFormats": "Ang mga format mo, kasama ang mga binago mo",
+  "deleteAccount.goesProfile": "Ang settings mo, at ang pangalan at email address mo sa Andam",
+  "deleteAccount.download": "Kakailanganin mo ba ang work mo? I-download muna ito, bilang Word o PDF.",
+  "deleteAccount.seeWork": "Tingnan ang naka-save na work",
+  "deleteAccount.type": (word: string) => `I-type ang ${word} para makumpirma`,
+  "deleteAccount.now": "Burahin na ang account ko",
+
   // New prompt
   "formats.editTitle": "Baguhin ang format",
   "formats.edit": "Baguhin ang format na ito",
@@ -684,6 +697,9 @@ export const tl: Strings = {
   "msg.loadTimes": "Gumamit ng 4 na oras ng klase o mas kaunti sa bawat subject.",
   "msg.scheduleDays": "Isulat ang mga araw tulad ng MWF, TTh o Sat.",
   "msg.scheduleTime": "Isulat ang oras tulad ng 7:30-9:00 AM.",
+  "msg.deleteWord": "I-type ang salitang DELETE para makumpirma.",
+  "msg.accountNotDeleted":
+    "Hindi nabura ang account mo. Maaaring may mga file na nabura na. Pakisubukan ulit.",
   "msg.gone": "Wala na ito dito. I-reload ang page.",
   "msg.notSaved": "Hindi na-save. Pakisubukan ulit.",
   "msg.notSavedConnection":

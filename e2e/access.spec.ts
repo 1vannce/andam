@@ -81,3 +81,28 @@ test("signing out ends the session and removes what was typed", async ({ home: p
   await page.goto("/");
   await expect(page).toHaveURL("/sign-in");
 });
+
+test("deleting the account asks for a word, then leaves nothing behind", async ({
+  page,
+  nextStudent,
+}) => {
+  const { id, email } = await nextStudent();
+  await page.addInitScript((key) => localStorage.setItem(key, "1"), `andam:welcome-seen:${id}`);
+  await signIn(page, email);
+  await page.getByRole("button", { name: "Skip" }).click();
+  await openSettings(page);
+  await page.getByRole("link", { name: "Delete my account" }).click();
+  const button = page.getByRole("button", { name: "Delete my account now" });
+  const word = page.getByLabel("Type DELETE to confirm");
+
+  await word.fill("no");
+  await button.click();
+  await expect(page.getByText("Type the word DELETE to confirm.")).toBeVisible();
+
+  await word.fill("DELETE");
+  await button.click();
+  await expect(page).toHaveURL("/sign-in?deleted=1");
+  await expect(page.getByText("Your account is deleted, with everything in it.")).toBeVisible();
+  await page.goto("/settings");
+  await expect(page).toHaveURL("/sign-in");
+});
