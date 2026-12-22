@@ -20,7 +20,7 @@ import { todaysRules } from "@/lib/ai/usage";
 import { extensionOf } from "@/lib/files";
 import { mergeDetails, missingDetails, readDetails } from "@/lib/saved-details";
 import { requireUser } from "@/lib/session";
-import { readSections } from "@/lib/template-sections";
+import { isStarter, readSections } from "@/lib/template-sections";
 import { NOTE_KIND } from "@/lib/work";
 import { Tour } from "../../../tour";
 import { FillForm } from "./fill-form";
@@ -166,6 +166,7 @@ async function Fill({ params }: Pick<Props, "params">) {
         languageMix: profile?.languageMix ?? null,
       }}
       template={{ ...template, sections }}
+      starter={isStarter(template.kind)}
       spaces={activeSpaces.map(({ id, name }) => ({ id, name }))}
       missingDetails={missing}
       notes={notes}

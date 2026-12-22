@@ -10,7 +10,7 @@ import { Bone, FormatBones, SectionBones, Skeleton } from "@/components/skeleton
 import { buttonVariants, WRAPPING } from "@/components/ui/button";
 import { queryAsUser } from "@/db";
 import { paperCorner, paperIcon, type SubjectColor } from "@/lib/subject-colors";
-import { OWN_KIND } from "@/lib/template-sections";
+import { isStarter, OWN_KIND } from "@/lib/template-sections";
 import type { PlainKey } from "@/lib/text";
 import { cn } from "@/lib/utils";
 import { MODULES, moduleOf } from "@/modules";
@@ -171,6 +171,11 @@ function FormatCards({
               <span className="line-clamp-3 text-sm text-muted-foreground">
                 {template.sections.map((section) => section.title).join(", ")}
               </span>
+              {isStarter(template.kind) && (
+                <span className="inline-block rounded-sm border border-border px-2 py-1 text-xs">
+                  <Say k="module.starterMark" />
+                </span>
+              )}
             </span>
           </Link>
         </li>
