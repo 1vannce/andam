@@ -41,7 +41,7 @@ const checked = (found: Found[]) => found.filter(({ check }) => check).map(({ la
 
 const SUBJECTS = [
   "SUBJECT CODE\tDESCRIPTION\tUNITS\tDAYS\tTIME\tROOM",
-  "IT 316\tSystems Integration\t3\tMW\t7:30-9:00 AM\tNGE 301",
+  "IT 316\tSignal Routing\t3\tMW\t7:30-9:00 AM\tNGE 301",
   "GE 101\tUnderstanding the Self\t3\tTTh\t10:30-12:00 PM\tRM 204",
 ];
 
@@ -97,7 +97,7 @@ describe("a study load", () => {
     expect(
       load(
         "SECTION\tSUBJECT\tDESCRIPTION\tUNIT\tTIME\tDAY\tROOM",
-        "AB101\tIT 210\tDATA STRUCTURES\t3.00\t3:00-5:00pm\tT\tCL 201",
+        "AB101\tIT 210\tTREE STRUCTURES\t3.00\t3:00-5:00pm\tT\tCL 201",
         "AB101\tIT 211\tNETWORKS\t3.00\t1:00-3:00pm\tW\tCL 201",
       ),
     ).toEqual({});

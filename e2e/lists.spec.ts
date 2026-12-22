@@ -331,7 +331,7 @@ test("a study load PDF sets up subjects after a check", async ({ home: page }) =
     mimeType: "application/pdf",
     buffer: await studyLoadPdf([
       "Subject Code Description Units Days Time Room",
-      "IT 316 Systems Integration 3 MW 7:30-9:00 AM NGE 301",
+      "IT 316 Signal Routing 3 MW 7:30-9:00 AM NGE 301",
       "GE 101 Understanding the Self 3 TTh 10:30-12:00 PM RM 204",
     ]),
   });
@@ -342,7 +342,7 @@ test("a study load PDF sets up subjects after a check", async ({ home: page }) =
 
   // A fresh load, since pages visited before stay in the page, hidden.
   await page.goto("/spaces");
-  await page.getByRole("link", { name: "Systems Integration", exact: true }).click();
+  await page.getByRole("link", { name: "Signal Routing", exact: true }).click();
   await expect(page.getByText("MW 7:30-9:00 AM, NGE 301")).toBeVisible();
 });
 
@@ -360,7 +360,7 @@ test("a study load PDF is read in a browser without the newer Iterator", async (
   await file.setInputFiles({
     name: "study-load.pdf",
     mimeType: "application/pdf",
-    buffer: await studyLoadPdf(["IT 316 Systems Integration 3 MW 7:30-9:00 AM NGE 301"]),
+    buffer: await studyLoadPdf(["IT 316 Signal Routing 3 MW 7:30-9:00 AM NGE 301"]),
   });
   await expect(page.getByRole("button", { name: "Set up 1 subject" })).toBeVisible({ timeout: 20_000 });
 });
@@ -373,7 +373,7 @@ test("a PDF reader that does not download is not blamed on the file", async ({ h
   await file.setInputFiles({
     name: "study-load.pdf",
     mimeType: "application/pdf",
-    buffer: await studyLoadPdf(["IT 316 Systems Integration 3 MW 7:30-9:00 AM NGE 301"]),
+    buffer: await studyLoadPdf(["IT 316 Signal Routing 3 MW 7:30-9:00 AM NGE 301"]),
   });
   await expect(page.getByText("The reader did not load")).toBeVisible({ timeout: 20_000 });
 });

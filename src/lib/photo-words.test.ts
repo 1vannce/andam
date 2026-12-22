@@ -46,11 +46,11 @@ test("leaves other numbers as they were read", () => {
 
 test("gives lines the study load reader understands", () => {
   const pieces = piecesOf(
-    read("IT 316\tSystems Integration\t30\tMW\t730-9.00 AM\tNGE 301", "GE 101\tEthics\t3.0\tF"),
+    read("IT 316\tSignal Routing\t30\tMW\t730-9.00 AM\tNGE 301", "GE 101\tEthics\t3.0\tF"),
   );
   expect(parseStudyLoad(itemsToLines([pieces]))[0]).toEqual({
     code: "IT 316",
-    name: "Systems Integration",
+    name: "Signal Routing",
     units: "3.0",
     meetings: [{ days: "MW", time: "7:30-9:00 AM", room: "NGE 301" }],
   });
