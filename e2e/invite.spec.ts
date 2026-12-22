@@ -53,6 +53,30 @@ test("a code for a course skips the picker, and Settings can change the course",
   await expect(page.getByRole("link", { name: /^Reviewer/ })).toHaveCount(1);
 });
 
+test("a starter format says to check it, on the list, to fill in and to edit", async ({
+  page,
+  nextInvited,
+}) => {
+  await signIn(page, (await nextInvited()).email, INVITES.any);
+  await page.getByText("Accountancy").click();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page).toHaveURL("/formats");
+  await expect(page.getByRole("link", { name: /^Reviewer/ })).not.toContainText("Starter format");
+  const card = page.getByRole("link", { name: /^Journal entry solutions/ });
+  await expect(card).toContainText("Starter format");
+
+  await card.click();
+  const note = page.getByText("Starter format. Check it against your instructor's.");
+  await expect(page.getByLabel("What is the task?")).toBeVisible();
+  await expect(note.filter({ visible: true })).toBeVisible();
+  const id = new URL(page.url()).pathname.split("/").pop();
+  await page.goto(`/formats/${id}`);
+  await page.getByLabel("Name").fill("My entries");
+  await page.getByRole("button", { name: "Save format" }).click();
+  await expect(page.getByText("Saved. Prompts use it from now on.")).toBeVisible();
+  await expect(note).toBeVisible();
+});
+
 test("someone whose course is not listed types it and gets the core formats", async ({
   page,
   nextInvited,
