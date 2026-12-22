@@ -7,7 +7,7 @@ import { items, profiles, spaces, uploadLimits } from "@/db/schema";
 import { addUser, createTestDb } from "@/db/test-db";
 import { BUCKET, FILE_TYPES, MAX_BYTES, USUAL_LIMIT } from "@/lib/files";
 import { createSessionClient, requireUser } from "@/lib/session";
-import { deleteFile, dropUpload, finishUpload, startUpload } from "./actions";
+import { addDriveFiles, deleteFile, dropUpload, finishUpload, startUpload } from "./actions";
 import { GET } from "./[itemId]/route";
 
 // The real actions and the real row level security, with a stand-in for Storage's API.
@@ -163,6 +163,62 @@ describe("adding a file", () => {
     const bensSpace = await addSpace(ben);
     expect(await finishUpload({ path: own, title: "x", spaceId: bensSpace })).toEqual(REFUSED);
     expect(await rowsOf(ana)).toEqual([]);
+  });
+});
+
+describe("files from Google Drive", () => {
+  const doc = { id: "1Doc_-x", name: "Essay", type: "application/vnd.google-apps.document" };
+  const pdf = { id: "2Pdf", name: "Module.pdf", type: "application/pdf" };
+  const open = (itemId: string) =>
+    GET(new Request("http://localhost/files/x"), { params: Promise.resolve({ itemId }) });
+
+  test("keeps a link, puts nothing in Storage, and opens in Drive", async () => {
+    expect(await addDriveFiles({ spaceId, files: [doc, pdf] })).toEqual({});
+    const rows = await rowsOf(ana);
+    expect(rows).toMatchObject([
+      { kind: "file", title: "Essay", driveId: "1Doc_-x", filePath: null, spaceId, content: { driveType: doc.type } },
+      { kind: "file", title: "Module.pdf", driveId: "2Pdf", filePath: null, spaceId },
+    ]);
+    expect(await storedPaths()).toEqual([]);
+    const response = await open(rows[0].id);
+    expect(response.headers.get("location")).toBe("https://drive.google.com/open?id=1Doc_-x");
+    expect(storage.createSignedUrl).not.toHaveBeenCalled();
+  });
+
+  test("picking a file again only takes its new name", async () => {
+    await addDriveFiles({ spaceId, files: [pdf] });
+    await addDriveFiles({ spaceId, files: [{ ...pdf, name: "Module 1.pdf" }, pdf, { ...pdf, name: "Last.pdf" }] });
+    expect((await rowsOf(ana)).map(({ title }) => title)).toEqual(["Last.pdf"]);
+  });
+
+  test("two people can link the same file, and neither opens the other's row", async () => {
+    await db.insert(items).values({ ownerId: ben.id, spaceId: await addSpace(ben), kind: "file", title: "x", driveId: pdf.id });
+    expect(await addDriveFiles({ spaceId, files: [pdf] })).toEqual({});
+    const [bens] = await rowsOf(ben);
+    expect((await open(bens.id)).headers.get("location") ?? "").not.toContain("drive.google.com");
+  });
+
+  test.each([
+    ["a type Andam does not take", { ...pdf, type: "application/zip" }],
+    ["an ID that is not Google's", { ...pdf, id: "../x" }],
+    ["no name", { ...pdf, name: " " }],
+  ])("refuses %s", async (_case, file) => {
+    expect(await addDriveFiles({ spaceId, files: [file] })).toEqual(REFUSED);
+    expect(await rowsOf(ana)).toEqual([]);
+  });
+
+  test("refuses another user's subject", async () => {
+    expect(await addDriveFiles({ spaceId: await addSpace(ben), files: [pdf] })).toEqual(REFUSED);
+    expect(await rowsOf(ben)).toEqual([]);
+  });
+
+  test("deleting removes only the link", async () => {
+    const upload = await addFile(ana);
+    await addDriveFiles({ spaceId, files: [pdf] });
+    const link = (await rowsOf(ana)).find(({ driveId }) => driveId)!;
+    expect(await deleteFile({ id: link.id })).toEqual({});
+    expect(storage.remove).not.toHaveBeenCalled();
+    expect(await rowsOf(ana)).toMatchObject([{ id: upload.id }]);
   });
 });
 

@@ -150,6 +150,22 @@ test("a space with items cannot be deleted, but deleting the account removes bot
   expect(await db.$count(spaces, eq(spaces.ownerId, ben.id))).toBe(0);
 });
 
+test("a file is an upload or a Drive link, never both, and other items are neither", async () => {
+  const add = (values: Partial<typeof items.$inferInsert>) =>
+    asUser(db, ana.id, (tx) =>
+      tx.insert(items).values({ ownerId: ana.id, title: "x", kind: "file", ...values }),
+    );
+  for (const values of [
+    { driveId: "abc", filePath: `${ana.id}/both.pdf` },
+    { driveId: "abc", kind: "work" as const },
+    { driveId: "" },
+    { driveId: "a/../b?c" },
+  ]) {
+    await expect(add(values), JSON.stringify(values)).rejects.toEqual(failsWith(CHECK_FAILED));
+  }
+  await add({ driveId: "1aB_-z" });
+});
+
 test("a file item needs a path in the owner's own folder, and other items have none", async () => {
   const add = (kind: "work" | "file", filePath: string | null) =>
     asUser(db, ana.id, (tx) =>

@@ -8,6 +8,8 @@ import type { UploadSpace } from "@/db/upload-limits";
 import { EXTENSIONS, FILE_TYPES, inMegabytes, isAlmostFull } from "@/lib/files";
 import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
+import { DRIVE_READY } from "@/lib/drive-ready";
+import { DriveButton } from "./drive-button";
 import { uploadFile } from "./upload-file";
 
 type Upload = {
@@ -101,6 +103,8 @@ export function UploadFiles({ spaceId }: { spaceId: string }) {
           <Say k="files.types" />
         </p>
       </div>
+
+      {DRIVE_READY && <DriveButton spaceId={spaceId} />}
 
       {uploads.length > 0 && (
         <ul className="space-y-2">

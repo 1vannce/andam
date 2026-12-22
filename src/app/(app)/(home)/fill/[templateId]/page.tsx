@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import { notFound, unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
@@ -17,8 +17,10 @@ import { describeError } from "@/db/describe-error";
 import { items, spaces, templates } from "@/db/schema";
 import { aiSettings } from "@/lib/ai";
 import { todaysRules } from "@/lib/ai/usage";
+import { driveExtension, readDriveType } from "@/lib/drive-types";
 import { extensionOf } from "@/lib/files";
 import { mergeDetails, missingDetails, readDetails } from "@/lib/saved-details";
+import type { SendFile } from "@/lib/send-files";
 import { requireUser } from "@/lib/session";
 import { readSections } from "@/lib/template-sections";
 import { NOTE_KIND } from "@/lib/work";
@@ -97,7 +99,7 @@ async function Fill({ params }: Pick<Props, "params">) {
       profile: await tx.query.profiles.findFirst({
         columns: { details: true, language: true, languageMix: true },
       }),
-      // The uploads of each Space, to send to the AI with the prompt.
+      // The files of each Space, uploads and Drive links, to send to the AI with the prompt.
       uploads:
         activeSpaces.length > 0
           ? await tx
@@ -105,13 +107,14 @@ async function Fill({ params }: Pick<Props, "params">) {
                 id: items.id,
                 title: items.title,
                 filePath: items.filePath,
+                driveId: items.driveId,
+                content: items.content,
                 spaceId: items.spaceId,
               })
               .from(items)
               .where(
                 and(
                   eq(items.kind, "file"),
-                  isNotNull(items.filePath),
                   inArray(
                     items.spaceId,
                     activeSpaces.map(({ id }) => id),
@@ -173,11 +176,13 @@ async function Fill({ params }: Pick<Props, "params">) {
       files={Object.fromEntries(
         activeSpaces.map(({ id }) => [
           id,
-          uploads.flatMap(({ spaceId, filePath, ...file }) =>
-            spaceId === id && filePath
-              ? [{ ...file, extension: extensionOf(filePath) ?? null }]
-              : [],
-          ),
+          uploads
+            .filter(({ spaceId }) => spaceId === id)
+            .map(({ id, title, filePath, driveId, content }): SendFile => {
+              if (!driveId) return { id, title, extension: extensionOf(filePath ?? "") ?? null };
+              const type = readDriveType(content);
+              return { id, title, extension: driveExtension(type), drive: { id: driveId, type } };
+            }),
         ]),
       )}
     />

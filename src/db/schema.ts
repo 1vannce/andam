@@ -27,7 +27,8 @@ export const MODES = ["light", "dark", "system"] as const;
 // English, Bisaya (Cebuano) and Tagalog. See src/lib/language.ts.
 export const LANGUAGES = ["en", "ceb", "tl"] as const;
 export const TASK_STATUSES = ["todo", "doing", "done"] as const;
-// "work" is finished text the user saved. "file" is an upload in Storage.
+// "work" is finished text the user saved. "file" is an upload in Storage, or a link to a
+// file in the user's own Google Drive.
 export const ITEM_KINDS = ["work", "file"] as const;
 
 // Template parts may still be in the old shape. Read them with `readSections`.
@@ -195,16 +196,24 @@ export const items = pgTable(
     content: jsonb("content").$type<Record<string, unknown>>().notNull().default({}),
     // Where the file is in the "uploads" bucket. See drizzle/0004_uploads.sql.
     filePath: text("file_path").unique("items_file_path_key"),
+    // Or the ID of a file in the user's Google Drive, which stays there. Its type is in
+    // `content`, as `readDriveType` in src/lib/drive-types.ts reads it.
+    driveId: text("drive_id"),
     ...timestamps,
   },
   (t) => [
     index("items_owner_id_idx").on(t.ownerId),
     index("items_space_id_idx").on(t.spaceId),
     oneOf("items_kind_allowed", t.kind, ITEM_KINDS),
+    // One of the two for a file, never both, and none for other items.
     check(
-      "items_file_has_path",
-      sql`(${t.kind} = 'file') = (${t.filePath} is not null)`,
+      "items_file_has_one_place",
+      sql`num_nonnulls(${t.filePath}, ${t.driveId}) = (case when ${t.kind} = 'file' then 1 else 0 end)`,
     ),
+    // It goes into an address, so only what Google's IDs are made of.
+    check("items_drive_id_allowed", sql`${t.driveId} ~ '^[A-Za-z0-9_-]{1,200}$'`),
+    // The same Drive file is in a Space once.
+    unique("items_space_id_drive_id_key").on(t.spaceId, t.driveId),
     check(
       "items_file_path_own_folder",
       sql`starts_with(${t.filePath}, ${t.ownerId}::text || '/')`,

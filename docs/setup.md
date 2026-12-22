@@ -70,6 +70,18 @@ The free Supabase plan holds 1 GB for everyone together, so keep the sum of the 
 
 A file opens through a private link that works for 5 minutes.
 
+## Google Drive
+
+"Add from Google Drive" keeps a link to a file and copies nothing. It shows only when all three values below are set. In the Google Cloud project that sign-in uses:
+
+1. In APIs & Services > Library, turn on the Google Drive API and the Google Picker API.
+2. In the consent screen's data access, add the scope `https://www.googleapis.com/auth/drive.file` and no other Drive scope.
+3. In the web client that sign-in uses, add the site's address and `http://localhost:3000` to the authorized JavaScript origins. Its ID is `NEXT_PUBLIC_GOOGLE_CLIENT_ID`.
+4. Make an API key. Limit it to those two websites and to the Google Picker API. It is `NEXT_PUBLIC_GOOGLE_API_KEY`.
+5. The project number is on the Google Cloud dashboard. It is `NEXT_PUBLIC_GOOGLE_PROJECT_NUMBER`.
+
+The three reach the browser and are put in when the app is built, so deploy again after setting them. The tests stand in for Google, so try the real picker on a phone and a laptop after set-up.
+
 ## Remove someone
 
 1. Take their email out of `ALLOWED_EMAILS`. If they joined with an invite code, close the code, then delete their row in `invite_uses`. The app stops letting them in.

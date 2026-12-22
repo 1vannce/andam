@@ -375,6 +375,19 @@ export const tl: Strings = {
   "privacy.text": "Ano ang sine-save ng Andam, sino ang humahawak nito, at paano ito ipapabura. Nasa English ang page.",
   "privacy.open": "Basahin ang privacy page",
 
+  // Google Drive (src/lib/drive.ts)
+  "drive.add": "Magdagdag mula sa Google Drive",
+  "drive.opening": "Binubuksan ang Google Drive...",
+  "drive.note": "Mananatili ang file sa Drive mo at hindi gagamit ng storage mo sa Andam. Ang mga file lang na pinili mo ang maaabot ng Andam.",
+  "drive.stays": "Nasa Google Drive mo. Kapag binura dito, ang link lang ang mawawala.",
+  "drive.closed": "Naisara ang Google Drive bago natapos. Walang nabago.",
+  "drive.tapAgain": "Hindi nabuksan ang Google Drive. I-tap ulit ang button.",
+  "drive.failed": "Hindi gumana ang Google Drive. Tingnan ang iyong connection at subukan ulit.",
+  "drive.gone": (names: string) =>
+    `Hindi makuha ng Andam ang ${names} mula sa Drive mo. Maaaring nabura na ito, o nasa ibang Google account. Kung nasa iyo pa ito, idagdag ulit sa page ng subject.`,
+  "drive.removeLink": (name: string) =>
+    `Alisin ang link sa ${name}`,
+
   // Storage
   "storage.title": "Storage",
   "storage.used": (used: string, limit: string) => `${used} sa ${limit} MB ang nagamit`,

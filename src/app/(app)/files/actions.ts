@@ -1,12 +1,13 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 import { queryAsUser } from "@/db";
 import { describeError } from "@/db/describe-error";
 import { items } from "@/db/schema";
+import { DRIVE_TYPES, driveIdSchema, type DriveFile } from "@/lib/drive-types";
 import { changeAsUser, showChange, type ChangeResult } from "@/lib/change-as-user";
 import { readUploadSpace, type UploadSpace } from "@/db/upload-limits";
 import { EXTENSIONS, MAX_BYTES, type Extension } from "@/lib/files";
@@ -115,6 +116,46 @@ export async function dropUpload(input: { path: string }): Promise<{ saved: bool
   return { saved };
 }
 
+// Saves links to files the user picked in Google's own picker. Nothing is copied. Picking
+// a file again only takes over its new name.
+export async function addDriveFiles(input: { spaceId: string; files: DriveFile[] }) {
+  return changeAsUser(
+    z.object({
+      spaceId: z.uuid(),
+      files: z
+        .array(
+          z.object({
+            id: driveIdSchema,
+            name: z.string().trim().min(1).transform((name) => name.normalize("NFC").slice(0, 200)),
+            type: z.enum(DRIVE_TYPES, "This file cannot be added."),
+          }),
+        )
+        .min(1)
+        .max(20),
+    }),
+    input,
+    (tx, { spaceId, files }, ownerId) =>
+      tx
+        .insert(items)
+        .values(
+          // Two rows with one ID in the same statement would fail.
+          [...new Map(files.map((file) => [file.id, file])).values()].map(({ id, name, type }) => ({
+            ownerId,
+            spaceId,
+            title: name,
+            kind: "file" as const,
+            driveId: id,
+            content: { driveType: type },
+          })),
+        )
+        .onConflictDoUpdate({
+          target: [items.spaceId, items.driveId],
+          set: { title: sql`excluded.title`, content: sql`excluded.content`, updatedAt: new Date() },
+        })
+        .returning({ id: items.id }),
+  );
+}
+
 // The row goes only if the file goes too.
 export async function deleteFile(input: { id: string }) {
   return changeAsUser(z.object({ id: z.uuid() }), input, async (tx, { id }) => {
@@ -122,7 +163,8 @@ export async function deleteFile(input: { id: string }) {
       .delete(items)
       .where(and(eq(items.id, id), eq(items.kind, "file")))
       .returning({ path: items.filePath });
-    for (const { path } of gone) await removeFile(tx, path!);
+    // A Drive link has no file here. The one in the user's Drive is never touched.
+    for (const { path } of gone) if (path) await removeFile(tx, path);
     return gone;
   });
 }

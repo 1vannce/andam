@@ -5,14 +5,16 @@ import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ErrorText } from "@/components/error-text";
 import { FinishStamp } from "@/components/finish-stamp";
 import { Say } from "@/components/say";
-import { Button } from "@/components/ui/button";
+import { Button, WRAPPING } from "@/components/ui/button";
 import { PAPER_KEY, useStored } from "@/lib/device-store";
 import { fitsInPdf } from "@/lib/files";
 import { fileName } from "@/lib/paper";
 import { saveToDevice } from "@/lib/save-to-device";
 import type { SendFile } from "@/lib/send-files";
+import { useSave } from "@/lib/use-save";
 import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
+import { deleteFile } from "../../../files/actions";
 
 // Phones that can hand files to another app, such as an AI chat app.
 const canShareFiles = () =>
@@ -48,6 +50,8 @@ export function SendFiles({
   const [busy, setBusy] = useState<"send" | "pdf">();
   const [note, setNote] = useState<string>();
   const [error, setError] = useState<string>();
+  // Drive links whose file Google no longer gives.
+  const [gone, setGone] = useState<SendFile[]>([]);
   // Counts the sends where every file went, for the "Andam na!" moment. 0 hides it.
   const [finished, setFinished] = useState(0);
   const runs = useRef(0);
@@ -62,6 +66,7 @@ export function SendFiles({
     () => () => {
       setNote(undefined);
       setError(undefined);
+      setGone([]);
       setFinished(0);
     },
     [],
@@ -75,13 +80,22 @@ export function SendFiles({
     setPicked(on ? [...picked, id] : picked.filter((other) => other !== id));
     setNote(undefined);
     setError(undefined);
+    setGone([]);
     setFinished(0);
+  }
+
+  // Google's window did not open or was closed. Anything else is a file that did not load.
+  function sayWhy(error: unknown, otherwise: string) {
+    const problem = (error as { problem?: string }).problem;
+    if (problem === "blocked") setNote(t("drive.tapAgain"));
+    else setError(problem === "closed" ? t("drive.closed") : otherwise);
   }
 
   async function send() {
     if (sharing.current) return;
     setNote(undefined);
     setError(undefined);
+    setGone([]);
     setFinished(0);
     if (!onSend()) return;
     let loaded = chosen.length === 0 ? [] : ready?.ids === ids ? ready.files : undefined;
@@ -90,14 +104,15 @@ export function SendFiles({
       try {
         const { loadFiles } = await import("@/lib/send-files");
         const result = await loadFiles(chosen);
+        if (result.gone.length > 0) return setGone(result.gone);
         if (result.failed.length > 0) {
           setError(t("send.notLoaded", result.failed.join(", ")));
           return;
         }
         loaded = result.files;
         setReady({ ids, files: loaded });
-      } catch {
-        setError(t("send.filesFailed"));
+      } catch (error) {
+        sayWhy(error, t("send.filesFailed"));
         return;
       } finally {
         setBusy(undefined);
@@ -136,6 +151,7 @@ export function SendFiles({
   async function savePdf() {
     setNote(undefined);
     setError(undefined);
+    setGone([]);
     setFinished(0);
     setBusy("pdf");
     try {
@@ -144,6 +160,7 @@ export function SendFiles({
       if (pdf.pages > 0) {
         saveToDevice(new Blob([pdf.bytes], { type: "application/pdf" }), fileName(title, "pdf"));
       }
+      setGone(pdf.gone);
       setNote(
         [
           t(pdf.pages > 0 ? "send.pdfSaved" : "send.noPdf"),
@@ -154,8 +171,8 @@ export function SendFiles({
           .filter(Boolean)
           .join(" "),
       );
-    } catch {
-      setError(t("send.pdfNotMade"));
+    } catch (error) {
+      sayWhy(error, t("send.pdfNotMade"));
     }
     setBusy(undefined);
   }
@@ -214,9 +231,56 @@ export function SendFiles({
       )}
       <FinishStamp run={finished}>{finished > 0 && <Say k="finish.sent" />}</FinishStamp>
       <ErrorText>{error}</ErrorText>
+      {gone.length > 0 && (
+        <div className="space-y-3">
+          <p role="alert" className="text-destructive">
+            <Say k="drive.gone" args={[gone.map(({ title }) => title).join(", ")]} />
+          </p>
+          <ul className="space-y-2">
+            {gone.map(({ id, title }) => (
+              <li key={id}>
+                <DriveLinkRemover
+                  id={id}
+                  title={title}
+                  onRemoved={() => {
+                    setPicked((list) => list.filter((other) => other !== id));
+                    setGone((list) => list.filter((file) => file.id !== id));
+                  }}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <p role="status" className="text-muted-foreground empty:hidden">
         {note}
       </p>
     </fieldset>
+  );
+}
+
+// Takes away the link only. There is nothing left to lose, so it does not ask twice.
+function DriveLinkRemover({
+  id,
+  title,
+  onRemoved,
+}: {
+  id: string;
+  title: string;
+  onRemoved: () => void;
+}) {
+  const { pending, error, save } = useSave();
+  return (
+    <>
+      <Button
+        variant="outline"
+        className={WRAPPING}
+        disabled={pending}
+        onClick={() => save(() => deleteFile({ id }), { onSaved: onRemoved })}
+      >
+        <Say k="drive.removeLink" args={[title]} />
+      </Button>
+      <ErrorText>{error}</ErrorText>
+    </>
   );
 }

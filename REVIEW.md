@@ -75,6 +75,8 @@ Files and saved work:
   after the row is read as the user
 - An uploaded file and its `items` row are saved and deleted together, with the
   helpers in `src/lib/uploads.ts`
+- Google Drive: the only permission asked for is `drive.file`, Google's token stays in the
+  browser's memory (`src/lib/drive-pass.ts`), and Google's scripts load only after a tap
 - A change to `src/lib/document.ts` or the exports has a test that every word stays
 
 Browser and privacy:

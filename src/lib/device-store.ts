@@ -1,3 +1,4 @@
+import { dropDrivePass } from "./drive-pass";
 import { useSyncExternalStore } from "react";
 
 // Small text values kept in this browser only. Nothing here reaches the server.
@@ -43,6 +44,7 @@ export const clearDrafts = () => clearKeys(DRAFTS);
 export const clearDevice = () => clearKeys("andam:");
 
 function clearKeys(start: string) {
+  dropDrivePass();
   const keys = [...fallback.keys()];
   try {
     keys.push(...Object.keys(localStorage));

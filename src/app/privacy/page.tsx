@@ -46,6 +46,10 @@ export default function PrivacyPage() {
             Your saved details, such as the name, section and school printed on your papers.
           </li>
           <li>The files and photos you upload to a subject.</li>
+          <li>
+            For a file you add from Google Drive: a link to it, its name and its type. The file
+            itself stays in your Drive.
+          </li>
           <li>When you used the built-in AI, to keep to the daily limits.</li>
           <li>The invite code you joined with, if you used one.</li>
           <li>
@@ -98,7 +102,10 @@ export default function PrivacyPage() {
             IP address. Files go straight between your device and Supabase.
           </li>
           <li>
-            <strong className="font-semibold">Google</strong> signs you in.
+            <strong className="font-semibold">Google</strong> signs you in. If you add a file from
+            Google Drive, or send one to an AI app, your browser also talks to Google Drive.
+            Google asks you first, and Andam reaches only the files you pick. The file goes from
+            Google to your device, and Google&apos;s permission is not saved.
           </li>
           <li>
             <strong className="font-semibold">Groq</strong> runs the built-in AI. It gets text

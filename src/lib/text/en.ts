@@ -367,6 +367,19 @@ export const en = {
   "privacy.text": "What Andam keeps, who handles it, and how to have it deleted.",
   "privacy.open": "Read the privacy page",
 
+  // Google Drive (src/lib/drive.ts)
+  "drive.add": "Add from Google Drive",
+  "drive.opening": "Opening Google Drive...",
+  "drive.note": "The file stays in your Drive and does not use your Andam storage. Andam reaches only the files you pick.",
+  "drive.stays": "In your Google Drive. Deleting it here removes only the link.",
+  "drive.closed": "Google Drive was closed before it was done. Nothing changed.",
+  "drive.tapAgain": "Google Drive did not open. Tap the button once more.",
+  "drive.failed": "Google Drive did not work. Check your connection and try again.",
+  "drive.gone": (names: string) =>
+    `Andam cannot get ${names} from your Drive. It may be deleted, or in another Google account. If you still have it, add it again on the subject's page.`,
+  "drive.removeLink": (name: string) =>
+    `Remove the link to ${name}`,
+
   // Storage
   "storage.title": "Storage",
   "storage.used": (used: string, limit: string) => `${used} of ${limit} MB used`,

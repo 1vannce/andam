@@ -1,37 +1,59 @@
 import { PDFDocument } from "pdf-lib";
 import { FILE_TYPES, downloadName, fitsInPdf, isPhoto, type Extension } from "./files";
 import { PAPER_SIZES, type Paper } from "./paper";
-import { loadPhotos } from "./photo-image";
+import { asJpeg, loadPhotos } from "./photo-image";
 import { fitPhoto, type PhotoImage } from "./photos";
 
 // The user's own uploads, sent to an AI chat with the prompt. Loaded only when the user
 // sends or saves them, and runs in the browser. The uploads themselves never change.
 
 // The browser gets the file's type, never its place in Storage.
-export type SendFile = { id: string; title: string; extension: Extension | null };
+export type SendFile = {
+  id: string;
+  title: string;
+  extension: Extension | null;
+  // Set for a file in the user's Google Drive: where it is, and its type there.
+  drive?: { id: string; type: string };
+};
+
+async function fetchFile({ id, drive }: SendFile): Promise<Blob> {
+  // Straight from Google to this browser, never through Andam.
+  if (drive) return (await import("./drive")).loadDriveFile(drive);
+  const response = await fetch(`/files/${id}`);
+  // The file comes from Storage. After the session ends, this is Andam's sign-in
+  // page instead, which must not be sent as the file.
+  if (!response.ok || new URL(response.url).origin === location.origin) {
+    throw new Error("Not loaded.");
+  }
+  return response.blob();
+}
+
+// Google's window did not finish, so no Drive file can load. The caller says why.
+const stopsAll = (error: unknown) =>
+  ["closed", "blocked"].includes((error as { problem?: string }).problem ?? "");
+const isGone = (error: unknown) => (error as { problem?: string }).problem === "gone";
 
 // Each file as it was uploaded, ready for the share sheet. A file that does not load is
-// named in `failed`.
+// named in `failed`, and one that Google Drive no longer gives is in `gone`.
 export async function loadFiles(files: SendFile[]) {
   const loaded: File[] = [];
   const failed: string[] = [];
+  const gone: SendFile[] = [];
   // One at a time, so a phone does not fetch many big files at once.
-  for (const { id, title, extension } of files) {
+  for (const sendFile of files) {
+    const { title, extension } = sendFile;
     try {
-      const response = await fetch(`/files/${id}`);
-      // The file comes from Storage. After the session ends, this is Andam's sign-in
-      // page instead, which must not be sent as the file.
-      if (!response.ok || new URL(response.url).origin === location.origin) {
-        throw new Error("Not loaded.");
-      }
+      const blob = await fetchFile(sendFile);
       const type = extension ? FILE_TYPES[extension] : "application/octet-stream";
       const name = extension ? downloadName(title, `.${extension}`) : title;
-      loaded.push(new File([await response.blob()], name, { type }));
-    } catch {
-      failed.push(title);
+      loaded.push(new File([blob], name, { type }));
+    } catch (error) {
+      if (stopsAll(error)) throw error;
+      if (isGone(error)) gone.push(sendFile);
+      else failed.push(title);
     }
   }
-  return { files: loaded, failed };
+  return { files: loaded, failed, gone };
 }
 
 export type PdfPart = { photo: PhotoImage } | { pdf: Uint8Array };
@@ -78,7 +100,21 @@ export async function mergeToPdf(parts: PdfPart[], paper: Paper) {
 export async function makeOnePdf(files: SendFile[], paper: Paper) {
   const parts: PdfPart[] = [];
   let failed = 0;
+  const gone: SendFile[] = [];
   for (const file of files.filter(({ extension }) => fitsInPdf(extension))) {
+    if (file.drive) {
+      const result = await loadFiles([file]);
+      gone.push(...result.gone);
+      const [loaded] = result.files;
+      const part =
+        loaded &&
+        (isPhoto(file.extension)
+          ? await asJpeg(loaded).then((photo) => ({ photo }), () => undefined)
+          : { pdf: new Uint8Array(await loaded.arrayBuffer()) });
+      if (part) parts.push(part);
+      else failed += result.gone.length === 0 ? 1 : 0;
+      continue;
+    }
     if (isPhoto(file.extension)) {
       const photo = (await loadPhotos([file.id])).images.get(file.id);
       if (photo) parts.push({ photo });
@@ -90,5 +126,5 @@ export async function makeOnePdf(files: SendFile[], paper: Paper) {
     else failed += 1;
   }
   const merged = await mergeToPdf(parts, paper);
-  return { ...merged, failed: failed + merged.failed };
+  return { ...merged, failed: failed + merged.failed, gone };
 }
