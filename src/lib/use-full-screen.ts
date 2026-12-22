@@ -16,6 +16,7 @@ export function useFullScreen(name: string, part: RefObject<HTMLElement | null>)
     const shown = part.current;
     if (!on || !shown) return;
     const before = window.scrollY;
+    const address = window.location.href;
     const { top } = shown.getBoundingClientRect();
     const marked: Element[] = [];
     const mark = (element: Element, as: "behind" | "around") => {
@@ -33,8 +34,15 @@ export function useFullScreen(name: string, part: RefObject<HTMLElement | null>)
       shown.querySelector("button")?.focus({ preventScroll: true });
     }
     return () => {
-      // Also when the page is left. Next.js keeps it, hidden.
-      open = null;
+      // Still open: the part went away by itself, such as a note that changed in another
+      // tab, or the page was left. Next.js keeps it, hidden.
+      if (open !== null) {
+        open = null;
+        // Takes its step out too, once a new page would have its own address.
+        setTimeout(() => {
+          if (open === null && window.location.href === address) history.back();
+        });
+      }
       for (const element of marked) element.removeAttribute("data-full-screen");
       window.scrollTo(0, before);
     };

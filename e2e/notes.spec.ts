@@ -382,3 +382,58 @@ test("a note is written and read in full screen, and Back leaves only that", asy
     await expect(page.getByRole("heading", { level: 1, name: "Long note" })).toBeVisible();
   });
 });
+
+test("full screen that ends by itself leaves no step behind for Back", async ({ home: page }) => {
+  await page.getByRole("link", { name: "Write a note" }).click();
+  await loaded(page);
+  await editor(page).click();
+  await page.keyboard.type("Mine");
+  await page.getByRole("button", { name: "Full screen", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Exit full screen" })).toBeVisible();
+
+  // The same new note changes in another tab, so the editor opens again.
+  const other = await page.context().newPage();
+  await other.goto("/items/new");
+  await other.evaluate(() => {
+    const key = Object.keys(localStorage).find((key) => key.endsWith(":my-note:text"))!;
+    localStorage.setItem(key, "Theirs");
+  });
+  await other.close();
+  await expect(editor(page)).toContainText("Theirs");
+  await expect(page.getByRole("button", { name: "Full screen", exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/items\/new/);
+  // Longer than the step takes to go.
+  await page.waitForTimeout(500);
+  await page.goBack();
+  await expect(page).toHaveURL("/");
+});
+
+test("a saved checklist is copied with its ticks, and an amount of X is not one", async ({
+  home: page,
+}) => {
+  await page.getByRole("link", { name: "Write a note" }).click();
+  await loaded(page);
+  await page.getByLabel("Title").fill("Rates");
+  await editor(page).click();
+  await page.keyboard.type("- [x] read");
+  await enter(page);
+  await page.keyboard.type("draw");
+  await enter(page);
+  await enter(page);
+  await page.keyboard.type("Then");
+  await enter(page);
+  await enter(page);
+  await page.keyboard.type("- [X] at equilibrium: 0.2 M");
+  // Away from the marks, so the boxes are drawn.
+  await page.getByLabel("Title").focus();
+  await expect(editor(page).getByRole("checkbox")).toHaveCount(2);
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Rates" })).toBeVisible();
+  await expect(page.getByText("[X] at equilibrium: 0.2 M")).toBeVisible();
+  const copied = await page.locator('[data-tour="item-paper"]').evaluate((paper) => {
+    getSelection()!.selectAllChildren(paper);
+    return getSelection()!.toString();
+  });
+  expect(copied).toMatch(/☑\s*read\s*☐\s*draw/);
+  expect(copied).not.toMatch(/Done|Not done/);
+});
