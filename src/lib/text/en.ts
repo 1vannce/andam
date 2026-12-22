@@ -207,6 +207,25 @@ export const en = {
   "photos.sending": (name: string, percent: number) =>
     `Sending ${name}: ${percent < 100 ? `${percent}%` : "saving..."}`,
 
+  // The user's own notes
+  "note.start": "Write a note",
+  "note.new": "New note",
+  "note.editTitle": "Edit note",
+  "note.text": "Note",
+  "note.example": "Write here...",
+  "note.hint": "Saved as Markdown text. Type a formula between $ signs, and it is drawn once you save.",
+  "note.kept": "Kept only on this device, until you save it or sign out.",
+  "note.tools": "Formatting",
+  "note.bold": "Bold",
+  "note.italic": "Italic",
+  "note.heading": "Heading",
+  "note.list": "List",
+  "note.checklist": "Checklist",
+  "note.quote": "Quote",
+  "note.link": "Link",
+  "note.math": "Formula",
+  "note.tick": "Done",
+
   // Files
   "files.add": "Add files",
   "files.types": "Photos, PDF, Word or PowerPoint, up to 25 MB each.",
@@ -470,6 +489,10 @@ export const en = {
     "Example: Make Activity 4 from the photo I attach. Answer every question in simple English.",
   "fill.kept": "Kept only on this device, until you clear it or sign out.",
   "fill.typeTask": "Type what the task is first.",
+  "fill.notes": "Your notes (optional)",
+  "fill.notesText": "Tick a note to put its text in the prompt.",
+  "fill.notesLoading": "Getting your notes...",
+  "fill.notesFailed": "A note did not load, so it is not ticked. Check your connection and tick it again.",
   "fill.filesTitle": (template: string) => `${template} files`,
   "fill.copy": "Copy prompt",
   "fill.copied": "Andam na! Copied. Now paste it in your AI chat.",
@@ -497,7 +520,7 @@ export const en = {
   "fill.aiLeft": (left: number, limit: number) =>
     `${left} of ${limit} AI answers left today.`,
   "fill.aiNote":
-    "Andam sends only your task to Groq, a free AI service. Your files and photos stay here.",
+    "Andam sends only your task to Groq, a free AI service. Your files, photos and notes stay here.",
   "fill.aiNoResults": (parts: string) =>
     `AI help cannot see your files, so ${parts} stay blank. Use Send to AI or your own AI chat for those.`,
   "fill.aiDone": "Done. The answer is below. Check it, then save it.",
@@ -634,7 +657,7 @@ export const en = {
   "msg.pickDate": "Pick a date from the calendar.",
   "msg.title": "Type a title.",
   "msg.titleLength": "Use a title of 200 characters or fewer.",
-  "msg.pasteWork": "Paste the finished work first.",
+  "msg.pasteWork": "Write or paste the text first.",
   "msg.workLength": "This is too long. Use 200,000 characters or fewer.",
   "msg.captionLength": "Use a caption of 300 characters or fewer.",
   "msg.tooManyPhotos": "Use 40 photos or fewer.",

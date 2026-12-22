@@ -31,6 +31,13 @@ const content = z.object({
 
 export const readWork = (value: unknown) => content.parse(value);
 
+// The `templateKind` of a note the user wrote in the app. It is saved work with no format,
+// so it opens, downloads and deletes the same way. No format may have this kind.
+export const NOTE_KIND = "my-note";
+
+// The most notes that can go in one prompt.
+export const MAX_NOTES = 100;
+
 // A server action takes 1 MB at most, and a letter can take 3 bytes.
 export const MAX_WORK_LENGTH = 200_000;
 

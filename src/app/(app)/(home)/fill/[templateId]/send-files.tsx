@@ -12,22 +12,29 @@ import { fileName } from "@/lib/paper";
 import { saveToDevice } from "@/lib/save-to-device";
 import type { SendFile } from "@/lib/send-files";
 import { useText } from "@/lib/use-text";
+import { cn } from "@/lib/utils";
 
 // Phones that can hand files to another app, such as an AI chat app.
 const canShareFiles = () =>
   typeof navigator.canShare === "function" && typeof navigator.share === "function";
 const noChange = () => () => {};
 
-// The user's own uploads in the chosen Space, to send to the AI with the prompt. With
+// The user's own uploads in the chosen Space, to send to the AI with the prompt. With no
+// files but some notes ticked, only the prompt goes, since the notes are in it. With
 // a share sheet: the prompt and the files go to the app the user picks. Without one:
 // the photos and PDFs are saved as one PDF to attach in the chat.
 export function SendFiles({
   files,
+  hasNotes,
+  waiting,
   prompt,
   title,
   onSend,
 }: {
   files: SendFile[];
+  hasNotes: boolean;
+  // The prompt is not ready yet, since a ticked note is still loading.
+  waiting: boolean;
   prompt: string;
   // A name for the one PDF.
   title: string;
@@ -77,7 +84,7 @@ export function SendFiles({
     setError(undefined);
     setFinished(0);
     if (!onSend()) return;
-    let loaded = ready?.ids === ids ? ready.files : undefined;
+    let loaded = chosen.length === 0 ? [] : ready?.ids === ids ? ready.files : undefined;
     if (!loaded) {
       setBusy("send");
       try {
@@ -109,7 +116,7 @@ export function SendFiles({
         return;
       }
       setNote(
-        sent.length > 0
+        sent.length > 0 || chosen.length === 0
           ? `${t("send.sent")}${attach}`
           : `${t("send.onlyPrompt")}${attach}`,
       );
@@ -153,16 +160,18 @@ export function SendFiles({
     setBusy(undefined);
   }
 
-  if (files.length === 0) return null;
+  if (files.length === 0 && !(hasNotes && shareable)) return null;
   return (
     <fieldset className="min-w-0 space-y-3">
-      <legend className="font-semibold">
-        <Say k="send.title" />
+      <legend className={cn("font-semibold", files.length === 0 && "sr-only")}>
+        <Say k={files.length === 0 ? "send.toApp" : "send.title"} />
       </legend>
-      <p className="text-sm text-muted-foreground">
-        <Say k="send.fromSpace" />
-      </p>
-      <ul className="space-y-1">
+      {files.length > 0 && (
+        <p className="text-sm text-muted-foreground">
+          <Say k="send.fromSpace" />
+        </p>
+      )}
+      <ul className="space-y-1 empty:hidden">
         {files.map(({ id, title }) => (
           <li key={id}>
             <label className="flex min-h-12 items-center gap-3 break-all">
@@ -177,13 +186,13 @@ export function SendFiles({
           </li>
         ))}
       </ul>
-      {chosen.length > 0 && (
+      {(chosen.length > 0 || hasNotes) && (
         <div className="flex flex-wrap gap-2">
           {shareable && (
             <Button
               variant="outline"
               className="max-sm:w-full"
-              disabled={busy !== undefined}
+              disabled={busy !== undefined || waiting}
               onClick={send}
             >
               <PaperPlaneTiltIcon aria-hidden data-icon="inline-start" />
@@ -194,7 +203,7 @@ export function SendFiles({
             <Button
               variant="outline"
               className="max-sm:w-full"
-              disabled={busy !== undefined}
+              disabled={busy !== undefined || waiting}
               onClick={savePdf}
             >
               <FilePdfIcon aria-hidden data-icon="inline-start" />

@@ -1,0 +1,172 @@
+"use client";
+
+import type { EditorView } from "@codemirror/view";
+import {
+  LinkIcon,
+  ListBulletsIcon,
+  ListChecksIcon,
+  MathOperationsIcon,
+  QuotesIcon,
+  TextBIcon,
+  TextHIcon,
+  TextItalicIcon,
+} from "@phosphor-icons/react/ssr";
+import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import type { NoteMark } from "@/lib/note-marks";
+import type { PlainKey } from "@/lib/text";
+import { useKeyboardEdge } from "@/lib/use-keyboard-edge";
+import { useText } from "@/lib/use-text";
+import { cn } from "@/lib/utils";
+
+const TOOLS: { mark: NoteMark; label: PlainKey; Icon: typeof LinkIcon }[] = [
+  { mark: "bold", label: "note.bold", Icon: TextBIcon },
+  { mark: "italic", label: "note.italic", Icon: TextItalicIcon },
+  { mark: "heading", label: "note.heading", Icon: TextHIcon },
+  { mark: "list", label: "note.list", Icon: ListBulletsIcon },
+  { mark: "checklist", label: "note.checklist", Icon: ListChecksIcon },
+  { mark: "quote", label: "note.quote", Icon: QuotesIcon },
+  { mark: "link", label: "note.link", Icon: LinkIcon },
+  { mark: "math", label: "note.math", Icon: MathOperationsIcon },
+];
+
+type Editor = { view: EditorView; press: (mark: NoteMark) => void };
+
+// Where a note is typed, with the buttons above it (src/lib/note-editor.ts). `value` is
+// read when the box opens. After that the box has its own text and tells it to `onChange`.
+// Until the editor has loaded, or when it cannot, the note is a plain text box.
+export function NoteEditor({
+  label,
+  hintId,
+  value,
+  busy = false,
+  onChange,
+}: {
+  label: ReactNode;
+  hintId?: string;
+  value: string;
+  // While it is being saved. Text typed then would be lost.
+  busy?: boolean;
+  onChange: (text: string) => void;
+}) {
+  const [editor, setEditor] = useState<Editor>();
+  const [typing, setTyping] = useState(false);
+  const host = useRef<HTMLDivElement>(null);
+  const plain = useRef<HTMLTextAreaElement>(null);
+  const id = useId();
+  const t = useText();
+  // On a phone, the buttons sit on top of the keyboard while the note is typed.
+  const edge = useKeyboardEdge(typing);
+
+  const changed = useEffectEvent(onChange);
+  const open = useEffectEvent((load: typeof import("@/lib/note-editor")) => {
+    if (!host.current) return undefined;
+    // Typing may have started in the plain box.
+    const box = plain.current;
+    const cursor = document.activeElement === box ? box?.selectionStart : undefined;
+    const view = load.openNoteEditor({
+      parent: host.current,
+      text: value,
+      example: t("note.example"),
+      tickLabel: t("note.tick"),
+      attributes: {
+        "aria-labelledby": `${id}-label`,
+        ...(hintId && { "aria-describedby": hintId }),
+      },
+      onChange: (text) => changed(text),
+    });
+    if (cursor !== undefined) {
+      view.focus();
+      view.dispatch({ selection: { anchor: Math.min(cursor, view.state.doc.length) } });
+    }
+    setEditor({
+      view,
+      press(mark) {
+        load.pressMark(mark)(view);
+        view.focus();
+      },
+    });
+    return view;
+  });
+
+  useEffect(() => {
+    let left = false;
+    let view: EditorView | undefined;
+    import("@/lib/note-editor").then(
+      (load) => {
+        if (!left) view = open(load);
+      },
+      // The plain text box stays.
+      () => {},
+    );
+    return () => {
+      left = true;
+      view?.destroy();
+      setEditor(undefined);
+      setTyping(false);
+    };
+  }, []);
+
+  return (
+    <div className="space-y-2">
+      <label
+        id={`${id}-label`}
+        htmlFor={`${id}-plain`}
+        className="block font-semibold"
+        onClick={() => editor?.view.focus()}
+      >
+        {label}
+      </label>
+      <div
+        inert={busy}
+        className="rounded-lg border border-input bg-card focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50"
+        onFocus={() => setTyping(true)}
+        onBlur={() => setTyping(false)}
+      >
+        {/* Keeps its height while the buttons are down at the keyboard. */}
+        <div className="sticky top-0 z-10 h-13">
+          <div
+            role="group"
+            aria-label={t("note.tools")}
+            className={cn(
+              "grid grid-cols-8 border-b border-border bg-card",
+              edge === null
+                ? "rounded-t-lg sm:flex"
+                : "fixed inset-x-0 top-0 z-20 -translate-y-full border-t",
+            )}
+            style={edge === null ? undefined : { top: edge }}
+            // A tap must not take the cursor out of the note, which closes the keyboard.
+            onMouseDown={(event) => event.preventDefault()}
+          >
+            {TOOLS.map(({ mark, label, Icon }) => (
+              <Button
+                key={mark}
+                variant="ghost"
+                aria-label={t(label)}
+                title={t(label)}
+                disabled={!editor}
+                className="h-13 min-w-0 px-0 sm:w-13"
+                onClick={() => editor?.press(mark)}
+              >
+                <Icon aria-hidden />
+              </Button>
+            ))}
+          </div>
+        </div>
+        <div ref={host} className="leading-relaxed" />
+        {!editor && (
+          <Textarea
+            id={`${id}-plain`}
+            ref={plain}
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+            placeholder={t("note.example")}
+            aria-describedby={hintId}
+            className="min-h-[50dvh] rounded-t-none border-0 px-4 py-4 leading-relaxed focus-visible:ring-0 dark:bg-transparent"
+          />
+        )}
+      </div>
+    </div>
+  );
+}

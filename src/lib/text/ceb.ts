@@ -211,6 +211,25 @@ export const ceb: Strings = {
   "photos.sending": (name: string, percent: number) =>
     `Gipadala ang ${name}: ${percent < 100 ? `${percent}%` : "nag-save..."}`,
 
+  // The user's own notes
+  "note.start": "Pagsulat og note",
+  "note.new": "Bag-ong note",
+  "note.editTitle": "Usba ang note",
+  "note.text": "Note",
+  "note.example": "Sulat diri...",
+  "note.hint": "I-save kini isip Markdown nga teksto. Isulat ang formula taliwala sa mga $, ug i-drawing kini inig save nimo.",
+  "note.kept": "Niini nga device lang matipig, hangtod imong i-save o mo-sign out ka.",
+  "note.tools": "Pag-format",
+  "note.bold": "Bold",
+  "note.italic": "Italic",
+  "note.heading": "Heading",
+  "note.list": "Lista",
+  "note.checklist": "Checklist",
+  "note.quote": "Quote",
+  "note.link": "Link",
+  "note.math": "Formula",
+  "note.tick": "Nahuman",
+
   // Files
   "files.add": "Dugangi og file",
   "files.types": "Litrato, PDF, Word o PowerPoint, hangtod 25 MB matag usa.",
@@ -476,6 +495,10 @@ export const ceb: Strings = {
   "fill.kept":
     "Niini nga device lang matipig, hangtod imong limpyohan o mo-sign out ka.",
   "fill.typeTask": "I-type usa kung unsa ang buluhaton.",
+  "fill.notes": "Imong mga note (kung gusto)",
+  "fill.notesText": "I-tick ang note aron maapil ang sulod niini sa prompt.",
+  "fill.notesLoading": "Gikuha ang imong mga note...",
+  "fill.notesFailed": "Naay note nga wala ma-load, mao nga wala kini ma-tick. Susiha ang imong internet ug i-tick kini pag-usab.",
   "fill.filesTitle": (template: string) => `Mga file sa ${template}`,
   "fill.copy": "Kopyaha ang prompt",
   "fill.copied": "Andam na! Nakopya na. I-paste na sa imong AI chat.",
@@ -504,7 +527,7 @@ export const ceb: Strings = {
   "fill.aiLeft": (left: number, limit: number) =>
     `${left} sa ${limit} ka AI nga tubag ang nabilin karon.`,
   "fill.aiNote":
-    "Ang imong buluhaton ra ang ipadala sa Groq, usa ka libre nga AI. Ang imong mga file ug litrato magpabilin dinhi.",
+    "Ang imong buluhaton ra ang ipadala sa Groq, usa ka libre nga AI. Ang imong mga file, litrato ug note magpabilin dinhi.",
   "fill.aiNoResults": (parts: string) =>
     `Dili makita sa AI help ang imong mga file, busa blangko ang ${parts}. Gamita ang Send to AI o ang imong kaugalingong AI chat para niini.`,
   "fill.aiDone": "Human na. Ania sa ubos ang tubag. Susiha, dayon i-save.",
@@ -642,7 +665,7 @@ export const ceb: Strings = {
   "msg.pickDate": "Pili og petsa sa kalendaryo.",
   "msg.title": "I-type ang titulo.",
   "msg.titleLength": "Gamit og titulo nga 200 ka letra o mubo pa.",
-  "msg.pasteWork": "I-paste usa ang nahuman nga trabaho.",
+  "msg.pasteWork": "Isulat o i-paste usa ang sulod.",
   "msg.workLength": "Taas kaayo kini. Gamit og 200,000 ka letra o mubo pa.",
   "msg.captionLength": "Gamit og caption nga 300 ka letra o mubo pa.",
   "msg.tooManyPhotos": "Gamit og 40 ka litrato o gamay pa.",

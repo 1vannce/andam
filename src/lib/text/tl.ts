@@ -211,6 +211,25 @@ export const tl: Strings = {
   "photos.sending": (name: string, percent: number) =>
     `Ipinapadala ang ${name}: ${percent < 100 ? `${percent}%` : "sine-save..."}`,
 
+  // The user's own notes
+  "note.start": "Magsulat ng note",
+  "note.new": "Bagong note",
+  "note.editTitle": "Baguhin ang note",
+  "note.text": "Note",
+  "note.example": "Magsulat dito...",
+  "note.hint": "Sine-save ito bilang Markdown na teksto. Isulat ang formula sa pagitan ng mga $, at iguguhit ito kapag na-save mo na.",
+  "note.kept": "Sa device na ito lang itatago, hanggang i-save mo o mag-sign out ka.",
+  "note.tools": "Pag-format",
+  "note.bold": "Bold",
+  "note.italic": "Italic",
+  "note.heading": "Heading",
+  "note.list": "Listahan",
+  "note.checklist": "Checklist",
+  "note.quote": "Quote",
+  "note.link": "Link",
+  "note.math": "Formula",
+  "note.tick": "Tapos na",
+
   // Files
   "files.add": "Magdagdag ng file",
   "files.types": "Litrato, PDF, Word o PowerPoint, hanggang 25 MB bawat isa.",
@@ -477,6 +496,10 @@ export const tl: Strings = {
   "fill.kept":
     "Sa device na ito lang itatago, hanggang burahin mo o mag-sign out ka.",
   "fill.typeTask": "I-type muna kung ano ang gawain.",
+  "fill.notes": "Mga note mo (kung gusto)",
+  "fill.notesText": "I-tick ang note para maisama ang laman nito sa prompt.",
+  "fill.notesLoading": "Kinukuha ang mga note mo...",
+  "fill.notesFailed": "May note na hindi na-load, kaya hindi ito naka-tick. Tingnan ang iyong internet at i-tick ito ulit.",
   "fill.filesTitle": (template: string) => `Mga file ng ${template}`,
   "fill.copy": "Kopyahin ang prompt",
   "fill.copied": "Andam na! Nakopya na. I-paste na sa iyong AI chat.",
@@ -505,7 +528,7 @@ export const tl: Strings = {
   "fill.aiLeft": (left: number, limit: number) =>
     `${left} sa ${limit} na sagot ng AI ang natitira ngayong araw.`,
   "fill.aiNote":
-    "Ang iyong gawain lang ang ipinapadala sa Groq, isang libreng AI. Nandito lang ang iyong mga file at litrato.",
+    "Ang iyong gawain lang ang ipinapadala sa Groq, isang libreng AI. Nandito lang ang iyong mga file, litrato at note.",
   "fill.aiNoResults": (parts: string) =>
     `Hindi nakikita ng AI help ang iyong mga file, kaya blangko ang ${parts}. Gamitin ang Send to AI o ang sarili mong AI chat para rito.`,
   "fill.aiDone": "Tapos na. Nasa ibaba ang sagot. Tingnan ito, saka i-save.",
@@ -643,7 +666,7 @@ export const tl: Strings = {
   "msg.pickDate": "Pumili ng petsa sa kalendaryo.",
   "msg.title": "I-type ang pamagat.",
   "msg.titleLength": "Gumamit ng pamagat na 200 letra o mas maikli.",
-  "msg.pasteWork": "I-paste muna ang tapos na gawa.",
+  "msg.pasteWork": "Isulat o i-paste muna ang laman.",
   "msg.workLength":
     "Masyado itong mahaba. Gumamit ng 200,000 letra o mas maikli.",
   "msg.captionLength": "Gumamit ng caption na 300 letra o mas maikli.",

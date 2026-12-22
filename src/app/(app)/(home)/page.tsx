@@ -1,4 +1,9 @@
-import { ArrowRightIcon, GearSixIcon, PencilSimpleIcon } from "@phosphor-icons/react/ssr";
+import {
+  ArrowRightIcon,
+  GearSixIcon,
+  NotePencilIcon,
+  PencilSimpleIcon,
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
@@ -66,6 +71,13 @@ export default function HomePage() {
         </section>
         {/* Under the card on a phone, where a thumb reaches it. */}
         <Start className="w-full md:hidden" />
+        <Link
+          href="/items/new"
+          className={cn(buttonVariants({ variant: "outline" }), "max-md:w-full")}
+        >
+          <NotePencilIcon aria-hidden data-icon="inline-start" />
+          <Say k="note.start" />
+        </Link>
       </div>
       {/* On a laptop, today's classes are on the right. The page scrolls as one. */}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-12">

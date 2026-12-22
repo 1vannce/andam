@@ -39,9 +39,10 @@ export type Block =
   | { type: "photo"; fileId: string; caption: Run[] };
 
 // "$$...$$" or "$...$". A single $ opens only before a non-space, and closes only after
-// one and before a non-digit, so "$5 to $10" stays money. "\$" is a plain $.
-const DISPLAY_MATH = /^\$\$((?:\\[\s\S]|[^$\\])+?)\$\$/;
-const INLINE_MATH = /^\$(?!\s)((?:\\.|[^$\\\n])+?)(?<!\s)\$(?!\d)/;
+// one and before a non-digit, so "$5 to $10" stays money. "\$" is a plain $. The note
+// editor (src/lib/note-editor.ts) finds them the same way.
+export const DISPLAY_MATH = /^\$\$((?:\\[\s\S]|[^$\\])+?)\$\$/;
+export const INLINE_MATH = /^\$(?!\s)((?:\\.|[^$\\\n])+?)(?<!\s)\$(?!\d)/;
 
 type MathToken = Tokens.Generic & { tex: string; display: boolean };
 

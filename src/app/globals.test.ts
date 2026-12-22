@@ -184,6 +184,7 @@ test("only links inside a sentence are underlined", () => {
     "app/(app)/(home)/fill/[templateId]/fill-form.tsx": 1, // add in Settings
     "app/(app)/items/[itemId]/work.tsx": 2, // add in Settings, or in the subject
     "modules/study/make-from-work.tsx": 1, // open
+    "lib/note-editor.ts": 1, // a link in a note
   };
   const found = readdirSync("src", { recursive: true, encoding: "utf8" })
     .filter((name) => /(?<!\.test)\.tsx?$/.test(name))
