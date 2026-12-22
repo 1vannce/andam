@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { addDays, dueSoon, filterTasks, formatDay, isOverdue, localDate, sortTasks, type Task } from "./tasks";
+import { today } from "./day";
+import { addDays, dueSoon, filterTasks, formatShortDay, isOverdue, sortTasks, type Task } from "./tasks";
 
 const task = (changes: Partial<Task>): Task => ({
   id: "1",
@@ -15,9 +16,9 @@ afterEach(() => vi.unstubAllEnvs());
 test("today is the day where the user is, not the server's UTC day", () => {
   const now = new Date("2026-12-31T17:30:00Z");
   vi.stubEnv("TZ", "Asia/Manila");
-  expect(localDate(now)).toBe("2027-01-01");
+  expect(today(now)).toBe("2027-01-01");
   vi.stubEnv("TZ", "America/Los_Angeles");
-  expect(localDate(now)).toBe("2026-12-31");
+  expect(today(now)).toBe("2026-12-31");
 });
 
 test("only an unfinished task from before today is overdue", () => {
@@ -42,8 +43,8 @@ test("sorts by due date, with undated tasks last", () => {
 test("shows the same day in every time zone", () => {
   for (const zone of ["Asia/Manila", "America/Los_Angeles", "UTC"]) {
     vi.stubEnv("TZ", zone);
-    expect(formatDay("2026-12-31", "2026-12-17")).toBe("Thu, Dec 31");
-    expect(formatDay("2027-01-01", "2026-12-17")).toBe("Fri, Jan 1, 2027");
+    expect(formatShortDay("2026-12-31", "2026-12-17")).toBe("Thu, Dec 31");
+    expect(formatShortDay("2027-01-01", "2026-12-17")).toBe("Fri, Jan 1, 2027");
   }
 });
 
