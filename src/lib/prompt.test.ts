@@ -1,16 +1,10 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { templatesFileSchema } from "@/db/starter-data";
 import { buildPrompt } from "./prompt";
-import { readSections } from "./template-sections";
-
-const starterTemplates = templatesFileSchema.parse(
-  JSON.parse(readFileSync("seed/templates.json", "utf8")),
-);
+import { readSections, STARTING_FORMATS } from "./template-sections";
 
 const DETAILS = "Make Activity 4 from the photo.\nAnswer all 5 questions.";
 
-describe.each(starterTemplates.map((t) => [t.name, t] as const))(
+describe.each(STARTING_FORMATS.map((t) => [t.name, t] as const))(
   "the prompt for %s",
   (_name, template) => {
     const prompt = buildPrompt({ template, spaceName: "Biology", details: DETAILS });
@@ -85,7 +79,7 @@ describe.each(starterTemplates.map((t) => [t.name, t] as const))(
 );
 
 describe("the lab worksheet prompt", () => {
-  const template = starterTemplates.find((t) => t.kind === "lab-worksheet")!;
+  const template = STARTING_FORMATS.find((t) => t.kind === "lab-worksheet")!;
   const prompt = buildPrompt({ template, details: DETAILS });
 
   test("leaves the header to the app", () => {
@@ -117,7 +111,7 @@ describe("the lab worksheet prompt", () => {
 });
 
 test("a template with no blank parts says nothing about saved details, photos or results", () => {
-  const template = starterTemplates.find((t) => t.kind === "calculations")!;
+  const template = STARTING_FORMATS.find((t) => t.kind === "calculations")!;
   const prompt = buildPrompt({ template, details: DETAILS });
   expect(prompt).not.toMatch(
     /saved details|My own photos|Copy my own results|LEAVE BLANK|COPY EXACTLY|I add the photos/,
@@ -126,7 +120,7 @@ test("a template with no blank parts says nothing about saved details, photos or
 });
 
 test("old template rows, once read, get the same prompt as the starter template", () => {
-  const template = starterTemplates.find((t) => t.kind === "lab-worksheet")!;
+  const template = STARTING_FORMATS.find((t) => t.kind === "lab-worksheet")!;
   const old = template.sections.map(({ title, instructions, blank }) => ({
     title,
     instructions,
@@ -159,8 +153,8 @@ test("a template of saved parts only has no empty format", () => {
 });
 
 test("asks for blanks only outside the parts the app adds", () => {
-  const withSaved = starterTemplates.find((t) => t.kind === "lab-worksheet")!;
-  const without = starterTemplates.find((t) => t.kind === "calculations")!;
+  const withSaved = STARTING_FORMATS.find((t) => t.kind === "lab-worksheet")!;
+  const without = STARTING_FORMATS.find((t) => t.kind === "calculations")!;
   expect(buildPrompt({ template: withSaved, details: DETAILS })).toContain(
     "Do the same for any other detail you do not have, outside the parts the app adds.",
   );
@@ -170,7 +164,7 @@ test("asks for blanks only outside the parts the app adds", () => {
 });
 
 describe("the prompt's language", () => {
-  const template = starterTemplates[0];
+  const template = STARTING_FORMATS[0];
   const english = buildPrompt({ template, details: DETAILS });
   const promptIn = (language: "en" | "ceb" | "tl", languageMix: "en" | "ceb" | "tl" | null) =>
     buildPrompt({ template, details: DETAILS, language: { language, languageMix } });

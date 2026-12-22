@@ -1,5 +1,7 @@
 import { z } from "zod";
-import starterFile from "../../seed/templates.json";
+import corePack from "../../seed/packs/core.json";
+import educationPack from "../../seed/packs/education.json";
+import itPack from "../../seed/packs/it.json";
 
 // The kinds of parts the AI leaves for the user. See docs/formats.md, "Blank parts".
 // - saved: details that stay the same, such as a name or a letterhead. Filled by the app.
@@ -40,16 +42,37 @@ type OldSection = z.infer<typeof oldSectionSchema>;
 export const storedSectionSchema = z.union([sectionSchema, oldSectionSchema]);
 export type StoredSection = z.infer<typeof storedSectionSchema>;
 
-const starterTemplates = z
-  .array(
-    z.looseObject({
+// A course pack, one file in seed/packs/: the starting formats of a course, and the
+// words in a subject's name that suggest some of them. A new course is a new file here.
+const packSchema = z.strictObject({
+  id: text,
+  name: text,
+  subjectHints: z.array(
+    // Words in lower case. The formats are kinds, from this pack.
+    z.strictObject({ words: z.array(text).min(1), formats: z.array(text).min(1) }),
+  ),
+  formats: z.array(
+    z.strictObject({
       name: text,
       kind: text,
       sections: z.array(sectionSchema),
       rules: z.array(text),
     }),
-  )
-  .parse(starterFile);
+  ),
+});
+
+// "core" fits any course. The rest are for one course each.
+export const PACKS = z.array(packSchema).parse([corePack, educationPack, itPack]);
+
+// The formats of the core pack and the named ones.
+export function formatsOfPacks(ids: string[]) {
+  return PACKS.filter(({ id }) => id === "core" || ids.includes(id)).flatMap(
+    ({ formats }) => formats,
+  );
+}
+
+// Every starting format, from all packs.
+export const STARTING_FORMATS = PACKS.flatMap(({ formats }) => formats);
 
 // The kind of every format a user makes herself. It has no starting format, so it is
 // never reset, never seeded and never part of a module.
@@ -57,9 +80,9 @@ export const OWN_KIND = "own";
 
 export type StarterTemplate = { name: string; sections: TemplateSection[]; rules: string[] };
 
-// The starting format of a kind, as seed/templates.json has it now. Reset goes back to it.
+// The starting format of a kind, as its pack has it now. Reset goes back to it.
 export function starterFor(kind: string): StarterTemplate | undefined {
-  const starter = starterTemplates.find((template) => template.kind === kind);
+  const starter = STARTING_FORMATS.find((template) => template.kind === kind);
   return starter && { name: starter.name, sections: starter.sections, rules: starter.rules };
 }
 
@@ -95,7 +118,7 @@ const sameSection = (a: TemplateSection, b: TemplateSection) =>
 // the user had to fill becomes "result": the AI writes nothing there but the user's
 // own data, copied exactly.
 function upgrade(kind: string, section: OldSection): TemplateSection {
-  const starter = starterTemplates
+  const starter = STARTING_FORMATS
     .find((template) => template.kind === kind)
     ?.sections.find(({ title }) => title === section.title);
   if (starter) return starter;

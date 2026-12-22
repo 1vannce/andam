@@ -1,4 +1,5 @@
 import { group } from "./group";
+import { it } from "./it";
 import { research } from "./research";
 import { study } from "./study";
 import { teaching } from "./teaching";
@@ -8,7 +9,7 @@ import { writing } from "./writing";
 export type { ModuleManifest } from "./types";
 
 // Every module, in the order the Formats page shows them.
-export const MODULES: ModuleManifest[] = [study, writing, teaching, group, research];
+export const MODULES: ModuleManifest[] = [study, writing, teaching, group, research, it];
 
 // The module that holds a format, if any.
 export const moduleOf = (kind: string) =>
