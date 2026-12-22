@@ -3,7 +3,8 @@ import { cache } from "react";
 import { queryAsUser } from "@/db";
 import { spaces, tasks } from "@/db/schema";
 import { readSchedule } from "@/lib/study-load";
-import { addDays, localDate } from "@/lib/tasks";
+import { today } from "@/lib/day";
+import { addDays } from "@/lib/tasks";
 import { DueView } from "./due-view";
 import { TodayView } from "./today-view";
 
@@ -39,7 +40,7 @@ const loadToday = cache(() =>
 // shape is held for a card that will not show. Her day can be one past the server's.
 export async function Due() {
   const { tasks } = await loadToday();
-  const last = addDays(localDate(), 8);
+  const last = addDays(today(), 8);
   return <DueView tasks={tasks.filter(({ dueDate }) => dueDate <= last)} />;
 }
 
