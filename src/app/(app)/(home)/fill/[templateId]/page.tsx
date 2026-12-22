@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { BackLink } from "@/components/back-link";
@@ -12,10 +12,11 @@ import {
   TitleBones,
 } from "@/components/skeleton";
 import { Say } from "@/components/say";
-import { queryAsUser } from "@/db";
+import { aiShare, queryAsUser } from "@/db";
+import { describeError } from "@/db/describe-error";
 import { items, spaces, templates } from "@/db/schema";
 import { aiSettings } from "@/lib/ai";
-import { startOfDay, usedToday } from "@/lib/ai/usage";
+import { todaysRules } from "@/lib/ai/usage";
 import { extensionOf } from "@/lib/files";
 import { mergeDetails, missingDetails, readDetails } from "@/lib/saved-details";
 import { requireUser } from "@/lib/session";
@@ -64,13 +65,24 @@ export default function FillPage({ params }: Props) {
   );
 }
 
+// Null, which hides AI help, when the count fails: Copy prompt must work without it.
+async function readAiShare(ai: ReturnType<typeof aiSettings>) {
+  try {
+    return await aiShare(todaysRules(ai));
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("AI help could not count today's turns.", describeError(error));
+    return null;
+  }
+}
+
 async function Fill({ params }: Pick<Props, "params">) {
   const id = z.uuid().safeParse((await params).templateId);
   if (!id.success) notFound();
 
   const user = await requireUser();
   const ai = aiSettings();
-  const { template, activeSpaces, profile, uploads, notes, aiUsed } = await queryAsUser(async (tx) => {
+  const rows = queryAsUser(async (tx) => {
     const activeSpaces = await tx.query.spaces.findMany({
       columns: { id: true, name: true, details: true },
       where: isNull(spaces.archivedAt),
@@ -126,9 +138,12 @@ async function Fill({ params }: Pick<Props, "params">) {
           ),
         )
         .orderBy(desc(items.updatedAt)),
-      aiUsed: ai.enabled ? await usedToday(tx, user.id, startOfDay(ai.timeZone)) : 0,
     };
   });
+  const [{ template, activeSpaces, profile, uploads, notes }, share] = await Promise.all([
+    rows,
+    ai.enabled ? readAiShare(ai) : null,
+  ]);
   if (!template) notFound();
 
   const sections = readSections(template.kind, template.sections);
@@ -154,7 +169,7 @@ async function Fill({ params }: Pick<Props, "params">) {
       spaces={activeSpaces.map(({ id, name }) => ({ id, name }))}
       missingDetails={missing}
       notes={notes}
-      ai={ai.enabled ? { left: Math.max(ai.limit - aiUsed, 0), limit: ai.limit } : null}
+      ai={share}
       files={Object.fromEntries(
         activeSpaces.map(({ id }) => [
           id,

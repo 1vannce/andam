@@ -27,7 +27,7 @@ What works now:
 - **Tasks.** Keep a simple list with due dates. Tick a task off when it is done.
 - **Language.** The app's text comes in English, Bisaya or Tagalog. "Mix in a second language" changes only how the AI explains, such as Taglish, and never the buttons or menus. "Bisaya touches", on by default, keeps a few friendly Bisaya lines, such as "Andam na ka?" on Home. Turn it off to see them plainly in the app's language.
 - **Full screen.** A button shows only the note while you write it, or only the text of any saved work while you read it. Back, Escape or the same button leaves it.
-- **AI help.** On a format's page, "Write it here" asks a free AI (Groq) for the answer and puts it in the answer box to check and save. Andam builds the same prompt as "Copy prompt" on the server and sends only the typed task, never files, photos or notes. Each user gets 20 answers a day by default, and the page shows how many are left. With no `GROQ_API_KEY` it is off, and "Copy prompt" and "Send to AI" work as before.
+- **AI help.** On a format's page, "Write it here" asks a free AI (Groq) for the answer and puts it in the answer box to check and save. Andam builds the same prompt as "Copy prompt" on the server and sends only the typed task, never files, photos or notes. Each user gets up to 20 answers a day by default, fewer when many people share the daily total of the app, and the page shows how many are left. With no `GROQ_API_KEY` it is off, and "Copy prompt" and "Send to AI" work as before.
 - **Andam na!** A finished Word or PDF download, or a Send to AI where every picked file went, gets a short stamp. With reduced motion on, the stamp just shows.
 - **Course.** Someone new picks their course at their first sign-in and gets its formats. If it is not listed, they type its name and get the formats that fit any course. Changing it in Settings adds formats and removes none.
 - **Settings.** Pick one of four color themes, then light, dark or the same as the device. Settings also holds the language, the course, your saved details, the short guide, install help and sign-out.
@@ -102,7 +102,8 @@ To remove their data too, delete their files in Storage, then their user in Auth
 Set these in `.env.local`, and in Vercel for the deployed app:
 
 - `GROQ_API_KEY`: from the Groq console. Empty turns AI help off.
-- `AI_DAILY_LIMIT`: answers each user may get a day, counted in the `ai_requests` table. `0` turns AI help off. Empty means 20. Groq's free plan allows about 100 requests a day for the whole app, so keep the total under that.
+- `AI_DAILY_LIMIT`: the most answers one user may get a day, counted in the `ai_requests` table. `0` turns AI help off. Empty means 20.
+- `AI_DAILY_TOTAL`: answers the whole app may give a day. `0` turns AI help off. Empty means 100, about what Groq's free plan allows. It is split among the people who used AI help in the last 7 days: each gets at least 3 and at most `AI_DAILY_LIMIT`, until the total is used up. Both take a whole number from 0 to 1000, and anything else counts as empty.
 - `AI_MODEL` and `AI_TIME_ZONE`: optional. Empty means `openai/gpt-oss-120b` and `Asia/Manila`.
 
 In Groq, turn on Zero Data Retention in Settings > Data Controls. The code that talks to Groq is in `src/lib/ai/`, behind one small interface, so another service can take its place.

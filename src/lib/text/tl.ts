@@ -537,6 +537,8 @@ export const tl: Strings = {
   "fill.aiWriting": "Isinusulat pa...",
   "fill.aiLeft": (left: number, limit: number) =>
     `${left} sa ${limit} na sagot ng AI ang natitira ngayong araw.`,
+  "fill.aiSharedUsedUp":
+    "Ubos na ngayong araw ang AI help na pinaghahatian ng lahat. Kopyahin na lang ang prompt, o subukan ulit bukas.",
   "fill.aiNote":
     "Ang iyong gawain lang ang ipinapadala sa Groq, isang libreng AI. Nandito lang ang iyong mga file, litrato at note.",
   "fill.aiNoResults": (parts: string) =>
@@ -651,6 +653,7 @@ export const tl: Strings = {
   "msg.tooManyParts": "Gumamit ng 30 bahagi o mas kaunti.",
   "msg.aiOffShort": "Naka-off muna ang AI help.",
   "msg.aiUsedUpShort": "Nagamit mo na ang lahat ng AI help ngayong araw. Subukan ulit bukas.",
+  "msg.aiSharedUsedUpShort": "Ubos na ngayong araw ang AI help na pinaghahatian ng lahat. Subukan ulit bukas.",
   "msg.aiBusyShort": "Abala ang libreng AI ngayon. Subukan ulit pagkalipas ng isang minuto.",
   "msg.aiWorkTooLong": "Masyadong mahaba ang work na ito para sa AI help. Gumamit ng 12,000 letra o mas maikli.",
   "msg.aiFailedShort": "Hindi gumana ang AI help ngayon. Subukan ulit.",

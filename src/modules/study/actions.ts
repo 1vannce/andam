@@ -23,6 +23,7 @@ export type MakeResult = { id?: string; cut?: boolean; error?: string };
 const MESSAGES = {
   off: "AI help is off for now.",
   usedUp: "You used all of today's AI help. Try again tomorrow.",
+  sharedUsedUp: "The AI help everyone shares is used up for today. Try again tomorrow.",
   busy: "The free AI is busy right now. Try again in a minute.",
   tooLong: "This work is too long for AI help. Use one of 12,000 characters or fewer.",
   failed: "AI help did not work this time. Try again.",
@@ -104,11 +105,12 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
     filesAttached: false,
   });
 
-  const result = await askWithTurn({ userId: user.id, settings, provider, prompt });
+  const result = await askWithTurn({ settings, provider, prompt });
   if (result.status !== "ok") {
     return {
       error: {
         "used-up": MESSAGES.usedUp,
+        "shared-used-up": MESSAGES.sharedUsedUp,
         busy: MESSAGES.busy,
         "too-long": MESSAGES.tooLong,
         failed: MESSAGES.failed,

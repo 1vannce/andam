@@ -5,18 +5,21 @@ import type { AiProvider } from "./provider";
 export type { AiAnswer, AiProvider } from "./provider";
 
 const DEFAULT_MODEL = "openai/gpt-oss-120b";
-// Groq's free plan allows about 100 answers a day for the whole app.
 export const DEFAULT_DAILY_LIMIT = 20;
+// For the whole app. Groq's free plan allows about 100 answers a day.
+export const DEFAULT_DAILY_TOTAL = 100;
 const DEFAULT_TIME_ZONE = "Asia/Manila";
 
 // The one server switch for built-in AI help. With no GROQ_API_KEY, or with
-// AI_DAILY_LIMIT=0, it is off and the app works as before.
+// AI_DAILY_LIMIT=0 or AI_DAILY_TOTAL=0, it is off and the app works as before.
 export function aiSettings(env: NodeJS.ProcessEnv = process.env) {
   const key = env.GROQ_API_KEY?.trim() ?? "";
-  const limit = readLimit(env.AI_DAILY_LIMIT);
+  const limit = readLimit(env.AI_DAILY_LIMIT, DEFAULT_DAILY_LIMIT);
+  const total = readLimit(env.AI_DAILY_TOTAL, DEFAULT_DAILY_TOTAL);
   return {
-    enabled: key !== "" && limit > 0,
+    enabled: key !== "" && limit > 0 && total > 0,
     limit,
+    total,
     timeZone: readTimeZone(env.AI_TIME_ZONE),
   };
 }
@@ -27,10 +30,11 @@ export function aiProvider(env: NodeJS.ProcessEnv = process.env): AiProvider | n
   return groqProvider(key, env.AI_MODEL?.trim() || DEFAULT_MODEL);
 }
 
-function readLimit(value: string | undefined): number {
-  if (value === undefined || value.trim() === "") return DEFAULT_DAILY_LIMIT;
+// A whole number from 0 to 1000. Anything else, such as a typing mistake, is the default.
+function readLimit(value: string | undefined, fallback: number): number {
+  if (value === undefined || value.trim() === "") return fallback;
   const limit = Number(value);
-  return Number.isInteger(limit) && limit >= 0 && limit <= 1000 ? limit : DEFAULT_DAILY_LIMIT;
+  return Number.isInteger(limit) && limit >= 0 && limit <= 1000 ? limit : fallback;
 }
 
 function readTimeZone(value: string | undefined): string {
