@@ -33,7 +33,7 @@ const LINKS: {
   { href: "/study", label: "study.pageTitle", icon: CardsIcon, wide: true },
   { href: "/formats", under: "/fill/", label: "nav.formats", icon: FilesIcon },
   { href: "/items", under: "/items/", label: "nav.itemsShort", icon: FileTextIcon, wide: true, apart: true },
-  { href: "/settings", label: "nav.settings", icon: GearSixIcon, wide: true },
+  { href: "/settings", under: "/settings/", label: "nav.settings", icon: GearSixIcon, wide: true },
 ];
 
 // Within thumb reach at the bottom of a phone, in the side menu from 768 px.

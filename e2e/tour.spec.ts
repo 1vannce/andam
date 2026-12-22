@@ -79,6 +79,7 @@ test("Skip turns tours off, and Settings shows one or all again", async ({
   await expect(bubble(page)).toHaveCount(0);
 
   await openSettings(page);
+  await page.getByRole("link", { name: /^Help/ }).click();
   // The status line in the tour list, on a page whose tour was not shown again.
   const tours = page
     .locator("section")
@@ -99,6 +100,7 @@ test("Skip turns tours off, and Settings shows one or all again", async ({
   await expect(bubble(page)).toHaveCount(0);
 
   await openSettings(page);
+  await page.getByRole("link", { name: /^Help/ }).click();
   await page.getByRole("button", { name: "Show all again" }).click();
   await expect(greeting(page)).toBeVisible();
   await expect(bubble(page)).toContainText("Step 1 of 3");
@@ -109,6 +111,7 @@ test("Skip turns tours off, and Settings shows one or all again", async ({
 
 test("Settings lists what changes per subject in one line", async ({ home: page }) => {
   await openSettings(page);
+  await page.getByRole("link", { name: /^My details/ }).click();
   await expect(
     page.getByText("Teacher, course and group are filled on each subject's page."),
   ).toBeVisible();

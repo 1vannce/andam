@@ -20,7 +20,7 @@ test("a new person joins with a code, picks a course and gets its formats", asyn
 
   // The code is only for the first time.
   await openSettings(page);
-  await expect(page.getByRole("paragraph").filter({ hasText: "IT and computer science" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Your course IT and computer science" })).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/sign-in");
   await signIn(page, email);
@@ -37,7 +37,7 @@ test("a code for a course skips the picker, and Settings can change the course",
   await expect(page.getByLabel("What is the task?")).toBeVisible();
 
   await page.goto("/settings");
-  await page.getByRole("link", { name: "Change your course" }).click();
+  await page.getByRole("link", { name: /^Your course/ }).click();
   await expect(page.getByRole("radio", { name: "IT and computer science" })).toBeChecked();
   await page.getByText("Education").click();
   await page.getByRole("button", { name: "Save" }).click();
@@ -59,7 +59,7 @@ test("someone whose course is not listed types it and gets the core formats", as
   await expect(page.getByRole("link", { name: /^Reviewer/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /^Networking lab/ })).toHaveCount(0);
   await page.goto("/settings");
-  await expect(page.getByRole("paragraph").filter({ hasText: "Sample Course" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Your course Sample Course" })).toBeVisible();
 });
 
 test("a wrong or full code keeps the person out", async ({ page, nextInvited }) => {
