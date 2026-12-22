@@ -13,8 +13,8 @@ import {
 const load = `Cebu Sample University
 Name: SAMPLE, STUDENT    ID No.: 0000000
 Subject Code Description Units Days Time Room
-IT 316 Systems Integration and Architecture 3 MW 7:30-9:00 AM NGE 301
-IT 316L Systems Integration Lab 1 F 1:00-4:00 PM CL 2
+IT 316 Signal Routing and Design 3 MW 7:30-9:00 AM NGE 301
+IT 316L Signal Routing Lab 1 F 1:00-4:00 PM CL 2
 GE 101 Understanding the Self 3 TTh 10:30-12:00 PM RM 204
 2. PE 3 Physical Activities 2.0 S 8:00-10:00 AM GYM
 Total Units 9
@@ -23,7 +23,7 @@ Tuition Fee 12,000.00`;
 test("reads each subject's name and when and where it meets", () => {
   const subjects = parseStudyLoad(load);
   expect(subjects.map(({ code, name, units }) => [code, name, units])).toEqual([
-    ["IT 316", "Systems Integration and Architecture", "3"],
+    ["IT 316", "Signal Routing and Design", "3"],
     ["GE 101", "Understanding the Self", "3"],
     ["PE 3", "Physical Activities", "2.0"],
   ]);
@@ -46,8 +46,8 @@ test("skips the name, ID, totals and fees", () => {
 });
 
 test("a subject with no schedule is still read", () => {
-  expect(parseStudyLoad("CC 316 Application Development 3")).toEqual([
-    { code: "CC 316", name: "Application Development", units: "3", meetings: [] },
+  expect(parseStudyLoad("CC 381 Interface Building 3")).toEqual([
+    { code: "CC 381", name: "Interface Building", units: "3", meetings: [] },
   ]);
 });
 
@@ -89,21 +89,21 @@ test("reads more code shapes, times and day styles", () => {
 });
 
 test("a name ending in IT keeps its last word", () => {
-  const [subject] = parseStudyLoad("IT 201 Physics for IT 3 MW 7:30-9:00 AM NGE 301");
+  const [subject] = parseStudyLoad("IT 291 Physics for IT 3 MW 7:30-9:00 AM NGE 301");
   expect(subject.name).toBe("Physics for IT");
   expect(subject.meetings[0].days).toBe("MW");
 });
 
 test("an instructor after the room is left out, and two meetings on one line are split", () => {
   const [subject] = parseStudyLoad(
-    "IT 316 Systems Integration 3 MW 7:30-9:00 AM NGE 301 / F 1:00-4:00 PM CL 2 DELA CRUZ, J.",
+    "IT 316 Signal Routing 3 MW 7:30-9:00 AM NGE 301 / F 1:00-4:00 PM CL 2 DELA CRUZ, J.",
   );
   expect(subject.meetings).toEqual([
     { days: "MW", time: "7:30-9:00 AM", room: "NGE 301" },
     { days: "F", time: "1:00-4:00 PM", room: "CL 2" },
   ]);
   const [other] = parseStudyLoad(
-    "IT 316 Systems Integration 3 MW 7:30-9:00 AM NGE 301 Juan Dela Cruz",
+    "IT 316 Signal Routing 3 MW 7:30-9:00 AM NGE 301 Juan Dela Cruz",
   );
   expect(other.meetings[0].room).toBe("NGE 301");
 });
@@ -126,27 +126,27 @@ test("fees, totals and section lines are not subjects", () => {
 test("a lab before its lecture still joins it, and a repeated line adds nothing", () => {
   const subjects = parseStudyLoad(
     [
-      "IT 316L Systems Integration Lab 1 F 1:00-4:00 PM CL 2",
-      "IT 316 Systems Integration 3 MW 7:30-9:00 AM NGE 301",
-      "IT 316 Systems Integration 3 MW 7:30-9:00 AM NGE 301",
+      "IT 316L Signal Routing Lab 1 F 1:00-4:00 PM CL 2",
+      "IT 316 Signal Routing 3 MW 7:30-9:00 AM NGE 301",
+      "IT 316 Signal Routing 3 MW 7:30-9:00 AM NGE 301",
     ].join("\n"),
   );
   expect(subjects).toHaveLength(1);
-  expect(subjects[0]).toMatchObject({ code: "IT 316", name: "Systems Integration" });
+  expect(subjects[0]).toMatchObject({ code: "IT 316", name: "Signal Routing" });
   expect(subjects[0].meetings).toHaveLength(2);
 });
 
 test("a description that wraps joins the name above it", () => {
   const [subject] = parseStudyLoad(
-    "IT 316 Systems Integration and 3 MW 7:30-9:00 AM NGE 301\nArchitecture 1\nTotal Units 3",
+    "IT 316 Signal Routing and 3 MW 7:30-9:00 AM NGE 301\nFundamentals 1\nTotal Units 3",
   );
-  expect(subject.name).toBe("Systems Integration and Architecture 1");
+  expect(subject.name).toBe("Signal Routing and Fundamentals 1");
 });
 
 test("rows with no schedule and no units do not look like subjects", () => {
   const [row] = parseStudyLoad("ID 2023 Name: SAMPLE");
   expect(looksLikeSubject(row)).toBe(false);
-  const [subject] = parseStudyLoad("CC 316 Application Development 3");
+  const [subject] = parseStudyLoad("CC 381 Interface Building 3");
   expect(looksLikeSubject(subject)).toBe(true);
 });
 
@@ -157,7 +157,7 @@ test("pieces of a PDF page are put back into lines by where they sit", () => {
     [
       item("IT 316", 30, 700),
       item("GE 101", 30, 682),
-      item("Systems Integration", 100, 700),
+      item("Signal Routing", 100, 700),
       item("Understanding the Self", 100, 682.5),
       item("3", 300, 700),
       item("3", 300, 682),
@@ -166,27 +166,27 @@ test("pieces of a PDF page are put back into lines by where they sit", () => {
     ],
   ]);
   expect(text).toBe(
-    "IT 316 Systems Integration 3 MW 7:30-9:00 AM\nGE 101 Understanding the Self 3 TTh 10:30-12:00 PM",
+    "IT 316 Signal Routing 3 MW 7:30-9:00 AM\nGE 101 Understanding the Self 3 TTh 10:30-12:00 PM",
   );
 });
 
 // Section, code, name, units, time, days, room, then a fee table on the same lines.
 const columns = `SECTION SUBJECT DESCRIPTION UNIT TIME DAY ROOM FEE AMOUNT
 AB101 GE-ABC PURPOSIVE WRITING 3.00 5:00-8:00pm T HALL12 Tuition 3000.00
-CD102 IT 210 DATA STRUCTURES 2 (LEC) 2.00 3:00-5:00pm T CL 201 Athletics Fee 200.00
-CD103 IT 210L DATA STRUCTURES 2 (LAB) 3.00 2:00-7:00pm/2:00-6:0 Th/F CL 201 Computer Fee 400.00
-CD104 IT 211 HUMAN AND COMPUTER 3.00 5:30-6:30pm/9-12nn W/Sat CL 102 Cultural Fee 150.00
+CD102 IT 210 TREE STRUCTURES 2 (LEC) 2.00 3:00-5:00pm T CL 201 Athletics Fee 210.00
+CD103 IT 210L TREE STRUCTURES 2 (LAB) 3.00 2:00-7:00pm/2:00-6:0 Th/F CL 201 Computer Fee 420.00
+CD104 IT 211 HUMAN AND ROBOT 3.00 5:30-6:30pm/9-12nn W/Sat CL 102 Cultural Fee 160.00
 INTERACTION
-CD105 CC 212 MOBILE PROGRAMMING 3.00 2-5pm/8-10am Sat/Sun CL 103 Library Fee 350.00
-CD106 IT 213 CAPSTONE 3.00 Guidance Fee 90.00`;
+CD105 CC 287 MOBILE PROGRAMMING 3.00 2-5pm/8-10am Sat/Sun CL 103 Library Fee 375.00
+CD106 IT 213 CAPSTONE 3.00 Guidance Fee 85.00`;
 
 test("reads a table with the section first and the days after the time", () => {
   const subjects = parseStudyLoad(columns);
   expect(subjects.map(({ code, name, units }) => [code, name, units])).toEqual([
     ["GE-ABC", "PURPOSIVE WRITING", "3.00"],
-    ["IT 210", "DATA STRUCTURES 2", "2.00"],
-    ["IT 211", "HUMAN AND COMPUTER INTERACTION", "3.00"],
-    ["CC 212", "MOBILE PROGRAMMING", "3.00"],
+    ["IT 210", "TREE STRUCTURES 2", "2.00"],
+    ["IT 211", "HUMAN AND ROBOT INTERACTION", "3.00"],
+    ["CC 287", "MOBILE PROGRAMMING", "3.00"],
   ]);
   expect(subjects.map(({ meetings }) => meetings)).toEqual([
     [{ days: "T", time: "5:00-8:00pm", room: "HALL12" }],
@@ -209,7 +209,7 @@ test("reads a table with the section first and the days after the time", () => {
 
 test("reads times with AM or PM on both ends, or cut off after a slash", () => {
   const read = (times: string) =>
-    parseStudyLoad(`IT 210 Data Structures 3 M/W ${times} CL 2`)[0].meetings.map((m) => m.time);
+    parseStudyLoad(`IT 210 Tree Structures 3 M/W ${times} CL 2`)[0].meetings.map((m) => m.time);
   expect(read("10am-12nn")).toEqual(["10:00am-12:00nn"]);
   expect(read("8:00am-5pm")).toEqual(["8:00am-5:00pm"]);
   expect(read("8-11am/1-3")).toEqual(["8:00-11:00am", "1:00-3:00"]);
@@ -224,22 +224,22 @@ test("leaves out a fee table beside the subjects", () => {
       ),
       item("AB101", 0, 685),
       item("IT 214", 60, 685),
-      item("HUMAN AND COMPUTER", 120, 685),
+      item("HUMAN AND ROBOT", 120, 685),
       item("3.00", 180, 685),
       item("5-6pm", 240, 685),
       item("T", 300, 685),
       item("Tuition 1,000.00", 420, 685),
       item("INTERACTION", 120, 678),
-      item("Library Fee 350.00", 420, 678),
+      item("Library Fee 375.00", 420, 678),
       item("AB102", 0, 665),
       item("IT 215", 60, 665),
       item("PRACTICUM", 120, 665),
       item("6.00", 180, 665),
-      item("Guidance Fee 90.00", 420, 665),
+      item("Guidance Fee 85.00", 420, 665),
     ],
   ]);
   expect(parseStudyLoad(text).map(({ name, meetings }) => [name, meetings])).toEqual([
-    ["HUMAN AND COMPUTER INTERACTION", [{ days: "T", time: "5:00-6:00pm", room: "" }]],
+    ["HUMAN AND ROBOT INTERACTION", [{ days: "T", time: "5:00-6:00pm", room: "" }]],
     ["PRACTICUM", []],
   ]);
 });
@@ -252,9 +252,9 @@ test("reads codes that wrap in their column or have one letter after the dash", 
     [
       ...row(636, "SECTION", "SUBJECT", "DESCRIPTION", "UNIT", "TIME"),
       ...row(621, "AB101", "GEX-AB", "SAMPLE ENGLISH", "3.00", "AM-AM"),
-      ...row(607, "AB102", "ED", "THE SAMPLE TEACHER AND", "3.00", "AM-AM"),
+      ...row(607, "AB102", "ED", "THE SAMPLE KITE AND", "3.00", "AM-AM"),
       item("101/EDUC-A1", 63, 600),
-      item("THE SCHOOL", 111, 600),
+      item("THE STRING", 111, 600),
       ...row(592, "AB103", "BIO-A 2101", "SAMPLE WAVES (LEC)", "3.00", "AM-AM"),
       ...row(578, "AB104", "BIO-A 2101L", "SAMPLE WAVES (LAB)", "1.00", "AM-AM"),
       ...row(563, "AB105", "BIO-A 2102", "SAMPLE SCIENCE", "3.00", "AM-AM"),
@@ -264,7 +264,7 @@ test("reads codes that wrap in their column or have one letter after the dash", 
   ]);
   expect(parseStudyLoad(text)).toEqual([
     { code: "GEX-AB", name: "SAMPLE ENGLISH", units: "3.00", meetings: [] },
-    { code: "ED 101", name: "THE SAMPLE TEACHER AND THE SCHOOL", units: "3.00", meetings: [] },
+    { code: "ED 101", name: "THE SAMPLE KITE AND THE STRING", units: "3.00", meetings: [] },
     { code: "BIO-A 2101", name: "SAMPLE WAVES", units: "3.00", meetings: [] },
     { code: "BIO-A 2102", name: "SAMPLE SCIENCE", units: "3.00", meetings: [] },
   ]);

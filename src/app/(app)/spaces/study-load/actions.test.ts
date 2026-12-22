@@ -43,13 +43,13 @@ test("makes a subject for each row, with its color and schedule", async () => {
   expect(
     await applyStudyLoad({
       subjects: [
-        { name: " Systems Integration ", color: "teal", meetings: [meeting] },
+        { name: " Signal Routing ", color: "teal", meetings: [meeting] },
         { name: "Understanding the Self", color: null, meetings: [] },
       ],
     }),
   ).toEqual({});
   expect(await spacesOf(ana)).toMatchObject([
-    { name: "Systems Integration", color: "teal", schedule: [meeting] },
+    { name: "Signal Routing", color: "teal", schedule: [meeting] },
     { name: "Understanding the Self", color: "red", schedule: null },
   ]);
 });

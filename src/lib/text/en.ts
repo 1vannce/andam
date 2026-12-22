@@ -383,7 +383,7 @@ export const en = {
   "load.fileNote": "The PDF from your school portal is read best. You can also use up to 3 photos, in page order. Only the first 3 pages of a scanned PDF are read.",
   "load.noSubjects": "No subjects were found. Check that it is your study load, or paste the subject list below, one subject a line. For a photo, lay the paper flat in bright light and hold the phone straight, with the whole page in view.",
   "load.paste": "Or paste the subject list",
-  "load.pasteNote": "One subject a line, starting with its code, such as: IT 316 Systems Integration 3 MW 7:30-9:00 AM NGE 301",
+  "load.pasteNote": "One subject a line, starting with its code, such as: IT 316 Signal Routing 3 MW 7:30-9:00 AM NGE 301",
   "load.read": "Read the list",
   "load.check": "Check each subject. Fix a name or schedule that was read wrong, and untick any you do not take.",
   "load.keep": "Set up this subject",

@@ -63,7 +63,7 @@ test("lists one day's classes in order and leaves out the unreadable", () => {
   const subjects = [
     {
       id: "a",
-      name: "Networking 2",
+      name: "Radio Basics 2",
       color: "blue",
       schedule: [
         { days: "TTh", time: "1:00-2:30 PM", room: "NGE 301" },
@@ -82,7 +82,7 @@ test("lists one day's classes in order and leaves out the unreadable", () => {
   ];
   expect(classesOn(2, subjects).map((c) => [c.name, c.time, c.room])).toEqual([
     ["Ethics", "7:30-9:00 AM", ""],
-    ["Networking 2", "1:00-2:30 PM", "NGE 301"],
+    ["Radio Basics 2", "1:00-2:30 PM", "NGE 301"],
   ]);
   expect(classesOn(6, subjects).map((c) => c.room)).toEqual(["Lab 2"]);
   expect(classesOn(0, subjects)).toEqual([]);

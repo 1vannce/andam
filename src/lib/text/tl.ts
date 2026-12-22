@@ -392,7 +392,7 @@ export const tl: Strings = {
   "load.fileNote": "Ang PDF mula sa portal ng iyong paaralan ang pinakamadaling basahin. Puwede rin ang hanggang 3 litrato, sunod-sunod ayon sa page. Sa na-scan na PDF, ang unang 3 page lang ang babasahin.",
   "load.noSubjects": "Walang nakitang subject. Tingnan kung study load mo ito, o i-paste ang listahan ng subject sa ibaba, isang subject bawat linya. Kung litrato, ilapag ang papel sa maliwanag na lugar at ituwid ang phone, na kita ang buong page.",
   "load.paste": "O i-paste ang listahan ng subject",
-  "load.pasteNote": "Isang subject bawat linya, simula sa code nito, gaya ng: IT 316 Systems Integration 3 MW 7:30-9:00 AM NGE 301",
+  "load.pasteNote": "Isang subject bawat linya, simula sa code nito, gaya ng: IT 316 Signal Routing 3 MW 7:30-9:00 AM NGE 301",
   "load.read": "Basahin ang listahan",
   "load.check": "Suriin ang bawat subject. Ayusin ang pangalan o schedule na mali ang pagkabasa, at alisin ang tsek sa hindi mo kinuha.",
   "load.keep": "I-set up ang subject na ito",

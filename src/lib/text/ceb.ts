@@ -392,7 +392,7 @@ export const ceb: Strings = {
   "load.fileNote": "Ang PDF gikan sa portal sa imong eskwelahan ang labing sayon basahon. Puwede sab ang hangtod 3 ka litrato, sunod-sunod sumala sa page. Sa gi-scan nga PDF, ang unang 3 ka page ra ang basahon.",
   "load.noSubjects": "Walay subject nga nakit-an. Susiha nga study load nimo kini, o i-paste ang lista sa subject sa ubos, usa ka subject matag linya. Kon litrato, ibutang ang papel nga patag sa hayag nga lugar ug ituwid ang phone, nga makita ang tibuok page.",
   "load.paste": "O i-paste ang lista sa subject",
-  "load.pasteNote": "Usa ka subject matag linya, sugod sa code niini, sama sa: IT 316 Systems Integration 3 MW 7:30-9:00 AM NGE 301",
+  "load.pasteNote": "Usa ka subject matag linya, sugod sa code niini, sama sa: IT 316 Signal Routing 3 MW 7:30-9:00 AM NGE 301",
   "load.read": "Basaha ang lista",
   "load.check": "Susiha ang matag subject. Ayoha ang ngalan o schedule nga sayop ang pagkabasa, ug tangtangi ang tsek sa wala nimo gikuha.",
   "load.keep": "I-set up kini nga subject",
