@@ -8,5 +8,13 @@ export const engineering: ModuleManifest = {
   about: "module.engineeringAbout",
   color: "teal",
   Icon: CompassToolIcon,
-  formats: ["engineering-problem-solution", "engineering-lab-report", "design-report", "plates-list"],
+  formats: [
+    "engineering-problem-solution",
+    "engineering-lab-report",
+    "design-report",
+    "plates-list",
+    // For work after school. Added on the School to work page.
+    "computation-sheet",
+    "site-report",
+  ],
 };

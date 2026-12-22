@@ -308,6 +308,150 @@
         "Outside the weekly journal, never name a coworker or a customer, and leave out anything the company keeps private. If the journal has either, tell the user.",
         "Leave the supervisor's rating and signature to the supervisor."
       ]
+    },
+    {
+      "name": "Work report",
+      "kind": "work-report",
+      "starter": true,
+      "work": true,
+      "sections": [
+        {
+          "title": "Title and date",
+          "instructions": "The title of the report, then who it is for, who wrote it and the date."
+        },
+        {
+          "title": "Summary",
+          "instructions": "Use the heading \"Summary\". Give the main result and what the reader should do, in three sentences or fewer."
+        },
+        {
+          "title": "Background",
+          "instructions": "Use the heading \"Background\". Say why the report was asked for and what it covers."
+        },
+        {
+          "title": "Data",
+          "instructions": "The user's own figures and notes, copied exactly, in tables where they fit.",
+          "blank": "result"
+        },
+        {
+          "title": "Findings",
+          "instructions": "Use the heading \"Findings\". Explain what the data shows, one finding each, with its figure."
+        },
+        {
+          "title": "Recommendations",
+          "instructions": "Use the heading \"Recommendations\". List what to do, who does it and by when, most important first."
+        }
+      ],
+      "rules": [
+        "Every finding points to a figure or a note in the data.",
+        "Never make up a figure, a cause or a quote."
+      ]
+    },
+    {
+      "name": "Business proposal",
+      "kind": "business-proposal",
+      "starter": true,
+      "work": true,
+      "sections": [
+        {
+          "title": "Title and client",
+          "instructions": "The title of the proposal, who it is for, who it is from and the date."
+        },
+        {
+          "title": "The need",
+          "instructions": "Use the heading \"The need\". Say the client's problem in the client's own terms, in one paragraph."
+        },
+        {
+          "title": "What we offer",
+          "instructions": "Use the heading \"What we offer\". Describe the work and what the client gets, and say what is not part of it."
+        },
+        {
+          "title": "Schedule",
+          "instructions": "Use the heading \"Schedule\". Write a table with the columns Step, What happens and When."
+        },
+        {
+          "title": "Price and terms",
+          "instructions": "The user's own prices, terms and validity, copied exactly.",
+          "blank": "result"
+        },
+        {
+          "title": "Why us",
+          "instructions": "Use the heading \"Why us\". Give the experience and past work the user names, in a few lines."
+        },
+        {
+          "title": "Next step",
+          "instructions": "Use the heading \"Next step\". Say the one thing the client does to go on, with a line for each signature."
+        }
+      ],
+      "rules": [
+        "Promise nothing the user did not say.",
+        "Never make up a price, a date, a client or a past project."
+      ]
+    },
+    {
+      "name": "Meeting minutes",
+      "kind": "meeting-minutes",
+      "starter": true,
+      "work": true,
+      "sections": [
+        {
+          "title": "Meeting details",
+          "instructions": "Lines for the name of the meeting, the date, the time, the place, who was there and who was not."
+        },
+        {
+          "title": "Agenda",
+          "instructions": "Use the heading \"Agenda\". List the topics in the order they were taken."
+        },
+        {
+          "title": "Discussion and decisions",
+          "instructions": "Use the heading \"Discussion and decisions\". For each topic, give the main points in one or two sentences, then a line that starts with \"Decision:\"."
+        },
+        {
+          "title": "Action items",
+          "instructions": "Use the heading \"Action items\". Write a table with the columns Task, Who and Due."
+        },
+        {
+          "title": "Next meeting",
+          "instructions": "Use the heading \"Next meeting\". Give the date, time and place, then a line for who took the minutes."
+        }
+      ],
+      "rules": [
+        "Use only the user's own notes of the meeting. Write [BLANK: what is missing] where they are not clear.",
+        "Write what was decided, not who argued.",
+        "Leave out remarks that are private or off the record."
+      ]
+    },
+    {
+      "name": "Client email",
+      "kind": "client-email",
+      "starter": true,
+      "work": true,
+      "sections": [
+        {
+          "title": "Subject line",
+          "instructions": "One line of 60 characters or fewer that says what the email is about."
+        },
+        {
+          "title": "Greeting",
+          "instructions": "A greeting with the client's name as the user gives it."
+        },
+        {
+          "title": "Message",
+          "instructions": "Two or three short paragraphs: the reason for the email first, then what the client needs to know."
+        },
+        {
+          "title": "What we need from you",
+          "instructions": "One clear request with its date, or a line that says no answer is needed."
+        },
+        {
+          "title": "Closing",
+          "instructions": "A short polite closing, then the name, position and company of the user as given."
+        }
+      ],
+      "rules": [
+        "Use 150 words or fewer, unless the user asks for more.",
+        "Never promise a price, a date or a refund the user did not give.",
+        "For bad news, say it in the first paragraph with what happens next."
+      ]
     }
   ]
 }

@@ -666,6 +666,93 @@
         "Write each number, title and scale the same way in every part. Write NTS for a plate the user says is not to scale.",
         "The user draws the plates. Never say that a plate is done unless the user says so."
       ]
+    },
+    {
+      "name": "Computation sheet",
+      "kind": "computation-sheet",
+      "starter": true,
+      "work": true,
+      "sections": [
+        {
+          "title": "Sheet heading",
+          "instructions": "Lines for the project, the subject of the sheet, the sheet number, computed by, checked by and the date. Leave checked by empty."
+        },
+        {
+          "title": "Purpose and references",
+          "instructions": "Use the heading \"Purpose and references\". Say what is computed, then list the codes, drawings and tables the user names."
+        },
+        {
+          "title": "Design data",
+          "instructions": "The user's own loads, dimensions, material properties and site data, copied exactly with units and where each came from.",
+          "blank": "result"
+        },
+        {
+          "title": "Assumptions",
+          "instructions": "Use the heading \"Assumptions\". List each assumption and why it is used."
+        },
+        {
+          "title": "Computations",
+          "instructions": "Use the heading \"Computations\". Number each step. Give the formula, the values put in, the result with its unit, and the code section if the user gives it."
+        },
+        {
+          "title": "Sketch",
+          "instructions": "The user's own sketch or diagram, with a caption.",
+          "blank": "file"
+        },
+        {
+          "title": "Summary of results",
+          "instructions": "Use the heading \"Summary of results\". Write a table with the columns Item, Computed, Allowed and Remark."
+        }
+      ],
+      "rules": [
+        "Keep units in every step.",
+        "Never pick a load, a factor or a code value the user did not give. Write [BLANK: what is missing] instead.",
+        "Say that a licensed engineer must check and sign the sheet before it is used."
+      ]
+    },
+    {
+      "name": "Daily site report",
+      "kind": "site-report",
+      "starter": true,
+      "work": true,
+      "sections": [
+        {
+          "title": "Report details",
+          "instructions": "The project, place, date, weather, hours of work and who made the report, copied from the user.",
+          "blank": "result"
+        },
+        {
+          "title": "People and equipment",
+          "instructions": "How many workers of each trade were there and the equipment used, in a table, copied exactly.",
+          "blank": "result"
+        },
+        {
+          "title": "Work done",
+          "instructions": "Use the heading \"Work done\". List the work of the day by area, with the amounts the user gives."
+        },
+        {
+          "title": "Materials",
+          "instructions": "The materials that arrived and were used, with amounts, copied exactly.",
+          "blank": "result"
+        },
+        {
+          "title": "Problems and safety",
+          "instructions": "Use the heading \"Problems and safety\". Give each delay, accident or safety concern the user names, and what was done about it. Write None reported if there are none."
+        },
+        {
+          "title": "Plan for tomorrow",
+          "instructions": "Use the heading \"Plan for tomorrow\". List the work planned and what it needs."
+        },
+        {
+          "title": "Site photos",
+          "instructions": "The user's own photos of the day, with captions.",
+          "blank": "file"
+        }
+      ],
+      "rules": [
+        "Never make up a count, an amount, the weather or a visitor.",
+        "Report an accident as the user tells it, without blame and without the name of the person hurt."
+      ]
     }
   ]
 }

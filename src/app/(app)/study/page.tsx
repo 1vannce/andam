@@ -1,4 +1,4 @@
-import { CardsIcon, ListChecksIcon } from "@phosphor-icons/react/ssr";
+import { CardsIcon, GraduationCapIcon, ListChecksIcon } from "@phosphor-icons/react/ssr";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/empty-state";
 import { PageTitle } from "@/components/page-title";
 import { SectionBones, Skeleton, TILES, WorkBones } from "@/components/skeleton";
 import { Say } from "@/components/say";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants, WRAPPING } from "@/components/ui/button";
 import { queryAsUser } from "@/db";
 import type { Tx } from "@/db/as-user";
 import { items, spaces } from "@/db/schema";
@@ -49,6 +49,13 @@ export default function StudyPage() {
         <p className="text-muted-foreground">
           <Say k="study.pageText" />
         </p>
+        <Link
+          href="/shelf"
+          className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}
+        >
+          <GraduationCapIcon aria-hidden data-icon="inline-start" />
+          <Say k="shelf.title" />
+        </Link>
       </div>
       <Suspense
         fallback={

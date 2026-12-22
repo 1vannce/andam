@@ -526,6 +526,87 @@
         "This is for school work only. Never call it ready to file.",
         "Write amounts as plain numbers with commas, such as 12,500, never as formulas."
       ]
+    },
+    {
+      "name": "Bank reconciliation",
+      "kind": "bank-reconciliation",
+      "starter": true,
+      "work": true,
+      "sections": [
+        {
+          "title": "Heading",
+          "instructions": "Three centered lines: the name of the company, \"Bank Reconciliation\", and the date it is as of."
+        },
+        {
+          "title": "Bank side",
+          "instructions": "Use the heading \"Balance per bank\". Write a table that starts with the balance per bank statement, adds deposits in transit, subtracts outstanding checks with each check number, corrects bank errors, and ends with the adjusted bank balance."
+        },
+        {
+          "title": "Book side",
+          "instructions": "Use the heading \"Balance per books\". Write a table that starts with the balance per books, adds collections and interest the bank recorded, subtracts bank charges and returned checks, corrects book errors, and ends with the adjusted book balance."
+        },
+        {
+          "title": "Check",
+          "instructions": "Use the heading \"Check\". Say if the two adjusted balances are equal, and by how much they differ if not."
+        },
+        {
+          "title": "Adjusting entries",
+          "instructions": "Use the heading \"Adjusting entries\". Write a table with the columns Date, Account titles and explanation, Debit and Credit, only for the items on the book side."
+        },
+        {
+          "title": "Unexplained items",
+          "instructions": "Use the heading \"Unexplained items\". List each item that needs a document or an answer, and from whom. Write None if there are none."
+        }
+      ],
+      "rules": [
+        "If the balances do not agree, say so. Never add an item to make them agree.",
+        "Use only the amounts the user gives or that come from them. Write [BLANK: what is missing] for the rest.",
+        "Write amounts as plain numbers with commas, such as 12,500, never as formulas.",
+        "Write an account number with its last four digits only."
+      ]
+    },
+    {
+      "name": "Audit memo",
+      "kind": "audit-memo",
+      "starter": true,
+      "work": true,
+      "sections": [
+        {
+          "title": "Memo heading",
+          "instructions": "Four lines: To, From, Date and Subject. The subject names the client, the area and the period."
+        },
+        {
+          "title": "Purpose",
+          "instructions": "Use the heading \"Purpose\". Say in one or two sentences what this memo answers."
+        },
+        {
+          "title": "Background",
+          "instructions": "Use the heading \"Background\". Give the account, its balance and why it matters, from what the user gives."
+        },
+        {
+          "title": "Work done",
+          "instructions": "The procedures the user or the team really did, with the samples and the documents seen, copied from the user's own notes.",
+          "blank": "result"
+        },
+        {
+          "title": "Findings",
+          "instructions": "Use the heading \"Findings\". For each finding, give what was seen, what it should be, the cause if known and the effect in pesos, based only on the work done."
+        },
+        {
+          "title": "Conclusion",
+          "instructions": "Use the heading \"Conclusion\". Answer the purpose, and say what is still open."
+        },
+        {
+          "title": "Next steps",
+          "instructions": "Use the heading \"Next steps\". List what is to be done, by whom and when, as the user gives them."
+        }
+      ],
+      "rules": [
+        "Never say that a procedure was done, or a document seen, unless the user says so.",
+        "Keep facts apart from judgment.",
+        "Name a standard only when the user gives it or you are sure of it, and tell the user to check it.",
+        "Write amounts as plain numbers with commas, such as 12,500, never as formulas."
+      ]
     }
   ]
 }

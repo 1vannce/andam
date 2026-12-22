@@ -103,6 +103,20 @@ test("the templates match docs/formats.md", () => {
     "marketing-plan",
     "feasibility-plan",
     "practicum-report",
+    // For work after school.
+    "parent-letter",
+    "class-record",
+    "readme-file",
+    "pull-request",
+    "work-ticket",
+    "bank-reconciliation",
+    "audit-memo",
+    "work-report",
+    "business-proposal",
+    "meeting-minutes",
+    "client-email",
+    "computation-sheet",
+    "site-report",
   ];
   expect(templates.map((t) => t.kind).sort()).toEqual(kinds.sort());
   const calculations = templates.find((t) => t.kind === "calculations")!;
@@ -316,6 +330,44 @@ test("each template marks the parts only the user can supply, by kind", () => {
     ]),
   );
   expect(blanks).toEqual({
+    // For work after school.
+    "parent-letter": [],
+    "class-record": [
+      ["Scores", "result"],
+    ],
+    "readme-file": [
+      ["Screenshots", "file"],
+      ["My part in it", "result"],
+    ],
+    "pull-request": [
+      ["How it was tested", "result"],
+      ["Screenshots", "file"],
+    ],
+    "work-ticket": [
+      ["Evidence", "file"],
+    ],
+    "bank-reconciliation": [],
+    "audit-memo": [
+      ["Work done", "result"],
+    ],
+    "work-report": [
+      ["Data", "result"],
+    ],
+    "business-proposal": [
+      ["Price and terms", "result"],
+    ],
+    "meeting-minutes": [],
+    "client-email": [],
+    "computation-sheet": [
+      ["Design data", "result"],
+      ["Sketch", "file"],
+    ],
+    "site-report": [
+      ["Report details", "result"],
+      ["People and equipment", "result"],
+      ["Materials", "result"],
+      ["Site photos", "file"],
+    ],
     "lab-worksheet": [
       ["Header", "saved"],
       ["Figures", "file"],

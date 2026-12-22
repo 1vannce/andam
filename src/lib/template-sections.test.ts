@@ -82,7 +82,9 @@ test("a starting format reads as not edited, and any change to it as edited", ()
 test("the formats made from public sources are starters, and no others", () => {
   for (const { id, formats } of PACKS) {
     const made = ["engineering", "accountancy", "business"].includes(id);
-    for (const { kind } of formats) expect(isStarter(kind), kind).toBe(made);
+    for (const { kind, work } of formats) {
+      expect(isStarter(kind), kind).toBe(made || work === true);
+    }
   }
   expect(isStarter("own")).toBe(false);
 });

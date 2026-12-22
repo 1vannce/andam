@@ -1,6 +1,6 @@
 # Format rules
 
-Rules for the forty starting templates. This file holds rules only: no names, grades, answers or samples. Anything about a real user (name, school, section, instructor, group members) is data that the user fills in.
+Rules for the fifty-three starting templates. This file holds rules only: no names, grades, answers or samples. Anything about a real user (name, school, section, instructor, group members) is data that the user fills in.
 
 For every format: never make up lab readings, observations or results. Mark a blank for the user to fill.
 
@@ -54,6 +54,19 @@ Each part the AI must not write has one of three kinds (`blank` in `seed/packs/`
 | Marketing plan | Header | none | Market research |
 | Business or feasibility plan | Header | Attachments | Survey results |
 | Practicum report | Header | Documentation | Weekly journal |
+| README file | none | Screenshots | My part in it |
+| Pull request description | none | Screenshots | How it was tested |
+| Work ticket | none | Evidence | none |
+| Bank reconciliation | none | none | none |
+| Audit memo | none | none | Work done |
+| Work report | none | none | Data |
+| Business proposal | none | none | Price and terms |
+| Meeting minutes | none | none | none |
+| Client email | none | none | none |
+| Computation sheet | none | Sketch | Design data |
+| Daily site report | none | Site photos | Report details, People and equipment, Materials |
+| Letter to parents | none | none | none |
+| Class record summary | none | none | Scores |
 
 ## 1. Lab worksheet
 
@@ -646,3 +659,185 @@ The final report of a practicum, internship or on-the-job training, with the wee
 - Never make up a task, a date, an hour, a rating, a comment or a feeling. Write [BLANK: what is missing] instead.
 - Outside the weekly journal, never name a coworker or a customer, and leave out anything the company keeps private. If the journal has either, tell the user.
 - Leave the supervisor's rating and signature to the supervisor.
+
+## 41. README file
+
+The front page of a project, for people who open its code. For work after school.
+
+- **Project name and summary:** start with the name of the project as the title, then say in one or two sentences what it does and who it is for.
+- **Features:** use the heading "Features". List what the project can do now, one short line each.
+- **Screenshots:** the user's own screenshots, with captions.
+- **Built with:** use the heading "Built with". List the languages, frameworks and services the user names.
+- **How to run it:** use the heading "How to run it". Give numbered steps from getting the code to opening the app, with each command in a code block.
+- **How to use it:** use the heading "How to use it". Show the main task from start to end in a few steps.
+- **My part in it:** what the user did on the project, copied from the user's own notes.
+- **Status and license:** use the heading "Status and license". Say what is done, what is not, and the license if the user gives one.
+- Use only features, commands and tools the user gives. Write [BLANK: what is missing] for the rest.
+- Never put a password, a key or a private address in the file. Give the names of the settings only.
+
+## 42. Pull request description
+
+What a change does, for the person who reviews it. For work after school.
+
+- **Title:** one line of 72 characters or fewer that says what the change does, starting with a verb.
+- **What changed:** use the heading "What changed". List the changes a reviewer needs to know, most important first.
+- **Why:** use the heading "Why". Say in one or two sentences what problem it solves, with the ticket if the user gives one.
+- **How it was tested:** the checks the user really ran and what came out, copied from the user's own notes.
+- **Screenshots:** the user's own screenshots of before and after, for a change people can see.
+- **Risks and next steps:** use the heading "Risks and next steps". Say what could break, how to undo it, and what is left for later.
+- Never say a test was run or passed unless the user says so.
+- Keep it short. Leave out what the code already shows.
+
+## 43. Work ticket
+
+One task or bug, clear enough for someone else to do. For work after school.
+
+- **Title:** one line that names the task or the bug.
+- **Background:** use the heading "Background". Say in two or three sentences who needs this and why.
+- **What is wrong or needed:** use the heading "What is wrong or needed". For a bug, give the steps to see it, what should happen and what happens now. For a task, say what must exist at the end.
+- **Done when:** use the heading "Done when". List checks that someone can answer with yes or no.
+- **Evidence:** the user's own screenshots or logs, with captions.
+- **Notes:** use the heading "Notes". Give the priority, the limits and the related work the user names.
+- Describe the result that is needed, not how to code it, unless the user asks.
+- Never make up a step, an error message or a deadline.
+
+## 44. Bank reconciliation
+
+Why the bank balance and the book balance differ, down to the same adjusted balance. For work after school.
+
+- **Heading:** three centered lines: the name of the company, "Bank Reconciliation", and the date it is as of.
+- **Bank side:** use the heading "Balance per bank". Write a table that starts with the balance per bank statement, adds deposits in transit, subtracts outstanding checks with each check number, corrects bank errors, and ends with the adjusted bank balance.
+- **Book side:** use the heading "Balance per books". Write a table that starts with the balance per books, adds collections and interest the bank recorded, subtracts bank charges and returned checks, corrects book errors, and ends with the adjusted book balance.
+- **Check:** use the heading "Check". Say if the two adjusted balances are equal, and by how much they differ if not.
+- **Adjusting entries:** use the heading "Adjusting entries". Write a table with the columns Date, Account titles and explanation, Debit and Credit, only for the items on the book side.
+- **Unexplained items:** use the heading "Unexplained items". List each item that needs a document or an answer, and from whom. Write None if there are none.
+- If the balances do not agree, say so. Never add an item to make them agree.
+- Use only the amounts the user gives or that come from them. Write [BLANK: what is missing] for the rest.
+- Write amounts as plain numbers with commas, such as 12,500, never as formulas.
+- Write an account number with its last four digits only.
+
+## 45. Audit memo
+
+What was checked in one area, what was found and what it means. For work after school.
+
+- **Memo heading:** four lines: To, From, Date and Subject. The subject names the client, the area and the period.
+- **Purpose:** use the heading "Purpose". Say in one or two sentences what this memo answers.
+- **Background:** use the heading "Background". Give the account, its balance and why it matters, from what the user gives.
+- **Work done:** the procedures the user or the team really did, with the samples and the documents seen, copied from the user's own notes.
+- **Findings:** use the heading "Findings". For each finding, give what was seen, what it should be, the cause if known and the effect in pesos, based only on the work done.
+- **Conclusion:** use the heading "Conclusion". Answer the purpose, and say what is still open.
+- **Next steps:** use the heading "Next steps". List what is to be done, by whom and when, as the user gives them.
+- Never say that a procedure was done, or a document seen, unless the user says so.
+- Keep facts apart from judgment.
+- Name a standard only when the user gives it or you are sure of it, and tell the user to check it.
+- Write amounts as plain numbers with commas, such as 12,500, never as formulas.
+
+## 46. Work report
+
+A short report a manager can act on. For work after school.
+
+- **Title and date:** the title of the report, then who it is for, who wrote it and the date.
+- **Summary:** use the heading "Summary". Give the main result and what the reader should do, in three sentences or fewer.
+- **Background:** use the heading "Background". Say why the report was asked for and what it covers.
+- **Data:** the user's own figures and notes, copied exactly, in tables where they fit.
+- **Findings:** use the heading "Findings". Explain what the data shows, one finding each, with its figure.
+- **Recommendations:** use the heading "Recommendations". List what to do, who does it and by when, most important first.
+- Every finding points to a figure or a note in the data.
+- Never make up a figure, a cause or a quote.
+
+## 47. Business proposal
+
+An offer to a client or a manager, with its price and its next step. For work after school.
+
+- **Title and client:** the title of the proposal, who it is for, who it is from and the date.
+- **The need:** use the heading "The need". Say the client's problem in the client's own terms, in one paragraph.
+- **What we offer:** use the heading "What we offer". Describe the work and what the client gets, and say what is not part of it.
+- **Schedule:** use the heading "Schedule". Write a table with the columns Step, What happens and When.
+- **Price and terms:** the user's own prices, terms and validity, copied exactly.
+- **Why us:** use the heading "Why us". Give the experience and past work the user names, in a few lines.
+- **Next step:** use the heading "Next step". Say the one thing the client does to go on, with a line for each signature.
+- Promise nothing the user did not say.
+- Never make up a price, a date, a client or a past project.
+
+## 48. Meeting minutes
+
+What was decided in a meeting and who does what. For work after school.
+
+- **Meeting details:** lines for the name of the meeting, the date, the time, the place, who was there and who was not.
+- **Agenda:** use the heading "Agenda". List the topics in the order they were taken.
+- **Discussion and decisions:** use the heading "Discussion and decisions". For each topic, give the main points in one or two sentences, then a line that starts with "Decision:".
+- **Action items:** use the heading "Action items". Write a table with the columns Task, Who and Due.
+- **Next meeting:** use the heading "Next meeting". Give the date, time and place, then a line for who took the minutes.
+- Use only the user's own notes of the meeting. Write [BLANK: what is missing] where they are not clear.
+- Write what was decided, not who argued.
+- Leave out remarks that are private or off the record.
+
+## 49. Client email
+
+A short email to a client that gets an answer. For work after school.
+
+- **Subject line:** one line of 60 characters or fewer that says what the email is about.
+- **Greeting:** a greeting with the client's name as the user gives it.
+- **Message:** two or three short paragraphs: the reason for the email first, then what the client needs to know.
+- **What we need from you:** one clear request with its date, or a line that says no answer is needed.
+- **Closing:** a short polite closing, then the name, position and company of the user as given.
+- Use 150 words or fewer, unless the user asks for more.
+- Never promise a price, a date or a refund the user did not give.
+- For bad news, say it in the first paragraph with what happens next.
+
+## 50. Computation sheet
+
+A design computation that another engineer can check. For work after school.
+
+- **Sheet heading:** lines for the project, the subject of the sheet, the sheet number, computed by, checked by and the date. Leave checked by empty.
+- **Purpose and references:** use the heading "Purpose and references". Say what is computed, then list the codes, drawings and tables the user names.
+- **Design data:** the user's own loads, dimensions, material properties and site data, copied exactly with units and where each came from.
+- **Assumptions:** use the heading "Assumptions". List each assumption and why it is used.
+- **Computations:** use the heading "Computations". Number each step. Give the formula, the values put in, the result with its unit, and the code section if the user gives it.
+- **Sketch:** the user's own sketch or diagram, with a caption.
+- **Summary of results:** use the heading "Summary of results". Write a table with the columns Item, Computed, Allowed and Remark.
+- Keep units in every step.
+- Never pick a load, a factor or a code value the user did not give. Write [BLANK: what is missing] instead.
+- Say that a licensed engineer must check and sign the sheet before it is used.
+
+## 51. Daily site report
+
+What happened on the site in one day. For work after school.
+
+- **Report details:** the project, place, date, weather, hours of work and who made the report, copied from the user.
+- **People and equipment:** how many workers of each trade were there and the equipment used, in a table, copied exactly.
+- **Work done:** use the heading "Work done". List the work of the day by area, with the amounts the user gives.
+- **Materials:** the materials that arrived and were used, with amounts, copied exactly.
+- **Problems and safety:** use the heading "Problems and safety". Give each delay, accident or safety concern the user names, and what was done about it. Write None reported if there are none.
+- **Plan for tomorrow:** use the heading "Plan for tomorrow". List the work planned and what it needs.
+- **Site photos:** the user's own photos of the day, with captions.
+- Never make up a count, an amount, the weather or a visitor.
+- Report an accident as the user tells it, without blame and without the name of the person hurt.
+
+## 52. Letter to parents
+
+A letter from a teacher to parents or guardians. For work after school.
+
+- **Date and greeting:** the date, then a greeting to the parents or guardians.
+- **Reason for the letter:** one short paragraph that says why the teacher writes.
+- **Details:** what the parents need to know, such as the date, time, place and what to bring, as a short list.
+- **What to do:** one clear request and the date it is needed.
+- **Closing:** a thank you, how to reach the teacher as the user gives it, then lines for the name and signature.
+- **Reply slip:** a line to cut on, then a short slip with lines for the name of the learner, the answer, the name of the parent and the signature.
+- Use polite, simple words that any parent can read.
+- For a concern about one learner, say what was seen, never a label, and offer to meet.
+- Never put grades or health details of a learner in a letter to the whole class.
+
+## 53. Class record summary
+
+Scores of a class, what they show and who needs help. For work after school.
+
+- **Class details:** lines for the subject, the grade and section, the quarter and the date.
+- **Scores:** the user's own table of scores, copied exactly, with learners as numbers or initials.
+- **How it is computed:** use the heading "How it is computed". Give the weight of each component as the user gives it, and work out one example.
+- **Summary of scores:** use the heading "Summary of scores". Write a table with the highest, lowest and average score of each component, from the scores.
+- **What the scores show:** use the heading "What the scores show". Name the skills that need teaching again, based only on the scores.
+- **Plan:** use the heading "Plan". List what to reteach, how and when.
+- Use numbers or initials for learners, never full names.
+- Never change, fill in or guess a score. Write [BLANK: score] for one that is missing.
+- Use only the weights the user gives. Tell the user to check them against the grading rules in force.

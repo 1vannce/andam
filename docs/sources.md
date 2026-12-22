@@ -26,7 +26,7 @@ Only the structure was used, in our own words. None of their text is copied.
 
 ## Review topics
 
-The exam topics in `review` of a pack. No screen shows them yet. The names are in our own words, and none of the pages was opened: the topics were read from search results, some of them from review sites. **Check each list against the board's own table before a screen shows it.** Until then an ID may still change. Once work is tagged with one, it may not.
+The exam topics in `review` of a pack. The School to work page shows them, and tells people to check them against the board's own list. The names are in our own words, and none of the pages was opened: the topics were read from search results, some of them from review sites. **Check each list against the board's own table before this goes live.** Until then an ID may still change. Once a user's work is tagged with one, it may not.
 
 | Exam | The board's own page | Also used, and what is missing |
 |---|---|---|

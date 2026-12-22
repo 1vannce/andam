@@ -15,5 +15,9 @@ export const it: ModuleManifest = {
     "use-case-document",
     "system-flow",
     "test-checklist",
+    // For work after school. Added on the School to work page.
+    "readme-file",
+    "pull-request",
+    "work-ticket",
   ],
 };

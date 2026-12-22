@@ -40,7 +40,8 @@ export default function PrivacyPage() {
           <li>How much storage your files may use, if it is not the usual 30 MB.</li>
           <li>
             Your saved work and the notes you write in Andam, with their titles, photo captions
-            and the saved details they were made with.
+            and the saved details they were made with. For each, also the exam topics you tick
+            and whether you marked it as one of your best.
           </li>
           <li>
             Your saved details, such as the name, section and school printed on your papers.

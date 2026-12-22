@@ -343,6 +343,127 @@
         "Never fill in a result, a count or a bug. They come only from the user's own testing.",
         "Test only the modules and roles the user names."
       ]
+    },
+    {
+      "name": "README file",
+      "kind": "readme-file",
+      "starter": true,
+      "work": true,
+      "sections": [
+        {
+          "title": "Project name and summary",
+          "instructions": "Start with the name of the project as the title, then say in one or two sentences what it does and who it is for."
+        },
+        {
+          "title": "Features",
+          "instructions": "Use the heading \"Features\". List what the project can do now, one short line each."
+        },
+        {
+          "title": "Screenshots",
+          "instructions": "The user's own screenshots, with captions.",
+          "blank": "file"
+        },
+        {
+          "title": "Built with",
+          "instructions": "Use the heading \"Built with\". List the languages, frameworks and services the user names."
+        },
+        {
+          "title": "How to run it",
+          "instructions": "Use the heading \"How to run it\". Give numbered steps from getting the code to opening the app, with each command in a code block."
+        },
+        {
+          "title": "How to use it",
+          "instructions": "Use the heading \"How to use it\". Show the main task from start to end in a few steps."
+        },
+        {
+          "title": "My part in it",
+          "instructions": "What the user did on the project, copied from the user's own notes.",
+          "blank": "result"
+        },
+        {
+          "title": "Status and license",
+          "instructions": "Use the heading \"Status and license\". Say what is done, what is not, and the license if the user gives one."
+        }
+      ],
+      "rules": [
+        "Use only features, commands and tools the user gives. Write [BLANK: what is missing] for the rest.",
+        "Never put a password, a key or a private address in the file. Give the names of the settings only."
+      ]
+    },
+    {
+      "name": "Pull request description",
+      "kind": "pull-request",
+      "starter": true,
+      "work": true,
+      "sections": [
+        {
+          "title": "Title",
+          "instructions": "One line of 72 characters or fewer that says what the change does, starting with a verb."
+        },
+        {
+          "title": "What changed",
+          "instructions": "Use the heading \"What changed\". List the changes a reviewer needs to know, most important first."
+        },
+        {
+          "title": "Why",
+          "instructions": "Use the heading \"Why\". Say in one or two sentences what problem it solves, with the ticket if the user gives one."
+        },
+        {
+          "title": "How it was tested",
+          "instructions": "The checks the user really ran and what came out, copied from the user's own notes.",
+          "blank": "result"
+        },
+        {
+          "title": "Screenshots",
+          "instructions": "The user's own screenshots of before and after, for a change people can see.",
+          "blank": "file"
+        },
+        {
+          "title": "Risks and next steps",
+          "instructions": "Use the heading \"Risks and next steps\". Say what could break, how to undo it, and what is left for later."
+        }
+      ],
+      "rules": [
+        "Never say a test was run or passed unless the user says so.",
+        "Keep it short. Leave out what the code already shows."
+      ]
+    },
+    {
+      "name": "Work ticket",
+      "kind": "work-ticket",
+      "starter": true,
+      "work": true,
+      "sections": [
+        {
+          "title": "Title",
+          "instructions": "One line that names the task or the bug."
+        },
+        {
+          "title": "Background",
+          "instructions": "Use the heading \"Background\". Say in two or three sentences who needs this and why."
+        },
+        {
+          "title": "What is wrong or needed",
+          "instructions": "Use the heading \"What is wrong or needed\". For a bug, give the steps to see it, what should happen and what happens now. For a task, say what must exist at the end."
+        },
+        {
+          "title": "Done when",
+          "instructions": "Use the heading \"Done when\". List checks that someone can answer with yes or no."
+        },
+        {
+          "title": "Evidence",
+          "instructions": "The user's own screenshots or logs, with captions.",
+          "blank": "file"
+        },
+        {
+          "title": "Notes",
+          "instructions": "Use the heading \"Notes\". Give the priority, the limits and the related work the user names."
+        }
+      ],
+      "rules": [
+        "Describe the result that is needed, not how to code it, unless the user asks.",
+        "Never make up a step, an error message or a deadline."
+      ]
     }
   ]
 }

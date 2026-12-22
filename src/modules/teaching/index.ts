@@ -8,5 +8,10 @@ export const teaching: ModuleManifest = {
   about: "module.teachingAbout",
   color: "blue",
   Icon: ChalkboardTeacherIcon,
-  formats: ["teacher-test"],
+  formats: [
+    "teacher-test",
+    // For work after school. Added on the School to work page.
+    "parent-letter",
+    "class-record",
+  ],
 };

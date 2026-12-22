@@ -120,6 +120,8 @@ test("no screen scrolls sideways at any width", async ({ home: page, context }) 
     "/formats/join",
     "/formats/sample",
     "/study",
+    "/shelf",
+    "/shelf/portfolio",
     "/settings",
     "/settings/details",
     "/settings/look",

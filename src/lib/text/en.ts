@@ -504,6 +504,32 @@ export const en = {
   "request.ask": "Ask for my course",
   "request.done": "Asked. Thank you.",
 
+  // School to work (src/app/(app)/shelf/)
+  "shelf.title": "School to work",
+  "shelf.text": "Review for your exam from your own work, keep your best, and get formats for the job.",
+  "shelf.review": "Review plan",
+  "shelf.reviewText": "The topics of your exam, with your notes and work for each. Open a saved work to add it to a topic.",
+  "shelf.checkTopics": "Check the topics against the exam board's own list. These come from public sources and can be old.",
+  "shelf.covered": (done: number, all: number) =>
+    `${done} of ${all} topics have your work`,
+  "shelf.nothing": "Nothing yet",
+  "shelf.portfolio": "Portfolio",
+  "shelf.portfolioText": (count: number) =>
+    count === 0 ? "Open a saved work and mark it as one of your best. Then download them all as one file." : `${count} ${count === 1 ? "work" : "works"} marked as your best.`,
+  "shelf.makePortfolio": "Make my portfolio",
+  "shelf.pickBest": "Open saved work",
+  "shelf.portfolioTitle": "Your portfolio",
+  "shelf.portfolioIntro": "Tick your best works in the order they go, then download them as one file. Take out other people's names first.",
+  "shelf.noneBest": "No work is marked as your best yet.",
+  "shelf.formats": "Formats for work",
+  "shelf.formatsText": "What people in your field write on the job. They are starters, so follow your workplace's own first.",
+  "shelf.noFormats": "Pick a course on the list to see the formats for its job.",
+  "shelf.addFormats": "Add these to my formats",
+  "shelf.best": "One of my best works, for my portfolio",
+  "shelf.tagNote": "Tick the exam topics this work helps you review.",
+  "shelf.open": "See the whole page",
+  "shelf.saved": "Saved.",
+
   "color.title": "Color",
   "color.none": "No color",
   "color.red": "Red",

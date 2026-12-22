@@ -590,6 +590,81 @@
         "Never make up an event, a score, a comment or a quote.",
         "Never write a learner's name, even in a part copied from the notes. Write \"a learner\" in its place, and keep the rest as it is."
       ]
+    },
+    {
+      "name": "Letter to parents",
+      "kind": "parent-letter",
+      "starter": true,
+      "work": true,
+      "sections": [
+        {
+          "title": "Date and greeting",
+          "instructions": "The date, then a greeting to the parents or guardians."
+        },
+        {
+          "title": "Reason for the letter",
+          "instructions": "One short paragraph that says why the teacher writes."
+        },
+        {
+          "title": "Details",
+          "instructions": "What the parents need to know, such as the date, time, place and what to bring, as a short list."
+        },
+        {
+          "title": "What to do",
+          "instructions": "One clear request and the date it is needed."
+        },
+        {
+          "title": "Closing",
+          "instructions": "A thank you, how to reach the teacher as the user gives it, then lines for the name and signature."
+        },
+        {
+          "title": "Reply slip",
+          "instructions": "A line to cut on, then a short slip with lines for the name of the learner, the answer, the name of the parent and the signature."
+        }
+      ],
+      "rules": [
+        "Use polite, simple words that any parent can read.",
+        "For a concern about one learner, say what was seen, never a label, and offer to meet.",
+        "Never put grades or health details of a learner in a letter to the whole class."
+      ]
+    },
+    {
+      "name": "Class record summary",
+      "kind": "class-record",
+      "starter": true,
+      "work": true,
+      "sections": [
+        {
+          "title": "Class details",
+          "instructions": "Lines for the subject, the grade and section, the quarter and the date."
+        },
+        {
+          "title": "Scores",
+          "instructions": "The user's own table of scores, copied exactly, with learners as numbers or initials.",
+          "blank": "result"
+        },
+        {
+          "title": "How it is computed",
+          "instructions": "Use the heading \"How it is computed\". Give the weight of each component as the user gives it, and work out one example."
+        },
+        {
+          "title": "Summary of scores",
+          "instructions": "Use the heading \"Summary of scores\". Write a table with the highest, lowest and average score of each component, from the scores."
+        },
+        {
+          "title": "What the scores show",
+          "instructions": "Use the heading \"What the scores show\". Name the skills that need teaching again, based only on the scores."
+        },
+        {
+          "title": "Plan",
+          "instructions": "Use the heading \"Plan\". List what to reteach, how and when."
+        }
+      ],
+      "rules": [
+        "Use numbers or initials for learners, never full names.",
+        "Never change, fill in or guess a score. Write [BLANK: score] for one that is missing.",
+        "Use only the weights the user gives. Tell the user to check them against the grading rules in force."
+      ]
     }
   ]
 }

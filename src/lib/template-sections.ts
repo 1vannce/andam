@@ -66,7 +66,7 @@ const packSchema = z.strictObject({
     z.strictObject({ words: z.array(text).min(1), formats: z.array(text).min(1) }),
   ),
   // The exams of the course, such as one board for each kind of engineer. Left out when
-  // it has none. No screen shows them yet.
+  // it has none. Shown on the School to work page, src/app/(app)/shelf/.
   review: z.array(examSchema).min(1).optional(),
   formats: z.array(
     z.strictObject({
@@ -74,6 +74,8 @@ const packSchema = z.strictObject({
       kind: text,
       // Made from public sources, with no real student's sheet yet. Its pages say so.
       starter: z.literal(true).optional(),
+      // For the job after school. Nobody gets it until they add it (src/lib/shelf.ts).
+      work: z.literal(true).optional(),
       sections: z.array(sectionSchema),
       rules: z.array(text),
     }),
@@ -96,10 +98,24 @@ const formatsIn = (packs: typeof PACKS) =>
     formats.map(({ name, kind, sections, rules }) => ({ name, kind, sections, rules })),
   );
 
-// The formats of the core pack and the named ones.
+// The formats of the core pack and the named ones, less the ones for work after school.
 export function formatsOfPacks(ids: string[]) {
-  return formatsIn(PACKS.filter(({ id }) => id === "core" || ids.includes(id)));
+  return formatsIn(
+    PACKS.filter(({ id }) => id === "core" || ids.includes(id)).map((pack) => ({
+      ...pack,
+      formats: pack.formats.filter(({ work }) => !work),
+    })),
+  );
 }
+
+// The formats for work after school of one pack.
+export const workFormatsOf = (id: string | null | undefined) =>
+  formatsIn(
+    PACKS.filter((pack) => pack.id === id).map((pack) => ({
+      ...pack,
+      formats: pack.formats.filter(({ work }) => work),
+    })),
+  );
 
 // What a user can pick as their course: every pack but the core one, which fits all.
 export const COURSES = PACKS.filter(({ id }) => id !== "core").map(({ id, name }) => ({

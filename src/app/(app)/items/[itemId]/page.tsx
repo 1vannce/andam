@@ -23,11 +23,13 @@ import {
   withSavedParts,
 } from "@/lib/saved-details";
 import { aiSettings } from "@/lib/ai";
+import { examsOf, leavesOf } from "@/lib/shelf";
 import { readSections } from "@/lib/template-sections";
 import { NOTE_KIND, PHOTO_EXTENSIONS, readWork } from "@/lib/work";
 import { workViewFor } from "@/modules";
 import { ItemTab } from "../../item-tab";
 import { Tour } from "../../tour";
+import { ShelfForm } from "./shelf-form";
 import { Work } from "./work";
 
 export const metadata: Metadata = { title: "Saved work" };
@@ -65,7 +67,14 @@ async function Item({ params }: Pick<Props, "params">) {
 
   const found = await queryAsUser(async (tx) => {
     const item = await tx.query.items.findFirst({
-      columns: { id: true, title: true, spaceId: true, content: true },
+      columns: {
+        id: true,
+        title: true,
+        spaceId: true,
+        content: true,
+        reviewTopics: true,
+        inPortfolio: true,
+      },
       where: and(eq(items.id, id.data), eq(items.kind, "work")),
     });
     if (!item) return undefined;
@@ -79,7 +88,7 @@ async function Item({ params }: Pick<Props, "params">) {
         orderBy: asc(spaces.name),
       }),
       // The saved details its saved parts are drawn with: the Space's, else the profile's.
-      profile: await tx.query.profiles.findFirst({ columns: { details: true } }),
+      profile: await tx.query.profiles.findFirst({ columns: { details: true, course: true } }),
       space: item.spaceId
         ? await tx.query.spaces.findFirst({
             columns: { details: true },
@@ -173,6 +182,20 @@ async function Item({ params }: Pick<Props, "params">) {
             <DocumentView blocks={blocks} formulas={formulas} />
           </div>
         </FullScreenReader>
+        <ShelfForm
+          id={item.id}
+          exams={examsOf(profile?.course).map((exam) => ({
+            id: exam.id,
+            exam: exam.exam,
+            topics: exam.topics.map((topic) => ({
+              id: topic.id,
+              name: topic.name,
+              leaves: leavesOf(topic),
+            })),
+          }))}
+          topics={item.reviewTopics}
+          portfolio={item.inPortfolio}
+        />
       </Work>
     </>
   );

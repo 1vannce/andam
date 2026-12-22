@@ -512,6 +512,32 @@ export const tl: Strings = {
   "request.ask": "Hilingin para sa kurso ko",
   "request.done": "Nahiling na. Salamat.",
 
+  // School to work (src/app/(app)/shelf/)
+  "shelf.title": "Mula eskwela hanggang trabaho",
+  "shelf.text": "Mag-review para sa exam mula sa sarili mong gawa, itago ang pinakamaganda, at kumuha ng mga format para sa trabaho.",
+  "shelf.review": "Plano sa pag-review",
+  "shelf.reviewText": "Ang mga topic ng exam mo, kasama ang mga note at gawa mo sa bawat isa. Buksan ang isang na-save na gawa para idagdag ito sa topic.",
+  "shelf.checkTopics": "Ihambing ang mga topic sa sariling listahan ng board. Mula ito sa mga pampublikong source at maaaring luma na.",
+  "shelf.covered": (done: number, all: number) =>
+    `${done} sa ${all} topic ang may gawa ka na`,
+  "shelf.nothing": "Wala pa",
+  "shelf.portfolio": "Portfolio",
+  "shelf.portfolioText": (count: number) =>
+    count === 0 ? "Buksan ang isang na-save na gawa at markahan bilang isa sa pinakamaganda mo. Pagkatapos ay i-download lahat sa isang file." : `${count} gawa ang minarkahan mong pinakamaganda.`,
+  "shelf.makePortfolio": "Gawin ang portfolio ko",
+  "shelf.pickBest": "Buksan ang na-save na gawa",
+  "shelf.portfolioTitle": "Ang portfolio mo",
+  "shelf.portfolioIntro": "I-tick ang pinakamaganda mong mga gawa sa gusto mong ayos, saka i-download sa isang file. Alisin muna ang pangalan ng ibang tao.",
+  "shelf.noneBest": "Wala pang gawang minarkahan bilang pinakamaganda.",
+  "shelf.formats": "Mga format para sa trabaho",
+  "shelf.formatsText": "Ang isinusulat sa trabaho ng mga tao sa larangan mo. Panimula lang ito, kaya sundin muna ang sa pinagtatrabahuhan mo.",
+  "shelf.noFormats": "Pumili ng kurso sa listahan para makita ang mga format para sa trabaho nito.",
+  "shelf.addFormats": "Idagdag ang mga ito sa mga format ko",
+  "shelf.best": "Isa sa pinakamaganda kong gawa, para sa portfolio ko",
+  "shelf.tagNote": "I-tick ang mga topic sa exam na matutulungan ng gawang ito.",
+  "shelf.open": "Tingnan ang buong page",
+  "shelf.saved": "Na-save na.",
+
   "color.title": "Kulay",
   "color.none": "Walang kulay",
   "color.red": "Pula",

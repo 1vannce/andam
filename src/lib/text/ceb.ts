@@ -511,6 +511,32 @@ export const ceb: Strings = {
   "request.ask": "Pangayoa para sa akong kurso",
   "request.done": "Napangayo na. Salamat.",
 
+  // School to work (src/app/(app)/shelf/)
+  "shelf.title": "Gikan sa eskwela ngadto sa trabaho",
+  "shelf.text": "Pag-review para sa imong exam gikan sa imong kaugalingong buhat, tipigi ang pinakamaayo, ug kuhaa ang mga format para sa trabaho.",
+  "shelf.review": "Plano sa pag-review",
+  "shelf.reviewText": "Ang mga topic sa imong exam, uban sa imong mga note ug buhat sa matag usa. Ablihi ang usa ka na-save nga buhat aron idugang kini sa topic.",
+  "shelf.checkTopics": "Itandi ang mga topic sa kaugalingong lista sa board. Gikan kini sa publikong mga source ug mahimong karaan na.",
+  "shelf.covered": (done: number, all: number) =>
+    `${done} sa ${all} ka topic ang naa nay imong buhat`,
+  "shelf.nothing": "Wala pa",
+  "shelf.portfolio": "Portfolio",
+  "shelf.portfolioText": (count: number) =>
+    count === 0 ? "Ablihi ang usa ka na-save nga buhat ug markahi nga usa sa imong pinakamaayo. Unya i-download silang tanan sa usa ka file." : `${count} ka buhat ang gimarkahan nga imong pinakamaayo.`,
+  "shelf.makePortfolio": "Himoa ang akong portfolio",
+  "shelf.pickBest": "Ablihi ang na-save nga buhat",
+  "shelf.portfolioTitle": "Ang imong portfolio",
+  "shelf.portfolioIntro": "I-tick ang imong pinakamaayong mga buhat sa han-ay nga gusto nimo, unya i-download sa usa ka file. Tangtanga una ang ngalan sa ubang tawo.",
+  "shelf.noneBest": "Wala pay buhat nga gimarkahan nga pinakamaayo.",
+  "shelf.formats": "Mga format para sa trabaho",
+  "shelf.formatsText": "Ang ginasulat sa trabaho sa mga tawo sa imong field. Sinugdanan lang kini, busa sunda una ang sa imong trabahoan.",
+  "shelf.noFormats": "Pagpili og kurso sa lista aron makita ang mga format para sa trabaho niini.",
+  "shelf.addFormats": "Idugang kini sa akong mga format",
+  "shelf.best": "Usa sa akong pinakamaayong buhat, para sa akong portfolio",
+  "shelf.tagNote": "I-tick ang mga topic sa exam nga matabangan niining buhata.",
+  "shelf.open": "Tan-awa ang tibuok page",
+  "shelf.saved": "Na-save na.",
+
   "color.title": "Kolor",
   "color.none": "Walay kolor",
   "color.red": "Pula",
