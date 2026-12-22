@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { classesOn, readDays, readTime, typedScheduleSchema } from "./class-times";
+import { classesOn, readDays, readTime, typedScheduleSchema, weekOf } from "./class-times";
 
 test("reads days as schools write them", () => {
   expect(readDays("MWF")).toEqual([1, 3, 5]);
@@ -103,4 +103,19 @@ test("class times typed by hand must be readable", () => {
       .message,
   ).toBe("Write the time like 7:30-9:00 AM.");
   expect(typedScheduleSchema.safeParse([{ days: "", time: "", room: "Gym" }]).success).toBe(false);
+});
+
+test("a week runs Monday to Sunday, over the end of a month and a year", () => {
+  const dates = (date: string) => weekOf(date).map((day) => day.date.slice(5));
+  const newYear = ["12-28", "12-29", "12-30", "12-31", "01-01", "01-02", "01-03"];
+  expect(dates("2026-12-28")).toEqual(newYear);
+  expect(dates("2027-01-01")).toEqual(newYear);
+  // Sunday is the last day of its week. Just after its midnight, the next one starts.
+  expect(dates("2027-01-03")).toEqual(newYear);
+  expect(dates("2027-01-04")[0]).toBe("01-04");
+  expect(weekOf("2027-01-01").map(({ day }) => day)).toEqual([1, 2, 3, 4, 5, 6, 0]);
+  // The weekday beside each date is its own.
+  for (const { date, day } of weekOf("2028-02-29")) {
+    expect(new Date(`${date}T00:00:00Z`).getUTCDay()).toBe(day);
+  }
 });

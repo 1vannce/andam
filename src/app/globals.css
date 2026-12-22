@@ -287,8 +287,8 @@
 
 /*
  * The "Andam na!" moment (src/components/finish-stamp.tsx), 0.55 s in all: the sheet
- * lifts 4 px for a beat, and the stamp drops onto it from big, with a small bounce and
- * a slight tilt. With reduced motion the animations are off, so both just show.
+ * character hops 4 px for a beat, and the stamp drops onto it from big, with a small
+ * bounce and a slight tilt. With reduced motion the animations are off, so both just show.
  */
 .finish-sheet {
   animation: sheet-lift 0.5s ease-out;
@@ -301,7 +301,6 @@
   30%,
   60% {
     translate: 0 -4px;
-    box-shadow: 0 6px 12px color-mix(in oklch, var(--foreground) 15%, transparent);
   }
 }
 @keyframes stamp-drop {
@@ -311,6 +310,21 @@
   }
   60% {
     opacity: 1;
+  }
+}
+
+/* The sheet character waves twice when Home opens (src/components/sheet-buddy.tsx). */
+.buddy-wave {
+  transform-origin: 22px 72px;
+  animation: buddy-wave 1.2s 0.4s ease-in-out;
+}
+@keyframes buddy-wave {
+  25%,
+  75% {
+    rotate: 24deg;
+  }
+  50% {
+    rotate: -8deg;
   }
 }
 
@@ -469,6 +483,36 @@
     }
   }
 
+  /*
+   * The card of the sheet character (src/components/sheet-buddy.tsx): colored paper that is
+   * not a link, so a hover or a press does not darken it. The look's own main color can be
+   * as light as the paper, so buttons on it are ink, or white with an ink edge. The focus
+   * ring is on the paper here, so it is ink too, with a white gap.
+   */
+  .buddy-card {
+    --background: oklch(1 0 0);
+    --card: oklch(1 0 0);
+    --muted: oklch(0.96 0 0);
+    --input: oklch(0.36 0 0);
+    --ring: oklch(0.218 0 0);
+    --primary: oklch(0.218 0 0);
+    --primary-pressed: oklch(0.42 0 0);
+    --primary-foreground: oklch(1 0 0);
+    background-image: none;
+  }
+
+  /*
+   * A class on its day in the week strip (src/app/(app)/(home)/today-view.tsx). The dot's
+   * text color is the subject's. It takes some of the look's text color, as the icon in a
+   * chip does, so it stays clear on gray. On today, which is solid, it is the button's ink.
+   */
+  .class-dot {
+    background: color-mix(in oklab, currentColor 75%, var(--foreground));
+  }
+  [aria-current="date"] > * > .class-dot {
+    background: var(--primary-foreground);
+  }
+
   /* The tick box (src/components/tick-box.tsx): the check draws itself in 0.3 s. */
   .tick path {
     stroke-dasharray: 1;
@@ -550,6 +594,43 @@
   /* A sheet does not open, so a press on it, such as to select text, keeps the fold. */
   .paper.dog-ear:active:not(:has(button:active)) {
     --fold: 18px;
+  }
+}
+
+/*
+ * Windows high contrast drops every fill and shows every clear edge, so the week strip uses
+ * the system's own colors. Today opts out, or the system draws a dark box behind its words.
+ * Not in a layer, so these win over the classes on the parts.
+ */
+@media (forced-colors: active) {
+  .week-day {
+    border-color: Canvas;
+  }
+  .week-day[aria-current="date"] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .week-day[aria-pressed="true"] {
+    border-color: CanvasText;
+  }
+  .week-day:focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+  .class-dot {
+    background: CanvasText;
+  }
+  [aria-current="date"] > * > .class-dot {
+    background: HighlightText;
+  }
+  /* The character stays white, and so is the stamp on a dark page. The round backing keeps
+     them apart and fills the check. */
+  .finish-stamp {
+    border-radius: 9999px;
+    background: Canvas;
+    color: CanvasText;
   }
 }
 
