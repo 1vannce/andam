@@ -1,5 +1,5 @@
 import { and, asc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
-import type { Db } from "./as-user";
+import type { Db, Tx } from "./as-user";
 import { openPlaces } from "./schema";
 
 // Open sign-up, off until OPEN_PLACES is set. Anyone with a Google account gets a place while
@@ -9,6 +9,14 @@ import { openPlaces } from "./schema";
 export function openPlacesFrom(value: string | undefined): number {
   return /^\d{1,6}$/.test(value?.trim() ?? "") ? Number(value) : 0;
 }
+
+// Who has a place now. A person the owner blocked has none.
+export const hasPlace = and(isNotNull(openPlaces.letInAt), eq(openPlaces.blocked, false));
+const isWaiting = and(isNull(openPlaces.letInAt), eq(openPlaces.blocked, false));
+
+// For someone who got in another way, so they do not take a place someone else waits for.
+export const leaveLine = (tx: Tx, ownerId: string) =>
+  tx.delete(openPlaces).where(and(eq(openPlaces.ownerId, ownerId), isWaiting));
 
 // Puts the user in line, then gives the free places to whoever has waited longest. True when
 // the user has a place. Raising the number lets the next people in, and lowering it takes
@@ -24,12 +32,12 @@ export async function takeOpenPlace(db: Db, userId: string, places: number): Pro
       .insert(openPlaces)
       .values({ ownerId: userId, createdAt: sql`clock_timestamp()` })
       .onConflictDoNothing();
-    const free = places - (await tx.$count(openPlaces, isNotNull(openPlaces.letInAt)));
+    const free = places - (await tx.$count(openPlaces, hasPlace));
     if (free > 0) {
       const next = tx
         .select({ ownerId: openPlaces.ownerId })
         .from(openPlaces)
-        .where(isNull(openPlaces.letInAt))
+        .where(isWaiting)
         .orderBy(asc(openPlaces.createdAt), asc(openPlaces.ownerId))
         .limit(free);
       await tx
@@ -37,11 +45,6 @@ export async function takeOpenPlace(db: Db, userId: string, places: number): Pro
         .set({ letInAt: sql`now()` })
         .where(inArray(openPlaces.ownerId, next));
     }
-    return (
-      (await tx.$count(
-        openPlaces,
-        and(eq(openPlaces.ownerId, userId), isNotNull(openPlaces.letInAt)),
-      )) > 0
-    );
+    return (await tx.$count(openPlaces, and(eq(openPlaces.ownerId, userId), hasPlace))) > 0;
   });
 }

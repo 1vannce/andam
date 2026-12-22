@@ -2,6 +2,7 @@ import { and, eq, isNull, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { normalizeEmail } from "../lib/allowlist";
 import { SUBJECT_COLORS } from "../lib/subject-colors";
+import { leaveLine } from "./open-places";
 import { OWN_KIND, PACKS, formatsOfPacks, readSections, storedSectionSchema } from "../lib/template-sections";
 import { switchToUser, type Db, type Tx } from "./as-user";
 import { addMissingFormats, startCourse } from "./course";
@@ -125,6 +126,7 @@ export async function setUpAccount(
   user: { id: string; email: string },
 ): Promise<{ needsCourse: boolean }> {
   return db.transaction(async (tx) => {
+    await leaveLine(tx, user.id);
     // Marks and reads in one statement, so two sign-ins at once cannot both claim.
     // If anything below fails, the claim rolls back too.
     const [claimed] = await tx

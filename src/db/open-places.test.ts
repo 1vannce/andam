@@ -2,9 +2,10 @@ import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { asUser, type Db, type Tx } from "./as-user";
 import { removeAccount } from "./delete-account";
-import { hasSeat } from "./invites";
+import { createInvite, hasSeat, takeSeat } from "./invites";
 import { openPlacesFrom, takeOpenPlace } from "./open-places";
 import { openPlaces } from "./schema";
+import { setUpAccount } from "./starter-data";
 import { addUser, createTestDb } from "./test-db";
 
 let db: Db;
@@ -57,6 +58,28 @@ test("fewer places take nobody's place away, and a deleted account frees one", a
   expect(await hasSeat(db, ben.id)).toBe(true);
   await removeAccount(db, ana);
   expect(await takeOpenPlace(db, cara.id, 2)).toBe(true);
+});
+
+test("someone in line who joins with a code leaves the line", async () => {
+  const [ana, ben, cara] = await people(3);
+  await takeOpenPlace(db, ana.id, 1);
+  await takeOpenPlace(db, ben.id, 1);
+  await takeOpenPlace(db, cara.id, 1);
+  await takeSeat(db, ben.id, await createInvite(db, { seats: 1 }));
+  await setUpAccount(db, ben);
+  expect(await takeOpenPlace(db, cara.id, 2)).toBe(true);
+  // An open place itself stays when its owner signs in.
+  await setUpAccount(db, ana);
+  expect(await hasSeat(db, ana.id)).toBe(true);
+});
+
+test("someone the owner blocked cannot join again, and their place is free", async () => {
+  const [ana, ben] = await people(2);
+  await takeOpenPlace(db, ana.id, 1);
+  await db.update(openPlaces).set({ blocked: true }).where(eq(openPlaces.ownerId, ana.id));
+  expect(await hasSeat(db, ana.id)).toBe(false);
+  expect(await takeOpenPlace(db, ana.id, 9)).toBe(false);
+  expect(await takeOpenPlace(db, ben.id, 1)).toBe(true);
 });
 
 test("a user can neither read the line nor get in through the Data API", async () => {

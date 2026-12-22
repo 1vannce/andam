@@ -2,7 +2,8 @@ import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { readShare, releaseTurn, shareOut, takeTurn, type AiRules } from "./ai-turns";
 import { asUser, type Db } from "./as-user";
-import { aiRequests, profiles } from "./schema";
+import { removeAccount } from "./delete-account";
+import { aiPastRequests, aiRequests, profiles } from "./schema";
 import { addUser, createTestDb } from "./test-db";
 
 let db: Db;
@@ -17,6 +18,7 @@ afterAll(() => close());
 beforeEach(async () => {
   // The total counts everyone, so each test starts with nobody's turns.
   await db.delete(aiRequests);
+  await db.delete(aiPastRequests);
   ana = await letIn("ana@example.com");
   ben = await letIn("ben@example.com");
 });
@@ -165,6 +167,16 @@ test("one person's rows past their limit do not use up everyone's total", async 
   // At most 20 of hers count, so 80 are left for the others.
   expect(await readShare(db, ben.id, rules({ limit: 20, total: 21 }))).toMatchObject({ left: 1 });
   expect(await takeTurn(db, ben.id, rules())).toMatchObject({ status: "ok" });
+});
+
+test("deleting an account does not give the app's total back", async () => {
+  await addRows(ana, 5);
+  await addRows(ana, 3, daysAgo(4));
+  await removeAccount(db, { ...ana, email: "ana@example.com" });
+  // Today's five, and none of the older ones.
+  expect(await db.$count(aiPastRequests)).toBe(5);
+  expect(await readShare(db, ben.id, rules({ total: 5 }))).toMatchObject({ sharedUsedUp: true });
+  expect(await readShare(db, ben.id, rules({ total: 7 }))).toMatchObject({ left: 2 });
 });
 
 test("rows of accounts the app did not let in count for nobody", async () => {

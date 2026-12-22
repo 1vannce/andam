@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { clearDrafts } from "./device-store";
-import { dropDrivePass, drivePass, keepDrivePass } from "./drive-pass";
+import { askForAccount, dropDrivePass, drivePass, drivePrompt, keepDrivePass } from "./drive-pass";
 import { loadDriveFile } from "./drive";
 import { driveExtension, driveLink } from "./drive-types";
 
@@ -41,6 +41,15 @@ describe("getting a file from Drive", () => {
     await expect(loadDriveFile({ id: "1", type: "application/pdf" })).rejects.toMatchObject({ problem });
     expect(drivePass()).toBe(pass);
   });
+});
+
+test("after a file is not found, the next window lets the user pick the account", () => {
+  expect(drivePrompt()).toBe("");
+  askForAccount();
+  expect(drivePass()).toBeUndefined();
+  expect(drivePrompt()).toBe("select_account");
+  keepDrivePass("other", 3600);
+  expect(drivePrompt()).toBe("");
 });
 
 test("the pass ends before Google's does, and sign-out drops it", () => {

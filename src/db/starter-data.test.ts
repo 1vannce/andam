@@ -334,6 +334,7 @@ test("the export has every table and every user's rows", async () => {
 
   const rows = await readAllRows(db);
   expect(Object.keys(rows).sort()).toEqual([
+    "ai_past_requests",
     "ai_requests",
     "class_packs",
     "invite_codes",

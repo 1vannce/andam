@@ -1,4 +1,4 @@
-import { dropDrivePass, drivePass, keepDrivePass } from "./drive-pass";
+import { dropDrivePass, drivePass, drivePrompt, keepDrivePass } from "./drive-pass";
 import { DRIVE_TYPES, isGoogleType, type DriveFile } from "./drive-types";
 
 // Google Drive, in the browser only. Loaded with import() when the user taps a Drive button
@@ -111,8 +111,8 @@ async function getToken(): Promise<string> {
             ),
           ),
       })
-      // Asks again only when Google needs it to.
-      .requestAccessToken({ prompt: "" });
+      // Asks again only when Google needs it to, or when the account may be the wrong one.
+      .requestAccessToken({ prompt: drivePrompt() });
   });
 }
 

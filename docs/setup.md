@@ -60,6 +60,7 @@ Before you turn it on:
 
 - Decide on users under 18. The app does not ask for an age.
 - Check the storage. Each person may use 30 MB, and the free plan of Supabase has 1 GB for everyone, so about 30 people can fill it.
+- Know that the 30 MB can be passed on purpose. Storage checks the room when an upload starts, not when the file arrives, so someone who starts many uploads at once can send up to 25 MB in each. Look at the storage in Supabase now and then. Closing this needs a server that holds the secret key of Supabase, which Andam does not have.
 - Set `CONTACT_EMAIL`, since people you do not know need a way to reach you.
 - Publish the Google sign-in app in Google Cloud. While it is in testing, only its test users can sign in.
 - `AI_DAILY_TOTAL` is shared by everyone, so each person gets fewer answers a day.
@@ -112,7 +113,14 @@ The three reach the browser and are put in when the app is built, so deploy agai
 
 ## Remove someone
 
-1. Take their email out of `ALLOWED_EMAILS`. If they joined with an invite code, close the code, then delete their row in `invite_uses`. If they joined by open sign-up, turn it off, then delete their row in `open_places`. The app stops letting them in.
+1. Take their email out of `ALLOWED_EMAILS`. If they joined with an invite code, close the code, then delete their row in `invite_uses`. While open sign-up is on, or was, also block them, whichever way they joined, or they can sign in again and take an open place. In the SQL Editor of Supabase, with their ID from Authentication:
+
+   ```sql
+   insert into open_places (owner_id, blocked) values ('their-user-id', true)
+   on conflict (owner_id) do update set blocked = true;
+   ```
+
+   The app stops letting them in. Deleting their user also deletes this block, and another Google account is a new person.
 2. Delete their row in `profiles`. Until then they can still reach their own folder by calling Storage directly, past the app.
 
 They can do this themselves: Settings, "Delete my account" deletes their files, account and rows, their `starter_data` row too. Steps 1 and 4 below are still yours then.

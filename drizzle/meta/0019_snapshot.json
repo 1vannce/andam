@@ -1,9 +1,35 @@
 {
-  "id": "8e45f4f6-75c8-4b89-ad41-1e66da7ed399",
+  "id": "79c8809d-b94a-4a63-90bc-9f37c2df9fea",
   "prevId": "5d97122f-0263-41fb-a43f-0029bedfabf9",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
+    "public.ai_past_requests": {
+      "name": "ai_past_requests",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
     "public.ai_requests": {
       "name": "ai_requests",
       "schema": "",
@@ -600,6 +626,13 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
+        },
+        "blocked": {
+          "name": "blocked",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         }
       },
       "indexes": {
@@ -614,7 +647,7 @@
             }
           ],
           "isUnique": false,
-          "where": "\"open_places\".\"let_in_at\" is null",
+          "where": "\"open_places\".\"let_in_at\" is null and not \"open_places\".\"blocked\"",
           "concurrently": false,
           "method": "btree",
           "with": {}

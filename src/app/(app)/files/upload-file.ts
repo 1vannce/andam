@@ -10,6 +10,10 @@ export type UploadResult = {
   space?: UploadSpace;
 };
 
+// Files that may have reached Storage and could not be cleaned up, since the connection was
+// lost. They take up space, so the next upload deletes them first.
+const leftBehind = new Map<string, File>();
+
 // Sends one file from the browser straight to Storage, then saves its row. When a step
 // fails, it cleans up, so no file stays without a row. `removeLeftovers` in
 // src/lib/uploads.ts catches what is left when even that fails.
@@ -23,6 +27,17 @@ export async function uploadFile(
     : picked;
   const checked = checkFile(file);
   if (checked.error !== undefined) return { error: checked.error };
+
+  for (const [path, from] of leftBehind) {
+    try {
+      const { saved } = await dropUpload({ path });
+      leftBehind.delete(path);
+      // It was this very file, and only the answer was lost.
+      if (saved && from === picked) return {};
+    } catch {
+      // Still offline. The upload below says so.
+    }
+  }
 
   let path: string | undefined;
   let error = "Not added. Please try again.";
@@ -46,6 +61,7 @@ export async function uploadFile(
       if ((await dropUpload({ path })).saved) return {};
     } catch {
       // Still offline.
+      leftBehind.set(path, picked);
     }
   }
   return { error, canRetry: true };

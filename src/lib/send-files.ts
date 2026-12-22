@@ -1,3 +1,4 @@
+import { askForAccount } from "./drive-pass";
 import { PDFDocument } from "pdf-lib";
 import { FILE_TYPES, downloadName, fitsInPdf, isPhoto, type Extension } from "./files";
 import { PAPER_SIZES, type Paper } from "./paper";
@@ -53,6 +54,8 @@ export async function loadFiles(files: SendFile[]) {
       else failed.push(title);
     }
   }
+  // Only now, since a new window in the middle would need another tap.
+  if (gone.length > 0) askForAccount();
   return { files: loaded, failed, gone };
 }
 

@@ -92,6 +92,32 @@ test("reports an error when cleaning up fails too", async () => {
   expect(await uploadFile(photo, "space", () => {})).toEqual(CAN_RETRY);
 });
 
+test("a file left behind while offline is deleted before the next try", async () => {
+  answer = "offline";
+  vi.mocked(dropUpload).mockRejectedValue(new Error());
+  const file = new File(["x"], "left.pdf");
+  await uploadFile(file, "space", () => {});
+  vi.mocked(dropUpload).mockReset().mockResolvedValue({ saved: false });
+  vi.mocked(startUpload).mockClear();
+  answer = 200;
+  expect(await uploadFile(file, "space", () => {})).toMatchObject({ id: "new-row" });
+  expect(dropUpload).toHaveBeenCalledWith({ path: "me/x.heic" });
+  expect(vi.mocked(dropUpload).mock.invocationCallOrder[0]).toBeLessThan(
+    vi.mocked(startUpload).mock.invocationCallOrder[0],
+  );
+});
+
+test("a file that was saved after all is not sent again", async () => {
+  const file = new File(["x"], "saved.pdf");
+  vi.mocked(finishUpload).mockRejectedValueOnce(new Error());
+  vi.mocked(dropUpload).mockRejectedValueOnce(new Error());
+  await uploadFile(file, "space", () => {});
+  vi.mocked(dropUpload).mockResolvedValue({ saved: true });
+  vi.mocked(startUpload).mockClear();
+  expect(await uploadFile(file, "space", () => {})).toEqual({});
+  expect(startUpload).not.toHaveBeenCalled();
+});
+
 test("sends the smaller copy of a photo, and other files as they are", async () => {
   const small = new File(["small"], "IMG 1.jpg", { type: "image/jpeg" });
   vi.mocked(shrinkPhoto).mockResolvedValue(small);

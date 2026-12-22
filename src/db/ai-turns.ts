@@ -1,6 +1,6 @@
 import { and, eq, exists, gte, or, sql } from "drizzle-orm";
 import type { Db, Tx } from "./as-user";
-import { aiRequests, profiles } from "./schema";
+import { aiPastRequests, aiRequests, profiles } from "./schema";
 
 // The daily AI limit, shared by everyone who uses the app. Users see only their own rows,
 // so counting everyone's runs as the database owner. App code reaches this through
@@ -69,8 +69,10 @@ async function countUse(tx: Tx, ownerId: string, { limit, since }: AiRules): Pro
       others: sql`count(*) filter (where not ${isAsking})`.mapWith(Number),
     })
     .from(person);
+  // Answers of accounts deleted today. See ./delete-account.ts.
+  const past = await tx.$count(aiPastRequests, gte(aiPastRequests.createdAt, since));
   // The person asking counts too, even on their first try.
-  return { own: use.own, everyone: use.everyone, people: use.others + 1 };
+  return { own: use.own, everyone: use.everyone + past, people: use.others + 1 };
 }
 
 // In a transaction, like every query of the app. See `hasSeat` in ./invites.ts.

@@ -170,8 +170,10 @@ export default function PrivacyPage() {
         </p>
         <p>
           To delete your whole account, open Settings, then &quot;Delete my account&quot;. Your
-          files, your work, your profile and your sign-in record are deleted right away. If you
-          cannot sign in, ask the maker of Andam. See Contact below.
+          files, your work, your profile and your sign-in record are deleted right away. Only the
+          times of your last AI answers may stay, with nothing that says they were yours, to keep the
+          daily total right. If you cannot sign in, ask the maker of Andam. See Contact
+          below.
         </p>
         <p>
           The maker may also hold backup copies of the database and of uploaded files, such as

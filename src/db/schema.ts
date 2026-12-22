@@ -258,6 +258,14 @@ export const aiRequests = pgTable(
   ],
 );
 
+// The times of answers given to accounts that are deleted now, with nothing about whose they
+// were, so deleting an account does not give the app's daily total back. No policies and no
+// grants.
+export const aiPastRequests = pgTable("ai_past_requests", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}).enableRLS();
+
 // Data waiting for someone who has not signed in yet, found by email.
 // No policies and no grants: only the server's own connection can reach it.
 export const starterData = pgTable(
@@ -322,8 +330,10 @@ export const openPlaces = pgTable(
       .notNull()
       .defaultNow(),
     letInAt: timestamp("let_in_at", { withTimezone: true }),
+    // Set by hand for someone the owner removed (docs/setup.md), so they cannot join again.
+    blocked: boolean("blocked").notNull().default(false),
   },
-  (t) => [index("open_places_waiting_idx").on(t.createdAt).where(sql`${t.letInAt} is null`)],
+  (t) => [index("open_places_waiting_idx").on(t.createdAt).where(sql`${t.letInAt} is null and not ${t.blocked}`)],
 ).enableRLS();
 
 // How much space a person's uploads may take, when it is not the usual 30 MB. Set with
