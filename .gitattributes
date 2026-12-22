@@ -1,0 +1,2 @@
+# Check files out with LF on every PC, so scripts and edits see the same text as git.
+* text=auto eol=lf
