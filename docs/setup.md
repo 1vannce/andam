@@ -1,8 +1,10 @@
-# Setup
+# Maintainer notes
 
-How to run Andam, and how to look after its database, people, AI help and backups. For a short version, see the [README](../README.md).
+For the owner of Andam: how to run it, and how to look after its database, people, AI help and backups. Nobody else may run or deploy it without written permission. See [LICENSE](../LICENSE).
 
 ## Run it
+
+It needs Node 24 and a Supabase project with Google sign-in. For a new database, run `npm run db:migrate` first (see [Database](#database)).
 
 ```bash
 npm install
