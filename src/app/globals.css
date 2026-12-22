@@ -526,7 +526,7 @@
   /*
    * A dog-ear on papers only: format and file cards. The top-right corner is folded
    * over, and folds further while the paper opens or is open beside the list.
-   * `--desk` is the color around the card.
+   * `--desk` is the color around the card, and `--flap` the color of the fold.
    */
   .dog-ear {
     position: relative;
@@ -544,7 +544,7 @@
     background: linear-gradient(
       to bottom left,
       var(--desk, var(--background)) 50%,
-      var(--muted) 50%
+      var(--flap, var(--muted)) 50%
     );
     pointer-events: none;
     transition:
@@ -554,6 +554,10 @@
   .dog-ear:active:not(:has(button:active)),
   .dog-ear[aria-current="page"] {
     --fold: 30px;
+  }
+  /* On a colored top the fold is a darker shade of it, so it shows on every paper. */
+  .colored-corner {
+    --flap: oklch(0.218 0 0 / 25%);
   }
 
   /*

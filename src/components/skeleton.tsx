@@ -55,7 +55,45 @@ export function TitleBones({ line = false }: { line?: boolean }) {
   );
 }
 
-// Cards, as in the list of formats.
+// Formats: an icon, a name and its parts. `className` sets the columns.
+export function FormatBones({ count = 6, className }: { count?: number; className?: string }) {
+  return (
+    <div className={className}>
+      {many(count).map((i) => (
+        <div
+          key={i}
+          className="flex items-center gap-4 rounded-xl border border-border bg-card p-4 pr-8"
+        >
+          <Bone className="size-12 shrink-0 rounded-lg" />
+          <div className="min-w-0 flex-1 space-y-2">
+            <Bone className={WIDTHS[i % WIDTHS.length]} />
+            <Bone className="h-4 w-4/5" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Saved work, as on Study and Saved work: a colored top, then the title and the subject.
+// The color is not known yet, so the top is gray. `className` sets the columns.
+export function WorkBones({ count = 4, className }: { count?: number; className?: string }) {
+  return (
+    <div className={cn("grid gap-3", className)}>
+      {many(count).map((i) => (
+        <div key={i} className="overflow-hidden rounded-xl border border-border bg-card">
+          <Bone className="h-13 rounded-none" />
+          <div className="space-y-2 px-4 pt-3 pb-4">
+            <Bone className={WIDTHS[i % WIDTHS.length]} />
+            <Bone className="h-4 w-1/3" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Cards in one column, as on Tasks.
 export function CardBones({ count = 3 }: { count?: number }) {
   return (
     <div className="space-y-3">

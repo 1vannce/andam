@@ -266,6 +266,11 @@ test("saved works in a subject are put together in one file", async ({ home: pag
   // A fresh load, since pages visited before stay in the page, hidden.
   await page.goto("/spaces");
   await page.getByRole("link", { name: "Sample Biology", exact: true }).click();
+  // The two buttons side by side, or one above the other on a narrow screen, do not touch.
+  const together = (await page.getByRole("link", { name: "Put together" }).boundingBox())!;
+  const note = (await page.getByRole("link", { name: "Write a note" }).boundingBox())!;
+  const gap = Math.max(note.x - together.x - together.width, note.y - together.y - together.height);
+  expect(gap).toBeGreaterThanOrEqual(7.5);
   await page.getByRole("link", { name: "Put together" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Put saved work together" })).toBeVisible();
   await expect(page.getByText("Tick at least one work to download.")).toBeVisible();

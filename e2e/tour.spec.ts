@@ -46,6 +46,37 @@ test("Show me around shows each page's tour once", async ({ page, nextStudent })
   await expect(bubble(page)).toHaveCount(0);
 });
 
+test("the bubble on Formats moves to a card that shows when the filter takes its card out", async ({
+  page,
+  nextStudent,
+}) => {
+  await firstVisit(page, await nextStudent());
+  await page.getByRole("button", { name: "Show me around" }).click();
+  await expect(bubble(page)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await menu(page, "Formats").click();
+  await expect(bubble(page)).toContainText("Each card is the layout of one kind of task.");
+
+  const writing = page.getByRole("group", { name: "Show" }).getByRole("button", { name: "Writing" });
+  await writing.click();
+  const card = page.getByRole("listitem").filter({ hasText: "Answer cleanup" });
+  await expect(card).toHaveAttribute("data-tour-on", "");
+  // The same step, right under or above that card and all on the screen.
+  await expect(bubble(page)).toContainText("Step 1 of 2");
+  await expect(bubble(page)).toBeInViewport({ ratio: 1 });
+  await expect(async () => {
+    const [box, at] = [(await bubble(page).boundingBox())!, (await card.boundingBox())!];
+    const gap = Math.max(box.y - at.y - at.height, at.y - box.y - box.height);
+    expect(gap).toBeGreaterThan(0);
+    expect(gap).toBeLessThan(24);
+  }).toPass();
+  // The focus stays on the button that was pressed.
+  await expect(writing).toBeFocused();
+
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(bubble(page)).toContainText("Make your own.");
+});
+
 test("the invite takes the focus once, not again on coming back", async ({
   page,
   nextStudent,
