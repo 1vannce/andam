@@ -22,9 +22,10 @@ import type { PlainKey } from "@/lib/text";
 import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
 import { BarMenu } from "./bar-menu";
+import { useItemTab } from "./item-tab";
 
-// `under` are the starts of the other addresses that belong to the link. The first link
-// that fits an address has it, so a new note is in Notes and an opened one in Saved work.
+// `under` are the starts of the other addresses that belong to the link. A saved work's
+// own page is in Notes or in Saved work, and says which (./item-tab.tsx).
 type NavLink = {
   href: string;
   under?: string[];
@@ -44,7 +45,7 @@ const TABS: NavLink[] = [
 const MORE: NavLink[] = [
   { href: "/tasks", label: "nav.tasksShort", icon: CheckSquareIcon },
   { href: "/formats", under: ["/formats/", "/fill/"], label: "nav.formats", icon: FilesIcon },
-  { href: "/items", under: ["/items/"], label: "nav.itemsShort", icon: FileTextIcon },
+  { href: "/items", label: "nav.itemsShort", icon: FileTextIcon },
   {
     href: "/settings",
     under: ["/settings/", "/course"],
@@ -81,11 +82,13 @@ function TabFace({ icon: Icon, label, current }: Pick<NavLink, "icon" | "label">
 }
 
 // Within thumb reach at the bottom of a phone, in the side menu from 768 px.
-export function NavLinks({ pathname }: { pathname?: string }) {
+// `itemTab` is the list that the open saved work is in. No link is marked until it is known.
+export function NavLinks({ pathname, itemTab }: { pathname?: string; itemTab?: string }) {
   const t = useText();
+  const onItem = pathname?.startsWith("/items/") && pathname !== "/items/new";
+  const place = onItem ? itemTab : pathname;
   const current = LINKS.find(
-    ({ href, under }) =>
-      pathname === href || under?.some((start) => pathname?.startsWith(start)),
+    ({ href, under }) => place === href || under?.some((start) => place?.startsWith(start)),
   );
   const mark = (link: NavLink) =>
     link !== current ? undefined : pathname === link.href ? "page" : "true";
@@ -170,9 +173,10 @@ export function QuickAdd({ pathname }: { pathname?: string }) {
 
 export function Nav() {
   const pathname = usePathname();
+  const itemTab = useItemTab();
   return (
     <>
-      <NavLinks pathname={pathname} />
+      <NavLinks pathname={pathname} itemTab={itemTab} />
       <QuickAdd pathname={pathname} />
     </>
   );

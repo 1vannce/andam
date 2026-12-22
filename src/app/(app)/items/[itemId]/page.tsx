@@ -25,6 +25,7 @@ import { aiSettings } from "@/lib/ai";
 import { readSections } from "@/lib/template-sections";
 import { NOTE_KIND, PHOTO_EXTENSIONS, readWork } from "@/lib/work";
 import { workViewFor } from "@/modules";
+import { ItemTab } from "../../item-tab";
 import { Tour } from "../../tour";
 import { Work } from "./work";
 
@@ -137,6 +138,7 @@ async function Item({ params }: Pick<Props, "params">) {
   const isNote = templateKind === NOTE_KIND;
   return (
     <>
+      <ItemTab tab={isNote ? "/notes" : "/items"} />
       <BackLink href={isNote ? "/notes" : "/items"}>
         <Say k={isNote ? "notes.all" : "items.all"} />
       </BackLink>

@@ -40,11 +40,22 @@ test("a note written from Notes stays with Notes", async ({ home: page }) => {
   await page.keyboard.type("Plants make sugar.");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await title(page, "Cell notes");
+  await expect(menu(page, "Notes")).toHaveAttribute("aria-current", "true");
+  await page.getByRole("button", { name: "Edit" }).click();
+  await title(page, "Edit note");
+  await expect(menu(page, "Notes")).toHaveAttribute("aria-current", "true");
+  await page.getByRole("button", { name: "Cancel" }).click();
 
   // In Notes and, as before, in Saved work.
   await page.getByRole("link", { name: "All notes" }).filter({ visible: true }).click();
   await expect(page).toHaveURL("/notes");
   await expect(page.getByRole("link", { name: "Cell notes" })).toBeVisible();
+  // Back on the note, a page kept from before, it is marked again.
+  await page.goBack();
+  await title(page, "Cell notes");
+  await expect(menu(page, "Notes")).toHaveAttribute("aria-current", "true");
+  await page.goForward();
+  await title(page, "Notes");
   await openFromMenu(page, "Saved work");
   await title(page, "Saved work");
   await page.getByRole("link", { name: "Cell notes" }).click();
@@ -67,6 +78,9 @@ test("work that is not a note is not in Notes", async ({ home: page, context }) 
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await title(page, "From the AI");
   await expect(page.getByRole("link", { name: "All saved work" })).toBeVisible();
+  await expect(menu(page, "Notes")).not.toHaveAttribute("aria-current");
+  const current = isWide(page) ? menu(page, "Saved work") : more(page);
+  await expect(current).toHaveAttribute("aria-current", "true");
   await page.goto("/notes");
   await expect(page.getByText("No notes yet").filter({ visible: true })).toBeVisible();
 });

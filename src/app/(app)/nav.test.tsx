@@ -3,9 +3,9 @@ import { describe, expect, test } from "vitest";
 import { NavLinks, QuickAdd } from "./nav";
 
 // The links and the More button, with how each is marked.
-const marked = (pathname: string) =>
+const marked = (pathname: string, itemTab?: string) =>
   [
-    ...renderToStaticMarkup(<NavLinks pathname={pathname} />).matchAll(
+    ...renderToStaticMarkup(<NavLinks pathname={pathname} itemTab={itemTab} />).matchAll(
       /<(a|button)\b([^>]*)>/g,
     ),
   ]
@@ -30,12 +30,19 @@ describe("the menu marks where you are", () => {
     ["/formats", ["/formats page", "More true"]],
     ["/fill/1", ["/formats true", "More true"]],
     ["/items", ["/items page", "More true"]],
-    ["/items/1", ["/items true", "More true"]],
     ["/settings/look", ["/settings true", "More true"]],
     ["/course", ["/settings true", "More true"]],
     ["/nope", []],
   ])("on %s", (pathname, expected) => {
     expect(marked(pathname)).toEqual(expected);
+  });
+
+  test("on an opened note or other saved work, once it is known which", () => {
+    expect(marked("/items/1")).toEqual([]);
+    expect(marked("/items/1", "/notes")).toEqual(["/notes true"]);
+    expect(marked("/items/1", "/items")).toEqual(["/items true", "More true"]);
+    // Only for its own page.
+    expect(marked("/tasks", "/notes")).toEqual(["/tasks page", "More true"]);
   });
 });
 
