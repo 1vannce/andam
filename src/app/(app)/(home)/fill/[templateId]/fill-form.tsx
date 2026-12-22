@@ -366,7 +366,7 @@ function SavedNote({ missing }: { missing: string[] }) {
           <Say k="fill.notSaved" args={[missing.join(", ")]} />{" "}
         </>
       )}
-      <Link href="/settings#saved-details" className="underline underline-offset-4">
+      <Link href="/settings/details" className="underline underline-offset-4">
         <Say k={missing.length > 0 ? "fill.addInSettings" : "fill.changeInSettings"} />
       </Link>
     </span>

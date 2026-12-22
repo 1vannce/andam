@@ -57,8 +57,10 @@ export function LanguagePicker({
   return (
     <div className="space-y-6">
       <fieldset>
-        <legend className="mb-3 font-semibold">
-          <Say k="language.main" />
+        <legend className="mb-3">
+          <h2 className="text-2xl font-semibold">
+            <Say k="language.main" />
+          </h2>
         </legend>
         <div className="grid gap-2 sm:grid-cols-3">
           {LANGUAGES.map((language) => (
@@ -95,7 +97,7 @@ export function LanguagePicker({
 
       {/* The mix only changes the copied prompt, so it has its own heading. */}
       <div className="space-y-4 pt-6">
-        <h2 className="text-xl font-semibold">
+        <h2 className="text-2xl font-semibold">
           <Say k="language.answers" />
         </h2>
         <div className="space-y-2">

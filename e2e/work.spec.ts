@@ -145,6 +145,7 @@ test("saved details are typed once and drawn in the work's header", async ({
 
   await test.step("one in Settings, the rest in a subject", async () => {
     await openSettings(page);
+    await page.getByRole("link", { name: /^My details/ }).click();
     const program = page.getByRole("textbox", { name: "Program", exact: true });
     await program.fill("Sample Program");
     await page.getByRole("button", { name: "Save details" }).click();

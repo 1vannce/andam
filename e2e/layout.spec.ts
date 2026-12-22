@@ -110,6 +110,10 @@ test("no screen scrolls sideways at any width", async ({ home: page, context }) 
     "/formats/new",
     "/study",
     "/settings",
+    "/settings/details",
+    "/settings/look",
+    "/settings/language",
+    "/settings/help",
   ];
   for (const path of paths) {
     await page.goto(path);
@@ -117,7 +121,7 @@ test("no screen scrolls sideways at any width", async ({ home: page, context }) 
     // Every skeleton has gone, so the page has loaded.
     await expect(page.locator(".skeleton")).toHaveCount(0);
     // The saved details in closed groups are measured too.
-    if (path === "/settings" || path === space) {
+    if (path === "/settings/details" || path === space) {
       await page.locator("details:has(textarea) > summary").evaluateAll((summaries) => {
         for (const summary of summaries) summary.parentElement!.setAttribute("open", "");
       });

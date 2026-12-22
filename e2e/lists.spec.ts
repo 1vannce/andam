@@ -141,6 +141,7 @@ test("class times typed on a subject show on Home with what is due today", async
 
 test("a new look is saved to the account", async ({ home: page }) => {
   await openSettings(page);
+  await page.getByRole("link", { name: /^Look/ }).click();
   const look = page.locator("html");
   await expect(look).toHaveAttribute("data-theme", "pink");
 
@@ -156,17 +157,47 @@ test("a new look is saved to the account", async ({ home: page }) => {
   await page.reload();
   await expect(look).toHaveAttribute("data-theme", "green");
   await expect(look).toHaveClass(/\bdark\b/);
+
+  // The menu says what is picked now.
+  await page.getByRole("main").getByRole("link", { name: "Settings", exact: true }).click();
+  await expect(page.getByRole("link", { name: /^Look Green ?, dark$/i })).toBeVisible();
+});
+
+test("a second language in AI answers is saved, and the Settings menu names it", async ({
+  home: page,
+}) => {
+  await openSettings(page);
+  await page.getByRole("link", { name: "Language English, no mix in AI answers" }).click();
+  const mix = page.getByRole("combobox", { name: "Mix in a second language" });
+  const saved = page.waitForResponse(
+    (response) => response.request().method() === "POST" && response.ok(),
+  );
+  await mix.selectOption("English with Tagalog");
+  await saved;
+  await page.reload();
+  await expect(mix).toHaveValue("tl");
+  await page.getByRole("main").getByRole("link", { name: "Settings", exact: true }).click();
+  await expect(
+    page.getByRole("link", { name: "Language English, with Tagalog in AI answers" }),
+  ).toBeVisible();
+});
+
+test("an old link to the saved details leads to My details", async ({ home: page }) => {
+  await page.goto("/settings#saved-details");
+  await expect(page).toHaveURL("/settings/details");
+  await expect(page.getByRole("heading", { level: 1, name: "My details" })).toBeVisible();
 });
 
 test("the Bisaya touches can be turned off, on the account", async ({ home: page }) => {
   await openSettings(page);
+  await page.getByRole("link", { name: /^Language/ }).click();
   const root = page.locator("html");
   await expect(root).toHaveAttribute("data-touches", "on");
 
   const saved = page.waitForResponse(
     (response) =>
       response.request().method() === "POST" &&
-      new URL(response.url()).pathname === "/settings" &&
+      new URL(response.url()).pathname === "/settings/language" &&
       response.ok(),
   );
   await page.getByRole("checkbox", { name: "Bisaya touches" }).uncheck();

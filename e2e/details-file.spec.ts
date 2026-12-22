@@ -50,6 +50,7 @@ test("a study load fills Settings after a check, and a subject takes an old plan
 }) => {
   const sent = watchSent(page);
   await openSettings(page);
+  await page.getByRole("link", { name: /^My details/ }).click();
   await box(page, "Sem").fill("2nd Semester");
   await box(page, "Program").fill("My own words");
   await page.getByRole("button", { name: "Save details" }).click();
@@ -108,6 +109,7 @@ test("a study load fills Settings after a check, and a subject takes an old plan
 
 test("a file that could be anything asks what it is", async ({ home: page }) => {
   await openSettings(page);
+  await page.getByRole("link", { name: /^My details/ }).click();
   const file = page.getByLabel("Fill these from a file");
   await expect(file).toBeEnabled();
   await file.setInputFiles(await pdf(["Just some text", "and more of it"]));
@@ -119,6 +121,7 @@ test("a file that could be anything asks what it is", async ({ home: page }) => 
 
 test("a file read after leaving the page is not shown when coming back", async ({ home: page }) => {
   await openSettings(page);
+  await page.getByRole("link", { name: /^My details/ }).click();
   const file = page.getByLabel("Fill these from a file");
   await expect(file).toBeEnabled();
   // Holds back only the code that finds the details, as a slow connection would.
@@ -140,8 +143,11 @@ test("a file read after leaving the page is not shown when coming back", async (
   const arrived = page.waitForEvent("requestfinished");
   release();
   await arrived;
+  // Nothing is held back from here, so no request is still in the route when the test ends.
+  await page.unrouteAll({ behavior: "wait" });
   await page.waitForTimeout(500);
   await openSettings(page);
+  await page.getByRole("link", { name: /^My details/ }).click();
   await expect(file).toBeEnabled();
   await expect(box(page, "New value for Name")).toHaveCount(0);
 
@@ -161,7 +167,7 @@ test("one study load sets up the subjects and the saved details", async ({ home:
   await expect(page.getByRole("heading", { name: "Also fill your saved details" })).toBeVisible();
   await page.getByRole("button", { name: "Save 5 details" }).click();
   await expect(page.getByText("Your details are saved in Settings.")).toBeVisible();
-  await page.goto("/settings");
+  await page.goto("/settings/details");
   await expect(box(page, "Name")).toHaveValue("SAMPLE, PERSON A.");
   for (const secret of ["98765", "43,210", "CERTIFICATE", "%PDF"]) {
     expect(sent(), secret).not.toContain(secret);
@@ -243,7 +249,7 @@ test("a photo and a scan of a study load are read on the device", async ({ home:
   const image = await doc.embedJpg(jpeg);
   doc.addPage([720, 600]).drawImage(image, { x: 0, y: 0, width: 720, height: 600 });
   const scan = Buffer.from(await doc.save());
-  await page.goto("/settings");
+  await page.goto("/settings/details");
   const here = page.getByLabel("Fill these from a file");
   await expect(here).toBeEnabled();
   await here.setInputFiles({ name: "scan.pdf", mimeType: "application/pdf", buffer: scan });

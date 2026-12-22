@@ -100,7 +100,7 @@ export function Work({
           ) : (
             <>
               <Say k="work.notSaved" args={[missingDetails.join(", ")]} />{" "}
-              <Link href="/settings#saved-details" className="underline underline-offset-4">
+              <Link href="/settings/details" className="underline underline-offset-4">
                 <Say k="work.addInSettings" />
               </Link>
               {space && (

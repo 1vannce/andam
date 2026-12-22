@@ -4,6 +4,8 @@ import { expect, menu, openSettings, test } from "./fixtures";
 // Picked in Settings, so the account keeps it and a page load does not undo it.
 async function choose(page: Page, language: string) {
   await openSettings(page);
+  // Found by its address, since its name changes with the language.
+  await page.locator('main a[href="/settings/language"]').filter({ visible: true }).click();
   const saved = page.waitForResponse(
     (response) => response.request().method() === "POST" && response.ok(),
   );
