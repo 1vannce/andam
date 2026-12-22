@@ -442,6 +442,7 @@ export const ceb: Strings = {
   "today.date": (date: string) => formatShortDay(date, undefined, DAYS),
   "today.classes": "Mga klase",
   "today.now": "Karon",
+  "today.over": "Human na",
   "today.noClasses": "Walay klase karon.",
   "today.noSchedule": "Ibutang ang oras sa klase sa imong mga subject, ug ang klase karon makita diri.",
   "today.addTimes": "Adto sa imong mga subject",

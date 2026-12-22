@@ -1,14 +1,14 @@
 "use client";
 
-import { CaretRightIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { useId } from "react";
-import { Bone, RowBones, Skeleton } from "@/components/skeleton";
+import { Bone, Skeleton } from "@/components/skeleton";
 import { Say } from "@/components/say";
+import { SubjectChip } from "@/components/subject-chip";
 import { buttonVariants, WRAPPING } from "@/components/ui/button";
 import { classesOn, readDays, readTime } from "@/lib/class-times";
 import type { Meeting } from "@/lib/study-load";
-import { DOT, type SubjectColor } from "@/lib/subject-colors";
+import { paper, type SubjectColor } from "@/lib/subject-colors";
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/utils";
 
@@ -39,48 +39,48 @@ export function TodayView({
           <Say k="today.classes" />
         </h3>
         {classes.length > 0 ? (
-          <ul className="divide-y divide-border border-y border-border">
+          <ul className="space-y-3">
             {classes.map((item, i) => {
               const going = item.start <= now.minutes && now.minutes < item.end;
               const over = now.minutes >= item.end;
+              const color = item.color as SubjectColor | null;
               return (
                 <li
                   key={`${item.spaceId}-${i}`}
-                  className={cn(
-                    "relative space-y-1 py-3 hover:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring has-[a:active]:bg-muted",
-                    over && "text-muted-foreground",
-                  )}
+                  data-over={over || undefined}
+                  className={cn(paper(color), "flex items-center gap-3 p-3")}
                 >
-                  {/* On its own line, so a time never breaks in the middle. */}
-                  <span className="block break-words font-semibold tabular-nums">{item.time}</span>
-                  <span className="block space-y-1">
-                    <span className="flex items-center gap-2">
-                      {item.color && (
-                        <span
-                          aria-hidden
-                          className={cn(
-                            "size-3 shrink-0 rounded-full ring-1 ring-foreground/20",
-                            DOT[item.color as SubjectColor],
-                          )}
-                        />
+                  <SubjectChip name={item.name} color={color} />
+                  <div className="min-w-0 flex-1">
+                    {/* The link covers the whole card, so the tap target is the card. */}
+                    <Link
+                      href={`/spaces/${item.spaceId}`}
+                      className={cn(
+                        "block break-words outline-none after:absolute after:inset-0",
+                        over ? "font-semibold text-muted-foreground" : "font-bold",
                       )}
-                      {/* The link covers the whole row, so the tap target is the row. */}
-                      <Link
-                        href={`/spaces/${item.spaceId}`}
-                        className="min-w-0 font-semibold break-words outline-none after:absolute after:inset-0"
-                      >
-                        {item.name}
-                      </Link>
-                      {going && (
-                        <span className="shrink-0 rounded-sm border border-foreground px-2 text-sm font-semibold">
-                          <Say k="today.now" />
-                        </span>
+                    >
+                      {item.name}
+                    </Link>
+                    <p className="text-sm break-words text-muted-foreground">
+                      {/* Kept whole, so a time does not break in the middle. */}
+                      <span className="inline-block">{item.room ? `${item.time},` : item.time}</span>
+                      {item.room && ` ${item.room}`}
+                    </p>
+                  </div>
+                  {/* In words too, so a class that is on or over does not depend on color. */}
+                  {(going || over) && (
+                    <span
+                      className={cn(
+                        "shrink-0 rounded-sm px-2 py-1 text-sm",
+                        going
+                          ? "bg-foreground font-bold text-white"
+                          : "font-semibold text-muted-foreground",
                       )}
-                      {/* Shows that the row can be tapped. */}
-                      <CaretRightIcon aria-hidden className="ml-auto size-5 shrink-0 text-muted-foreground" />
+                    >
+                      <Say k={going ? "today.now" : "today.over"} />
                     </span>
-                    {item.room && <span className="block break-words text-muted-foreground">{item.room}</span>}
-                  </span>
+                  )}
                 </li>
               );
             })}
@@ -120,13 +120,29 @@ export function TodayView({
   );
 }
 
-// Shaped like Today: its title and two rows. Shown until the page knows the day.
+// Shaped like Today: its title and two classes. Shown until the page knows the day.
 export function TodayBones() {
   return (
     <Skeleton>
       <div className="space-y-4">
         <Bone className="h-7 w-32" />
-        <RowBones count={2} sub />
+        <div className="space-y-2">
+          <Bone className="h-6 w-20" />
+          <div className="space-y-3">
+            {["w-3/5", "w-2/5"].map((width) => (
+              <div
+                key={width}
+                className="flex items-center gap-3 rounded-xl border-2 border-border bg-card p-3"
+              >
+                <Bone className="size-10 shrink-0 rounded-lg" />
+                <div className="min-w-0 flex-1 space-y-1">
+                  <Bone className={width} />
+                  <Bone className="h-4 w-4/5" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </Skeleton>
   );

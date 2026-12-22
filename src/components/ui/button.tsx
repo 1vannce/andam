@@ -5,16 +5,17 @@ import { cn } from "cn"
 // Ink stamp buttons: flat, 52 px, 12 px corners. A tap squeezes the button, then ink
 // spreads from the finger (`.ink-stamp` in src/app/globals.css, started by
 // src/components/ink-stamp.tsx). `--ink` is the ink, `--ink-text` the text on it.
-// default: the main action, one per screen. outline: the second ones. gray: a small one
+// default: the main action, solid, one per screen. outline: the second ones. gray: a small one
 // for a way elsewhere, such as "See all". ghost: quiet, text only, to skip or cancel.
 // destructive: deleting.
+// Windows high contrast drops every fill, so there the solid button gets an edge instead.
 const buttonVariants = cva(
   "ink-stamp group/button inline-flex h-13 shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent bg-clip-padding px-4 text-base font-semibold whitespace-nowrap transition-[scale,background-color,border-color] outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:not-disabled:scale-97 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
   {
     variants: {
       variant: {
         default:
-          "border-2 border-primary bg-[color-mix(in_oklch,var(--primary)_10%,var(--card))] text-primary [--ink-text:var(--primary-foreground)] [--ink:var(--primary)] hover:bg-[color-mix(in_oklch,var(--primary)_12%,var(--card))]",
+          "border-0 forced-colors:border bg-primary text-primary-foreground [--ink-text:var(--primary-foreground)] [--ink:var(--primary-pressed)] hover:bg-[color-mix(in_oklch,var(--primary-pressed)_40%,var(--primary))] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         outline:
           "border-[1.5px] border-input bg-card text-foreground [--ink-text:var(--foreground)] [--ink:var(--muted)] hover:bg-muted aria-expanded:bg-muted",
         gray:

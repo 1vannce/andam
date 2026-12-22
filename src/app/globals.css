@@ -31,7 +31,7 @@
   --color-blank-file-line: var(--blank-file-line);
   --color-blank-result: var(--blank-result);
   --color-blank-result-line: var(--blank-result-line);
-  /* Subject colors: the same in every look, for a subject's dot and icon chip only. */
+  /* Subject colors: the same in every look, for a subject's dot and its icon on a plain card. */
   --color-subject-red: oklch(0.577 0.245 27.325);
   --color-subject-orange: oklch(0.646 0.222 41.116);
   --color-subject-yellow: oklch(0.666 0.179 58.318);
@@ -40,6 +40,19 @@
   --color-subject-blue: oklch(0.588 0.158 241.966);
   --color-subject-purple: oklch(0.606 0.25 292.717);
   --color-subject-pink: oklch(0.592 0.249 0.584);
+  /*
+   * Colored paper: the same in every look, for a card that is a subject or belongs to
+   * one. Gray is a subject with no color. The ink on it is in `.colored-paper` below.
+   */
+  --color-paper-red: oklch(0.847 0.084 26.2);
+  --color-paper-orange: oklch(0.861 0.099 64.4);
+  --color-paper-yellow: oklch(0.912 0.124 92.4);
+  --color-paper-green: oklch(0.872 0.087 153);
+  --color-paper-teal: oklch(0.862 0.076 189.6);
+  --color-paper-blue: oklch(0.853 0.074 254.2);
+  --color-paper-purple: oklch(0.843 0.087 294.8);
+  --color-paper-pink: oklch(0.863 0.091 346.6);
+  --color-paper-gray: oklch(0.885 0 0);
 
   /* The only 4 corners: chips and tick boxes, sheets, buttons and fields, cards. */
   --radius-*: initial;
@@ -79,6 +92,7 @@
   --muted: oklch(0.96 0 0);
   --muted-foreground: oklch(0.47 0 0);
   --primary: oklch(0.205 0 0);
+  --primary-pressed: oklch(0.42 0 0);
   --primary-foreground: oklch(0.985 0 0);
   --accent: oklch(0.925 0 0);
   --accent-foreground: oklch(0.205 0 0);
@@ -96,6 +110,7 @@
   --muted: oklch(0.25 0 0);
   --muted-foreground: oklch(0.75 0 0);
   --primary: oklch(0.93 0 0);
+  --primary-pressed: oklch(0.72 0 0);
   --primary-foreground: oklch(0.205 0 0);
   --accent: oklch(0.32 0 0);
   --accent-foreground: oklch(0.97 0 0);
@@ -112,6 +127,7 @@
   --muted: oklch(0.953 0.025 355);
   --muted-foreground: oklch(0.46 0.07 355);
   --primary: oklch(0.55 0.205 358);
+  --primary-pressed: oklch(0.41 0.16 358);
   --primary-foreground: oklch(0.995 0.004 355);
   --accent: oklch(0.91 0.055 355);
   --accent-foreground: oklch(0.36 0.13 358);
@@ -128,6 +144,7 @@
   --muted: oklch(0.265 0.035 355);
   --muted-foreground: oklch(0.78 0.045 355);
   --primary: oklch(0.79 0.125 355);
+  --primary-pressed: oklch(0.67 0.15 355);
   --primary-foreground: oklch(0.22 0.07 355);
   --accent: oklch(0.34 0.085 355);
   --accent-foreground: oklch(0.95 0.028 355);
@@ -144,6 +161,7 @@
   --muted: oklch(0.955 0.022 300);
   --muted-foreground: oklch(0.46 0.06 295);
   --primary: oklch(0.5 0.165 298);
+  --primary-pressed: oklch(0.36 0.13 298);
   --primary-foreground: oklch(0.995 0.004 300);
   --accent: oklch(0.905 0.052 300);
   --accent-foreground: oklch(0.35 0.13 298);
@@ -160,6 +178,7 @@
   --muted: oklch(0.265 0.038 295);
   --muted-foreground: oklch(0.78 0.04 300);
   --primary: oklch(0.79 0.105 300);
+  --primary-pressed: oklch(0.67 0.13 300);
   --primary-foreground: oklch(0.22 0.07 295);
   --accent: oklch(0.34 0.08 297);
   --accent-foreground: oklch(0.95 0.025 300);
@@ -176,6 +195,7 @@
   --muted: oklch(0.953 0.022 160);
   --muted-foreground: oklch(0.45 0.045 165);
   --primary: oklch(0.46 0.105 160);
+  --primary-pressed: oklch(0.33 0.075 160);
   --primary-foreground: oklch(0.995 0.004 160);
   --accent: oklch(0.905 0.055 160);
   --accent-foreground: oklch(0.33 0.075 162);
@@ -192,6 +212,7 @@
   --muted: oklch(0.262 0.028 165);
   --muted-foreground: oklch(0.77 0.035 160);
   --primary: oklch(0.79 0.125 158);
+  --primary-pressed: oklch(0.66 0.12 158);
   --primary-foreground: oklch(0.21 0.045 165);
   --accent: oklch(0.335 0.055 163);
   --accent-foreground: oklch(0.95 0.028 160);
@@ -347,7 +368,8 @@
 
 /*
  * Ink stamp buttons (src/components/ui/button.tsx). The ink grows from the tap point
- * over 0.35 s, the text turns to `--ink-text` with it, then both fade back.
+ * over 0.35 s, the text turns to `--ink-text` with it, then both fade back. A solid
+ * button is already full of ink, so a darker or softer one, `--primary-pressed`, spreads.
  * src/components/ink-stamp.tsx sets the tap point and `data-inked`.
  */
 @layer components {
@@ -406,6 +428,45 @@
   }
   .subject-chip > svg {
     color: color-mix(in oklab, currentColor 75%, var(--foreground));
+  }
+
+  /*
+   * Colored paper (PAPER in src/lib/subject-colors.ts): a card in a subject's color, the
+   * same in every look, so its ink is always dark. A hover or a press darkens the paper
+   * with a wash of that ink. A class that is over fades toward gray. The focus ring is
+   * outside the card, so it keeps the look's own color.
+   */
+  .colored-paper {
+    --foreground: oklch(0.218 0 0);
+    --muted-foreground: oklch(0.36 0 0);
+    --wash: transparent;
+    --fade: transparent;
+    color: var(--foreground);
+    background-image:
+      linear-gradient(var(--wash), var(--wash)), linear-gradient(var(--fade), var(--fade));
+  }
+  .colored-paper[data-over] {
+    --fade: color-mix(in oklab, var(--color-paper-gray) 65%, transparent);
+  }
+  @media (hover: hover) {
+    .colored-paper:hover {
+      --wash: color-mix(in oklab, var(--foreground) 8%, transparent);
+    }
+  }
+  .colored-paper:has(a:active) {
+    --wash: color-mix(in oklab, var(--foreground) 16%, transparent);
+  }
+  .colored-paper .subject-chip {
+    background: oklch(1 0 0 / 60%);
+  }
+  .colored-paper .subject-chip > svg {
+    color: var(--foreground);
+  }
+  /* Windows high contrast drops the paper, so its dark ink would not show on a dark page. */
+  @media (forced-colors: active) {
+    .colored-paper .subject-chip > svg {
+      color: CanvasText;
+    }
   }
 
   /* The tick box (src/components/tick-box.tsx): the check draws itself in 0.3 s. */
@@ -549,6 +610,10 @@
 [data-tour-on] {
   outline: 3px solid var(--foreground);
   outline-offset: 4px;
+}
+/* The ring is around the card, where the ink of colored paper would not show on a dark page. */
+.colored-paper[data-tour-on] {
+  outline-color: var(--ring);
 }
 .tour-rise {
   animation: tour-rise 0.22s ease-out;

@@ -119,3 +119,42 @@ test("Settings lists what changes per subject in one line", async ({ home: page 
   await page.getByRole("link", { name: "Go to Subjects" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Subjects" })).toBeVisible();
 });
+
+test("the Subjects tour points at both header buttons, then a subject", async ({ home: page }) => {
+  await openSettings(page);
+  await page.getByRole("link", { name: /^Help/ }).click();
+  await page.getByRole("button", { name: "Show the Subjects tour again" }).click();
+  await expect(page).toHaveURL("/spaces");
+  await expect(bubble(page)).toContainText("Step 1 of 3");
+  await expect(page.getByRole("link", { name: "Set up from your study load" })).toHaveAttribute(
+    "data-tour-on",
+  );
+  await bubble(page).getByRole("button", { name: "Next" }).click();
+  await expect(bubble(page)).toContainText("Or add one by name.");
+  const add = page.getByRole("button", { name: "Add a subject" });
+  await expect(add).toHaveAttribute("data-tour-on");
+
+  // Using the button opens the name box and counts as Next. The box keeps the focus.
+  await add.click();
+  await expect(bubble(page)).toContainText("Open a subject");
+  await expect(page.locator("li[data-tour-on]")).toContainText("Sample Biology");
+  await expect(page.getByLabel("Name of the new subject")).toBeFocused();
+});
+
+test("a slow press on Add a subject still opens the box during the tour", async ({ home: page }) => {
+  // No smooth scroll and a short screen, so the page jumps as soon as the tour moves on.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 375, height: 500 });
+  await openSettings(page);
+  await page.getByRole("link", { name: /^Help/ }).click();
+  await page.getByRole("button", { name: "Show the Subjects tour again" }).click();
+  await bubble(page).getByRole("button", { name: "Next" }).click();
+  await expect(bubble(page)).toContainText("Or add one by name.");
+
+  await page.getByRole("button", { name: "Add a subject" }).hover();
+  await page.mouse.down();
+  await page.waitForTimeout(300);
+  await page.mouse.up();
+  await expect(page.getByLabel("Name of the new subject")).toBeFocused();
+  await expect(bubble(page)).toContainText("Open a subject");
+});

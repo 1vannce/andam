@@ -433,6 +433,7 @@ export const en = {
   "today.date": (date: string) => formatShortDay(date),
   "today.classes": "Classes",
   "today.now": "Now",
+  "today.over": "Ended",
   "today.noClasses": "No classes today.",
   "today.noSchedule": "Add class times to your subjects, and today's classes show here.",
   "today.addTimes": "Go to your subjects",

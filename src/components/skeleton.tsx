@@ -32,6 +32,9 @@ export function Skeleton({
 
 // Two tiles side by side on a phone, up to four on a laptop.
 export const TILES = "grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4";
+// Bigger tiles from 768 px, as many as fit. Goes after `TILES`.
+export const LARGE_TILES =
+  "md:grid-cols-[repeat(auto-fill,minmax(17.5rem,1fr))] md:gap-4 xl:grid-cols-[repeat(auto-fill,minmax(17.5rem,1fr))]";
 
 // One shape, such as a line of text. The caller sets its size.
 export function Bone({ className }: { className?: string }) {
@@ -72,15 +75,32 @@ export function CardBones({ count = 3 }: { count?: number }) {
   );
 }
 
-// Subject tiles, as in src/components/subject-tiles.tsx.
-export function TileBones({ count = 4, className }: { count?: number; className?: string }) {
+// Tiles, as tall as those in src/components/subject-tiles.tsx. The colors are not known
+// yet, so these are plain cards.
+export function TileBones({
+  count = 4,
+  large = false,
+  className,
+}: {
+  count?: number;
+  large?: boolean;
+  className?: string;
+}) {
   return (
-    <div className={cn(TILES, className)}>
+    <div className={cn(TILES, large && LARGE_TILES, className)}>
       {many(count).map((i) => (
-        <div key={i} className="space-y-2 rounded-xl border-2 border-border bg-card p-3">
+        <div
+          key={i}
+          className={cn(
+            "flex min-h-34 flex-col justify-between rounded-xl border-2 border-border bg-card p-3",
+            large && "md:min-h-42",
+          )}
+        >
           <Bone className="size-10 rounded-lg" />
-          <Bone className={WIDTHS[i % WIDTHS.length]} />
-          <Bone className="h-4 w-1/3" />
+          <div className="space-y-2">
+            <Bone className={WIDTHS[i % WIDTHS.length]} />
+            <Bone className="h-4 w-1/3" />
+          </div>
         </div>
       ))}
     </div>

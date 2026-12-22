@@ -197,12 +197,18 @@ describe.each(looks)("%s, %s", (_theme, mode, selector) => {
     expect(contrast(color[text], color[surface])).toBeGreaterThanOrEqual(4.5);
   });
 
-  // The main button: primary text on primary mixed into the card, 12% when hovered.
-  // See src/components/ui/button.tsx.
-  test.each([0.1, 0.12])("the main button is readable on a %s tint", (share) => {
+  // The main button is solid. A hover mixes some of the pressed color in, and the ink of
+  // a tap is all of it. See src/components/ui/button.tsx.
+  test("the main button is readable, also when hovered or pressed", () => {
     const raw = oklchOf(selector);
-    const tint = mix(raw.primary, raw.card, share);
-    expect(contrast(color.primary, tint)).toBeGreaterThanOrEqual(4.5);
+    const button = readFileSync("src/components/ui/button.tsx", "utf8");
+    const hover = Number(button.match(/var\(--primary-pressed\)_(\d+)%,var\(--primary\)/)![1]) / 100;
+    for (const share of [0, hover, 1]) {
+      const surface = mix(raw["primary-pressed"], raw.primary, share);
+      expect(contrast(color["primary-foreground"], surface), `${share}`).toBeGreaterThanOrEqual(4.5);
+    }
+    // A tap must still show.
+    expect(contrast(color["primary-pressed"], color.primary)).toBeGreaterThanOrEqual(1.4);
   });
 
   test("a destructive button is readable, also when hovered", () => {
@@ -221,6 +227,43 @@ describe.each(looks)("%s, %s", (_theme, mode, selector) => {
   test.each(["input", "ring"])("the %s line is visible", (line) => {
     expect(contrast(color[line], color.background)).toBeGreaterThanOrEqual(3);
     expect(contrast(color[line], color.card)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+// Colored paper is the same in every look too, so it is checked once.
+describe("the colored papers", () => {
+  const papers = Object.entries(colorsOf("@theme inline"))
+    .filter(([name]) => name.startsWith("color-paper-"))
+    .map(([name, value]) => [name.replace("color-paper-", ""), value] as const);
+  const ink = colorsOf(".colored-paper");
+  const share = (pattern: RegExp) => Number(css.match(pattern)![1]) / 100;
+  const washes = [
+    0,
+    share(/\.colored-paper:hover \{\s*--wash: color-mix\(in oklab, var\(--foreground\) (\d+)%/),
+    share(/\.colored-paper:has\(a:active\) \{\s*--wash: color-mix\(in oklab, var\(--foreground\) (\d+)%/),
+  ];
+  const faded = share(/--fade: color-mix\(in oklab, var\(--color-paper-gray\) (\d+)%/);
+  const gray = papers.find(([name]) => name === "gray")![1];
+
+  test("there is one for each subject color, and a gray one", () => {
+    expect(papers.map(([name]) => name)).toEqual([...SUBJECT_COLORS, "gray"]);
+  });
+
+  // The tour ring is drawn outside the card, on the page, not on the paper.
+  test("its tour ring has the color of the look, not the ink of the paper", () => {
+    expect(css).toMatch(/\.colored-paper\[data-tour-on\] \{\s*outline-color: var\(--ring\);/);
+    expect(ink).not.toHaveProperty("ring");
+  });
+
+  // Also under a hover or a press, and on a class that is over.
+  test.each(papers)("ink and side text are readable on %s", (_name, value) => {
+    for (const base of [value, over(gray, value, faded)]) {
+      for (const wash of washes) {
+        const surface = over(ink.foreground, base, wash);
+        expect(contrast(ink.foreground, surface)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(ink["muted-foreground"], surface)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 });
 

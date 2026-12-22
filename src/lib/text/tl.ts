@@ -443,6 +443,7 @@ export const tl: Strings = {
   "today.date": (date: string) => formatShortDay(date, undefined, DAYS),
   "today.classes": "Mga klase",
   "today.now": "Ngayon",
+  "today.over": "Tapos na",
   "today.noClasses": "Walang klase ngayon.",
   "today.noSchedule": "Ilagay ang oras ng klase sa iyong mga subject, at makikita rito ang mga klase ngayon.",
   "today.addTimes": "Pumunta sa iyong mga subject",

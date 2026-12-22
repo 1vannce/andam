@@ -153,6 +153,8 @@ test("no screen scrolls sideways at any width", async ({ home: page, context }) 
 test("every list has one scrollbar on a laptop", async ({ home: page }) => {
   // Enough subjects to fill more than the screen.
   await page.goto("/spaces");
+  // The name box stays open, so its own button adds each one.
+  await page.getByRole("button", { name: "Add a subject" }).click();
   for (let i = 1; i <= 10; i++) {
     await page.getByLabel("Name of the new subject").fill(`Extra subject ${i}`);
     await page.getByRole("button", { name: "Add a subject" }).click();
@@ -169,6 +171,20 @@ test("every list has one scrollbar on a laptop", async ({ home: page }) => {
     await expect(page.locator(".skeleton")).toHaveCount(0);
     expect(await innerScrolls(page), path).toEqual([]);
   }
+});
+
+test("in high contrast, the main button and subject cards have an edge", async ({ home: page }) => {
+  // Windows high contrast drops every fill, so only a border shows where they end.
+  await page.goto("/spaces");
+  const parts = [
+    page.getByRole("button", { name: "Add a subject" }),
+    page.getByRole("listitem").filter({ hasText: "Sample Biology" }),
+  ];
+  const border = "border-top-width";
+  for (const part of parts) await expect(part).toHaveCSS(border, "0px");
+  await page.emulateMedia({ forcedColors: "active", colorScheme: "dark" });
+  for (const part of parts) await expect(part).toHaveCSS(border, "1px");
+  await expect(parts[1].locator(".subject-chip > svg")).toHaveCSS("color", "rgb(255, 255, 255)");
 });
 
 test("reduced motion stops every effect", async ({ page, nextStudent }) => {
