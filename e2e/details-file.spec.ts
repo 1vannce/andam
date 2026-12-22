@@ -143,6 +143,8 @@ test("a file read after leaving the page is not shown when coming back", async (
   const arrived = page.waitForEvent("requestfinished");
   release();
   await arrived;
+  // Nothing is held back from here, so no request is still in the route when the test ends.
+  await page.unrouteAll({ behavior: "wait" });
   await page.waitForTimeout(500);
   await openSettings(page);
   await page.getByRole("link", { name: /^My details/ }).click();
