@@ -5,6 +5,7 @@
 /coverage
 /playwright-report
 /test-results
+/look
 
 # next.js
 /.next/

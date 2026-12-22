@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     // Playwright's output:
     "playwright-report/**",
     "test-results/**",
+    "look/**",
     // Copied by scripts/copy-reader.mjs:
     "public/reader/**",
   ]),
