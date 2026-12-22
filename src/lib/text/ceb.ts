@@ -226,6 +226,7 @@ export const ceb: Strings = {
   "note.link": "Link",
   "note.math": "Formula",
   "note.tick": "Nahuman",
+  "note.noTick": "Wala pa nahuman",
 
   // A note or a saved work with nothing else on the screen
   "full.open": "Full screen",

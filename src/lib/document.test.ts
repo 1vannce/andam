@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   columnWidths,
+  markOf,
   plainText,
   readDocument,
   type Block,
@@ -108,12 +109,36 @@ describe("lists", () => {
       items: [{ blocks: [{ type: "paragraph" }, { type: "list" }] }, {}],
     });
     const [boxes] = readDocument("- [ ] do\n- [x] done");
+    expect(boxes.type === "list" && boxes.items).toEqual([
+      { label: "•", ticked: false, blocks: [{ type: "paragraph", runs: [{ text: "do" }] }] },
+      { label: "•", ticked: true, blocks: [{ type: "paragraph", runs: [{ text: "done" }] }] },
+    ]);
+  });
+  // Each item as it stands in a file.
+  test.each([
+    ["- [ ] do\n- [X] done\n- plain", ["☐ do", "☑ done", "• plain"]],
+    ["1. [ ] do\n2. [x] done", ["1. ☐ do", "2. ☑ done"]],
+    // With a line between them.
+    ["- [ ] do\n\n- [x] **do**ne", ["☐ do", "☑ done"]],
+    // A box that has no words yet.
+    ["- [ ] \n- [x]\n- [ ] do", ["☐ ", "☑ ", "☐ do"]],
+    // Not tick boxes.
+    ["- [BLANK: mass]\n- [x]y\n- a [ ] b", ["• [BLANK: mass]", "• [x]y", "• a [ ] b"]],
+    ["- \\[x]\n- `[x]`\n- [x]\n  more", ["• [x]", "• [x]", "• [x]\nmore"]],
+    ["- [x] [ ] both", ["☑ [ ] both"]],
+    ["- [x] [ ]\n- [ ] [x]", ["☑ [ ]", "☐ [x]"]],
+    // The amount of a substance, in chemistry.
+    ["- [X] = 0.1 M\n- [X]/[Y]\n- [x] < 5 g", ["• [X] = 0.1 M", "• [X]/[Y]", "• [x] < 5 g"]],
+    ["- [x] <b>bold</b>\n- [x] **do**", ["☑ <b>bold</b>", "☑ do"]],
+  ])("%j", (text, expected) => {
+    const [list] = readDocument(text);
     expect(
-      boxes.type === "list" &&
-        boxes.items.map(({ blocks }) =>
-          blocks[0].type === "paragraph" ? plainText(blocks[0].runs) : "",
-        ),
-    ).toEqual(["[ ] do", "[x] done"]);
+      list.type === "list" &&
+        list.items.map((item) => {
+          const [first] = item.blocks;
+          return `${markOf(item)} ${first?.type === "paragraph" ? plainText(first.runs) : ""}`;
+        }),
+    ).toEqual(expected);
   });
 });
 

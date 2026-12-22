@@ -14,7 +14,7 @@ import {
   type PDFFont,
   type PDFPage,
 } from "pdf-lib";
-import { columnWidths, typedMath, type Align, type Block, type Run } from "./document";
+import { columnWidths, markOf, typedMath, type Align, type Block, type Run } from "./document";
 import {
   IDENTITY,
   formulaKey,
@@ -481,7 +481,7 @@ export async function toPdf(
           break;
         case "list": {
           // Room for the widest number, such as "100.".
-          const labels = block.items.map((item) => wrap([{ text: item.label }], Infinity)[0]);
+          const labels = block.items.map((item) => wrap([{ text: markOf(item) }], Infinity)[0]);
           const indent = Math.max(INDENT, ...labels.map((label) => label.width + 8));
           block.items.forEach((item, n) => {
             if (n > 0) gap(3);
@@ -706,7 +706,7 @@ function runsIn(block: Block, hasImage: (fileId: string) => boolean): Run[] {
       return block.blocks.flatMap((inner) => runsIn(inner, hasImage));
     case "list":
       return block.items.flatMap((item) => [
-        { text: item.label },
+        { text: markOf(item) },
         ...item.blocks.flatMap((inner) => runsIn(inner, hasImage)),
       ]);
     case "table":

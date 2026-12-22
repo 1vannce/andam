@@ -226,6 +226,7 @@ export const tl: Strings = {
   "note.link": "Link",
   "note.math": "Formula",
   "note.tick": "Tapos na",
+  "note.noTick": "Hindi pa tapos",
 
   // A note or a saved work with nothing else on the screen
   "full.open": "Full screen",

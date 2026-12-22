@@ -82,7 +82,10 @@ test("a note is written with the buttons, saved in a subject and used in a promp
     await expect(page.getByRole("heading", { level: 1, name: "Cell notes" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Cells" })).toBeVisible();
     await expect(page.getByText("nucleus", { exact: true })).toHaveClass(/font-semibold/);
-    await expect(page.getByRole("listitem").filter({ hasText: "[x] read" })).toBeVisible();
+    // Tick boxes to look at, with words for a screen reader.
+    const items = page.locator(".paper").getByRole("listitem");
+    await expect(items).toHaveText([/^(?!.*Not done).*Done.*read$/, /Not done.*draw$/]);
+    await expect(page.locator(".paper")).not.toContainText("[");
     await expect(page.getByRole("img", { name: "v = d/t" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Download Word file" })).toBeVisible();
   });
