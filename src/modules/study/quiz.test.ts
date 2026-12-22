@@ -461,4 +461,10 @@ test("an answer key that gives a choice's words picks the choice closest to them
   expect(pick(["Iron (II)", "Copper (I)"], "Iron (III)")).toBeUndefined();
   expect(pick(["2(x+1)", "3(x+1)"], "2(x-1)")).toBeUndefined();
   expect(pick(["Iron (II)", "Iron (III)"], "Iron")).toBeUndefined();
+  // A key may add a short form, unless brackets are what tells the choices apart.
+  expect(pick(["Oxygen", "Carbon dioxide"], "Carbon dioxide (CO2)")).toBe("b");
+  expect(pick(["Ribonucleic acid", "Deoxyribonucleic acid"], "Deoxyribonucleic acid (DNA).")).toBe("b");
+  expect(pick(["Iron (II)", "Iron (III)"], "Iron (III)")).toBe("b");
+  expect(pick(["Iron (II)", "Iron (III)"], "Iron (IV)")).toBeUndefined();
+  expect(pick(["Iron", "Iron (II)"], "Iron (III)")).toBeUndefined();
 });

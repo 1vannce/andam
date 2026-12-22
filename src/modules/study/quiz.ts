@@ -136,12 +136,17 @@ export function answerLabel(item: QuizItem): string | undefined {
     const choice = item.choices.find((c) => c.label === label);
     if (choice && gives(choice.text, letter[3], sameAnswer)) return label;
   }
-  // A key may leave out the note at the end of a choice, as in "Copper (Cu)", if that fits
-  // only one choice. The key itself counts as written.
-  const close = item.choices.filter(({ text }) =>
-    gives(text.replace(/(?<=\S)\s+\([^()]*\)\s*$/, ""), item.answer, sameAnswer),
-  );
-  return close.length === 1 ? close[0].label : undefined;
+  // The key or the choice may have a note at the end that the other leaves out, as in "Copper
+  // (Cu)" or "Carbon dioxide (CO2)", if only one choice fits. When both have one, as in
+  // "Iron (II)" and "Iron (III)", it counts.
+  const bare = (text: string) => text.replace(/(?<=\S)\s+\([^()]*\)[\s.]*$/, "");
+  const key = bare(item.answer);
+  const close = item.choices.filter(({ text }) => gives(bare(text), key, sameAnswer));
+  if (close.length !== 1) return undefined;
+  const [{ label, text }] = close;
+  return gives(bare(text), item.answer, sameAnswer) || gives(text, key, sameAnswer)
+    ? label
+    : undefined;
 }
 
 // How an answer is compared with the key: only clear formatting is left out, and everything
