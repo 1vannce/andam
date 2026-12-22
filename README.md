@@ -99,7 +99,12 @@ A file opens through a private link that works for 5 minutes.
 1. Take their email out of `ALLOWED_EMAILS`. If they joined with an invite code, close the code, then delete their row in `invite_uses`. The app stops letting them in.
 2. Delete their row in `profiles`. Until then they can still reach their own folder by calling Storage directly, past the app.
 
-To remove their data too, delete their files in Storage, then their user in Authentication. That also deletes all their rows but one: if the seed had data for them, delete their row in `starter_data` by hand. Older files in `andam-exports` can still hold their data too.
+To remove their data too:
+
+1. Take them out of `seed/private.json`, if they are in it. Otherwise the next `npm run db:seed` puts their email, name and subjects back.
+2. Delete their files in Storage, then their user in Authentication. That deletes all their rows but one.
+3. Delete their row in `starter_data` by hand, if the seed had data for them.
+4. Delete older copies that hold their data: files in `andam-exports`, and any copy of the `uploads` bucket you downloaded.
 
 ## AI help
 

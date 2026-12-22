@@ -45,13 +45,18 @@ export default function PrivacyPage() {
             Your saved details, such as the name, section and school printed on your papers.
           </li>
           <li>The files and photos you upload to a subject.</li>
-          <li>When you used the built-in AI, to count your daily limit.</li>
+          <li>When you used the built-in AI, to keep to the daily limits.</li>
           <li>The invite code you joined with, if you used one.</li>
           <li>
             If the maker of Andam set up your account before you first signed in: the email
             address, name, subjects, look and welcome message they typed for you.
           </li>
         </ul>
+        <p>
+          If you sign in with Google but do not have access to Andam, you are signed out again.
+          Your basic Google profile and sign-in record still stay, and you can ask to have them
+          deleted.
+        </p>
       </Part>
 
       <Part title="What Andam does not keep">
@@ -83,12 +88,13 @@ export default function PrivacyPage() {
         <ul className={LIST}>
           <li>
             <strong className="font-semibold">Supabase</strong> holds the database, the uploaded
-            files and the sign-in records.
+            files and the sign-in records. It sees your internet (IP) address when you sign in,
+            and when you upload or open a file.
           </li>
           <li>
             <strong className="font-semibold">Vercel</strong> runs the site, so what you send to
             Andam and what it shows you passes through it. Like any web host, it sees your
-            internet (IP) address. Uploads go straight to Supabase, which then sees it too.
+            IP address. Files go straight between your device and Supabase.
           </li>
           <li>
             <strong className="font-semibold">Google</strong> signs you in.
@@ -143,9 +149,8 @@ export default function PrivacyPage() {
           below.
         </p>
         <p>
-          The maker may also hold a backup copy of the database, such as one made before an
-          update. Something you deleted can still be in an older copy. Uploaded files are not in
-          these copies.
+          The maker may also hold backup copies of the database and of uploaded files, such as
+          ones made before an update. Something you deleted can still be in an older copy.
         </p>
       </Part>
 
@@ -184,8 +189,7 @@ async function Contact() {
     </>
   ) : (
     <p>
-      For a question, or to have your account deleted, ask the person who gave you access to
-      Andam.
+      For a question, or to have your account deleted, ask the person who told you about Andam.
     </p>
   );
 }
