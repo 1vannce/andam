@@ -43,11 +43,17 @@ export type StudyLoadSubject = {
 const CODE =
   /^(?:\d{1,2}[.)]?\s+)?([A-Za-z]{2,8}(?:-[A-Z]{1,6}| [A-Z]{2,6})?[ -]?\d{1,4}[A-Za-z]?)(?=\s|$)\s*/;
 // Some schools put the section before the subject code, as in "AB123 GE-ABC" or
-// "AB123 IT 316L". Their header says so, and there a code may have no number. A second
+// "AB123 IT 316L". Their header says so, and there a code may have no number, or start
+// with one letter, as in "K MAJOR 2". A second
 // code after a slash, as in "ED 101/EDUC-A1", is left out.
 const SECTION_HEADER = /^section\s+subject\b/i;
 const SECTION_CODE =
-  /^\S*\d\S*\s+((?:[A-Za-z]{2,8}(?:-[A-Z]{1,6}| [A-Z]{2,6})?[ -]?\d{1,4}[A-Za-z]?)|[A-Z]{2,8}-[A-Z]{1,6})(?:\/\S+)?(?=\s|$)\s*/;
+  /^\S*\d\S*\s+((?:(?:[A-Z] (?=[A-Z]{2,6} \d))?[A-Za-z]{2,8}(?:-[A-Z]{1,6}| [A-Z]{2,6})?[ -]?\d{1,4}[A-Za-z]?)|[A-Z]{2,8}-[A-Z]{1,6})(?:\/\S+)?(?=\s|$)\s*/;
+// With a description column too, the word after the section is the code whatever its shape,
+// such as "QRSTU" on a scan that lost its hyphen, or "XY" when the rest wraps.
+const FULL_HEADER = /^section\s+subject\b.*\b(?:description|descriptive|title)\b/i;
+const LOOSE_CODE = /^\S*\d\S*\s+([A-Za-z][A-Za-z0-9-]{1,19})(?=\s|$)\s*/;
+const STARTS_ROW = /^(?:[A-Za-z]{1,8}-?\d{2,}\S*|\d{1,2}\.)\s/;
 const MERIDIEM = "(?:[AP]\\.?M\\.?|NN|NOON)";
 // "7:30-9:00 AM", "07:30AM-09:00AM", "7:30 - 9:00" or "0730-0900", and hours alone
 // when AM, PM or NN follows: "1-4pm", "8-12nn". A column can cut off the last digit.
@@ -72,6 +78,8 @@ const HEADER = /^(subject\s*code|code|course\s*code)\b/i;
 const MONEY = /\b(?:\d{1,3}(?:,\d{3})+|\d{2,})\.\d{2}\b/;
 // Units such as "3.00" mean the line is a subject of its own.
 const OWN_UNITS = /\s\d\.\d{2}(?=\s|$)/;
+// The same with its point lost by the photo reader, at the end or before the days: "300".
+const LOST_UNITS = /\s[1-9]00(?=\s|$)/;
 // Whole words only, so "Coffee" or "Biofeedback" in a subject's name still reads.
 const NOT_A_NAME =
   /\b(?:totals?|units?|fees?|assess(?:ed|ments?)?|tuitions?|amounts?|balances?|signatures?)\b/i;
@@ -175,64 +183,131 @@ function addMeetings(into: StudyLoadSubject, meetings: Meeting[]) {
 }
 
 // A lecture joined with its lab is the whole subject, so "(LEC)" no longer fits.
-const withoutPart = (name: string) => name.replace(/\s*\((?:lec|lab)\)$/i, "");
+const PART = /\s*\((lec|lab)\)$/i;
+const withoutPart = (name: string) => name.replace(PART, "");
+
+// The same but for a letter or two that a photo got wrong.
+const isAlmost = (a: string, b: string) =>
+  a.length === b.length &&
+  a.replace(/\D/g, "") === b.replace(/\D/g, "") &&
+  [...a].filter((letter, i) => letter !== b[i]).length <= 2;
+
+// "Kites (LEC)" and "Kites (LAB)" are one subject when their codes have the same number,
+// even if a photo gave different letters: "XYZO 4507" and "XYZ-Q 4507L".
+function isOtherPart(a: StudyLoadSubject, b: StudyLoadSubject): boolean {
+  const [part, other] = [a, b].map(({ name }) => name.match(PART)?.[1].toLowerCase());
+  const [number, same] = [a, b].map(({ code }) => code.match(/\d+(?=L?$)/)?.[0]);
+  return (
+    !!part &&
+    !!other &&
+    part !== other &&
+    !!number &&
+    number === same &&
+    isAlmost(withoutPart(a.name).toLowerCase(), withoutPart(b.name).toLowerCase())
+  );
+}
+
+// "XYZ-Q 4507" and "XYZQ4507" are the same code.
+const keyOf = (code: string) => code.replace(/[^A-Z0-9]/g, "");
+// A code with no number or hyphen may be only a part of it, so two subjects can share it.
+const isSameCode = (a: StudyLoadSubject, b: StudyLoadSubject) =>
+  keyOf(a.code) === keyOf(b.code) && (/[\d-]/.test(a.code) || a.name === b.name);
+const isLabOf = (lab: StudyLoadSubject, { code }: StudyLoadSubject) =>
+  lab.code.endsWith("L") && keyOf(lab.code).slice(0, -1) === keyOf(code);
+
+export type StudyLoadReading = {
+  subjects: StudyLoadSubject[];
+  // Lines among the subjects with a class time or units of their own that gave no
+  // subject, as they are in the file. For the screen only.
+  unread: string[];
+  // Everything ran together into one row, so the list could not be split.
+  merged: boolean;
+};
 
 // Reads the subjects from a study load's text, as a PDF's text layer or pasted text
 // gives it. It cannot know every school's layout, so the user checks every row before
 // anything is saved.
-export function parseStudyLoad(text: string): StudyLoadSubject[] {
+export const parseStudyLoad = (text: string): StudyLoadSubject[] => readStudyLoad(text).subjects;
+
+export function readStudyLoad(text: string): StudyLoadReading {
   const rows: StudyLoadSubject[] = [];
+  const unread: string[] = [];
   let last: StudyLoadSubject | undefined;
   let pattern = CODE;
+  let loose = false;
+  // From the header, or the first subject, to the total.
+  let inList = false;
+  let joined = 0;
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.replace(/\s+/g, " ").trim();
-    if (SECTION_HEADER.test(line)) pattern = SECTION_CODE;
+    if (SECTION_HEADER.test(line) && pattern === CODE) {
+      pattern = SECTION_CODE;
+      // Only a code above the first header is a date or the like, such as "MAY 2031".
+      rows.splice(0, rows.length, ...rows.filter((row) => row.name || looksLikeSubject(row)));
+    }
+    if (FULL_HEADER.test(line)) loose = true;
     if (!line || HEADER.test(line) || SECTION_HEADER.test(line)) {
+      if (line) inList = true;
       last = undefined;
       continue;
     }
-    const row = readLine(line, pattern);
+    const hasOwn = OWN_UNITS.test(line) || line.search(TIMES) >= 0;
+    const row =
+      readLine(line, pattern) ?? (loose && hasOwn ? readLine(line, LOOSE_CODE) : undefined);
     if (row) {
       rows.push(row);
+      inList = true;
       last = row;
       continue;
     }
+    if (/^(?:sub)?total\b/i.test(line)) inList = false;
+    const isFee = MONEY.test(line) || FEE_OR_TOTAL.test(line) || onlyNotAName(line);
+    if (inList && !isFee && (hasOwn || LOST_UNITS.test(line))) unread.push(line);
     // A description that wraps goes on with the name of the row just above.
     const wraps =
       last &&
       line.search(TIMES) < 0 &&
       !MONEY.test(line) &&
       !OWN_UNITS.test(line) &&
+      !LOST_UNITS.test(line) &&
+      !(loose && STARTS_ROW.test(line)) &&
       !NOT_A_NAME.test(line) &&
       /[A-Za-z]/.test(line) &&
       line.length <= 60;
-    if (last && wraps && last.name.length + line.length < 80) last.name = `${last.name} ${line}`;
+    if (last && wraps && last.name.length + line.length < 80) {
+      last.name = `${last.name} ${line}`;
+      joined++;
+    }
     last = undefined;
   }
 
   // The same code twice, or a lab such as "IT 316L", joins its subject, in any order.
   const subjects: StudyLoadSubject[] = [];
   for (const row of rows) {
-    const base = row.code.endsWith("L") ? row.code.slice(0, -1).trim() : row.code;
-    const into = subjects.find((s) => s.code === row.code || s.code === base);
-    if (into) {
-      if (into.code !== row.code) into.name = withoutPart(into.name);
-      addMeetings(into, row.meetings);
-      continue;
-    }
-    const lab = subjects.find(
-      (s) => s.code.endsWith("L") && s.code.slice(0, -1).trim() === row.code,
-    );
+    const isLecture = row.name.match(PART)?.[1].toLowerCase() === "lec";
+    const lab = subjects.find((s) => isLabOf(s, row) || (isLecture && isOtherPart(s, row)));
     if (lab) {
-      // The lecture came after its lab: the lecture's name and code win.
+      // The lecture came after its lab: the lecture's name, code and units win.
       const meetings = lab.meetings;
       Object.assign(lab, { ...row, name: withoutPart(row.name), meetings: [...row.meetings] });
       addMeetings(lab, meetings);
       continue;
     }
+    const into = subjects.find((s) => isSameCode(s, row) || isLabOf(row, s) || isOtherPart(s, row));
+    if (into) {
+      if (keyOf(into.code) !== keyOf(row.code)) into.name = withoutPart(into.name);
+      addMeetings(into, row.meetings);
+      continue;
+    }
     if (subjects.length < MAX_SUBJECTS) subjects.push({ ...row, meetings: [...row.meetings] });
   }
-  return subjects;
+  const [only, ...more] = subjects;
+  const merged =
+    !!only &&
+    more.length === 0 &&
+    !looksLikeSubject(only) &&
+    (joined > 0 || unread.length > 0 || LOST_UNITS.test(only.name));
+  return { subjects, unread, merged };
 }
 
 // Whether a row looks like a real subject: it has a schedule or units. Others start

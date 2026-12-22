@@ -6,6 +6,7 @@ import {
   meetingSchema,
   parseStudyLoad,
   readSchedule,
+  readStudyLoad,
 } from "./study-load";
 
 const load = `Cebu Sample University
@@ -217,8 +218,8 @@ test("leaves out a fee table beside the subjects", () => {
   const item = (str: string, x: number, y: number) => ({ str, x, y, fontSize: 7 });
   const text = itemsToLines([
     [
-      ...["SECTION", "SUBJECT", "DESCRIPTION", "UNIT", "TIME", "DAY", "ROOM", "FEE"].map(
-        (str, n) => item(str, n * 60, 700),
+      ...["SECTION", "SUBJECT", "DESCRIPTION", "UNIT", "TIME", "DAY", "ROOM", "FEE"].map((str, n) =>
+        item(str, n * 60, 700),
       ),
       item("AB101", 0, 685),
       item("IT 214", 60, 685),
@@ -270,9 +271,9 @@ test("reads codes that wrap in their column or have one letter after the dash", 
 
 test("a row whose code cannot be read is not added to the name above it", () => {
   const subjects = parseStudyLoad(
-    "SECTION SUBJECT DESCRIPTION UNIT\nAB101 GEX-AB SAMPLE ENGLISH 3.00\nAB102 ED THE SAMPLE TEACHER 3.00 AM-AM",
+    "SECTION SUBJECT DESCRIPTION UNIT\nZZ901 QRS-TU KITE MAKING 3.00\nZZ902 XY THE PAPER BOAT AM-AM",
   );
-  expect(subjects.map(({ name }) => name)).toEqual(["SAMPLE ENGLISH"]);
+  expect(subjects.map(({ name }) => name)).toEqual(["KITE MAKING"]);
 });
 
 test("reads days written in capitals, before or after the time", () => {
@@ -366,4 +367,90 @@ test("capital days before a room with a digit in it are still days", () => {
 
 test("a fee or a subtotal with units is not a subject", () => {
   expect(parseStudyLoad(["SUBTOTAL 21", "LIB 1 Library Fee 5.00"].join("\n"))).toEqual([]);
+});
+
+const HEADER = "SECTION SUBJECT DESCRIPTION UNIT TIME DAY ROOM";
+
+test("under a section, subject and description header, a code can have any shape", () => {
+  const subjects = parseStudyLoad(
+    [
+      "MAY 2031",
+      HEADER,
+      "ZZ901 QRSTU KITE MAKING 3.00",
+      "ZZ902 XY THE PAPER BOAT 3.00",
+      "ZZ903 XY THE PAPER PLANE 3.00",
+      "ZZ904 K MAJOR 2 SAND CASTLES 2 3.00 6-9pm F LAB 77",
+    ].join("\n"),
+  );
+  expect(subjects.map(({ code, name }) => [code, name])).toEqual([
+    ["QRSTU", "KITE MAKING"],
+    // Only a part of each code was read, so they are not the same subject.
+    ["XY", "THE PAPER BOAT"],
+    ["XY", "THE PAPER PLANE"],
+    ["K MAJOR 2", "SAND CASTLES 2"],
+  ]);
+});
+
+test("a lab joins its lecture even when a photo misread a letter of either", () => {
+  const names = (...lines: string[]) =>
+    parseStudyLoad([HEADER, ...lines].join("\n")).map(({ name }) => name);
+  expect(names("ZZ1 XYZQ 4507 KITES (LEC) 3.00", "ZZ2 XYZ-Q4507L KITES (LAB) 1.00")).toEqual([
+    "KITES",
+  ]);
+  expect(names("ZZ1 XYZO 4507 KITES (LEC) 3.00", "ZZ2 XYZ-Q 4507L KITEB (LAB) 1.00")).toEqual([
+    "KITES",
+  ]);
+  // Another number, or another name, is another subject.
+  expect(
+    names(
+      "ZZ1 XYZ 4507 KITES (LEC) 3.00",
+      "ZZ2 XYZ 4508L KITES (LAB) 1.00",
+      "ZZ3 QRS 4507L BOATS (LAB) 1.00",
+    ),
+  ).toHaveLength(3);
+});
+
+test("lists the lines among the subjects that were not read", () => {
+  const { subjects, unread, merged } = readStudyLoad(
+    [
+      "Consultation 1:00-2:00 PM",
+      "Code Description Units Days Time Room",
+      "XY 4507 Kite Making 3 MW 6:15-7:45 AM LAB 77",
+      "and Flying",
+      "#? Sample Knitting 2 F 1:15-3:15 PM LAB 78",
+      "Sample Baking 300",
+      "Library Fee 5.00",
+      "Total Units 8.00",
+      "Office hours 1:00-2:00 PM",
+    ].join("\n"),
+  );
+  expect(subjects.map(({ name }) => name)).toEqual(["Kite Making and Flying"]);
+  expect(unread).toEqual(["#? Sample Knitting 2 F 1:15-3:15 PM LAB 78", "Sample Baking 300"]);
+  expect(merged).toBe(false);
+  expect(readStudyLoad(load).unread).toEqual([]);
+});
+
+test("says when everything ran together into one row", () => {
+  const merged = (...lines: string[]) => readStudyLoad(lines.join("\n")).merged;
+  expect(merged("XY 4507 KITE MAKING 300 ZZ1 PAPER BOATS 300")).toBe(true);
+  expect(merged("XY 4507 KITE MAKING", "PAPER BOATS")).toBe(true);
+  expect(merged("XY 4507 KITE MAKING")).toBe(false);
+  expect(merged("XY 4507 KITE MAKING 3.00", "AND FLYING")).toBe(false);
+  expect(merged("XY 4507 KITE MAKING", "XY 4508 PAPER BOATS")).toBe(false);
+  expect(merged("Nothing here")).toBe(false);
+});
+
+test("the lecture wins when its lab comes first", () => {
+  for (const lab of ["XY 4507L Kites (LAB) 1.00", "XV 4507L Kites (LAB) 1.00"]) {
+    expect(parseStudyLoad([lab, "XY 4507 Kites (LEC) 3.00"].join("\n")), lab).toEqual([
+      { code: "XY 4507", name: "Kites", units: "3.00", meetings: [] },
+    ]);
+  }
+});
+
+test("keeps a subject above the first section header, but not a date", () => {
+  const subjects = parseStudyLoad(
+    ["MAY 2031", "XY 4507 Kite Making 3.00", HEADER, "ZZ901 QRS-TU PAPER BOATS 3.00"].join("\n"),
+  );
+  expect(subjects.map(({ name }) => name)).toEqual(["Kite Making", "PAPER BOATS"]);
 });

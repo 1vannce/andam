@@ -55,3 +55,123 @@ test("gives lines the study load reader understands", () => {
     meetings: [{ days: "MW", time: "7:30-9:00 AM", room: "NGE 301" }],
   });
 });
+
+// A scanned table, each word where its column is. "?" before a word is one the reader was
+// not sure of, as it is with most codes.
+const X: Record<string, number> = {
+  section: 80,
+  subject: 240,
+  name: 410,
+  unit: 985,
+  time: 1095,
+  day: 1330,
+  fee: 1600,
+};
+type Row = Partial<Record<keyof typeof X, string>>;
+const table = (rows: Row[], header: Row = {}): ReadBlock[] => [
+  {
+    paragraphs: [
+      {
+        lines: [
+          {
+            section: "SECTION",
+            subject: "SUBJECT",
+            name: "DESCRIPTION",
+            unit: "UNlT",
+            time: "TlME",
+            day: "DAY",
+            fee: "FEE",
+            ...header,
+          },
+          ...rows,
+        ].map((row, n) => {
+          const y = 100 + n * 54;
+          const words = Object.entries(row).flatMap(([column, text]) => {
+            let x = X[column];
+            return text!.split(" ").map((part) => {
+              const word = part.replace(/^\?/, "");
+              const bbox = { x0: x, y0: y, x1: x + word.length * 14, y1: y + 30 };
+              x = bbox.x1 + 8;
+              return { text: word, confidence: part.startsWith("?") ? 3 : 90, bbox };
+            });
+          });
+          const bbox = { x0: 80, y0: y, x1: 2000, y1: y + 30 };
+          return { words, bbox, baseline: { ...bbox, y0: y + 30 } };
+        }),
+      },
+    ],
+  },
+];
+const SCAN: Row[] = [
+  { section: "£Z901", subject: "?QRSTU", name: "KITE MAKING", unit: "300", time: "PMxx" },
+  { section: "?ZZ9O2", subject: "?XY", name: "THE PAPER BOAT", unit: "3.00", fee: "Sample 300" },
+  { subject: "?45S/QrsT8" },
+  { section: "ZZ903", subject: "XY 4507", name: "SAND CASTLES", unit: "3 00", time: "PMxx" },
+  { name: "AND MOATS" },
+  { section: "?ZZgoa", subject: "?XYZQ ?4508", name: "?CLOUD WATCHING", unit: "ao", time: "?Pxx" },
+  { section: "ZZ905", subject: "?KM!", name: "SAMPLE KNITTING", unit: "100", fee: "Total" },
+  { section: "ZZ906", name: "SAMPLE BAKING", unit: "300" },
+  { subject: "Total", name: "Units", unit: "16.00" },
+];
+
+test("reads a scanned table by its columns, even with codes the reader was not sure of", () => {
+  const subjects = parseStudyLoad(itemsToLines([piecesOf(table(SCAN))]));
+  expect(subjects.map(({ code, name, units }) => [code, name, units])).toEqual([
+    ["QRSTU", "KITE MAKING", "3.00"],
+    ["XY 45S", "THE PAPER BOAT", "3.00"],
+    ["XY 4507", "SAND CASTLES AND MOATS", "3.00"],
+    ["XYZQ 4508", "CLOUD WATCHING", "3.0"],
+    ["KM1", "SAMPLE KNITTING", "1.00"],
+    ["ZZ906", "SAMPLE BAKING", "3.00"],
+  ]);
+});
+
+test("finds the table when a letter of its header was misread", () => {
+  const read = (header: Row) =>
+    parseStudyLoad(itemsToLines([piecesOf(table(SCAN, header))])).length;
+  expect(read({ subject: "?SUBJEKT", section: "?SECTlON" })).toBe(6);
+});
+
+test("mends units in a table with the code first, and leaves the rest of the page", () => {
+  const rows = [
+    { subject: "XY 4507", name: "Kites 300", unit: "300", day: "MW" },
+    { subject: "XY 4508", name: "Boats", unit: "3", day: "F" },
+    { subject: "Total", unit: "600" },
+    { subject: "Room", unit: "300" },
+  ];
+  const header = { section: "", subject: "CODE", unit: "UNITS", fee: "ROOM" };
+  expect(
+    itemsToLines([piecesOf(table(rows, header))])
+      .split("\n")
+      .slice(1),
+  ).toEqual(["XY 4507 Kites 300 3.00 MW", "XY 4508 Boats 3 F", "Total 600", "Room 300"]);
+});
+
+test("a row with its own units is a subject, even when its section was not read", () => {
+  const rows: Row[] = [
+    { subject: "XY 4507", name: "KITE MAKING", unit: "300" },
+    { section: "ZZ902", subject: "XY 4508", name: "PAPER BOATS", unit: "300" },
+    { section: "Z", subject: "XY 4509", name: "SAND CASTLES", unit: "300" },
+  ];
+  const subjects = parseStudyLoad(itemsToLines([piecesOf(table(rows))]));
+  expect(subjects.map(({ code, name }) => [code, name])).toEqual([
+    ["XY 4507", "KITE MAKING"],
+    ["XY 4508", "PAPER BOATS"],
+    ["XY 4509", "SAND CASTLES"],
+  ]);
+});
+
+test("leaves what is below the table as it was read, even with no total", () => {
+  const footer = { section: "Prepared", subject: "by Sample", name: "Person, Kite Office" };
+  const rows: Row[] = [
+    { section: "ZZ901", subject: "XY 4507", name: "KITE MAKING", unit: "300" },
+    { section: "ZZ902", subject: "XY 4508", name: "PAPER BOATS", unit: "300" },
+  ];
+  const last = (...more: Row[]) =>
+    itemsToLines([piecesOf(table([...rows, ...more]))]).split("\n").at(-1);
+  // Close under the subjects, and far below them, where units can be anything.
+  expect(last(footer)).toBe("Prepared by Sample Person, Kite Office");
+  expect(last({}, {}, {}, {}, { ...footer, unit: "300", time: "Room" })).toBe(
+    "Prepared by Sample Person, Kite Office 300 Room",
+  );
+});

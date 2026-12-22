@@ -1,4 +1,4 @@
-import { pageRows, type Piece } from "./page-lines";
+import { pageRows, type PageRow, type Piece } from "./page-lines";
 import { DAY } from "./study-load";
 
 // Turns the words read from a photo into pieces of a page, like the ones a PDF gives.
@@ -12,6 +12,8 @@ export type ReadBlock = {
 
 // Below this, a "word" is mostly a smudge or the edge of the table.
 const MIN_CONFIDENCE = 30;
+
+type ReadPiece = Piece & { sure: boolean };
 
 const DAYS = new RegExp(`^(?:${DAY}\\/?)+$`);
 const HOUR = "(1[0-2]|0?[1-9])";
@@ -61,20 +63,215 @@ function mend(row: Piece[]): Piece[] {
   return mended;
 }
 
+// Where a table of subjects is, from the words of its header. The columns under it tell a
+// code or units from a smudge better than the reader does, since neither is a real word.
+type Table = {
+  // Its header, and the total or the wide gap below it. A page counts up from the bottom.
+  top: number;
+  bottom: number;
+  // How far before its column's heading a word can start.
+  slack: number;
+  // Left to right.
+  headings: Piece[];
+  units?: Piece;
+  // For a table that starts with "SECTION SUBJECT DESCRIPTION".
+  sectionFirst: boolean;
+};
+
+const isAlmost = (str: string, word: string) =>
+  str.length === word.length &&
+  [...str.toUpperCase()].filter((letter, i) => letter !== word[i]).length <= 2;
+
+// The words the table is found by, as they should be: "SUBJEKT" beside "SECTION" and
+// "DESCRIPTION" is "SUBJECT".
+function mendHeader<Word extends Piece>(line: Word[]): Word[] {
+  const words = ["SECTION", "SUBJECT", "DESCRIPTION"];
+  if (!words.every((word) => line.some(({ str }) => isAlmost(str, word)))) return line;
+  return line.map((piece) => ({
+    ...piece,
+    str: words.find((word) => isAlmost(piece.str, word)) ?? piece.str,
+  }));
+}
+
+// Where the subjects stop when no total says so: in the middle of the first gap that is
+// much wider than the ones between them. `below` has the height of each line, top down.
+function gapBelow(top: number, below: number[], size: number): number {
+  let widest = size * 1.6;
+  for (let i = 0, above = top; i < below.length; above = below[i++]) {
+    const gap = above - below[i];
+    if (i > 0 && gap > widest * 2.5) return (above + below[i]) / 2;
+    widest = Math.max(widest, gap);
+  }
+  return -Infinity;
+}
+
+function tableOf(lines: Piece[][]): Table | undefined {
+  for (const line of lines) {
+    const find = (heading: RegExp) => line.find(({ str }) => heading.test(str));
+    const name = find(/^(?:description|descriptive|title)$/i);
+    const code = find(/^(?:subject|course|code)$/i);
+    if (!name || !code || code.x > name.x) continue;
+    const section = find(/^section$/i);
+    const slack = name.fontSize / 2;
+    // "UNIT" can be read with other letters after "UN".
+    const units = line.find(({ str, x }) => x > name.x && /^un/i.test(str));
+    // Not the fees beside the subjects, which have a total and gaps of their own.
+    const below = lines
+      .flat()
+      .filter(({ x, y }) => y < name.y - slack && x < (units?.x ?? Infinity))
+      .sort((a, b) => b.y - a.y);
+    const total = below.find(({ str }) => /^(?:sub)?total$/i.test(str))?.y ?? -Infinity;
+    const gap = gapBelow(
+      name.y,
+      below.map(({ y }) => y),
+      name.fontSize,
+    );
+    return {
+      top: name.y,
+      bottom: Math.max(total, gap),
+      slack,
+      headings: [...line].sort((a, b) => a.x - b.x),
+      units,
+      sectionFirst: !!section && section.x < code.x,
+    };
+  }
+}
+
+const inTable = ({ top, bottom, slack }: Table, y: number) =>
+  y < top - slack && y > bottom + slack / 2;
+
+const headingOf = ({ headings, slack }: Table, { x }: Piece): Piece | undefined =>
+  headings.filter((heading) => x >= heading.x - slack).at(-1);
+
+const isUnder = (table: Table, piece: Piece, name: RegExp) =>
+  name.test(headingOf(table, piece)?.str ?? "");
+
+// By the middle of the word, since units can stand in the middle of their column.
+const isUnits = ({ units, slack }: Table, { x, width = 0 }: Piece) =>
+  !!units &&
+  x + width / 2 > units.x - slack &&
+  x + width / 2 < units.x + (units.width ?? 0) + slack;
+
+// "300" in the units column is 3.00. Units only tell that a row is a subject, and are
+// never shown or saved, so letters that look like "3", "1" or "0" there count as those.
+function unitsOf(text: string): string | undefined {
+  const units = text
+    .replace(/[ajJ]/g, "3")
+    .replace(/[oO]/g, "0")
+    .replace(/[liI]/g, "1")
+    .replace(/[\s.,:]/g, "")
+    .match(/^([1-9])(0{0,2})$/);
+  return units ? units[1] + (units[2] && `.${units[2]}`) : undefined;
+}
+
+function mendUnits(table: Table, row: Piece[]): Piece[] {
+  const own = row.filter((piece) => isUnits(table, piece));
+  const units = unitsOf(own.map(({ str }) => str).join(""));
+  if (!units) return row;
+  return row
+    .filter((piece) => piece === own[0] || !own.includes(piece))
+    .map((piece) => (piece === own[0] ? { ...piece, str: units } : piece));
+}
+
+// A subject code as the study load reader takes it: with its number, as in "XYZ-Q 4507",
+// or in one word. It is shown only when a subject has no name.
+function codeOf(words: Piece[]): string {
+  const code = words
+    .map(({ str }) => str)
+    .join(" ")
+    .replace(/[€£]/g, "E")
+    .replace(/[!|]/g, "1")
+    .replace(/[^A-Za-z0-9 /-]/g, "")
+    .replace(/^[^A-Za-z]+|[^A-Za-z0-9]+$/g, "");
+  if (/^[A-Za-z]{2,8}(?:-[A-Z]{1,6})? ?\d{1,4}[A-Za-z]?(?:\/\S+)?$/.test(code)) return code;
+  return code.replace(/[ /]+/g, "-");
+}
+
+// The rows of a table that starts with the section, each with a section and a code that
+// the study load reader knows, even where a hyphen or a digit was lost. Only a row with
+// something in the units column is a subject. Any other stays as it was read, such as what
+// is printed under the table, unless it goes on with the row above.
+function sectionRows(table: Table, rows: PageRow[]): Piece[][] {
+  const time = table.units && table.headings[table.headings.indexOf(table.units) + 1];
+  const start = table.headings.find(({ str }) => /^section$/i.test(str))!.x;
+  const done: { section?: Piece; code: Piece[]; rest: Piece[] }[] = [];
+  for (const { items } of rows) {
+    const section = items.filter((piece) => isUnder(table, piece, /^section$/i));
+    const code = items.filter((piece) => isUnder(table, piece, /^subject$/i));
+    const rest = items.filter((piece) => {
+      const heading = headingOf(table, piece);
+      if (!heading || section.includes(piece) || code.includes(piece)) return false;
+      // The fees beside the subjects, or what is left of a time with no digits.
+      if (/^(?:fee|amount)$/i.test(heading.str)) return false;
+      return heading !== time || /\d/.test(piece.str);
+    });
+    const text = section.map(({ str }) => str).join("");
+    const hasSection = text.replace(/[^\p{L}\p{N}]/gu, "").length >= 3;
+    if (items.some((piece) => isUnits(table, piece)) && (hasSection || code.length > 0)) {
+      // The digit in a section is what tells a row. The row's number stands in for one
+      // that was misread.
+      const str = /\d/.test(text) ? text : `${done.length + 1}.`;
+      done.push({ section: { ...items[0], x: start, str }, code, rest });
+      continue;
+    }
+    const above = done.at(-1);
+    if (hasSection || !above?.section) {
+      done.push({ code: [], rest: items });
+      continue;
+    }
+    // A code or a name that wraps in its column belongs to the row it started on.
+    above.code.push(...code);
+    if (rest.length > 0) done.push({ code: [], rest });
+  }
+  return done.map(({ section, code, rest }) => {
+    if (!section) return rest;
+    const str = codeOf(code);
+    // With no code left, the section stands in for it, so no word of the name does.
+    return [section, { ...(code[0] ?? section), str: str.length > 1 ? str : section.str }, ...rest];
+  });
+}
+
 export function piecesOf(blocks: ReadBlock[]): Piece[] {
-  const pieces = blocks.flatMap(({ paragraphs }) =>
+  const lines = blocks.flatMap(({ paragraphs }) =>
     paragraphs.flatMap(({ lines }) =>
-      lines.flatMap(({ words, bbox, baseline }) =>
-        words.flatMap(({ text, confidence, bbox: { x0, x1 } }): Piece[] => {
+      lines.map(({ words, bbox, baseline }) => {
+        const line = words.flatMap(({ text, confidence, bbox: { x0, x1 } }): ReadPiece[] => {
           // What is left of a table's line, at either end of a word.
           const str = text.replace(/^[|[\]{}!_~«»]+|[|[\]{}_~«»]+$/g, "");
-          if (confidence < MIN_CONFIDENCE || !/[\p{L}\p{N}:&]/u.test(str)) return [];
+          if (!/[\p{L}\p{N}:&]/u.test(str)) return [];
           // A photo counts down from the top, and a page up from the bottom.
           const y = -(baseline.y0 + baseline.y1) / 2;
-          return [{ str, x: x0, y, width: x1 - x0, fontSize: bbox.y1 - bbox.y0 }];
-        }),
-      ),
+          const sure = confidence >= MIN_CONFIDENCE;
+          return [{ str, x: x0, y, width: x1 - x0, fontSize: bbox.y1 - bbox.y0, sure }];
+        });
+        return mendHeader(line);
+      }),
     ),
   );
-  return pageRows(pieces).flatMap(({ items }) => mend(items));
+  const table = tableOf(lines);
+  const isKnown = (piece: Piece) => {
+    if (!table) return false;
+    if (table.headings.some(({ x, y }) => x === piece.x && y === piece.y)) return true;
+    if (!inTable(table, piece.y)) return false;
+    if (isUnits(table, piece)) return true;
+    if (!table.sectionFirst) return false;
+    return (
+      isUnder(table, piece, /^(?:section|subject)$/i) ||
+      (isUnder(table, piece, /^descri/i) && /^\p{L}{3,}$/u.test(piece.str))
+    );
+  };
+  const pieces = lines
+    .flat()
+    .flatMap(({ sure, ...piece }) => (sure || isKnown(piece) ? [piece] : []));
+  const rows = pageRows(pieces);
+  if (!table) return rows.flatMap(({ items }) => mend(items));
+  const inside = rows
+    .filter(({ y }) => inTable(table, y))
+    .map((row) => ({ ...row, items: mendUnits(table, row.items) }));
+  const outside = rows.filter(({ y }) => !inTable(table, y)).map(({ items }) => items);
+  const subjects = table.sectionFirst
+    ? sectionRows(table, inside)
+    : inside.map(({ items }) => items);
+  // Each piece keeps its place, so the order here does not matter.
+  return [...outside, ...subjects].flatMap(mend);
 }
