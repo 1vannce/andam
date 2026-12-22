@@ -250,3 +250,48 @@ test("reads a row whole when its columns do not start under their headings", () 
   expect(read({ name: 620 })).toEqual(subjects);
   expect(read({ subject: 290 })).toEqual(subjects);
 });
+
+test("keeps every word of a name under a heading with TITLE in it", () => {
+  const rows: Row[] = [
+    { section: "ZZ901", subject: "XY 4507", name: "KITE MAKING AND ?FLYING", unit: "300" },
+  ];
+  for (const name of ["TITLE", "DESCRIPTIVE TITLE", "Descriptive Title"]) {
+    // "TITLE" on its own, and over the second half of the names.
+    const subjects = parseStudyLoad(itemsToLines([piecesOf(table(rows, { name }))]));
+    expect(subjects.map(({ code, name }) => [code, name]), name).toEqual([
+      ["XY 4507", "KITE MAKING AND FLYING"],
+    ]);
+  }
+  // The time's own heading can be misread, and what is left of an empty time still goes.
+  for (const time of ["TIME", "TlME", "T1ME", "THE", "TINE"]) {
+    const row = { ...rows[0], unit: "", time: "PMxx" };
+    const [subject] = parseStudyLoad(itemsToLines([piecesOf(table([row], { time }))]));
+    expect(subject.name, time).toBe("KITE MAKING AND FLYING");
+  }
+});
+
+test("joins the number of a code of two words that wraps before it", () => {
+  // The number is `aside` from the start of its column, as it can be in a photo.
+  const read = (aside: number, ...rows: Row[]) => {
+    const blocks = table(rows);
+    for (const { words } of blocks[0].paragraphs.flatMap(({ lines }) => lines)) {
+      for (const { text, bbox } of words) if (text === "2") bbox.x0 += aside;
+    }
+    return parseStudyLoad(itemsToLines([piecesOf(blocks)])).map(({ code, name }) => [code, name]);
+  };
+  const boats = { section: "ZZ902", subject: "XY 4508", name: "PAPER BOATS", unit: "300" };
+  for (const letters of ["QR STUV", "K MAJOR"]) {
+    const kites = { section: "ZZ901", subject: letters, name: "KITE MAKING", unit: "300" };
+    for (const aside of [0, 6]) {
+      expect(read(aside, kites, { subject: "2" }, boats), `${letters}, ${aside}`).toEqual([
+        [`${letters} 2`, "KITE MAKING"],
+        ["XY 4508", "PAPER BOATS"],
+      ]);
+      const second = { subject: "2", name: "AND FLYING" };
+      expect(read(aside, kites, second, boats), `${letters}, ${aside}`).toEqual([
+        [`${letters} 2`, "KITE MAKING AND FLYING"],
+        ["XY 4508", "PAPER BOATS"],
+      ]);
+    }
+  }
+});

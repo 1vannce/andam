@@ -200,6 +200,9 @@ function codeOf(words: Piece[]): string {
   return NUMBERED.test(code.replace(/\/\S+$/, "")) ? code : code.replace(/[ /]+/g, "-");
 }
 
+// The end of a code that wraps before its number: "2", or "4507/QrsT8".
+const WRAPPED_NUMBER = /^\d{1,4}[A-Za-z]?(?:\/\S+)?$/;
+
 // Whether the words under a heading are more than its own, since a column can start away
 // from its heading: "XY 4507 KITE MAKING" for a code, or "ZZ901 XY 4507" for a section.
 function isCrowded(section: Piece[], code: Piece[]): boolean {
@@ -210,8 +213,10 @@ function isCrowded(section: Piece[], code: Piece[]): boolean {
   return words.length > 1 && !hasNumber && !NUMBERED.test(plainCode(code).replace(/\/\S+$/, ""));
 }
 
-// The most letters that a code's second line can have.
+// The most letters that a code's second line can have, or its first one with no number.
 const MAX_WRAPPED = 12;
+// "TIME", or what it can be read as: "TlME", "TINE" or "THE". Never "TITLE".
+const TIME_HEADING = /^t[il1!]?[mnh][ef]$/i;
 
 // The rows of a table that starts with the section, each with a section and a code that
 // the study load reader knows, even where a hyphen or a digit was lost. Only a row with
@@ -221,23 +226,45 @@ const MAX_WRAPPED = 12;
 function sectionRows(table: Table, rows: PageRow[]): Piece[][] {
   const start = table.headings.find(({ str }) => /^section$/i.test(str))!.x;
   const done: { section?: Piece; code: Piece[]; rest: Piece[] }[] = [];
-  for (const { items } of rows) {
-    const section = items.filter((piece) => isUnder(table, piece, /^section$/i));
-    const code = items.filter((piece) => isUnder(table, piece, /^subject$/i));
+  const sectionOf = (items: Piece[]) =>
+    items.filter((piece) => isUnder(table, piece, /^section$/i));
+  // `pageRows` puts a number right under a code's first word next to that word. No word is
+  // read with a space in it, so what comes after one goes to the end: "QR 2", "STUV".
+  const subjectOf = (items: Piece[]) => {
+    const words = items
+      .filter((piece) => isUnder(table, piece, /^subject$/i))
+      .map((piece) => ({ piece, parts: piece.str.split(" ") }));
+    return [
+      ...words.map(({ piece, parts }) => ({ ...piece, str: parts[0] })),
+      ...words.flatMap(({ piece, parts }) => parts.slice(1).map((str) => ({ ...piece, str }))),
+    ];
+  };
+  // Whether a row's code, such as "QRS TUV", has its number close under it.
+  const wraps = (code: Piece[], y: number, below?: PageRow) =>
+    !!below &&
+    /^[A-Za-z -]+$/.test(textOf(code)) &&
+    textOf(code).length <= MAX_WRAPPED &&
+    y - below.items[0].y <= table.slack * 4 &&
+    sectionOf(below.items).length === 0 &&
+    !below.items.some((piece) => isUnits(table, piece)) &&
+    WRAPPED_NUMBER.test(textOf(subjectOf(below.items)));
+  for (const [n, { items }] of rows.entries()) {
+    const section = sectionOf(items);
+    const code = subjectOf(items);
     const rest = items.filter((piece) => {
       const heading = headingOf(table, piece);
-      if (!heading || section.includes(piece) || code.includes(piece)) return false;
+      if (!heading || /^(?:section|subject)$/i.test(heading.str)) return false;
       // The fees beside the subjects.
       if (/^(?:fee|amount)$/i.test(heading.str)) return false;
-      // What is left of an empty time. "TIME" itself can be read as "TlME" or "THE".
-      const isTime = /^t[a-z]{2,4}$/i.test(heading.str);
+      // What is left of an empty time.
+      const isTime = TIME_HEADING.test(heading.str);
       return !isTime || /\d/.test(piece.str) || DAYS.test(piece.str) || HALF.test(piece.str);
     });
     const text = section.map(({ str }) => str).join("");
     const hasSection = text.replace(/[^\p{L}\p{N}]/gu, "").length >= 3;
     const hasUnits = items.some((piece) => isUnits(table, piece));
     const hasCode = isWhole(plainCode(code));
-    if (isCrowded(section, code)) {
+    if (isCrowded(section, code) && !wraps(code, items[0].y, rows[n + 1])) {
       done.push({ code: [], rest: items });
       continue;
     }
@@ -293,7 +320,7 @@ export function piecesOf(blocks: ReadBlock[]): Piece[] {
     if (!table.sectionFirst) return false;
     return (
       isUnder(table, piece, /^(?:section|subject)$/i) ||
-      (isUnder(table, piece, /^descri/i) && /^\p{L}{3,}$/u.test(piece.str))
+      (isUnder(table, piece, /^(?:descri|title$)/i) && /^\p{L}{3,}$/u.test(piece.str))
     );
   };
   const pieces = lines
