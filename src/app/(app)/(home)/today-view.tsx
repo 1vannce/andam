@@ -47,7 +47,7 @@ export function TodayView({
                 <li
                   key={`${item.spaceId}-${i}`}
                   className={cn(
-                    "relative space-y-1 py-3 has-focus-visible:ring-3 has-focus-visible:ring-ring has-[a:active]:bg-muted",
+                    "relative space-y-1 py-3 hover:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring has-[a:active]:bg-muted",
                     over && "text-muted-foreground",
                   )}
                 >

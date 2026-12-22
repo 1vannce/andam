@@ -62,7 +62,7 @@ export function DueView({ tasks }: { tasks: DueTask[] }) {
                 className={cn(
                   buttonVariants({ variant: "gray" }),
                   // The card-wide link takes the pointer, so the look follows the link.
-                  "group-hover:bg-[color-mix(in_oklch,var(--foreground)_8%,var(--muted))] group-active:scale-97",
+                  "group-hover:bg-[color-mix(in_oklch,var(--foreground)_8%,var(--muted))] motion-safe:group-active:scale-97",
                 )}
               >
                 <Say k="today.seeTasks" />
