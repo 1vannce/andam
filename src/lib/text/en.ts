@@ -568,6 +568,13 @@ export const en = {
   "module.researchAbout": "Research papers, letters and field work. Your own notes are copied as they are.",
   "module.it": "IT and systems",
   "module.itAbout": "Networking labs, code exercises, and database, system and testing documents. Your own results and screenshots stay yours to add.",
+  "module.engineering": "Engineering",
+  "module.engineeringAbout": "Problem solutions, laboratory and design reports, and plates. Your own readings and drawings stay yours to add.",
+  "module.business": "Accounting and business",
+  "module.businessAbout": "Accounting solutions, case analyses, business plans and practicum reports. Amounts and survey results come from you.",
+  // On a format made from public sources, until a real student confirms it.
+  "module.starter": "Starter format. Check it against your instructor's.",
+  "module.starterMark": "Starter format",
   "module.more": "More formats",
   "together.link": "Put together",
   "together.title": "Put saved work together",

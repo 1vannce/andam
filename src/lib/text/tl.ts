@@ -576,6 +576,13 @@ export const tl: Strings = {
   "module.researchAbout": "Mga research paper, liham at field work. Kinokopya nang eksakto ang sarili mong notes.",
   "module.it": "IT at mga system",
   "module.itAbout": "Networking lab, code exercise, at mga dokumento sa database, system at testing. Ikaw ang magdadagdag ng sarili mong resulta at screenshot.",
+  "module.engineering": "Engineering",
+  "module.engineeringAbout": "Solusyon sa mga problem, laboratory at design report, at mga plate. Ikaw ang magdadagdag ng sarili mong reading at drawing.",
+  "module.business": "Accounting at negosyo",
+  "module.businessAbout": "Solusyon sa accounting, case analysis, business plan at practicum report. Sa iyo galing ang mga halaga at resulta ng survey.",
+  // On a format made from public sources, until a real student confirms it.
+  "module.starter": "Panimulang format. Ihambing ito sa format ng iyong instructor.",
+  "module.starterMark": "Panimulang format",
   "module.more": "Iba pang format",
   "together.link": "Pagsamahin",
   "together.title": "Pagsamahin ang naka-save na gawa",

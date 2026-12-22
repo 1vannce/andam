@@ -1,6 +1,9 @@
 import { expect, test } from "vitest";
 import {
+  formatsOfPacks,
   isEdited,
+  isStarter,
+  PACKS,
   readSections,
   sectionSchema,
   starterFor,
@@ -74,4 +77,19 @@ test("a starting format reads as not edited, and any change to it as edited", ()
   // A kind with no starting format has nothing to go back to.
   expect(starterFor("own-kind")).toBeUndefined();
   expect(isEdited({ kind: "own-kind", name: "Own", sections: [], rules: [] })).toBe(false);
+});
+
+test("the formats made from public sources are starters, and no others", () => {
+  for (const { id, formats } of PACKS) {
+    const made = ["engineering", "accountancy", "business"].includes(id);
+    for (const { kind } of formats) expect(isStarter(kind), kind).toBe(made);
+  }
+  expect(isStarter("own")).toBe(false);
+});
+
+// An account keeps only these fields, and the seed refuses any other.
+test("whether a format is a starter is not in what an account gets", () => {
+  for (const format of [...STARTING_FORMATS, ...formatsOfPacks(["engineering"])]) {
+    expect(Object.keys(format)).toEqual(["name", "kind", "sections", "rules"]);
+  }
 });

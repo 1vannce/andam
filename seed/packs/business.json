@@ -1,0 +1,313 @@
+{
+  "id": "business",
+  "name": "Business",
+  "subjectHints": [
+    {
+      "words": [
+        "marketing"
+      ],
+      "formats": [
+        "marketing-plan",
+        "business-case-analysis"
+      ]
+    },
+    {
+      "words": [
+        "feasibility study",
+        "business plan",
+        "entrepreneurship",
+        "entrepreneurial"
+      ],
+      "formats": [
+        "feasibility-plan"
+      ]
+    },
+    {
+      "words": [
+        "management",
+        "business policy",
+        "strategy",
+        "organizational behavior",
+        "business ethics"
+      ],
+      "formats": [
+        "business-case-analysis"
+      ]
+    },
+    {
+      "words": [
+        "practicum",
+        "internship",
+        "ojt",
+        "on the job training",
+        "work integrated learning"
+      ],
+      "formats": [
+        "practicum-report"
+      ]
+    }
+  ],
+  "formats": [
+    {
+      "name": "Business case analysis",
+      "kind": "business-case-analysis",
+      "starter": true,
+      "sections": [
+        {
+          "title": "Header",
+          "instructions": "Above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Date. The app draws it from the user's saved details.",
+          "blank": "saved",
+          "fields": [
+            "Name of Student",
+            "Course",
+            "Year & Section",
+            "Date"
+          ]
+        },
+        {
+          "title": "Summary",
+          "instructions": "Use the heading \"Summary\". State the main problem, the recommendation and the main reason for it in one short paragraph. Write it from the parts below."
+        },
+        {
+          "title": "Current situation",
+          "instructions": "Use the heading \"Current situation\". Tell the facts of the case that matter, such as the business, its market and its numbers, without copying the case."
+        },
+        {
+          "title": "Problem",
+          "instructions": "Use the heading \"Problem\". State the main problem in one or two sentences, then the causes behind it. Keep a symptom, such as falling sales, apart from its cause."
+        },
+        {
+          "title": "SWOT analysis",
+          "instructions": "Use the heading \"SWOT analysis\". Write a table with the columns Strengths and Weaknesses, then one with Opportunities and Threats. Use only facts of the case."
+        },
+        {
+          "title": "Alternatives",
+          "instructions": "Use the heading \"Alternatives\". Name the criteria first. Then give two or three ways to solve the problem, with a table of the advantages and disadvantages of each."
+        },
+        {
+          "title": "Recommendation",
+          "instructions": "Use the heading \"Recommendation\". Choose one alternative and say why it meets the criteria best."
+        },
+        {
+          "title": "Action plan",
+          "instructions": "Use the heading \"Action plan\". Write a table with the columns Step, Who and When. Mark each date or name the case does not give as a suggestion."
+        },
+        {
+          "title": "References",
+          "instructions": "Use the heading \"References\". List only the sources the user gives or that you really used, in one style. If there are none, write [BLANK: my sources]."
+        }
+      ],
+      "rules": [
+        "Never add a fact, a number or a quote that is not in the case or in what the user gives.",
+        "Say when a statement is an opinion or an assumption.",
+        "Do not recommend only more research. Choose from what the case gives."
+      ]
+    },
+    {
+      "name": "Marketing plan",
+      "kind": "marketing-plan",
+      "starter": true,
+      "sections": [
+        {
+          "title": "Header",
+          "instructions": "Above the title, two columns, no visible borders: Course, Name of Instructor, Year & Section, Date, Group number, Members. The app draws it from the user's saved details.",
+          "blank": "saved",
+          "fields": [
+            "Course",
+            "Name of Instructor",
+            "Year & Section",
+            "Date",
+            "Group number",
+            "Members"
+          ]
+        },
+        {
+          "title": "Executive summary",
+          "instructions": "Use the heading \"Executive summary\". Say in one or two short paragraphs what the plan covers and what it wants to reach. Write it from the parts below."
+        },
+        {
+          "title": "Business and product",
+          "instructions": "Use the heading \"Business and product\". Describe the business, its mission and the product or service, using only what the user gives."
+        },
+        {
+          "title": "Market research",
+          "instructions": "The user's own survey results, interviews and market numbers, with where each one comes from. Copy every value exactly from what the user attaches.",
+          "blank": "result"
+        },
+        {
+          "title": "Situation analysis",
+          "instructions": "Use the heading \"Situation analysis\". Describe the market, the customers and the competitors, then write the strengths, weaknesses, opportunities and threats as two tables of two columns each."
+        },
+        {
+          "title": "Target market",
+          "instructions": "Use the heading \"Target market\". Describe the group of customers the plan is for and why they were chosen, and say in one sentence how the product should stand out to them."
+        },
+        {
+          "title": "Objectives",
+          "instructions": "Use the heading \"Objectives\". List the objectives. Make each one specific, measurable, realistic and with a date."
+        },
+        {
+          "title": "Marketing mix",
+          "instructions": "Use the heading \"Marketing mix\". Give the plan for the product, the price, the place and the promotion. For a service, add the people, the process and the physical evidence."
+        },
+        {
+          "title": "Action plan",
+          "instructions": "Use the heading \"Action plan\". Write a table with the columns Activity, Who, When and Cost."
+        },
+        {
+          "title": "Budget",
+          "instructions": "Use the heading \"Budget\". Write a table with the columns Item and Cost, with the total. It must match the action plan."
+        },
+        {
+          "title": "Controls",
+          "instructions": "Use the heading \"Controls\". Say how and when each objective will be measured, and what to change if it is not met."
+        },
+        {
+          "title": "References",
+          "instructions": "Use the heading \"References\". List only the sources the user gives or that you really used, in one style. If there are none, write [BLANK: my sources]."
+        }
+      ],
+      "rules": [
+        "Never make up a survey result, a market size, a price or a competitor. Write [BLANK: what is missing] instead.",
+        "Mark each target and each estimate as one, and say what it is based on.",
+        "Use the same names, prices and dates in every part."
+      ]
+    },
+    {
+      "name": "Business or feasibility plan",
+      "kind": "feasibility-plan",
+      "starter": true,
+      "sections": [
+        {
+          "title": "Header",
+          "instructions": "Above the title, two columns, no visible borders: Course, Name of Instructor, Year & Section, Date, Group number, Members. The app draws it from the user's saved details.",
+          "blank": "saved",
+          "fields": [
+            "Course",
+            "Name of Instructor",
+            "Year & Section",
+            "Date",
+            "Group number",
+            "Members"
+          ]
+        },
+        {
+          "title": "Executive summary",
+          "instructions": "Use the heading \"Executive summary\". Say in one page or less what the business is, who runs it, what it needs and whether it is worth doing. Write it from the parts below."
+        },
+        {
+          "title": "Business description",
+          "instructions": "Use the heading \"Business description\". Give the name, the product or service, the location, the kind of ownership and the goals, using only what the user gives."
+        },
+        {
+          "title": "Survey results",
+          "instructions": "The user's own survey, interviews and price checks, in tables. Copy every value exactly from what the user attaches.",
+          "blank": "result"
+        },
+        {
+          "title": "Market study",
+          "instructions": "Use the heading \"Market study\". Describe the customers, the demand, the competitors, the price and the promotion, based on the survey results and the sources."
+        },
+        {
+          "title": "Technical study",
+          "instructions": "Use the heading \"Technical study\". Describe how the product is made or the service is given, step by step, with the place, the equipment, the materials and the people it needs."
+        },
+        {
+          "title": "Management study",
+          "instructions": "Use the heading \"Management study\". Give the form of the business, the positions with the duties of each one, and the permits to ask about."
+        },
+        {
+          "title": "Financial study",
+          "instructions": "Use the heading \"Financial study\". Start with a table of the assumptions the user gives, such as prices, costs and units sold. From these, show the starting capital, the projected income, the cash flow, the financial position and the break-even point."
+        },
+        {
+          "title": "Effects on the community",
+          "instructions": "Use the heading \"Effects on the community\". Say how the business would affect jobs, the community and the environment, good and bad."
+        },
+        {
+          "title": "Conclusion",
+          "instructions": "Use the heading \"Conclusion\". Say if the business is feasible in each study and as a whole, and what must be true for it to work."
+        },
+        {
+          "title": "Attachments",
+          "instructions": "The user's own photos, floor plan, organizational chart and permits, with captions.",
+          "blank": "file"
+        },
+        {
+          "title": "References",
+          "instructions": "Use the heading \"References\". List only the sources the user gives or that you really used, in one style. If there are none, write [BLANK: my sources]."
+        }
+      ],
+      "rules": [
+        "Never make up a survey result, a cost, a price, a demand or an interest rate. Write [BLANK: what is missing] instead.",
+        "Show the working of each projection, and call it a projection.",
+        "If the numbers show a loss, say so. Never change them to make the business look feasible.",
+        "Tell the user to check permits and taxes with the government office.",
+        "Write amounts as plain numbers with commas, such as 12,500, never as formulas."
+      ]
+    },
+    {
+      "name": "Practicum report",
+      "kind": "practicum-report",
+      "starter": true,
+      "sections": [
+        {
+          "title": "Header",
+          "instructions": "Above the title, two columns, no visible borders: Name of Student, Program, Year & Section, Name of Instructor, A.Y., Sem. The app draws it from the user's saved details.",
+          "blank": "saved",
+          "fields": [
+            "Name of Student",
+            "Program",
+            "Year & Section",
+            "Name of Instructor",
+            "A.Y.",
+            "Sem"
+          ]
+        },
+        {
+          "title": "Introduction",
+          "instructions": "Use the heading \"Introduction\". Say in one short paragraph where and when the practicum took place, how many hours it had and what it was for."
+        },
+        {
+          "title": "Company profile",
+          "instructions": "Use the heading \"Company profile\". Describe the company, what it does, its history, its mission and vision and how it is organized, using only what the user gives."
+        },
+        {
+          "title": "Work assigned",
+          "instructions": "Use the heading \"Work assigned\". Describe the department, the user's tasks and the tools used."
+        },
+        {
+          "title": "Weekly journal",
+          "instructions": "The user's own notes for each week: the dates, the hours, what was done and what was learned. Copy them exactly from what the user attaches.",
+          "blank": "result"
+        },
+        {
+          "title": "What I learned",
+          "instructions": "Use the heading \"What I learned\". Tell in the first person which skills and lessons came from the work, and which class subjects helped, based only on the weekly journal and the user's notes."
+        },
+        {
+          "title": "Problems and how I handled them",
+          "instructions": "Use the heading \"Problems and how I handled them\". Tell each problem the user names and what was done about it."
+        },
+        {
+          "title": "Recommendations",
+          "instructions": "Use the heading \"Recommendations\". Give short suggestions for the company, the school and the next students, from what the user says."
+        },
+        {
+          "title": "Summary",
+          "instructions": "Use the heading \"Summary\". Close with one short paragraph on the whole practicum."
+        },
+        {
+          "title": "Documentation",
+          "instructions": "The user's own photos, time record, certificate and evaluation, with captions.",
+          "blank": "file"
+        }
+      ],
+      "rules": [
+        "Never make up a task, a date, an hour, a rating, a comment or a feeling. Write [BLANK: what is missing] instead.",
+        "Outside the weekly journal, never name a coworker or a customer, and leave out anything the company keeps private. If the journal has either, tell the user.",
+        "Leave the supervisor's rating and signature to the supervisor."
+      ]
+    }
+  ]
+}

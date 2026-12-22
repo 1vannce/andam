@@ -1,0 +1,287 @@
+{
+  "id": "accountancy",
+  "name": "Accountancy",
+  "subjectHints": [
+    {
+      "words": [
+        "accounting",
+        "bookkeeping"
+      ],
+      "formats": [
+        "journal-entries",
+        "accounting-worksheet",
+        "financial-statements"
+      ]
+    },
+    {
+      "words": [
+        "financial reporting",
+        "financial statements"
+      ],
+      "formats": [
+        "financial-statements",
+        "accounting-case-analysis"
+      ]
+    },
+    {
+      "words": [
+        "auditing",
+        "audit",
+        "assurance",
+        "accounting research",
+        "governance"
+      ],
+      "formats": [
+        "accounting-case-analysis"
+      ]
+    },
+    {
+      "words": [
+        "tax",
+        "taxes",
+        "taxation"
+      ],
+      "formats": [
+        "income-tax-computation"
+      ]
+    }
+  ],
+  "formats": [
+    {
+      "name": "Journal entry solutions",
+      "kind": "journal-entries",
+      "starter": true,
+      "sections": [
+        {
+          "title": "Header",
+          "instructions": "Above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Date. The app draws it from the user's saved details.",
+          "blank": "saved",
+          "fields": [
+            "Name of Student",
+            "Course",
+            "Year & Section",
+            "Date"
+          ]
+        },
+        {
+          "title": "Computations",
+          "instructions": "Use the heading \"Computations\". Show the working behind each amount that is not given as it is, one line a step, labeled with the date or number of its transaction."
+        },
+        {
+          "title": "Journal entries",
+          "instructions": "Use the heading \"Journal entries\". Write a table with the columns Date, Account titles and explanation, Ref., Debit and Credit. For each transaction, write the debited accounts first, then the credited accounts on the rows below, then one row with a short explanation in parentheses. Leave Ref. empty unless the user gives account numbers."
+        },
+        {
+          "title": "Check of totals",
+          "instructions": "Use the heading \"Check of totals\". Give the total debits and the total credits, and say if they are equal."
+        },
+        {
+          "title": "Notes",
+          "instructions": "Use the heading \"Notes\". List each assumption made and each transaction that needs no entry, with a one-line reason. Write None if there are none."
+        }
+      ],
+      "rules": [
+        "Every entry has at least one debit and one credit, and its debits equal its credits.",
+        "Use only the amounts the problem gives or that come from them. Where one is missing, write [BLANK: what is missing] instead of picking one.",
+        "Use the account titles of the problem or of its chart of accounts, spelled the same way each time.",
+        "Use the inventory system and the methods the problem names. If it names none and the entry depends on it, ask the user first.",
+        "Write amounts as plain numbers with commas, such as 12,500, never as formulas."
+      ]
+    },
+    {
+      "name": "Worksheet and T-accounts",
+      "kind": "accounting-worksheet",
+      "starter": true,
+      "sections": [
+        {
+          "title": "Header",
+          "instructions": "Above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Date. The app draws it from the user's saved details.",
+          "blank": "saved",
+          "fields": [
+            "Name of Student",
+            "Course",
+            "Year & Section",
+            "Date"
+          ]
+        },
+        {
+          "title": "T-accounts",
+          "instructions": "Use the heading \"T-accounts\". For each account, write its title in bold, then a table with the columns Debit and Credit. Label each amount with its date or letter, and end with the balance on its normal side."
+        },
+        {
+          "title": "Adjustments",
+          "instructions": "Use the heading \"Adjustments\". List the adjusting entries with letters, such as (a) and (b), with the computation, the accounts and the amounts of each one."
+        },
+        {
+          "title": "Worksheet",
+          "instructions": "Use the heading \"Worksheet\". Start with three lines: the name of the business, Worksheet, and the period covered. Then write three tables that list the same accounts in the same order. The first has the columns Account, Trial Dr, Trial Cr, Adj. Dr and Adj. Cr. The second has the columns Account, Adjusted Dr, Adjusted Cr, Income Dr and Income Cr. The third has the columns Account, Balance Dr and Balance Cr. Put the letter of the adjustment beside its amount. End with rows for the totals, the net income or loss and the final totals."
+        },
+        {
+          "title": "Check of totals",
+          "instructions": "Use the heading \"Check of totals\". Say if the debits equal the credits in each of the five pairs of columns, and show that the net income or loss is the same in the last two pairs."
+        }
+      ],
+      "rules": [
+        "Put revenues and expenses in the Income columns, and assets, liabilities, equity and drawings in the Balance columns.",
+        "If a pair of columns does not balance, say so and name the difference. Never change an amount to make it balance.",
+        "Use only the amounts the problem gives or that come from them. Where one is missing, write [BLANK: what is missing] instead of picking one.",
+        "Write amounts as plain numbers with commas, such as 12,500, never as formulas."
+      ]
+    },
+    {
+      "name": "Financial statements",
+      "kind": "financial-statements",
+      "starter": true,
+      "sections": [
+        {
+          "title": "Header",
+          "instructions": "Above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Date. The app draws it from the user's saved details.",
+          "blank": "saved",
+          "fields": [
+            "Name of Student",
+            "Course",
+            "Year & Section",
+            "Date"
+          ]
+        },
+        {
+          "title": "Income statement",
+          "instructions": "Use the heading \"Income statement\". Show the revenues, the expenses and the net income or loss for the period. Follow the form the problem asks for, such as by function or by nature."
+        },
+        {
+          "title": "Statement of changes in equity",
+          "instructions": "Use the heading \"Statement of changes in equity\". Start with the beginning balance, then the investments, the net income or loss and the withdrawals or dividends, and end with the ending balance."
+        },
+        {
+          "title": "Statement of financial position",
+          "instructions": "Use the heading \"Statement of financial position\". List the assets, the liabilities and the equity, each split into current and noncurrent where it applies, with totals that are equal."
+        },
+        {
+          "title": "Statement of cash flows",
+          "instructions": "Use the heading \"Statement of cash flows\". Show the operating, investing and financing activities, then the change in cash and the ending cash. Write it only if the problem asks for it or gives what it needs. If not, write Not required."
+        },
+        {
+          "title": "Notes",
+          "instructions": "Use the heading \"Notes\". Write the notes the problem asks for, with the working behind each combined amount."
+        },
+        {
+          "title": "Check of totals",
+          "instructions": "Use the heading \"Check of totals\". Show that the net income, the ending equity and the ending cash are the same in every statement that uses them, and that the assets equal the liabilities and equity."
+        }
+      ],
+      "rules": [
+        "Start each statement with three lines: the name of the business, the name of the statement, and the period or the date it covers.",
+        "Write each statement as a table with one column for the items and one or two for the amounts. Say the currency once at the top.",
+        "Use only the amounts the problem gives or that come from them. Where one is missing, write [BLANK: what is missing] instead of picking one.",
+        "If the totals are not equal, say so and name the difference. Never change an amount to make them equal.",
+        "Write amounts as plain numbers with commas, such as 12,500, never as formulas."
+      ]
+    },
+    {
+      "name": "Accounting case analysis",
+      "kind": "accounting-case-analysis",
+      "starter": true,
+      "sections": [
+        {
+          "title": "Header",
+          "instructions": "Above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Date. The app draws it from the user's saved details.",
+          "blank": "saved",
+          "fields": [
+            "Name of Student",
+            "Course",
+            "Year & Section",
+            "Date"
+          ]
+        },
+        {
+          "title": "Facts",
+          "instructions": "Use the heading \"Facts\". Tell only the facts of the case that matter to the issue, in short sentences, with no opinion."
+        },
+        {
+          "title": "Issue",
+          "instructions": "Use the heading \"Issue\". State each accounting issue as one clear question."
+        },
+        {
+          "title": "Standards",
+          "instructions": "Use the heading \"Standards\". Name the standard and the paragraph that applies to each issue, and say in your own words what it asks for. If you are not sure of a paragraph number, write [BLANK: check the paragraph]."
+        },
+        {
+          "title": "Analysis",
+          "instructions": "Use the heading \"Analysis\". Apply the standard to the facts of the case, one condition at a time. Compare each treatment that could apply, and say why the others do not fit."
+        },
+        {
+          "title": "Recommendation",
+          "instructions": "Use the heading \"Recommendation\". Say in one or two sentences what the business should do. Take a clear position."
+        },
+        {
+          "title": "Effect on the financial statements",
+          "instructions": "Use the heading \"Effect on the financial statements\". Show the entry or the correction as a table with the columns Account, Debit and Credit, and say which totals change and by how much. Write No effect if there is none."
+        },
+        {
+          "title": "References",
+          "instructions": "Use the heading \"References\". List only the sources the user gives or that you really used, in one style. If there are none, write [BLANK: my sources]."
+        }
+      ],
+      "rules": [
+        "Keep facts, standards and opinions apart.",
+        "Never make up a standard, a paragraph number, a quote or a fact of the case.",
+        "Use the standards the case or the user names, such as PFRS. Tell the user to check them against the current text.",
+        "Use only the amounts the problem gives or that come from them. Where one is missing, write [BLANK: what is missing] instead of picking one.",
+        "Write amounts as plain numbers with commas, such as 12,500, never as formulas."
+      ]
+    },
+    {
+      "name": "Income tax computation",
+      "kind": "income-tax-computation",
+      "starter": true,
+      "sections": [
+        {
+          "title": "Header",
+          "instructions": "Above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Date. The app draws it from the user's saved details.",
+          "blank": "saved",
+          "fields": [
+            "Name of Student",
+            "Course",
+            "Year & Section",
+            "Date"
+          ]
+        },
+        {
+          "title": "Taxpayer",
+          "instructions": "Use the heading \"Taxpayer\". Give the kind of taxpayer, the taxable year and the kind of deduction or rate the problem uses, such as itemized or optional standard deduction."
+        },
+        {
+          "title": "Gross income",
+          "instructions": "Use the heading \"Gross income\". Write a table that starts with the sales or receipts, takes away the cost of sales or services, and adds other taxable income. List apart any income that is exempt or has a final tax, with the reason."
+        },
+        {
+          "title": "Deductions",
+          "instructions": "Use the heading \"Deductions\". Write a table of the deductions allowed, with the working of each limit. List each item that is not allowed, with the reason."
+        },
+        {
+          "title": "Taxable income",
+          "instructions": "Use the heading \"Taxable income\". Show the gross income less the deductions."
+        },
+        {
+          "title": "Tax due",
+          "instructions": "Use the heading \"Tax due\". Show the rate or the row of the tax table used, then the working. For a corporation, compare the regular tax with the minimum tax if the problem calls for it."
+        },
+        {
+          "title": "Tax still payable",
+          "instructions": "Use the heading \"Tax still payable\". Take away the tax credits the problem gives, such as tax withheld and quarterly payments, and end with the tax payable or overpaid in bold."
+        },
+        {
+          "title": "Rules used",
+          "instructions": "Use the heading \"Rules used\". List each tax rule used and where it comes from, for the user to check."
+        }
+      ],
+      "rules": [
+        "Tax rates and limits change. Use the rates, limits and tables the user or the problem gives. If one is missing, write [BLANK: tax rate or limit to use] instead of using one from memory.",
+        "Use only the amounts the problem gives or that come from them. Where one is missing, write [BLANK: what is missing] instead of picking one.",
+        "Never make up a section of the law or a ruling.",
+        "This is for school work only. Never call it ready to file.",
+        "Write amounts as plain numbers with commas, such as 12,500, never as formulas."
+      ]
+    }
+  ]
+}
