@@ -5,7 +5,7 @@ import { useId, useLayoutEffect, useState, type ReactNode } from "react";
 import { ErrorText } from "@/components/error-text";
 import { FilePicker } from "@/components/file-picker";
 import { Say } from "@/components/say";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants, WRAPPING } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
@@ -144,7 +144,7 @@ export function StudyLoadForm({
         <p className="text-xl font-semibold">
           <Say k="load.done" args={[done]} />
         </p>
-        <Link href="/spaces" className="font-semibold underline underline-offset-4">
+        <Link href="/spaces" className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}>
           <Say k="load.seeSubjects" />
         </Link>
       </div>,

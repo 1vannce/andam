@@ -159,6 +159,24 @@ describe("the type, space and corner scales", () => {
   });
 });
 
+// A link that stands on its own is a button. Only a link inside a sentence is underlined,
+// where the line is the one sign, without color, that the words can be tapped.
+test("only links inside a sentence are underlined", () => {
+  // How many each file has.
+  const sentences = {
+    "app/(app)/(home)/fill/[templateId]/fill-form.tsx": 1, // add in Settings
+    "app/(app)/items/[itemId]/work.tsx": 2, // add in Settings, or in the subject
+    "modules/study/make-from-work.tsx": 1, // open
+  };
+  const found = readdirSync("src", { recursive: true, encoding: "utf8" })
+    .filter((name) => /(?<!\.test)\.tsx?$/.test(name))
+    .flatMap((name) => {
+      const used = readFileSync(`src/${name}`, "utf8").match(/(?<![\w-])underline(?![\w-])/g);
+      return used ? [[name.replaceAll("\\", "/"), used.length]] : [];
+    });
+  expect(Object.fromEntries(found)).toEqual(sentences);
+});
+
 // WCAG AA: 4.5 for text, 3 for the edge of a field and the focus ring.
 describe.each(looks)("%s, %s", (_theme, mode, selector) => {
   const color = colorsOf(selector);

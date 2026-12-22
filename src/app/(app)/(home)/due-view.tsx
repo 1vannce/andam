@@ -5,8 +5,10 @@ import Link from "next/link";
 import { useId } from "react";
 import { Bone, Skeleton } from "@/components/skeleton";
 import { Say } from "@/components/say";
+import { buttonVariants, WRAPPING } from "@/components/ui/button";
 import { addDays, dueSoon } from "@/lib/tasks";
 import { useNow } from "@/lib/use-now";
+import { cn } from "@/lib/utils";
 
 type DueTask = { id: string; title: string; dueDate: string; subject: string | null };
 
@@ -53,12 +55,12 @@ export function DueView({ tasks }: { tasks: DueTask[] }) {
                 </li>
               ))}
             </ul>
-            {/* The link covers the whole card. */}
-            <Link
-              href="/tasks"
-              className="inline-block text-sm font-semibold underline underline-offset-4 outline-none after:absolute after:inset-0"
-            >
-              <Say k="today.seeTasks" />
+            {/* The link covers the whole card. The button look is on the words inside
+                it, since a button clips what it draws outside itself. */}
+            <Link href="/tasks" className="inline-block outline-none after:absolute after:inset-0">
+              <span className={cn(buttonVariants({ variant: "gray" }))}>
+                <Say k="today.seeTasks" />
+              </span>
             </Link>
           </div>
           <ClockCountdownIcon aria-hidden weight="duotone" className="size-8 shrink-0" />
@@ -67,7 +69,7 @@ export function DueView({ tasks }: { tasks: DueTask[] }) {
       {late > 0 && (
         <Link
           href="/tasks"
-          className="inline-flex min-h-12 items-center rounded-lg font-semibold text-destructive underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          className={cn(buttonVariants({ variant: "outline" }), WRAPPING, "text-destructive")}
         >
           <Say k="today.late" args={[late]} />
         </Link>

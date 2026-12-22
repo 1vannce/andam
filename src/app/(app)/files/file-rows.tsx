@@ -23,7 +23,7 @@ export function FileRows({ files }: { files: { id: string; title: string }[] }) 
               href={`/files/${id}`}
               target="_blank"
               rel="noopener"
-              className="flex min-h-12 min-w-0 flex-1 basis-48 items-center gap-3 rounded-lg px-1 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
+              className="flex min-h-12 min-w-0 flex-1 basis-48 items-center gap-3 rounded-lg px-1 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring"
             >
               <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
               <span className="min-w-0 font-semibold break-words">{title}</span>

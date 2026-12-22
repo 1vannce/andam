@@ -8,13 +8,14 @@ import { ErrorText } from "@/components/error-text";
 import { PageTitle } from "@/components/page-title";
 import { Say } from "@/components/say";
 import { SpaceSelect, type SpaceChoice } from "@/components/space-select";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants, WRAPPING } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { PhotoPart } from "@/lib/photos";
 import type { Formulas } from "@/lib/formulas";
 import type { SavedParts } from "@/lib/saved-details";
 import { useSave } from "@/lib/use-save";
+import { cn } from "@/lib/utils";
 import type { WorkPhoto } from "@/lib/work";
 import { deleteWork, editWork, type WorkFields } from "../actions";
 import { WorkPhotos } from "./work-photos";
@@ -71,7 +72,7 @@ export function Work({
         {space && (
           <Link
             href={`/spaces/${space.id}`}
-            className="-mx-2 inline-flex min-h-12 max-w-full items-center rounded-lg px-2 text-muted-foreground underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
+            className={cn(buttonVariants({ variant: "gray" }), WRAPPING, "min-h-12")}
           >
             <span className="min-w-0">{space.name}</span>
           </Link>

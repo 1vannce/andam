@@ -17,12 +17,14 @@ import {
 } from "@/components/skeleton";
 import { Say } from "@/components/say";
 import { SubjectChip } from "@/components/subject-chip";
+import { buttonVariants, WRAPPING } from "@/components/ui/button";
 import { queryAsUser } from "@/db";
 import { items, spaces, tasks } from "@/db/schema";
 import { readDetails } from "@/lib/saved-details";
 import type { PlainKey } from "@/lib/text";
 import { readSavedLabels } from "@/lib/saved-labels";
 import { describeMeeting, readSchedule } from "@/lib/study-load";
+import { cn } from "@/lib/utils";
 import { FileRows } from "../../files/file-rows";
 import { UploadFiles } from "../../files/upload-files";
 import { WorkCards } from "../../items/work-cards";
@@ -135,9 +137,9 @@ async function Space({ params }: Pick<Props, "params">) {
                 {work.length > 1 && (
                   <Link
                     href={`/spaces/${spaceId}/together`}
-                    className="inline-flex min-h-12 items-center gap-2 font-semibold underline underline-offset-4"
+                    className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}
                   >
-                    <StackIcon aria-hidden className="size-5" />
+                    <StackIcon aria-hidden data-icon="inline-start" />
                     <Say k="together.link" />
                   </Link>
                 )}

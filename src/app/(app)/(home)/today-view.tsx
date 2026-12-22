@@ -1,17 +1,16 @@
 "use client";
 
+import { CaretRightIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { useId } from "react";
 import { Bone, RowBones, Skeleton } from "@/components/skeleton";
 import { Say } from "@/components/say";
+import { buttonVariants, WRAPPING } from "@/components/ui/button";
 import { classesOn, readDays, readTime } from "@/lib/class-times";
 import type { Meeting } from "@/lib/study-load";
 import { DOT, type SubjectColor } from "@/lib/subject-colors";
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/utils";
-
-const LINK =
-  "inline-flex min-h-12 items-center rounded-lg font-semibold underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring";
 
 export function TodayView({
   subjects,
@@ -68,7 +67,7 @@ export function TodayView({
                       {/* The link covers the whole row, so the tap target is the row. */}
                       <Link
                         href={`/spaces/${item.spaceId}`}
-                        className="min-w-0 font-semibold break-words underline decoration-input underline-offset-4 outline-none after:absolute after:inset-0 hover:decoration-current"
+                        className="min-w-0 font-semibold break-words outline-none after:absolute after:inset-0"
                       >
                         {item.name}
                       </Link>
@@ -77,6 +76,8 @@ export function TodayView({
                           <Say k="today.now" />
                         </span>
                       )}
+                      {/* Shows that the row can be tapped. */}
+                      <CaretRightIcon aria-hidden className="ml-auto size-5 shrink-0 text-muted-foreground" />
                     </span>
                     {item.room && <span className="block break-words text-muted-foreground">{item.room}</span>}
                   </span>
@@ -89,24 +90,24 @@ export function TodayView({
             <Say k="today.noClasses" />
           </p>
         ) : unread.length > 0 ? null : (
-          <div>
+          <div className="space-y-2">
             <p className="text-muted-foreground">
               <Say k="today.noSchedule" />
             </p>
-            <Link href="/spaces" className={LINK}>
+            <Link href="/spaces" className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}>
               <Say k="today.addTimes" />
             </Link>
           </div>
         )}
         {unread.length > 0 && (
-          <div>
+          <div className="space-y-2">
             <p className="text-muted-foreground">
               <Say k="today.unread" />
             </p>
-            <ul className="flex flex-wrap gap-x-4">
+            <ul className="flex flex-wrap gap-2">
               {unread.map((subject) => (
-                <li key={subject.id}>
-                  <Link href={`/spaces/${subject.id}`} className={LINK}>
+                <li key={subject.id} className="max-w-full">
+                  <Link href={`/spaces/${subject.id}`} className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}>
                     {subject.name}
                   </Link>
                 </li>
