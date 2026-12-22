@@ -622,4 +622,8 @@ export const ceb: Strings = {
   "msg.aiTooLong": "Taas kaayo kini nga buluhaton para sa AI help. Mubo-a, o kopyaha ang prompt.",
   "msg.aiFailed": "Wala molihok ang AI help karon. Sulayi usab, o kopyaha ang prompt.",
   "msg.aiTaskLength": "Gamit og 12,000 ka letra o mubo pa para sa AI help.",
+
+  // S3
+  "nav.itemsShort": "Na-save",
+  "nav.tasksShort": "Buluhaton",
 };

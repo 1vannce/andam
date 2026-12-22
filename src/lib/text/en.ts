@@ -610,6 +610,10 @@ export const en = {
   "msg.aiTooLong": "This task is too long for AI help. Make it shorter, or copy the prompt.",
   "msg.aiFailed": "AI help did not work this time. Try again, or copy the prompt.",
   "msg.aiTaskLength": "Use 12,000 characters or fewer for AI help.",
+
+  // S3
+  "nav.itemsShort": "Saved work",
+  "nav.tasksShort": "Tasks",
 };
 
 export type Strings = typeof en;

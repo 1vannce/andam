@@ -623,6 +623,10 @@ export const tl: Strings = {
   "msg.aiTooLong": "Masyadong mahaba ang gawaing ito para sa AI help. Paikliin ito, o kopyahin ang prompt.",
   "msg.aiFailed": "Hindi gumana ang AI help ngayon. Subukan ulit, o kopyahin ang prompt.",
   "msg.aiTaskLength": "Gumamit ng 12,000 letra o mas maikli para sa AI help.",
+
+  // S3
+  "nav.itemsShort": "Naka-save",
+  "nav.tasksShort": "Mga gawain",
 };
 
 // The friendly Bisaya lines above, plain, for when "Bisaya touches" is off.
