@@ -19,7 +19,7 @@ test("home's character is hidden from screen readers, and the tour finds the mai
   const html = renderToStaticMarkup(<HomePage />);
   expect(html).toMatch(/<svg viewBox="0 0 120 120" aria-hidden="true"/);
   // One in the card on a laptop, one under it on a phone. Only one of them shows.
-  const starts = html.match(/<a data-tour="home-start"[^>]*>/g)!;
+  const starts = html.match(/<div class="[^"]*"><a data-tour="home-start"/g)!;
   expect(starts).toHaveLength(2);
   expect(starts[0]).toContain("max-md:hidden");
   expect(starts[1]).toMatch(/ md:hidden/);

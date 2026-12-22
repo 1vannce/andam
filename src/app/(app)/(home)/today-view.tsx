@@ -6,7 +6,7 @@ import { Bone, Skeleton } from "@/components/skeleton";
 import { Say } from "@/components/say";
 import { SubjectChip } from "@/components/subject-chip";
 import { buttonVariants, WRAPPING } from "@/components/ui/button";
-import { classesOn, isReadable, weekOf } from "@/lib/class-times";
+import { classesOn, isReadable, knowsFreeDays, weekOf } from "@/lib/class-times";
 import type { Meeting } from "@/lib/study-load";
 import { INK, paper, type SubjectColor } from "@/lib/subject-colors";
 import { useNow } from "@/lib/use-now";
@@ -59,7 +59,12 @@ export function TodayView({
       />
       {/* What a press on a day changed, for a screen reader. */}
       <p role="status" className="sr-only">
-        {picked && <Say k="week.day" args={[shown.date, classes.length]} />}
+        {picked &&
+          (classes.length > 0 || knowsFreeDays(subjects) ? (
+            <Say k="week.day" args={[shown.date, classes.length]} />
+          ) : (
+            <Say k="today.date" args={[shown.date]} />
+          ))}
       </p>
 
       <div className="space-y-4">
@@ -146,7 +151,8 @@ export function TodayView({
 }
 
 // Monday to Sunday, with a dot for each class. Today is solid, and the picked day has an
-// edge. The dots are only for the eye: a day's label says how many classes it has.
+// edge. The dots are only for the eye: a day's label says how many classes it has,
+// or only its date when it may have some that cannot be read.
 function WeekStrip({
   week,
   subjects,
@@ -161,6 +167,7 @@ function WeekStrip({
   onPick: (date: string) => void;
 }) {
   const t = useText();
+  const sure = knowsFreeDays(subjects);
   return (
     <div role="group" aria-label={t("week.label")} className={WEEK}>
       {week.map(({ date, day }) => {
@@ -169,7 +176,9 @@ function WeekStrip({
           <button
             key={date}
             type="button"
-            aria-label={t("week.day", date, classes.length)}
+            aria-label={
+              classes.length > 0 || sure ? t("week.day", date, classes.length) : t("today.date", date)
+            }
             aria-pressed={date === shown}
             aria-current={date === today ? "date" : undefined}
             onClick={() => onPick(date)}

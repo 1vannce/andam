@@ -143,6 +143,12 @@ export function readTime(text: string): { start: number; end: number } | undefin
 // Whether a class has a place in the week. One that does not shows on no day.
 export const isReadable = ({ days, time }: Meeting) => Boolean(readDays(days) && readTime(time));
 
+// Whether a day with no classes really has none: there are class times, and all can be read.
+export function knowsFreeDays(subjects: { schedule: Meeting[] }[]) {
+  const times = subjects.flatMap(({ schedule }) => schedule);
+  return times.length > 0 && times.every(isReadable);
+}
+
 // The week a day is in, Monday first, each with its date and its weekday (0 is Sunday).
 export function weekOf(date: string): { date: string; day: number }[] {
   const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();

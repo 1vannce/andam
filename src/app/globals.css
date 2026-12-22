@@ -621,7 +621,11 @@
   [aria-current="date"] > * > .class-dot {
     background: HighlightText;
   }
+  /* The character stays white, and so is the stamp on a dark page. The round backing keeps
+     them apart and fills the check. */
   .finish-stamp {
+    border-radius: 9999px;
+    background: Canvas;
     color: CanvasText;
   }
 }

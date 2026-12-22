@@ -47,6 +47,7 @@ test("each class today is a card in its subject's color that says if it is on or
 
 // The seven buttons of the week strip.
 const days = (html: string) => html.match(/<button .*?<\/button>/g)!;
+const label = (day: string) => day.match(/aria-label="([^"]*)"/)![1];
 const dots = (day: string) => day.match(/class-dot/g)?.length ?? 0;
 
 test("the strip runs Monday to Sunday, with today marked and picked and a dot per class", () => {
@@ -59,15 +60,13 @@ test("the strip runs Monday to Sunday, with today marked and picked and a dot pe
           schedule: [
             { days: "W", time: "9:00-10:00 AM", room: "" },
             { days: "W", time: "1:00-2:30 PM", room: "" },
-            // Cannot be read, so it is on no day.
-            { days: "TBA", time: "1:00-2:30 PM", room: "" },
           ],
         },
       ]}
     />,
   );
   const strip = days(html);
-  expect(strip.map((day) => day.match(/aria-label="([^"]*)"/)![1])).toEqual([
+  expect(strip.map(label)).toEqual([
     "Mon, Jan 5, 1 class",
     "Tue, Jan 6, no classes",
     "Wed, Jan 7, 3 classes",
@@ -79,8 +78,26 @@ test("the strip runs Monday to Sunday, with today marked and picked and a dot pe
   expect(strip.map(dots)).toEqual([1, 0, 3, 0, 1, 0, 0]);
   expect(strip.map((day) => day.includes('aria-pressed="true"')).indexOf(true)).toBe(0);
   expect(strip.map((day) => day.includes('aria-current="date"')).indexOf(true)).toBe(0);
+});
+
+test("a day's label does not say there are no classes when that is not known", () => {
+  // The second class cannot be read, so it may be on any day.
+  const schedule = [
+    { days: "M", time: "7:30-9:00 AM", room: "" },
+    { days: "TBA", time: "1:00-2:30 PM", room: "" },
+  ];
+  const html = renderToStaticMarkup(
+    <TodayView subjects={[{ ...subject("One", "", "red"), schedule }]} />,
+  );
+  expect(days(html).map(label).slice(0, 2)).toEqual(["Mon, Jan 5, 1 class", "Tue, Jan 6"]);
   // The note that lists the class with no day.
   expect(html).toContain("Some class times cannot be read");
+
+  // No class times at all.
+  const empty = renderToStaticMarkup(
+    <TodayView subjects={[{ ...subject("One", "", "red"), schedule: [] }]} />,
+  );
+  expect(days(empty).map(label).slice(0, 2)).toEqual(["Mon, Jan 5", "Tue, Jan 6"]);
 });
 
 const counts = (classes: number, ...dueDates: string[]) =>

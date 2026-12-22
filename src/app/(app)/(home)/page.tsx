@@ -65,19 +65,12 @@ export default function HomePage() {
                 <TodayLine />
               </Suspense>
             </p>
-            <Start className="mt-3 self-start max-md:hidden" />
+            <Start className="mt-3 flex-wrap max-md:hidden" />
           </div>
           <SheetBuddy pose="wave" className="size-28 md:size-42" />
         </section>
         {/* Under the card on a phone, where a thumb reaches it. */}
-        <Start className="w-full md:hidden" />
-        <Link
-          href="/items/new"
-          className={cn(buttonVariants({ variant: "outline" }), "max-md:w-full")}
-        >
-          <NotePencilIcon aria-hidden data-icon="inline-start" />
-          <Say k="note.start" />
-        </Link>
+        <Start className="flex-col md:hidden" />
       </div>
       {/* On a laptop, today's classes are on the right. The page scrolls as one. */}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-12">
@@ -113,12 +106,18 @@ export default function HomePage() {
   );
 }
 
-// The main button. On the page twice, with one shown.
+// The main button, and the way to a new note. On the page twice, with one shown.
 const Start = ({ className }: { className: string }) => (
-  <Link href="/formats" data-tour="home-start" className={cn(buttonVariants(), className)}>
-    <PencilSimpleIcon aria-hidden data-icon="inline-start" />
-    <Say k="home.start" />
-  </Link>
+  <div className={cn("flex gap-2", className)}>
+    <Link href="/formats" data-tour="home-start" className={buttonVariants()}>
+      <PencilSimpleIcon aria-hidden data-icon="inline-start" />
+      <Say k="home.start" />
+    </Link>
+    <Link href="/items/new" className={buttonVariants({ variant: "outline" })}>
+      <NotePencilIcon aria-hidden data-icon="inline-start" />
+      <Say k="note.start" />
+    </Link>
+  </div>
 );
 
 // "Kumusta, Ana!" as one line. Text right after a line that changes with the

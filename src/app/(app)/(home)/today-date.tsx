@@ -1,7 +1,7 @@
 "use client";
 
 import { Say } from "@/components/say";
-import { classesOn, isReadable } from "@/lib/class-times";
+import { classesOn, knowsFreeDays } from "@/lib/class-times";
 import { useNow } from "@/lib/use-now";
 
 // Today's date on this device. The line keeps its height until the day is known.
@@ -29,8 +29,7 @@ export function TodayCounts({
   if (!now) return null;
   const due = dueDates.filter((date) => date === now.date).length;
   const classes = classesOn(now.day, subjects).length;
-  const times = subjects.flatMap(({ schedule }) => schedule);
-  if (classes > 0 || (times.length > 0 && times.every(isReadable))) {
+  if (classes > 0 || knowsFreeDays(subjects)) {
     return <Say k="home.today" args={[classes, due]} />;
   }
   return due > 0 ? <Say k="home.todayTasks" args={[due]} /> : <Say k="home.question" />;
