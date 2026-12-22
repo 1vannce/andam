@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ButtonBone, FieldBones, RowBones, SectionBones, Skeleton } from "@/components/skeleton";
+import { Bone, ButtonBone, FieldBones, RowBones, SectionBones, Skeleton } from "@/components/skeleton";
 import { Say } from "@/components/say";
 import { buttonVariants } from "@/components/ui/button";
 import { contactEmail } from "@/lib/contact";
@@ -40,6 +40,8 @@ export default function HelpPage() {
           <Skeleton>
             <SectionBones>
               <FieldBones />
+              <ButtonBone />
+              <Bone className="w-3/5" />
               <ButtonBone />
             </SectionBones>
           </Skeleton>

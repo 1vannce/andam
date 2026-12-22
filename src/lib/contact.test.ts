@@ -21,3 +21,15 @@ test("follows the setting at the time it is asked", async () => {
   vi.stubEnv("CONTACT_EMAIL", "");
   expect(await contactEmail()).toBeNull();
 });
+
+test("warns about a mistyped address without showing it, and not about an empty one", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  vi.stubEnv("CONTACT_EMAIL", "");
+  await contactEmail();
+  expect(warn).not.toHaveBeenCalled();
+  vi.stubEnv("CONTACT_EMAIL", "Andam <help@example.com>");
+  expect(await contactEmail()).toBeNull();
+  expect(warn).toHaveBeenCalledOnce();
+  expect(warn.mock.calls.flat().join()).not.toContain("example.com");
+  warn.mockRestore();
+});

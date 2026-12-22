@@ -11,5 +11,9 @@ export const readContact = (value: string | undefined): string | null =>
 // address that is set where the app runs. Call it inside a Suspense.
 export async function contactEmail(): Promise<string | null> {
   await io();
-  return readContact(process.env.CONTACT_EMAIL);
+  const value = process.env.CONTACT_EMAIL;
+  const email = readContact(value);
+  // Never with the value, which could be a private address.
+  if (!email && value?.trim()) console.warn("CONTACT_EMAIL is not one email address, so it is not shown.");
+  return email;
 }

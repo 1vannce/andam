@@ -88,7 +88,7 @@ export default function PrivacyPage() {
           <li>
             <strong className="font-semibold">Vercel</strong> runs the site, so what you send to
             Andam and what it shows you passes through it. Like any web host, it sees your
-            internet (IP) address. Uploads go straight to Supabase.
+            internet (IP) address. Uploads go straight to Supabase, which then sees it too.
           </li>
           <li>
             <strong className="font-semibold">Google</strong> signs you in.
