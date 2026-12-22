@@ -626,6 +626,18 @@ export const tl: Strings = {
   "msg.aiTooLong": "Masyadong mahaba ang gawaing ito para sa AI help. Paikliin ito, o kopyahin ang prompt.",
   "msg.aiFailed": "Hindi gumana ang AI help ngayon. Subukan ulit, o kopyahin ang prompt.",
   "msg.aiTaskLength": "Gumamit ng 12,000 letra o mas maikli para sa AI help.",
+
+  // S3
+  "nav.itemsShort": "Naka-save",
+  "nav.tasksShort": "Mga gawain",
+  "popup.missing": "Punan ang field na ito.",
+  "popup.date": "Kulang o hindi tama ang petsang ito.",
+  "popup.box": "I-check ang box na ito para makapagpatuloy.",
+  "popup.file": "Pumili ng file.",
+  "popup.type": "Tingnan ang tinype mo. Hindi pa tama ang porma.",
+  "popup.long": "Masyadong mahaba ito. Paikliin.",
+  "popup.pattern": "Sundin ang hinihinging porma.",
+  "popup.other": "Tingnan ang field na ito.",
 };
 
 // The friendly Bisaya lines above, plain, for when "Bisaya touches" is off.

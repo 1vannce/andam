@@ -613,6 +613,18 @@ export const en = {
   "msg.aiTooLong": "This task is too long for AI help. Make it shorter, or copy the prompt.",
   "msg.aiFailed": "AI help did not work this time. Try again, or copy the prompt.",
   "msg.aiTaskLength": "Use 12,000 characters or fewer for AI help.",
+
+  // S3
+  "nav.itemsShort": "Saved work",
+  "nav.tasksShort": "Tasks",
+  "popup.missing": "Fill in this field.",
+  "popup.date": "This date is not complete or not valid.",
+  "popup.box": "Tick this box to go on.",
+  "popup.file": "Pick a file.",
+  "popup.type": "Check what you typed. It is not in the right form.",
+  "popup.long": "This is too long. Make it shorter.",
+  "popup.pattern": "Use the form that is asked for.",
+  "popup.other": "Check this field.",
 };
 
 export type Strings = typeof en;
