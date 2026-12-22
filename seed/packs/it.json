@@ -75,7 +75,7 @@
         },
         {
           "title": "Addressing table",
-          "instructions": "Use the heading \"Addressing table\". Write a table with the columns Device, Interface, IP address, Subnet mask and Default gateway, using only the addresses the user gives. Write N/A where one does not apply."
+          "instructions": "Use the heading \"Addressing table\". Write a table with the columns Device, Interface, IP address, Subnet mask and Default gateway, using only the addresses the user gives. Write N/A where one does not apply. Write short interface names, such as G0/0."
         },
         {
           "title": "Configuration",
@@ -161,7 +161,7 @@
         },
         {
           "title": "Data dictionary",
-          "instructions": "Use the heading \"Data dictionary\". Write a table with the columns Table name, Attribute name, Contents, Type, Format, Range, Required, PK or FK and FK referenced table, with one row for each attribute."
+          "instructions": "Use the heading \"Data dictionary\". For each table, write its name in bold, then a table with the columns Attribute, Contents, Type, Rules and Key, with one row for each attribute. Under Rules write Required or Optional, the format or range, and the table a foreign key points to. Under Key write PK, FK or nothing."
         },
         {
           "title": "Relationships",

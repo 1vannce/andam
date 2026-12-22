@@ -487,7 +487,7 @@ export const ceb: Strings = {
   "module.group": "Lider sa grupo",
   "module.groupAbout": "Peer rating sheet. Aron ihatag ang mga bahin sa imong grupo isip usa ka file, gamita ang Tipona sa page sa subject.",
   "module.research": "Research ug field study",
-  "module.researchAbout": "Research outline, consent letter, observation log, reflection journal, ug log sa field study ug practice teaching. Kopyahon ra gyud ang imong kaugalingong notes sama sa pagkasulat.",
+  "module.researchAbout": "Mga research paper, sulat ug field work. Kopyahon ra gyud ang imong kaugalingong notes sama sa pagkasulat.",
   "module.it": "IT ug mga system",
   "module.itAbout": "Networking lab, code exercise, ug mga dokumento sa database, system ug testing. Ikaw ra ang modugang sa imong kaugalingong resulta ug screenshot.",
   "module.more": "Ubang format",

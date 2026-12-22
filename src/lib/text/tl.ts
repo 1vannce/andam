@@ -487,7 +487,7 @@ export const tl: Strings = {
   "module.group": "Lider ng grupo",
   "module.groupAbout": "Peer rating sheet. Para maipasa ang mga bahagi ng iyong grupo bilang isang file, gamitin ang Pagsamahin sa page ng subject.",
   "module.research": "Research at field study",
-  "module.researchAbout": "Research outline, consent letter, observation log, reflection journal, at log ng field study at practice teaching. Kinokopya nang eksakto ang sarili mong notes.",
+  "module.researchAbout": "Mga research paper, liham at field work. Kinokopya nang eksakto ang sarili mong notes.",
   "module.it": "IT at mga system",
   "module.itAbout": "Networking lab, code exercise, at mga dokumento sa database, system at testing. Ikaw ang magdadagdag ng sarili mong resulta at screenshot.",
   "module.more": "Iba pang format",

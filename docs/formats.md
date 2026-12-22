@@ -333,7 +333,7 @@ A log of one lesson taught in practice teaching, with the cooperating teacher's 
 A lab on routers, switches and other network devices, done on real devices or in a simulator such as Packet Tracer.
 
 - **Header:** above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Date. The app draws it from the user's saved details.
-- **Addressing table:** use the heading "Addressing table". Write a table with the columns Device, Interface, IP address, Subnet mask and Default gateway, using only the addresses the user gives. Write N/A where one does not apply.
+- **Addressing table:** use the heading "Addressing table". Write a table with the columns Device, Interface, IP address, Subnet mask and Default gateway, using only the addresses the user gives. Write N/A where one does not apply. Write short interface names, such as G0/0.
 - **Configuration:** use the heading "Configuration". Give the commands for each device in order, in a code block under the device's name, with one short line on what each group of commands does.
 - **Test results:** the user's own results of each test, such as a ping or a show command, in a table with the columns No., Source, Destination, Expected result and Actual result. Copy the actual results exactly from what the user attaches.
 - **Screenshots:** the user's own screenshots of the topology and the tests, with captions.
@@ -360,7 +360,7 @@ The design of a database, from business rules to tables.
 
 - **Header:** above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Date. The app draws it from the user's saved details.
 - **Business rules:** use the heading "Business rules". Write numbered rules, one sentence each, from what the user says about how the business works.
-- **Data dictionary:** use the heading "Data dictionary". Write a table with the columns Table name, Attribute name, Contents, Type, Format, Range, Required, PK or FK and FK referenced table, with one row for each attribute.
+- **Data dictionary:** use the heading "Data dictionary". For each table, write its name in bold, then a table with the columns Attribute, Contents, Type, Rules and Key, with one row for each attribute. Under Rules write Required or Optional, the format or range, and the table a foreign key points to. Under Key write PK, FK or nothing.
 - **Relationships:** use the heading "Relationships". Write a table with the columns Entity A, Relationship, Entity B and Type, such as 1:1, 1:M or M:N. Turn each M:N into an associative table and name its keys.
 - **Relational schema:** use the heading "Relational schema". Write one line for each table, such as ROOM (roomID PK, roomNumber, roomStatus).
 - **Diagram:** the user's own entity relationship diagram, with a caption.
