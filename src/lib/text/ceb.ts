@@ -88,6 +88,9 @@ export const ceb: Strings = {
   "home.greeting": (name: string) =>
     name ? `Kumusta, ${name}!` : "Kumusta!",
   "home.question": "Andam na ka?",
+  "home.today": (classes: number, tasks: number) =>
+    `${classes ? `${classes} ka klase` : "Walay klase"} karon, ${tasks ? `${tasks} ka deadline` : "walay deadline"}.`,
+  "home.todayTasks": (tasks: number) => `${tasks} ka deadline karon.`,
   "home.noTemplates": "Wala pay format",
   "home.noTemplatesText":
     "Ang format nagtipig sa han-ay sa usa ka klase sa buluhaton, sama sa report nga naay 5 ka bahin. Pilia imong kurso aron makuha ang mga haom niini.",
@@ -440,7 +443,11 @@ export const ceb: Strings = {
   // Today on Home and class times
   "today.title": "Karong adlawa",
   "today.date": (date: string) => formatShortDay(date, undefined, DAYS),
-  "today.classes": "Mga klase",
+  "week.label": "Mga adlaw karong semanaha",
+  "week.short": (day: number) => DAYS.days[day] ?? "",
+  "week.day": (date: string, classes: number) =>
+    `${formatShortDay(date, undefined, DAYS)}, ${classes ? `${classes} ka klase` : "walay klase"}`,
+  "week.noClasses": "Walay klase niining adlawa.",
   "today.now": "Karon",
   "today.over": "Human na",
   "today.noClasses": "Walay klase karon.",

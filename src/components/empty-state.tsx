@@ -1,7 +1,9 @@
-import { BooksIcon } from "@phosphor-icons/react/ssr";
 import type { ReactNode } from "react";
+import { BUDDY_CARD, SheetBuddy } from "@/components/sheet-buddy";
+import { cn } from "@/lib/utils";
 
-// What an empty screen shows: an icon, what goes here, an example, and one button.
+// What an empty screen shows: the sheet character, what goes here, an example, and one
+// button.
 export function EmptyState({
   title,
   example,
@@ -12,13 +14,19 @@ export function EmptyState({
   children?: ReactNode;
 }) {
   return (
-    <div className="space-y-4 rounded-xl bg-muted p-4">
-      <BooksIcon aria-hidden weight="duotone" className="size-16 text-primary" />
-      <div className="space-y-2">
-        <p className="text-xl font-semibold">{title}</p>
+    <div
+      className={cn(
+        BUDDY_CARD,
+        "flex flex-col items-center gap-4 bg-paper-teal px-6 py-8 text-center",
+      )}
+    >
+      <SheetBuddy pose="rest" className="size-44" />
+      <div className="max-w-xl space-y-2">
+        <p className="text-2xl font-bold">{title}</p>
         <p className="text-muted-foreground">{example}</p>
       </div>
-      {children}
+      {/* As wide as the card on a phone. */}
+      {children && <div className="flex w-full max-w-xs flex-col">{children}</div>}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { type Meeting, scheduleSchema } from "@/lib/study-load";
+import { addDays } from "@/lib/tasks";
 
 // Reads the days and time of a class as typed or read from a study load, such as
 // "MW" and "7:30-9:00 AM", so Home can show today's classes in order. What is kept
@@ -137,6 +138,16 @@ export function readTime(text: string): { start: number; end: number } | undefin
   }
   if (end <= start) return undefined;
   return { start, end };
+}
+
+// Whether a class has a place in the week. One that does not shows on no day.
+export const isReadable = ({ days, time }: Meeting) => Boolean(readDays(days) && readTime(time));
+
+// The week a day is in, Monday first, each with its date and its weekday (0 is Sunday).
+export function weekOf(date: string): { date: string; day: number }[] {
+  const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+  const monday = addDays(date, -((weekday + 6) % 7));
+  return [1, 2, 3, 4, 5, 6, 0].map((day, i) => ({ date: addDays(monday, i), day }));
 }
 
 export type TodayClass = {

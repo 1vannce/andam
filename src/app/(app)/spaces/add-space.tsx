@@ -1,6 +1,7 @@
 "use client";
 
 import { PlusIcon } from "@phosphor-icons/react/ssr";
+import { useRouter } from "next/navigation";
 import { type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
@@ -15,8 +16,22 @@ export function AddSpace({ title, load }: { title: ReactNode; load: ReactNode })
   const [open, setOpen] = useState(false);
   const addButton = useRef<HTMLButtonElement>(null);
 
-  // Next.js keeps a page in memory after leaving it. It opens again with the box closed.
-  useLayoutEffect(() => () => setOpen(false), []);
+  const router = useRouter();
+
+  // Home's "Add a subject" leads to /spaces#add, with the box open. The mark is then taken
+  // off the address, so going back or a reload does not open the box again. Next.js keeps
+  // a page in memory after leaving it, so the box closes then.
+  useLayoutEffect(() => {
+    let frame = 0;
+    if (window.location.hash === "#add") {
+      frame = requestAnimationFrame(() => setOpen(true));
+      router.replace("/spaces", { scroll: false });
+    }
+    return () => {
+      cancelAnimationFrame(frame);
+      setOpen(false);
+    };
+  }, [router]);
 
   return (
     <div className="space-y-4">

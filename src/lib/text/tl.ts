@@ -88,6 +88,9 @@ export const tl: Strings = {
   "home.greeting": (name: string) =>
     name ? `Kumusta, ${name}!` : "Kumusta!",
   "home.question": "Handa ka na?",
+  "home.today": (classes: number, tasks: number) =>
+    `${classes ? `${classes} klase` : "Walang klase"} ngayon, ${tasks ? `${tasks} deadline` : "walang deadline"}.`,
+  "home.todayTasks": (tasks: number) => `${tasks} deadline ngayon.`,
   "home.noTemplates": "Wala pang format",
   "home.noTemplatesText":
     "Nagtatago ang format ng ayos ng isang uri ng gawain, gaya ng report na may 5 bahagi. Piliin ang kurso mo para makuha ang mga bagay dito.",
@@ -441,7 +444,11 @@ export const tl: Strings = {
   // Today on Home and class times
   "today.title": "Ngayong araw",
   "today.date": (date: string) => formatShortDay(date, undefined, DAYS),
-  "today.classes": "Mga klase",
+  "week.label": "Mga araw ngayong linggo",
+  "week.short": (day: number) => DAYS.days[day] ?? "",
+  "week.day": (date: string, classes: number) =>
+    `${formatShortDay(date, undefined, DAYS)}, ${classes ? `${classes} klase` : "walang klase"}`,
+  "week.noClasses": "Walang klase sa araw na ito.",
   "today.now": "Ngayon",
   "today.over": "Tapos na",
   "today.noClasses": "Walang klase ngayon.",
