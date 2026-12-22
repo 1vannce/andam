@@ -174,8 +174,11 @@ function readBlock(token: Tokens.Generic): Block[] {
 }
 
 const BOX = /^\s*\[([ xX])\](?=\s|$)(.*)/;
-// The sign of a sum right after "[x]".
-const NOT_A_TICK = /^\s*(?:[=+/×·≈≤≥→^]|[<>](?=[\s\d=]))/;
+// The sign of a sum right after "[X]".
+const SUM = /^\s*(?:[=+/×·≈≤≥→^]|[<>](?=[\s\d=]))/;
+// The same after "[x]" and "[ ]", but "+" or "→" and a word is a task: "[ ] → pass it".
+// One rule for both, or a tap on the box would take the box away.
+const SMALL_SUM = /^\s*(?:[=/×·≈≤≥^]|[+→](?!\s*\p{L}{2})|[<>](?=[\s\d=]))/u;
 
 // Whether a list item starts with a tick box. In chemistry, "[X]" is the amount of X, so a
 // capital one is a tick only in a list that also has a "[ ]" or "[x]". `typed` is the item
@@ -184,7 +187,8 @@ const NOT_A_TICK = /^\s*(?:[=+/×·≈≤≥→^]|[<>](?=[\s\d=]))/;
 export function isTickBox(typed: string, list: () => string[]): boolean {
   const isBox = (item: string, marks: string) => {
     const [, mark, after] = BOX.exec(item) ?? [];
-    return mark !== undefined && marks.includes(mark) && !NOT_A_TICK.test(after);
+    if (mark === undefined || !marks.includes(mark)) return false;
+    return !(mark === "X" ? SUM : SMALL_SUM).test(after);
   };
   return isBox(typed, " x") || (isBox(typed, "X") && list().some((item) => isBox(item, " x")));
 }

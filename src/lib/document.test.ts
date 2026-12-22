@@ -134,6 +134,10 @@ describe("lists", () => {
     ["1. [X] : [Y]\n2. [X]", ["1. [X] : [Y]", "2. [X]"]],
     ["- [X] = 1\n- [ ] = 2\n- [X] a", ["• [X] = 1", "• [ ] = 2", "• [X] a"]],
     ["- [X] # Rate", ["• [X] # Rate"]],
+    ["- [x] → [Y]\n- [ ] + 2", ["• [x] → [Y]", "• [ ] + 2"]],
+    // A task, before and after its box is ticked.
+    ["- [ ] → pass it\n- [ ] + add more", ["☐ → pass it", "☐ + add more"]],
+    ["- [x] → pass it\n- [x] + add more", ["☑ → pass it", "☑ + add more"]],
     ["- [x] <b>bold</b>\n- [x] **do**", ["☑ <b>bold</b>", "☑ do"]],
   ])("%j", (text, expected) => {
     const [list] = readDocument(text);
