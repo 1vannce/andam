@@ -11,11 +11,21 @@ import { useSave } from "@/lib/use-save";
 import { addSpace } from "./actions";
 
 // The top of Subjects: its title, the way to the study load, and the main button, which
-// opens the box for a new subject's name.
-export function AddSpace({ title, load }: { title: ReactNode; load: ReactNode }) {
+// opens the box for a new subject's name. `tour` is the page's tour.
+export function AddSpace({
+  title,
+  load,
+  tour,
+}: {
+  title: ReactNode;
+  load: ReactNode;
+  tour: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
+  // The box was opened by Home's link. The page tour waits until it closes, or it would
+  // take the focus out of the box and leave out the hidden button.
+  const [fromHome, setFromHome] = useState(false);
   const addButton = useRef<HTMLButtonElement>(null);
-
   const router = useRouter();
 
   // Home's "Add a subject" leads to /spaces#add, with the box open. The mark is then taken
@@ -24,12 +34,16 @@ export function AddSpace({ title, load }: { title: ReactNode; load: ReactNode })
   useLayoutEffect(() => {
     let frame = 0;
     if (window.location.hash === "#add") {
-      frame = requestAnimationFrame(() => setOpen(true));
+      frame = requestAnimationFrame(() => {
+        setOpen(true);
+        setFromHome(true);
+      });
       router.replace("/spaces", { scroll: false });
     }
     return () => {
       cancelAnimationFrame(frame);
       setOpen(false);
+      setFromHome(false);
     };
   }, [router]);
 
@@ -59,11 +73,14 @@ export function AddSpace({ title, load }: { title: ReactNode; load: ReactNode })
         <NameBox
           onCancel={() => {
             setOpen(false);
+            setFromHome(false);
             // After the button shows again.
             requestAnimationFrame(() => addButton.current?.focus());
           }}
         />
       )}
+      {/* The invite is fixed on the screen, so the gaps of this list must not move it. */}
+      <div className="contents">{!fromHome && tour}</div>
     </div>
   );
 }

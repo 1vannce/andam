@@ -158,3 +158,31 @@ test("a slow press on Add a subject still opens the box during the tour", async 
   await expect(page.getByLabel("Name of the new subject")).toBeFocused();
   await expect(bubble(page)).toContainText("Open a subject");
 });
+
+test("Home's Add a subject keeps the focus in the name box, and the tour waits", async ({
+  home: page,
+}) => {
+  for (const name of ["Sample Biology", "Sample Physics"]) {
+    await page.goto("/spaces");
+    await page.getByRole("link", { name, exact: true }).click();
+    await page.getByRole("button", { name: `Archive ${name}` }).click();
+    await expect(page.getByRole("button", { name: `Restore ${name}` })).toBeVisible();
+  }
+  await openSettings(page);
+  await page.getByRole("link", { name: /^Help/ }).click();
+  await page.getByRole("button", { name: "Show all again" }).click();
+  await expect(bubble(page)).toContainText("Step 1 of 2");
+  await bubble(page).getByRole("button", { name: "Skip" }).click();
+
+  await page.getByRole("link", { name: "Add a subject" }).click();
+  const box = page.getByLabel("Name of the new subject");
+  await expect(box).toBeFocused();
+  // Longer than the tour takes to start on a loaded page.
+  await page.waitForTimeout(500);
+  await expect(bubble(page)).toHaveCount(0);
+  await expect(box).toBeFocused();
+
+  // Once the box closes, the tour has both header buttons to point at.
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(bubble(page)).toContainText("Step 1 of 2");
+});

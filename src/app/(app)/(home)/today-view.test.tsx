@@ -108,4 +108,8 @@ test("with no class times, the greeting does not say there are no classes", () =
   expect(renderToStaticMarkup(<TodayCounts subjects={[tuesday]} dueDates={[]} />)).toContain(
     "No classes today, no tasks due.",
   );
+  // One that cannot be read may be today, so it is not said that there are none.
+  const unread = { ...subject("Three", "", null), schedule: [{ days: "M", time: "TBA", room: "" }] };
+  const both = renderToStaticMarkup(<TodayCounts subjects={[tuesday, unread]} dueDates={[]} />);
+  expect(both).toContain("Andam na ka?");
 });
