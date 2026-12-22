@@ -43,10 +43,10 @@ export default function FormatsPage() {
       <Suspense
         fallback={
           <Skeleton>
-            {/* The buttons of the groups, then the first group. */}
-            <div className="flex flex-wrap gap-2">
+            {/* One row for the buttons of the groups, then the first group. */}
+            <div className="flex gap-2 overflow-hidden">
               {["w-14", "w-20", "w-24", "w-24"].map((width, i) => (
-                <Bone key={i} className={cn("h-12 rounded-lg", width)} />
+                <Bone key={i} className={cn("h-12 shrink-0 rounded-lg", width)} />
               ))}
             </div>
             <SectionBones>

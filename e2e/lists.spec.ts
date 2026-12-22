@@ -381,6 +381,15 @@ test("Formats can show one group, picked by keyboard", async ({ home: page }) =>
 
   await all.press("Space");
   await expect(page.getByRole("link", { name: /^Reviewer/ })).toBeVisible();
+
+  // Coming back to the page shows every group again.
+  await writing.click();
+  await expect(headings).toHaveCount(1);
+  await menu(page, "Tasks").click();
+  await expect(page).toHaveURL("/tasks");
+  await menu(page, "Formats").click();
+  await expect(all).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("link", { name: /^Reviewer/ })).toBeVisible();
 });
 
 test("a subject's color can be picked and is kept", async ({ home: page }) => {

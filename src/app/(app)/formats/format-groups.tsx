@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useLayoutEffect, useState } from "react";
 import { Say } from "@/components/say";
 import type { PlainKey } from "@/lib/text";
 import { useText } from "@/lib/use-text";
@@ -14,6 +14,9 @@ export function FormatGroups({
 }) {
   const [picked, setPicked] = useState<string>();
   const t = useText();
+  // Next.js keeps this page in memory after leaving it. Coming back shows every group, so a
+  // format made since is not hidden.
+  useLayoutEffect(() => () => setPicked(undefined), []);
   // All of them again if the picked group is gone, such as after its last format is deleted.
   const only = groups.find(({ id }) => id === picked);
 

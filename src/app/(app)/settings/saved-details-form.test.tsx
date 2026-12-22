@@ -109,3 +109,12 @@ test("a subject's one box shows every value Settings has for it", () => {
   expect(placeholdersFor(both)).toEqual(["Settings: One / Two"]);
   expect(placeholdersFor(both, ["Name of Instructor"])).toEqual(["Settings: Two"]);
 });
+
+test("Save is the main button in Settings, and a second one on a subject's page", () => {
+  const save = (spaceId?: string) =>
+    renderToStaticMarkup(
+      <SavedDetailsForm labels={labels} usedIn={usedIn} saved={{}} spaceId={spaceId} />,
+    ).match(/<button[^>]*type="submit"[^>]*>/)![0];
+  expect(save()).toContain("bg-primary ");
+  expect(save("biology")).not.toContain("bg-primary ");
+});
