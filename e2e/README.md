@@ -9,6 +9,20 @@ npx playwright test e2e/lists.spec.ts --project=phone   # one file, one screen
 npx playwright show-report                              # what failed, with pictures
 ```
 
+Two runs at the same time, such as in two worktrees, need their own ports: `E2E_PORT_OFFSET=10 npm run test:e2e`. Offsets 10 apart never meet.
+
+## Pictures of the screens
+
+`npm run look` opens the app with sample data and saves a picture of each page to `look/`, which git ignores and each run clears. Use it for a look check instead of writing a new script. It checks nothing by itself: open the pictures.
+
+```bash
+npm run look                                             # main pages, 4 widths, pink light, English
+LOOK_PAGES=home,tasks LOOK_WIDTHS=375 npm run look
+LOOK_THEMES=all LOOK_MODES=light,dark LOOK_LANGUAGES=all LOOK_MOTION=reduce npm run look
+```
+
+Edit `e2e/pages.look.ts` for a state it does not reach, and leave that edit out of the commit.
+
 ## Never the hosted Supabase
 
 `backend.ts` stands in for it: an in-memory database with the real migrations, and a small Auth server. `playwright.config.ts` points the app at them, and those values win over `.env.local`. The app has no test mode: sign-in, the allowlist and row level security all run as they do live.
