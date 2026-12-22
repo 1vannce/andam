@@ -1,0 +1,321 @@
+{
+  "id": "core",
+  "name": "Any course",
+  "subjectHints": [
+    {
+      "words": [
+        "research",
+        "thesis"
+      ],
+      "formats": [
+        "research-outline",
+        "consent-letter"
+      ]
+    }
+  ],
+  "formats": [
+    {
+      "name": "Simple notes",
+      "kind": "simple-notes",
+      "sections": [
+        {
+          "title": "Topic",
+          "instructions": "Start with the topic as the title, then one or two plain sentences on what it is about."
+        },
+        {
+          "title": "Key ideas",
+          "instructions": "Use the heading \"Key ideas\". List the main ideas of the user's module, slides or notes, one short line each, in the order they come."
+        },
+        {
+          "title": "Explained simply",
+          "instructions": "Use the heading \"Explained simply\". Explain each key idea in short, plain sentences, as to a classmate. Define each new term the first time it shows up."
+        },
+        {
+          "title": "Examples",
+          "instructions": "Use the heading \"Examples\". Give one everyday example for each key idea."
+        },
+        {
+          "title": "Quick check",
+          "instructions": "Use the heading \"Quick check\". Write three to five short questions on the key ideas, then their answers."
+        }
+      ],
+      "rules": [
+        "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+        "Work only from the module, slides or notes the user attaches or pastes. Add no topic they do not cover. If nothing is attached or pasted, ask for it instead of writing notes.",
+        "Keep it short: plain words, short sentences and no long paragraphs."
+      ]
+    },
+    {
+      "name": "Letter",
+      "kind": "letter",
+      "sections": [
+        {
+          "title": "Date and recipient",
+          "instructions": "Start with the date, then the recipient's name, title and office or school, each on its own line, with no heading."
+        },
+        {
+          "title": "Salutation",
+          "instructions": "Greet the recipient politely, such as \"Dear Ma'am:\" or \"Dear Sir:\" as the user names them, or \"Dear Sir or Ma'am:\" if they do not say, with no heading."
+        },
+        {
+          "title": "Body",
+          "instructions": "State the purpose in the first paragraph. Give the details and reasons in the next one or two, then say what is asked of the reader, and by when if the user gives a date. No heading."
+        },
+        {
+          "title": "Closing",
+          "instructions": "End with a complimentary close, such as \"Respectfully yours,\", then the sender's name, with their section or role below it, with no heading."
+        }
+      ],
+      "rules": [
+        "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+        "Do not write the part names (Date and recipient, Salutation, Body, Closing). Write it as one letter, in short paragraphs.",
+        "Keep the tone polite and formal, and the letter to one page."
+      ]
+    },
+    {
+      "name": "Script",
+      "kind": "script",
+      "sections": [
+        {
+          "title": "Title",
+          "instructions": "Start with the title, then the purpose, and the time it should take when the user gives it."
+        },
+        {
+          "title": "Speakers",
+          "instructions": "Use the heading \"Speakers\". List each speaker or role, one line each. Use the names the user gives, or else Speaker 1, Speaker 2 and so on."
+        },
+        {
+          "title": "Opening",
+          "instructions": "Use the heading \"Opening\". Write a greeting and a short hook that says what it is about."
+        },
+        {
+          "title": "Main part",
+          "instructions": "Use the heading \"Main part\". Write the lines in order, each on a new line that starts with the speaker and a colon. Put actions in brackets, such as [shows the next slide]."
+        },
+        {
+          "title": "Closing",
+          "instructions": "Use the heading \"Closing\". Sum up the main points in two or three lines, then thank the audience."
+        }
+      ],
+      "rules": [
+        "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+        "Write lines the way people speak: short sentences that are easy to say out loud."
+      ]
+    },
+    {
+      "name": "Reviewer",
+      "kind": "reviewer",
+      "sections": [
+        {
+          "title": "Coverage",
+          "instructions": "Start with the subject and the topics the reviewer covers, as the title."
+        },
+        {
+          "title": "Key terms",
+          "instructions": "Use the heading \"Key terms\". Write each term in bold, then its meaning in one plain sentence."
+        },
+        {
+          "title": "Key points",
+          "instructions": "Use the heading \"Key points\". List the facts, steps and formulas most likely to come out in a test, grouped by topic, one short line each."
+        },
+        {
+          "title": "Practice questions",
+          "instructions": "Use the heading \"Practice questions\". Write ten questions, or the number the user asks for, of the kinds a test uses, such as multiple choice, true or false and identification."
+        },
+        {
+          "title": "Answer key",
+          "instructions": "Use the heading \"Answer key\". Give the answer to each practice question, numbered the same, with a one-line reason."
+        }
+      ],
+      "rules": [
+        "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+        "Work only from the module, slides or notes the user attaches or pastes. Add no topic they do not cover. If nothing is attached or pasted, ask for it instead of writing the reviewer."
+      ]
+    },
+    {
+      "name": "Quiz with answer key",
+      "kind": "quiz",
+      "sections": [
+        {
+          "title": "Title",
+          "instructions": "Start with the title, the topic and the total number of items."
+        },
+        {
+          "title": "Directions",
+          "instructions": "Use the heading \"Directions\". Say in one or two lines how to answer each type of item."
+        },
+        {
+          "title": "Test items",
+          "instructions": "Use the heading \"Test items\". Group the items by type, such as multiple choice, true or false and identification, and number them from 1 across all groups. Write each item on its own numbered line. Give each multiple choice item four choices, each on its own line as a), b), c) and d)."
+        },
+        {
+          "title": "Answer key",
+          "instructions": "Use the heading \"Answer key\". Give each answer on its own line, numbered the same as its item, such as \"1. b\" or \"2. True\"."
+        }
+      ],
+      "rules": [
+        "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+        "Use the number of items the user asks for, or 15 if they give none.",
+        "Every item has one clear correct answer, from what the user attaches, pastes or names as the topic.",
+        "If the user names only a topic, keep to its basics.",
+        "Put the answer key after all the items, never next to them."
+      ]
+    },
+    {
+      "name": "Flashcards",
+      "kind": "flashcards",
+      "sections": [
+        {
+          "title": "Topic",
+          "instructions": "Start with the topic of the cards, as the title."
+        },
+        {
+          "title": "Cards",
+          "instructions": "Use the heading \"Cards\". Write one table with two columns, Front and Back. Front is a term or a short question, and Back is its answer in one or two plain sentences."
+        }
+      ],
+      "rules": [
+        "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+        "Write 20 cards, or the number the user asks for.",
+        "Work only from what the user attaches, pastes or names as the topic. Add nothing they do not cover.",
+        "Keep each side short enough to read in a few seconds, with no line breaks or | signs inside a cell.",
+        "Inside the cards, write formulas, units and chemical formulas as plain text, such as H2O or 9.8 m/s², with no $ signs."
+      ]
+    },
+    {
+      "name": "Answer cleanup",
+      "kind": "answer-cleanup",
+      "sections": [
+        {
+          "title": "Cleaned answer",
+          "instructions": "Use the heading \"Cleaned answer\". Rewrite the user's own answer with correct grammar, spelling and punctuation, and clearer sentences. Keep every idea, fact and example they wrote, in their order, and add none."
+        },
+        {
+          "title": "Changes",
+          "instructions": "Use the heading \"Changes\". List the main changes in short lines, so the user can check them."
+        }
+      ],
+      "rules": [
+        "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+        "Change only how it is written, never what it says. If a fact looks wrong, keep it and say so under Changes.",
+        "Keep the user's language and tone, and about the same length.",
+        "Do not answer the task again or add new points. If the user pasted no answer, ask for it."
+      ]
+    },
+    {
+      "name": "Peer rating sheet",
+      "kind": "peer-rating",
+      "sections": [
+        {
+          "title": "Title",
+          "instructions": "Start with the title, then the project or activity being rated and the subject, as the user gives them."
+        },
+        {
+          "title": "Directions",
+          "instructions": "Use the heading \"Directions\". Say that each member rates every other member from 1 (lowest) to 5 (highest) on each criterion."
+        },
+        {
+          "title": "Criteria",
+          "instructions": "Use the heading \"Criteria\". List four to six criteria, such as Contribution, Cooperation, Timeliness and Quality of work, each with one line on what it means."
+        },
+        {
+          "title": "Rating table",
+          "instructions": "Use the heading \"Rating table\". Write a table with a row for each member the user names, a column for each criterion and a Total column, with the cells left empty. If the user names no members, write five rows, Member 1 to Member 5."
+        },
+        {
+          "title": "Comments",
+          "instructions": "Use the heading \"Comments\". Leave lines for the rater's name, the date and comments."
+        }
+      ],
+      "rules": [
+        "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+        "Use only the member names the user gives, written exactly as they are.",
+        "Never fill in a rating or a total. The cells stay empty for the raters."
+      ]
+    },
+    {
+      "name": "Research outline",
+      "kind": "research-outline",
+      "sections": [
+        {
+          "title": "Title page",
+          "instructions": "Start with the working title, then \"A research proposal presented to ________ in partial fulfillment of the requirements for ________\", then lines for the researchers and the month and year. Use only names the user gives."
+        },
+        {
+          "title": "Background of the study",
+          "instructions": "Use the heading \"Background of the study\". In two or three short paragraphs, say what the problem is, where it happens and why it matters now, as the user describes it."
+        },
+        {
+          "title": "Theoretical framework",
+          "instructions": "Use the heading \"Theoretical framework\". Name a theory and its author only if the user gives them, and otherwise write [BLANK: a theory and its source]. Say in two or three lines how it guides the study."
+        },
+        {
+          "title": "Statement of the problem",
+          "instructions": "Use the heading \"Statement of the problem\". Start with \"This study aims to determine ...\", then \"Specifically, it seeks to answer the following questions:\" and three to five numbered questions. If the study is quantitative, add a null hypothesis under its own short heading."
+        },
+        {
+          "title": "Significance of the study",
+          "instructions": "Use the heading \"Significance of the study\". Say in one or two lines each who gains from the study, such as learners, teachers, the school and future researchers."
+        },
+        {
+          "title": "Scope and delimitation",
+          "instructions": "Use the heading \"Scope and delimitation\". Say what the study covers (topic, place, respondents, time) and what it leaves out."
+        },
+        {
+          "title": "Definition of terms",
+          "instructions": "Use the heading \"Definition of terms\". Define each key term as this study uses it. Do not cite a dictionary or a source the user did not give."
+        },
+        {
+          "title": "Review of related literature",
+          "instructions": "Use the heading \"Review of related literature\". Group the topics into related literature and related studies, local and foreign, and under each say what to look for. Name a source only if the user gives it, and otherwise write [BLANK: a source on this topic]."
+        },
+        {
+          "title": "Methodology",
+          "instructions": "Use the heading \"Methodology\". Give the research design, research locale, respondents and sampling, research instrument, data gathering procedure, statistical treatment or data analysis, and ethical considerations, each under its own short heading."
+        },
+        {
+          "title": "References",
+          "instructions": "Use the heading \"References\". List only the sources the user gives, in APA 7th edition style. If there are none, write [BLANK: references]."
+        }
+      ],
+      "rules": [
+        "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+        "Never make up a source, an author, a year, a quote or a statistic. You may suggest questions, a design, an instrument and an analysis that fit the topic, but take the school, place, respondents and their number, and dates only from the user, and mark a blank for the rest.",
+        "Write the research questions so that the methodology can answer them.",
+        "Keep it an outline: short paragraphs and lists, not a finished chapter."
+      ]
+    },
+    {
+      "name": "Consent and permission letter",
+      "kind": "consent-letter",
+      "sections": [
+        {
+          "title": "Date and recipient",
+          "instructions": "Start with the date, then the recipient's name, title and office or school, each on its own line, with no heading."
+        },
+        {
+          "title": "Salutation",
+          "instructions": "Greet the recipient politely, such as \"Dear Ma'am:\" or \"Dear Sir:\" as the user names them, or \"Dear Sir or Ma'am:\" if they do not say, with no heading."
+        },
+        {
+          "title": "Body",
+          "instructions": "Say who is asking and for which course, what the study is about, what taking part means (what is done, how long, where), that taking part is voluntary and can stop at any time, and that answers are kept private and used only for the study. No heading."
+        },
+        {
+          "title": "Closing",
+          "instructions": "End with a complimentary close, such as \"Respectfully yours,\", then the sender's name and role, and lines for the adviser's name as \"Noted by:\", with no heading."
+        },
+        {
+          "title": "Consent slip",
+          "instructions": "Use the heading \"Consent slip\". Write one sentence that fits the recipient: a respondent agrees to take part, a parent or guardian allows their child to take part, with a line for the child's name, and a school head approves the study. Then write lines for the printed name, the signature and the date."
+        }
+      ],
+      "rules": [
+        "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+        "Do not write the part names (Date and recipient, Salutation, Body, Closing). Write the letter in short paragraphs, then the consent slip.",
+        "Use only the names, school and study details the user gives, and mark a blank for the rest.",
+        "Keep the tone polite and formal, and the letter to one page."
+      ]
+    }
+  ]
+}

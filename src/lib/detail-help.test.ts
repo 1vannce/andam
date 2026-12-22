@@ -1,14 +1,10 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { templatesFileSchema } from "@/db/starter-data";
 import { detailBoxes, detailId, groupDetails, joinPairs, keptInSettings } from "./detail-help";
 import { savedLabels } from "./saved-details";
 import { TEXT } from "./text";
+import { STARTING_FORMATS } from "./template-sections";
 
-const starter = templatesFileSchema.parse(
-  JSON.parse(readFileSync("seed/templates.json", "utf8")),
-);
-const labels = savedLabels(starter.map((t) => t.sections));
+const labels = savedLabels(STARTING_FORMATS.map((t) => t.sections));
 
 test("every saved label of the starting formats has a help line and an example", () => {
   for (const label of labels) {

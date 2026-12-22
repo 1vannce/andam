@@ -115,6 +115,7 @@ export const en = {
   "spaces.all": "All subjects",
   "spaces.noWork":
     "None yet. Pick this subject when you fill in a format, then save the answer.",
+  "spaces.formats": "Formats for this subject",
   "spaces.files": "Files",
   "spaces.detailsText":
     "For work in this subject only. Leave one empty to use the one in Settings.",
@@ -476,7 +477,7 @@ export const en = {
   "module.group": "Group lead",
   "module.groupAbout": "Peer rating sheets. To hand in your group's parts as one file, use Put together on the subject's page.",
   "module.research": "Research and field study",
-  "module.researchAbout": "A research outline, consent letters, observation logs and reflection journals. Your own notes are copied as they are.",
+  "module.researchAbout": "A research outline, consent letters, observation logs, reflection journals, and logs of field study and practice teaching. Your own notes are copied as they are.",
   "module.more": "More formats",
   "together.link": "Put together",
   "together.title": "Put saved work together",

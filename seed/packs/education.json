@@ -1,0 +1,503 @@
+{
+  "id": "education",
+  "name": "Education",
+  "subjectHints": [
+    {
+      "words": [
+        "lab",
+        "laboratory"
+      ],
+      "formats": [
+        "lab-worksheet"
+      ]
+    },
+    {
+      "words": [
+        "physics",
+        "chemistry",
+        "physical science",
+        "mechanics",
+        "thermodynamics"
+      ],
+      "formats": [
+        "calculations"
+      ]
+    },
+    {
+      "words": [
+        "field study"
+      ],
+      "formats": [
+        "field-study-log",
+        "observation-log",
+        "reflection-journal"
+      ]
+    },
+    {
+      "words": [
+        "practice teaching",
+        "teaching internship",
+        "practicum"
+      ],
+      "formats": [
+        "practice-teaching-log",
+        "reflection-journal",
+        "lesson-plan-ilaw"
+      ]
+    },
+    {
+      "words": [
+        "teaching"
+      ],
+      "formats": [
+        "lesson-plan-ilaw",
+        "module"
+      ]
+    },
+    {
+      "words": [
+        "assessment"
+      ],
+      "formats": [
+        "teacher-test"
+      ]
+    }
+  ],
+  "formats": [
+    {
+      "name": "Lab worksheet",
+      "kind": "lab-worksheet",
+      "sections": [
+        {
+          "title": "Header",
+          "instructions": "Above the worksheet title, two columns, no visible borders. Left: Program, Name of Student, Year & Section, A.Y. Right: Course, Name of Instructor, Date, Sem. The app draws it from the user's saved details.",
+          "blank": "saved",
+          "fields": [
+            "Program",
+            "Course",
+            "Name of Student",
+            "Name of Instructor",
+            "Year & Section",
+            "Date",
+            "A.Y.",
+            "Sem"
+          ]
+        },
+        {
+          "title": "Body",
+          "instructions": "Follow the sections of the professor's worksheet, in order. Answer every required part."
+        },
+        {
+          "title": "Figures",
+          "instructions": "The worksheet's illustrations, from the user's own pictures, numbered Figure 1, 2, 3 and so on.",
+          "blank": "file"
+        },
+        {
+          "title": "Data tables",
+          "instructions": "Copy the user's own results exactly from the photo or file the user attaches. If they are not attached, leave them as marked blanks for the user to fill. Never make up a value, not even with a labeled simulation.",
+          "blank": "result"
+        },
+        {
+          "title": "Computations",
+          "instructions": "Show the formula, then the solution for each trial."
+        },
+        {
+          "title": "Guide questions and conclusion",
+          "instructions": "Full sentences that match the user's results. If the results are not filled in yet, leave these as marked blanks."
+        },
+        {
+          "title": "Safety precautions",
+          "instructions": "Include them if the rubric grades them."
+        },
+        {
+          "title": "Documentation",
+          "instructions": "The user's own photos or screenshots, with captions.",
+          "blank": "file"
+        },
+        {
+          "title": "Sources",
+          "instructions": "Listed on the last page."
+        }
+      ],
+      "rules": [
+        "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+        "Word file (.docx), A4 or short bond paper.",
+        "It is printed, the activity is done at home, and it is turned in with documentation.",
+        "Run \"unslop\" on the text (an editing pass that removes AI-sounding writing)."
+      ]
+    },
+    {
+      "name": "Calculations",
+      "kind": "calculations",
+      "sections": [
+        {
+          "title": "Given",
+          "instructions": "List the given values with their symbols and units."
+        },
+        {
+          "title": "What is asked",
+          "instructions": "State what the problem asks for, with its symbol and unit."
+        },
+        {
+          "title": "Formula",
+          "instructions": "Write the formula this problem uses."
+        },
+        {
+          "title": "Derivation",
+          "instructions": "Skip this step unless the sheet asks for it."
+        },
+        {
+          "title": "Solution",
+          "instructions": "Put the given values into the formula, with units, then show the working, with units in every step."
+        },
+        {
+          "title": "Answer",
+          "instructions": "Write the answer in bold, with its unit."
+        }
+      ],
+      "rules": [
+        "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+        "State the formula or formulas once at the top of the set, with what each symbol means.",
+        "Each problem uses these labeled steps, in order",
+        "Keep units in every step. Bold the final answer.",
+        "When asked, add one short line on image traits or sign meaning (real or virtual, upright or inverted, larger or smaller).",
+        "It is copied by hand on short bond paper in black pen, so keep the layout easy to copy."
+      ]
+    },
+    {
+      "name": "Semi-detailed lesson plan",
+      "kind": "lesson-plan",
+      "sections": [
+        {
+          "title": "Letterhead and footer",
+          "instructions": "Use the letterhead and footer of the user's college, as text from the user's saved details. The app draws them, and a marked blank if they are missing.",
+          "blank": "saved",
+          "fields": [
+            "Letterhead",
+            "Footer"
+          ]
+        },
+        {
+          "title": "Objectives",
+          "instructions": "Use the heading \"I. Objectives\"."
+        },
+        {
+          "title": "Subject Matter",
+          "instructions": "Use the heading \"II. Subject Matter\". Give the topic, references and materials."
+        },
+        {
+          "title": "Procedure",
+          "instructions": "Use the heading \"III. Procedure\", with these four parts in order: A. Preparation (prayer, review, motivation), B. Presentation (lesson proper), C. Application, D. Generalization."
+        },
+        {
+          "title": "Evaluation",
+          "instructions": "Use the heading \"IV. Evaluation\". Write a 10-item quiz, then its answer key."
+        },
+        {
+          "title": "Assignment",
+          "instructions": "Use the heading \"V. Assignment\"."
+        },
+        {
+          "title": "Prepared by",
+          "instructions": "End with \"Prepared by:\", the group number and the members, from the user's saved details. The app draws it.",
+          "blank": "saved",
+          "fields": [
+            "Group number",
+            "Members"
+          ]
+        }
+      ],
+      "rules": [
+        "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+        "Write each step as \"The teacher will...\" in short paragraphs, not a two-column table.",
+        "Semi-detailed means it lists what the teacher does, with no word-for-word script.",
+        "Activities are face-to-face unless told otherwise."
+      ]
+    },
+    {
+      "name": "Module",
+      "kind": "module",
+      "sections": [
+        {
+          "title": "Unit title",
+          "instructions": "Write the title of the unit."
+        },
+        {
+          "title": "Lesson title",
+          "instructions": "Write the title of this lesson."
+        },
+        {
+          "title": "Learning Objectives",
+          "instructions": "Exactly one each for Head (cognitive), Heart (affective) and Hands (psychomotor)."
+        },
+        {
+          "title": "Pre-test / Introductory activity",
+          "instructions": "Write 15 items."
+        },
+        {
+          "title": "Lesson Proper",
+          "instructions": "Paragraph style. Avoid bullets and tables where possible. Bold the key terms."
+        },
+        {
+          "title": "Post-test",
+          "instructions": "Write 15 items."
+        },
+        {
+          "title": "Answer Keys",
+          "instructions": "Give the answers to the pre-test and the post-test. May use tables."
+        }
+      ],
+      "rules": [
+        "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+        "Pre-test and post-test: 15 items each, module style, with a blank space after each item number.",
+        "Assessment (optional): at the end of the Lesson Proper, before the post-test.",
+        "References: none per lesson. All go at the end of the whole compilation."
+      ]
+    },
+    {
+      "name": "Daily lesson plan (5E)",
+      "kind": "dlp-5e",
+      "sections": [
+        {
+          "title": "Header",
+          "instructions": "Above the lesson title, two columns, no visible borders: Name, Section, Subject, Teacher. The app draws it from the user's saved details.",
+          "blank": "saved",
+          "fields": [
+            "Name",
+            "Section",
+            "Subject",
+            "Teacher"
+          ]
+        },
+        {
+          "title": "Engage",
+          "instructions": "Use the heading \"Engage\". Open with a short activity or question that catches the learners' interest and links to what they already know."
+        },
+        {
+          "title": "Explore",
+          "instructions": "Use the heading \"Explore\". Give the learners an activity to investigate the topic, with its steps and materials."
+        },
+        {
+          "title": "Explain",
+          "instructions": "Use the heading \"Explain\". Discuss what the learners found, then explain the concept and its key terms."
+        },
+        {
+          "title": "Elaborate",
+          "instructions": "Use the heading \"Elaborate\". Have the learners use the concept in a new situation or in daily life."
+        },
+        {
+          "title": "Evaluate",
+          "instructions": "Use the heading \"Evaluate\". Write a short quiz, then its answer key."
+        }
+      ],
+      "rules": [
+        "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+        "The five phases are fixed sections, in this order: Engage, Explore, Explain, Elaborate, Evaluate.",
+        "From Engage to Elaborate, write what the teacher does and what the learners do, in short paragraphs.",
+        "Activities are face-to-face unless told otherwise."
+      ]
+    },
+    {
+      "name": "Lesson plan (ILAW)",
+      "kind": "lesson-plan-ilaw",
+      "sections": [
+        {
+          "title": "Header",
+          "instructions": "Above the lesson title, two columns, no visible borders: Name, Section, Subject, Teacher. The app draws it from the user's saved details.",
+          "blank": "saved",
+          "fields": [
+            "Name",
+            "Section",
+            "Subject",
+            "Teacher"
+          ]
+        },
+        {
+          "title": "Intentions",
+          "instructions": "Use the heading \"Intentions\". State the clear learning objectives of the lesson, and the learning competency they come from when the user gives it."
+        },
+        {
+          "title": "Learning Experience",
+          "instructions": "Use the heading \"Learning Experience\". Describe the classroom activities in order, with what the teacher does and what the learners do. When the user asks for the 5E model, put Engage, Explore, Explain, Elaborate and Evaluate inside this part."
+        },
+        {
+          "title": "Assessing Learning",
+          "instructions": "Use the heading \"Assessing Learning\". Write an assessment that checks how well the learners reached the Intentions, then its answer key."
+        },
+        {
+          "title": "Ways Forward",
+          "instructions": "Use the heading \"Ways Forward\". Name what comes after the lesson: remediation or reteaching for learners who need it, and enrichment for those who are ready."
+        }
+      ],
+      "rules": [
+        "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+        "The four parts are fixed sections, in this order: Intentions, Learning Experience, Assessing Learning, Ways Forward.",
+        "Every part stays aligned with the Intentions.",
+        "Activities are face-to-face unless told otherwise."
+      ]
+    },
+    {
+      "name": "Teacher-made test",
+      "kind": "teacher-test",
+      "sections": [
+        {
+          "title": "Learner lines",
+          "instructions": "Start with lines for the learner to fill in, such as Name: ________, Section: ________, Date: ________ and Score: ________."
+        },
+        {
+          "title": "Directions",
+          "instructions": "Use the heading \"Directions\". Say in one or two lines how to answer each test part."
+        },
+        {
+          "title": "Test",
+          "instructions": "Use the heading \"Test\". Write the items in parts by type, such as I. Multiple choice, II. True or false and III. Identification, numbered from 1 across all parts. Give each multiple choice item four choices, a to d."
+        },
+        {
+          "title": "Answer key",
+          "instructions": "Use the heading \"Answer key\". Give the answer to each item, numbered the same."
+        },
+        {
+          "title": "Table of specifications",
+          "instructions": "Use the heading \"Table of specifications\". Write a table with each competency or topic, its item numbers and its number of items, then a total row."
+        }
+      ],
+      "rules": [
+        "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+        "Write 15 items, or the number the user asks for.",
+        "Match the items to the competencies and the grade level the user gives.",
+        "Put the answer key and the table of specifications after the test, never next to the items."
+      ]
+    },
+    {
+      "name": "Observation log",
+      "kind": "observation-log",
+      "sections": [
+        {
+          "title": "Observation details",
+          "instructions": "Start with lines for the school, the grade and section, the subject, the resource teacher, the date and the time, such as School: ________. Fill in only what the user gives."
+        },
+        {
+          "title": "Focus",
+          "instructions": "Use the heading \"Focus\". Say in one line what this observation looks at, such as classroom management or questioning, as the user gives it."
+        },
+        {
+          "title": "Observations",
+          "instructions": "Use the heading \"Observations\". Copy the user's own notes exactly as they typed or attached them, one line per note, in the order and language they wrote them. Do not add, fix, reorder or reword anything. If there are no notes, write [BLANK: my observation notes]."
+        },
+        {
+          "title": "Analysis",
+          "instructions": "Use the heading \"Analysis\". In one or two short paragraphs, say what the observations show about the focus, using only what is written under Observations. If there are no notes, write [BLANK: needs my notes]."
+        },
+        {
+          "title": "Reflection",
+          "instructions": "Use the heading \"Reflection\". Write two or three sentences in the first person on what the user learned and would do as a teacher, from what they typed. If there are no notes, write [BLANK: needs my notes]."
+        }
+      ],
+      "rules": [
+        "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+        "Never add an event, a quote or a number that is not in the user's notes.",
+        "Write the analysis and the reflection in plain, simple words."
+      ]
+    },
+    {
+      "name": "Reflection journal",
+      "kind": "reflection-journal",
+      "sections": [
+        {
+          "title": "Date and activity",
+          "instructions": "Start with the date, the activity and the place, on one line each, as the user gives them."
+        },
+        {
+          "title": "What happened",
+          "instructions": "Use the heading \"What happened\". In one short paragraph, tell what happened, using only the events the user gives."
+        },
+        {
+          "title": "What I learned",
+          "instructions": "Use the heading \"What I learned\". Give two or three things learned, each in one or two sentences, from what the user says they learned or, if they say nothing, from the events they give. Never add a feeling or a lesson they did not suggest."
+        },
+        {
+          "title": "Link to theory",
+          "instructions": "Use the heading \"Link to theory\". Connect one thing learned to a teaching principle or theory the user names, or to a well-known one, such as scaffolding. Name the theory and its usual author only, with no year, page or quote."
+        },
+        {
+          "title": "Next time",
+          "instructions": "Use the heading \"Next time\". Say in two or three sentences what to do the same or differently next time, based only on what happened."
+        }
+      ],
+      "rules": [
+        "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
+        "Write in the first person, in a warm and honest voice.",
+        "Use only the events the user gives. Never add a learner's name, a quote or a number.",
+        "Keep it to one page."
+      ]
+    },
+    {
+      "name": "Field study log",
+      "kind": "field-study-log",
+      "sections": [
+        {
+          "title": "Log details",
+          "instructions": "Start with lines for the course, the school visited, the resource teacher and the term, such as School: ________. Fill in only what the user gives."
+        },
+        {
+          "title": "Visits",
+          "instructions": "Use the heading \"Visits\". Write one table with the columns Date, Time in, Time out, Activity and Signature, with one row for each visit in the user's notes. Copy the dates, times and activities exactly as the user gives them, and leave every Signature cell empty. If there are no notes, write [BLANK: my visits]."
+        },
+        {
+          "title": "Total hours",
+          "instructions": "Use the heading \"Total hours\". Add up the hours only from the times under Visits, and show the hours of each visit. If a time is missing, write [BLANK: total hours]."
+        },
+        {
+          "title": "Summary",
+          "instructions": "Use the heading \"Summary\". Say in one short paragraph what was done across the visits, using only what is written under Visits. If there are no notes, write [BLANK: needs my notes]."
+        },
+        {
+          "title": "Checked by",
+          "instructions": "Use the heading \"Checked by\". Leave lines for the resource teacher's printed name, signature and date."
+        }
+      ],
+      "rules": [
+        "Never make up a visit, a date, a time or an activity.",
+        "Never write a learner's name, even in a part copied from the notes. Write \"a learner\" in its place, and keep the rest as it is."
+      ]
+    },
+    {
+      "name": "Practice teaching log",
+      "kind": "practice-teaching-log",
+      "sections": [
+        {
+          "title": "Teaching details",
+          "instructions": "Start with lines for the date, the school, the grade and section, the subject, the time and the cooperating teacher, such as School: ________. Fill in only what the user gives."
+        },
+        {
+          "title": "Lesson taught",
+          "instructions": "Use the heading \"Lesson taught\". Give the topic, the objectives and the materials used, as the user gives them."
+        },
+        {
+          "title": "What I did",
+          "instructions": "Use the heading \"What I did\". Tell the parts of the lesson in the order they happened, in short sentences, using only the user's notes. If there are no notes, write [BLANK: my notes on the lesson]."
+        },
+        {
+          "title": "How the learners did",
+          "instructions": "Use the heading \"How the learners did\". Copy any scores, counts and observations exactly as the user gives them. If there are none, write [BLANK: how the learners did]."
+        },
+        {
+          "title": "Feedback",
+          "instructions": "Use the heading \"Feedback\". Copy the cooperating teacher's comments exactly as the user gives them. If there are none, write [BLANK: feedback from my cooperating teacher]."
+        },
+        {
+          "title": "Reflection",
+          "instructions": "Use the heading \"Reflection\". Write two or three sentences in the first person on what went well and what to change in the next lesson, based only on the parts above. If there are no notes, write [BLANK: needs my notes]."
+        },
+        {
+          "title": "Checked by",
+          "instructions": "Use the heading \"Checked by\". Leave lines for the cooperating teacher's printed name, signature and date."
+        }
+      ],
+      "rules": [
+        "Never make up an event, a score, a comment or a quote.",
+        "Never write a learner's name, even in a part copied from the notes. Write \"a learner\" in its place, and keep the rest as it is."
+      ]
+    }
+  ]
+}

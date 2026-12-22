@@ -92,7 +92,7 @@ export async function editFormat(input: {
   });
 }
 
-// Puts a format back as its starting format is now, in seed/templates.json.
+// Puts a format back as its starting format is now, in its pack in seed/packs/.
 export async function resetFormat(input: { id: string }) {
   return changeAsUser(z.object({ id }), input, async (tx, { id }) => {
     const template = await tx.query.templates.findFirst({

@@ -74,11 +74,14 @@ test("the right email claims the data as its own rows", async () => {
       "consent-letter",
       "observation-log",
       "reflection-journal",
+      "field-study-log",
+      "practice-teaching-log",
     ].sort(),
   );
   const lab = rows.templates.find((t) => t.kind === "lab-worksheet")!;
-  expect(lab.sections).toEqual(starterTemplates[0].sections);
-  expect(lab.rules).toEqual(starterTemplates[0].rules);
+  const starter = starterTemplates.find((t) => t.kind === "lab-worksheet")!;
+  expect(lab.sections).toEqual(starter.sections);
+  expect(lab.rules).toEqual(starter.rules);
 });
 
 test("another email gets an empty profile and leaves the data waiting", async () => {

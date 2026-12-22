@@ -18,8 +18,10 @@ import {
 import { Say } from "@/components/say";
 import { SubjectChip } from "@/components/subject-chip";
 import { queryAsUser } from "@/db";
-import { items, spaces, tasks } from "@/db/schema";
+import { items, spaces, tasks, templates } from "@/db/schema";
 import { readDetails } from "@/lib/saved-details";
+import { requireUser } from "@/lib/session";
+import { suggestedFormats } from "@/lib/subject-formats";
 import type { PlainKey } from "@/lib/text";
 import { readSavedLabels } from "@/lib/saved-labels";
 import { describeMeeting, readSchedule } from "@/lib/study-load";
@@ -29,6 +31,7 @@ import { WorkCards } from "../../items/work-cards";
 import { SavedDetailsForm } from "../../settings/saved-details-form";
 import { TaskList } from "../../tasks/task-list";
 import { ColorPicker } from "./color-picker";
+import { FormatLinks } from "./format-links";
 import { ScheduleForm } from "./schedule-form";
 import { SpaceActions } from "./space-actions";
 
@@ -70,7 +73,8 @@ async function Space({ params }: Pick<Props, "params">) {
   if (!id.success) notFound();
   const spaceId = id.data;
 
-  const { allSpaces, saved, spaceTasks, details, profile } = await queryAsUser(async (tx) => ({
+  const user = await requireUser();
+  const { allSpaces, saved, spaceTasks, details, profile, formats } = await queryAsUser(async (tx) => ({
     allSpaces: await tx.query.spaces.findMany({
       columns: {
         id: true,
@@ -93,6 +97,10 @@ async function Space({ params }: Pick<Props, "params">) {
     }),
     details: await readSavedLabels(tx),
     profile: await tx.query.profiles.findFirst({ columns: { details: true } }),
+    formats: await tx.query.templates.findMany({
+      columns: { id: true, name: true, kind: true },
+      orderBy: asc(templates.name),
+    }),
   }));
   const space = allSpaces.find(({ id }) => id === spaceId);
   if (!space) notFound();
@@ -100,6 +108,7 @@ async function Space({ params }: Pick<Props, "params">) {
   const { labels, usedIn } = details;
   const schedule = readSchedule(space.schedule);
   const work = saved.filter(({ kind }) => kind === "work");
+  const suggested = space.archivedAt ? [] : suggestedFormats(space.name, formats);
   const files = saved.filter(({ kind }) => kind === "file");
   return (
     <div key={spaceId} className="space-y-8">
@@ -148,6 +157,11 @@ async function Space({ params }: Pick<Props, "params">) {
               </p>
             )}
           </Section>
+          {suggested.length > 0 && (
+            <Section title="spaces.formats">
+              <FormatLinks userId={user.id} spaceId={spaceId} formats={suggested} />
+            </Section>
+          )}
           <Section title="spaces.files">
             {files.length > 0 && <FileRows files={files} />}
             <UploadFiles spaceId={spaceId} />

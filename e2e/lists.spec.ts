@@ -29,6 +29,25 @@ test("a Space can be added, renamed, archived and restored", async ({ home: page
   await expect(page.getByRole("link", { name: "Research" })).toBeVisible();
 });
 
+test("a subject's name suggests formats, which open with the subject picked", async ({
+  home: page,
+}) => {
+  await page.goto("/spaces");
+  await page.getByRole("link", { name: "Sample Physics" }).click();
+  await expect(page.getByRole("heading", { name: "Formats for this subject" })).toBeVisible();
+  await page.getByRole("link", { name: "Calculations", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Calculations" })).toBeVisible();
+  await expect(page.getByLabel("Subject (optional)").locator("option:checked")).toHaveText(
+    "Sample Physics",
+  );
+
+  // No word in this name is a hint.
+  await page.goto("/spaces");
+  await page.getByRole("link", { name: "Sample Biology" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Sample Biology" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Formats for this subject" })).toBeHidden();
+});
+
 test("a task can be added, finished and deleted", async ({ home: page }) => {
   await menu(page, "Tasks").click();
   await page.getByRole("button", { name: "Add task" }).click();

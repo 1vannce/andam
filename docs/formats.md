@@ -1,12 +1,12 @@
 # Format rules
 
-Rules for the nineteen starting templates. This file holds rules only: no names, grades, answers or samples. Anything about a real user (name, school, section, instructor, group members) is data that the user fills in.
+Rules for the twenty-one starting templates. This file holds rules only: no names, grades, answers or samples. Anything about a real user (name, school, section, instructor, group members) is data that the user fills in.
 
 For every format: never make up lab readings, observations or results. Mark a blank for the user to fill.
 
 ## Blank parts
 
-Each part the AI must not write has one of three kinds (`blank` in `seed/templates.json`):
+Each part the AI must not write has one of three kinds (`blank` in `seed/packs/`):
 
 - **saved:** details that stay the same, such as the header, letterhead, footer and "Prepared by". The AI does not write these parts at all. The app draws them from the user's saved details (Settings, and a Space's own, which come first) on the page and in Word and PDF, and a detail with no value shows as a marked blank. Date is the day the work was saved. A saved part listed before every other part goes at the top, any other at the end, and a footer always goes last. Work saved before the app drew these parts keeps the AI's own header and gets nothing added.
 - **file:** the user's own photos, scans or documents, such as lab documentation. The AI writes only the heading and a marked blank. The photos go in as they are, with captions.
@@ -33,6 +33,8 @@ Each part the AI must not write has one of three kinds (`blank` in `seed/templat
 | Consent and permission letter | none | none | none |
 | Observation log | none | none | none |
 | Reflection journal | none | none | none |
+| Field study log | none | none | none |
+| Practice teaching log | none | none | none |
 
 ## 1. Lab worksheet
 
@@ -293,3 +295,29 @@ A short journal entry on one day of field study or practice teaching, written in
 - Write in the first person, in a warm and honest voice.
 - Use only the events the user gives. Never add a learner's name, a quote or a number.
 - Keep it to one page.
+
+## 20. Field study log
+
+A running log of field study visits and hours, for the resource teacher to sign. The observation log is for one class observation.
+
+- **Log details:** start with lines for the course, the school visited, the resource teacher and the term, such as School: ________. Fill in only what the user gives.
+- **Visits:** use the heading "Visits". Write one table with the columns Date, Time in, Time out, Activity and Signature, with one row for each visit in the user's notes. Copy the dates, times and activities exactly as the user gives them, and leave every Signature cell empty. If there are no notes, write [BLANK: my visits].
+- **Total hours:** use the heading "Total hours". Add up the hours only from the times under Visits, and show the hours of each visit. If a time is missing, write [BLANK: total hours].
+- **Summary:** use the heading "Summary". Say in one short paragraph what was done across the visits, using only what is written under Visits. If there are no notes, write [BLANK: needs my notes].
+- **Checked by:** use the heading "Checked by". Leave lines for the resource teacher's printed name, signature and date.
+- Never make up a visit, a date, a time or an activity.
+- Never write a learner's name, even in a part copied from the notes. Write "a learner" in its place, and keep the rest as it is.
+
+## 21. Practice teaching log
+
+A log of one lesson taught in practice teaching, with the cooperating teacher's own comments copied as they are.
+
+- **Teaching details:** start with lines for the date, the school, the grade and section, the subject, the time and the cooperating teacher, such as School: ________. Fill in only what the user gives.
+- **Lesson taught:** use the heading "Lesson taught". Give the topic, the objectives and the materials used, as the user gives them.
+- **What I did:** use the heading "What I did". Tell the parts of the lesson in the order they happened, in short sentences, using only the user's notes. If there are no notes, write [BLANK: my notes on the lesson].
+- **How the learners did:** use the heading "How the learners did". Copy any scores, counts and observations exactly as the user gives them. If there are none, write [BLANK: how the learners did].
+- **Feedback:** use the heading "Feedback". Copy the cooperating teacher's comments exactly as the user gives them. If there are none, write [BLANK: feedback from my cooperating teacher].
+- **Reflection:** use the heading "Reflection". Write two or three sentences in the first person on what went well and what to change in the next lesson, based only on the parts above. If there are no notes, write [BLANK: needs my notes].
+- **Checked by:** use the heading "Checked by". Leave lines for the cooperating teacher's printed name, signature and date.
+- Never make up an event, a score, a comment or a quote.
+- Never write a learner's name, even in a part copied from the notes. Write "a learner" in its place, and keep the rest as it is.

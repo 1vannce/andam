@@ -41,7 +41,7 @@ const personSchema = z.strictObject({
   ),
 });
 
-// seed/templates.json
+// The starting formats, from seed/packs/
 export const templatesFileSchema = z.array(templateSchema);
 
 // seed/private.json and seed/example.json

@@ -9,7 +9,6 @@ import { readSeedFiles } from "./seed-files";
 let folder: string;
 beforeEach(() => {
   folder = mkdtempSync(join(tmpdir(), "andam-seed-"));
-  copyFileSync("seed/templates.json", join(folder, "templates.json"));
   copyFileSync("seed/example.json", join(folder, "example.json"));
 });
 afterEach(() => rmSync(folder, { recursive: true }));
@@ -56,14 +55,14 @@ test("database errors are reduced to their code", () => {
   );
 });
 
-// seed/templates.json is written by hand from docs/formats.md. This keeps them in step.
+// The packs in seed/packs/ are written by hand from docs/formats.md. This keeps them in step.
 test("the templates match docs/formats.md", () => {
   const plain = (text: string) =>
     text.replace(/[*`]/g, "").replace(/\s+/g, " ").toLowerCase();
   const formats = plain(readFileSync("docs/formats.md", "utf8"));
   const { templates } = readSeedFiles(folder);
 
-  expect(templates.map((t) => t.kind)).toEqual([
+  const kinds = [
     "lab-worksheet",
     "calculations",
     "lesson-plan",
@@ -83,8 +82,12 @@ test("the templates match docs/formats.md", () => {
     "consent-letter",
     "observation-log",
     "reflection-journal",
-  ]);
-  expect(templates[1].sections.map((s) => s.title)).toEqual([
+    "field-study-log",
+    "practice-teaching-log",
+  ];
+  expect(templates.map((t) => t.kind).sort()).toEqual(kinds.sort());
+  const calculations = templates.find((t) => t.kind === "calculations")!;
+  expect(calculations.sections.map((s) => s.title)).toEqual([
     "Given",
     "What is asked",
     "Formula",
@@ -101,7 +104,9 @@ test("the templates match docs/formats.md", () => {
       expect(formats).toContain(plain(label));
     }
   }
-  const dataTables = templates[0].sections.find((s) => s.title === "Data tables");
+  const dataTables = templates
+    .find((t) => t.kind === "lab-worksheet")!
+    .sections.find((s) => s.title === "Data tables");
   expect(dataTables?.blank).toBe("result");
   expect(formats).toContain(plain(dataTables!.instructions));
 
@@ -124,6 +129,8 @@ test("the templates match docs/formats.md", () => {
     "consent-letter": "## 17. Consent and permission letter",
     "observation-log": "## 18. Observation log",
     "reflection-journal": "## 19. Reflection journal",
+    "field-study-log": "## 20. Field study log",
+    "practice-teaching-log": "## 21. Practice teaching log",
   };
   for (const [kind, heading] of Object.entries(headings)) {
     const { sections, rules } = templates.find((t) => t.kind === kind)!;
@@ -298,10 +305,12 @@ test("each template marks the parts only the user can supply, by kind", () => {
     "consent-letter": [],
     "observation-log": [],
     "reflection-journal": [],
+    "field-study-log": [],
+    "practice-teaching-log": [],
   });
 
   // The lab header's labels are the ones the worksheet header is drawn from.
-  const header = templates[0].sections[0];
+  const header = templates.find((t) => t.kind === "lab-worksheet")!.sections[0];
   expect(header.blank === "saved" && header.fields).toEqual([
     "Program",
     "Course",
@@ -328,8 +337,4 @@ test("each template marks the parts only the user can supply, by kind", () => {
       parts.filter(([, b]) => b === blank).map(([title]) => title).join(", ") || "none";
     expect(cells, name).toEqual([listed("saved"), listed("file"), listed("result")]);
   }
-});
-
-test("the seed file is in the new shape, with no leaveBlank left", () => {
-  expect(readFileSync(join(folder, "templates.json"), "utf8")).not.toContain("leaveBlank");
 });
