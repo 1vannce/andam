@@ -40,3 +40,49 @@ for (const { name, path, role, option } of settings) {
     expect((await saved).ok()).toBe(true);
   });
 }
+
+async function openLook(page: Page) {
+  await openSettings(page);
+  await page.locator('main a[href="/settings/look"]').filter({ visible: true }).click();
+}
+
+test("picks made before and after leaving the page are saved in that order", async ({
+  home: page,
+}) => {
+  let inFlight = 0;
+  let most = 0;
+  let answered = 0;
+  page.on("request", (request) => {
+    if (request.headers()["next-action"]) most = Math.max(most, ++inFlight);
+  });
+  page.on("response", (response) => {
+    if (!response.request().headers()["next-action"]) return;
+    inFlight--;
+    answered++;
+  });
+  await openLook(page);
+  await slowSaves(page);
+  await page.getByRole("radio", { name: "Lavender" }).check();
+  await menu(page, "Home").click();
+  await openLook(page);
+  await page.getByRole("radio", { name: "Green" }).check();
+
+  await expect.poll(() => answered, { timeout: 3 * SLOW }).toBe(2);
+  expect(most, "saves sent at the same time").toBe(1);
+  await page.reload();
+  await expect(page.getByRole("radio", { name: "Green" })).toBeChecked();
+});
+
+test("a save that ends on a page you left does not say Saved when you come back", async ({
+  home: page,
+}) => {
+  await openLook(page);
+  await slowSaves(page);
+  const saved = page.waitForResponse((response) => response.request().method() === "POST");
+  await page.getByRole("radio", { name: "Lavender" }).check();
+  await menu(page, "Home").click();
+  await (await saved).finished();
+  await openLook(page);
+  await expect(page.getByRole("radio", { name: "Lavender" })).toBeChecked();
+  await expect(page.getByRole("main").getByRole("status")).toBeEmpty();
+});
