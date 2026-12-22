@@ -48,12 +48,13 @@ export function TodayView({
                 <li
                   key={`${item.spaceId}-${i}`}
                   className={cn(
-                    "relative flex items-start gap-3 py-3 has-focus-visible:ring-3 has-focus-visible:ring-ring has-[a:active]:bg-muted",
+                    "relative space-y-1 py-3 has-focus-visible:ring-3 has-focus-visible:ring-ring has-[a:active]:bg-muted",
                     over && "text-muted-foreground",
                   )}
                 >
-                  <span className="w-28 shrink-0 font-semibold tabular-nums">{item.time}</span>
-                  <span className="min-w-0 flex-1 space-y-1">
+                  {/* On its own line, so a time never breaks in the middle. */}
+                  <span className="block break-words font-semibold tabular-nums">{item.time}</span>
+                  <span className="block space-y-1">
                     <span className="flex items-center gap-2">
                       {item.color && (
                         <span

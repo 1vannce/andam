@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { FormMessages } from "@/components/form-messages";
 import { Say } from "@/components/say";
 import { Sheets } from "@/components/sheets";
 import { getProfile } from "@/lib/profile";
@@ -34,6 +35,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           {children}
         </div>
       </main>
+      <FormMessages />
       <Suspense>
         <SavedLook />
       </Suspense>

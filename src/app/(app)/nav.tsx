@@ -27,9 +27,9 @@ const LINKS: {
 }[] = [
   { href: "/", label: "nav.home", icon: HouseIcon },
   { href: "/spaces", under: "/spaces/", label: "nav.spaces", icon: FoldersIcon },
-  { href: "/tasks", label: "nav.tasks", icon: CheckSquareIcon },
+  { href: "/tasks", label: "nav.tasksShort", icon: CheckSquareIcon },
   { href: "/formats", under: "/fill/", label: "nav.formats", icon: FilesIcon },
-  { href: "/items", under: "/items/", label: "nav.items", icon: FileTextIcon, wide: true },
+  { href: "/items", under: "/items/", label: "nav.itemsShort", icon: FileTextIcon, wide: true },
   { href: "/settings", label: "nav.settings", icon: GearSixIcon, wide: true },
 ];
 
