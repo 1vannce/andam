@@ -132,7 +132,9 @@ describe("lists", () => {
     ["- [X] at equilibrium: 0.2 M\n- [Y] = 1", ["• [X] at equilibrium: 0.2 M", "• [Y] = 1"]],
     ["- [X] initial = 0.5 M\n- [X] - 0.02", ["• [X] initial = 0.5 M", "• [X] - 0.02"]],
     ["1. [X] : [Y]\n2. [X]", ["1. [X] : [Y]", "2. [X]"]],
-    ["- [X] = 1\n- [ ] = 2\n- [X] a", ["• [X] = 1", "• [ ] = 2", "• [X] a"]],
+    ["- [X] = 1\n- [x] = 2\n- [X] a", ["• [X] = 1", "• [x] = 2", "• [X] a"]],
+    // Nothing in the box, so it is never an amount.
+    ["- [ ] → pass it\n- [X] done", ["☐ → pass it", "☑ done"]],
     ["- [X] # Rate", ["• [X] # Rate"]],
     ["- [x] <b>bold</b>\n- [x] **do**", ["☑ <b>bold</b>", "☑ do"]],
   ])("%j", (text, expected) => {
