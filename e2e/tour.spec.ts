@@ -140,3 +140,21 @@ test("the Subjects tour points at both header buttons, then a subject", async ({
   await expect(page.locator("li[data-tour-on]")).toContainText("Sample Biology");
   await expect(page.getByLabel("Name of the new subject")).toBeFocused();
 });
+
+test("a slow press on Add a subject still opens the box during the tour", async ({ home: page }) => {
+  // No smooth scroll and a short screen, so the page jumps as soon as the tour moves on.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 375, height: 500 });
+  await openSettings(page);
+  await page.getByRole("link", { name: /^Help/ }).click();
+  await page.getByRole("button", { name: "Show the Subjects tour again" }).click();
+  await bubble(page).getByRole("button", { name: "Next" }).click();
+  await expect(bubble(page)).toContainText("Or add one by name.");
+
+  await page.getByRole("button", { name: "Add a subject" }).hover();
+  await page.mouse.down();
+  await page.waitForTimeout(300);
+  await page.mouse.up();
+  await expect(page.getByLabel("Name of the new subject")).toBeFocused();
+  await expect(bubble(page)).toContainText("Open a subject");
+});

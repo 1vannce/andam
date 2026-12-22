@@ -13,10 +13,6 @@ import { addSpace } from "./actions";
 // opens the box for a new subject's name.
 export function AddSpace({ title, load }: { title: ReactNode; load: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState("");
-  const { pending, error, save } = useSave();
-  const id = useId();
-  const field = useRef<HTMLInputElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
 
   // Next.js keeps a page in memory after leaving it. It opens again with the box closed.
@@ -34,6 +30,9 @@ export function AddSpace({ title, load }: { title: ReactNode; load: ReactNode })
             ref={addButton}
             data-tour="subjects-add"
             className={open ? "hidden" : undefined}
+            // A mouse press does not take the focus: the page tour would move on and scroll
+            // the button away before the click. The focus goes to the name box anyway.
+            onMouseDown={(event) => event.preventDefault()}
             onClick={() => setOpen(true)}
           >
             <PlusIcon aria-hidden data-icon="inline-start" />
@@ -42,54 +41,64 @@ export function AddSpace({ title, load }: { title: ReactNode; load: ReactNode })
         </div>
       </div>
       {open && (
-        <form
-          className="space-y-4 rounded-xl bg-muted p-4"
-          onSubmit={(event) => {
-            event.preventDefault();
-            // The box stays open for the next one, since subjects are often added in a row.
-            save(() => addSpace({ name }), {
-              onSaved: () => {
-                setName("");
-                field.current?.focus();
-              },
-            });
+        <NameBox
+          onCancel={() => {
+            setOpen(false);
+            // After the button shows again.
+            requestAnimationFrame(() => addButton.current?.focus());
           }}
-        >
-          <div className="max-w-xl space-y-2">
-            <label htmlFor={id} className="block font-semibold">
-              <Say k="spaces.newName" />
-            </label>
-            <Input
-              ref={field}
-              id={id}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              required
-              maxLength={80}
-              autoFocus
-              autoComplete="off"
-              className="bg-card"
-            />
-          </div>
-          <ErrorText>{error}</ErrorText>
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={pending}>
-              <Say k={pending ? "common.adding" : "spaces.add"} />
-            </Button>
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setName("");
-                setOpen(false);
-                // After the button shows again.
-                requestAnimationFrame(() => addButton.current?.focus());
-              }}
-            >
-              <Say k="common.cancel" />
-            </Button>
-          </div>
-        </form>
+        />
       )}
     </div>
+  );
+}
+
+// Closing it takes what was typed and any error with it.
+function NameBox({ onCancel }: { onCancel: () => void }) {
+  const [name, setName] = useState("");
+  const { pending, error, save } = useSave();
+  const id = useId();
+  const field = useRef<HTMLInputElement>(null);
+
+  return (
+    <form
+      className="space-y-4 rounded-xl bg-muted p-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        // The box stays open for the next one, since subjects are often added in a row.
+        save(() => addSpace({ name }), {
+          onSaved: () => {
+            setName("");
+            field.current?.focus();
+          },
+        });
+      }}
+    >
+      <div className="max-w-xl space-y-2">
+        <label htmlFor={id} className="block font-semibold">
+          <Say k="spaces.newName" />
+        </label>
+        <Input
+          ref={field}
+          id={id}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          required
+          maxLength={80}
+          autoFocus
+          autoComplete="off"
+          className="bg-card"
+        />
+      </div>
+      <ErrorText>{error}</ErrorText>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={pending}>
+          <Say k={pending ? "common.adding" : "spaces.add"} />
+        </Button>
+        <Button variant="ghost" onClick={onCancel}>
+          <Say k="common.cancel" />
+        </Button>
+      </div>
+    </form>
   );
 }

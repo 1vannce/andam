@@ -64,8 +64,8 @@ export function TodayView({
                     </Link>
                     <p className="text-sm break-words text-muted-foreground">
                       {/* Kept whole, so a time does not break in the middle. */}
-                      <span className="inline-block">{item.time}</span>
-                      {item.room && `, ${item.room}`}
+                      <span className="inline-block">{item.room ? `${item.time},` : item.time}</span>
+                      {item.room && ` ${item.room}`}
                     </p>
                   </div>
                   {/* In words too, so a class that is on or over does not depend on color. */}
