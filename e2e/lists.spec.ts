@@ -186,10 +186,10 @@ test("the Bisaya touches can be turned off, on the account", async ({ home: page
 
 test("the tabs lead to Formats, and a format opens from there", async ({ home: page }) => {
   const tabs = ["Home", "Subjects", "Tasks", "Formats"];
-  // The side menu from 768 px keeps the rest below the four tabs.
+  // The side menu from 768 px also has Study, and keeps the rest below.
   const wide = (page.viewportSize()?.width ?? 0) >= 768;
   await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveText(
-    wide ? [...tabs, "Saved work", "Settings"] : tabs,
+    wide ? ["Home", "Subjects", "Tasks", "Study", "Formats", "Saved work", "Settings"] : tabs,
     { useInnerText: true },
   );
 

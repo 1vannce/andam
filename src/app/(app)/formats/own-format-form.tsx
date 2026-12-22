@@ -8,12 +8,13 @@ import { DeleteButton } from "@/components/delete-button";
 import { ErrorText } from "@/components/error-text";
 import { PageTitle } from "@/components/page-title";
 import { Say } from "@/components/say";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants, WRAPPING } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import type { TemplateSection } from "@/lib/template-sections";
 import { useSave } from "@/lib/use-save";
+import { cn } from "@/lib/utils";
 import { useText } from "@/lib/use-text";
 import { addOwnFormat, changeOwnFormat, deleteOwnFormat } from "./actions";
 import {
@@ -393,7 +394,7 @@ export function OwnFormatForm({
           {id && (
             <Link
               href={`/fill/${id}`}
-              className="inline-flex min-h-12 items-center rounded-lg px-2 font-semibold underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
+              className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}
             >
               <Say k="formats.use" />
             </Link>

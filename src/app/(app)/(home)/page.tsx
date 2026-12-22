@@ -1,4 +1,4 @@
-import { GearSixIcon } from "@phosphor-icons/react/ssr";
+import { ArrowRightIcon, GearSixIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
@@ -106,9 +106,10 @@ const SeeAll = ({ title, href }: { title: PlainKey; href: string }) => (
     </h2>
     <Link
       href={href}
-      className="-mr-2 inline-flex min-h-12 shrink-0 items-center rounded-lg px-2 font-semibold text-foreground underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+      className={cn(buttonVariants({ variant: "gray" }))}
     >
       <Say k="home.seeAll" />
+      <ArrowRightIcon aria-hidden data-icon="inline-end" />
     </Link>
   </div>
 );

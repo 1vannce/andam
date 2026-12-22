@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  CardsIcon,
   CheckSquareIcon,
   FilesIcon,
   FileTextIcon,
@@ -16,20 +17,22 @@ import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
 
 // `under` is the start of the other addresses that belong to the link. `wide` links
-// show only in the side menu: a phone's bottom bar has room for four, and there Home
-// leads to saved work and Settings.
+// show only in the side menu: a phone's bottom bar has room for four. There Home leads
+// to saved work and Settings, and Formats to Study. `apart` starts a second group.
 const LINKS: {
   href: string;
   under?: string;
   label: PlainKey;
   icon: typeof HouseIcon;
   wide?: boolean;
+  apart?: boolean;
 }[] = [
   { href: "/", label: "nav.home", icon: HouseIcon },
   { href: "/spaces", under: "/spaces/", label: "nav.spaces", icon: FoldersIcon },
   { href: "/tasks", label: "nav.tasksShort", icon: CheckSquareIcon },
+  { href: "/study", label: "study.pageTitle", icon: CardsIcon, wide: true },
   { href: "/formats", under: "/fill/", label: "nav.formats", icon: FilesIcon },
-  { href: "/items", under: "/items/", label: "nav.itemsShort", icon: FileTextIcon, wide: true },
+  { href: "/items", under: "/items/", label: "nav.itemsShort", icon: FileTextIcon, wide: true, apart: true },
   { href: "/settings", label: "nav.settings", icon: GearSixIcon, wide: true },
 ];
 
@@ -42,7 +45,7 @@ export function NavLinks({ pathname }: { pathname?: string }) {
       className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:static md:w-full md:border-0 md:bg-transparent md:pb-0"
     >
       <ul className="mx-auto flex max-w-md md:flex-col md:gap-1">
-        {LINKS.map(({ href, under, label, icon: Icon, wide }, i) => {
+        {LINKS.map(({ href, under, label, icon: Icon, wide, apart }) => {
           const here = pathname === href;
           const current = here || Boolean(under && pathname?.startsWith(under));
           return (
@@ -51,8 +54,7 @@ export function NavLinks({ pathname }: { pathname?: string }) {
               className={cn(
                 "flex-1",
                 wide && "max-md:hidden",
-                // A gap between the four tabs and the rest.
-                wide && !LINKS[i - 1].wide && "md:mt-4 md:border-t md:border-border md:pt-4",
+                apart && "md:mt-4 md:border-t md:border-border md:pt-4",
               )}
             >
               <Link

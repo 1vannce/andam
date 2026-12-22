@@ -544,6 +544,8 @@ export const tl: Strings = {
   "make.cut": "Naputol ang sagot bago matapos, kaya maaaring may kulang. Na-save ito bilang bagong work.",
   "make.openCut": "Buksan para tingnan",
   "study.emptyTextNoAi": "Mag-save ng isa mula sa Quiz o Flashcards na format, at lalabas ito rito.",
+  "study.itemCount": (count: number) => `${count} item`,
+  "study.cardCount": (count: number) => `${count} card`,
   "study.cards": "Pag-aralan ang mga card",
   "study.count": (card: number, total: number) => `Card ${card} sa ${total}`,
   "study.show": "Ipakita ang sagot",

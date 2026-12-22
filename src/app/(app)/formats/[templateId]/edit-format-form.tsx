@@ -5,11 +5,12 @@ import { useId, useLayoutEffect, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { PageTitle } from "@/components/page-title";
 import { Say } from "@/components/say";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants, WRAPPING } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { TemplateSection } from "@/lib/template-sections";
 import { useSave } from "@/lib/use-save";
+import { cn } from "@/lib/utils";
 import { editFormat, resetFormat } from "../actions";
 import { MAX_FORMAT_NAME, MAX_PART_INSTRUCTIONS, MAX_RULE, MAX_RULES } from "../limits";
 
@@ -179,7 +180,7 @@ export function EditFormatForm({
           </Button>
           <Link
             href={`/fill/${template.id}`}
-            className="inline-flex min-h-12 items-center rounded-lg px-2 font-semibold underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
+            className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}
           >
             <Say k="formats.use" />
           </Link>

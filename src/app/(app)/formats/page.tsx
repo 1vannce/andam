@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/empty-state";
 import { PageTitle } from "@/components/page-title";
 import { Say } from "@/components/say";
 import { CardBones, Skeleton } from "@/components/skeleton";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants, WRAPPING } from "@/components/ui/button";
 import { queryAsUser } from "@/db";
 import { OWN_KIND } from "@/lib/template-sections";
 import type { PlainKey } from "@/lib/text";
@@ -108,7 +108,7 @@ async function FormatList() {
             {group.id === "study" && (
               <Link
                 href="/study"
-                className="-mx-2 inline-flex min-h-12 items-center rounded-lg px-2 font-semibold underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}
               >
                 <Say k="study.open" />
               </Link>
