@@ -47,7 +47,7 @@ export function QuizView({ items, drawn }: { items: QuizItem[]; drawn: DrawnItem
                 onChange={(value) => answer(i, value)}
               />
               {checked && (
-                <Result item={item} drawn={drawn[i]} right={isRight(item, given[i] ?? "")} />
+                <Result item={item} drawn={drawn[i]} given={given[i] ?? ""} />
               )}
             </fieldset>
           </li>
@@ -138,26 +138,44 @@ function Answer({
   );
 }
 
-function Result({ item, drawn, right }: { item: QuizItem; drawn: DrawnItem; right: boolean }) {
-  if (right) {
+function Result({ item, drawn, given }: { item: QuizItem; drawn: DrawnItem; given: string }) {
+  // What was typed shows beside the answer key, also when it is right, so the user can
+  // see for themselves when the two only look the same to the app.
+  const typed = item.kind === "typed" && given.trim() && (
+    <p className="wrap-anywhere">
+      <Say k="quiz.typed" /> {given}
+    </p>
+  );
+  if (isRight(item, given)) {
     return (
-      <p className="font-semibold">
-        <Say k="quiz.right" />
-      </p>
+      <>
+        <p className="font-semibold">
+          <Say k="quiz.right" />
+        </p>
+        {typed}
+        {typed && (
+          <p>
+            <Say k="quiz.key" /> {drawn.answer}
+          </p>
+        )}
+      </>
     );
   }
   const label = item.kind === "choice" ? answerLabel(item) : undefined;
   const at = item.choices.findIndex((c) => c.label === label);
   return (
-    <p>
-      <Say k="quiz.wrong" />{" "}
-      {at >= 0 ? (
-        <>
-          {label}) {drawn.choices[at]}
-        </>
-      ) : (
-        drawn.answer
-      )}
-    </p>
+    <>
+      {typed}
+      <p>
+        <Say k="quiz.wrong" />{" "}
+        {at >= 0 ? (
+          <>
+            {label}) {drawn.choices[at]}
+          </>
+        ) : (
+          drawn.answer
+        )}
+      </p>
+    </>
   );
 }
