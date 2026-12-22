@@ -35,7 +35,7 @@ test.each([
   ["Home Economics", CookingPotIcon],
   ["Economics", ChartLineUpIcon],
   ["P.E.", BarbellIcon],
-  ["SAMPLE DATABASES", DatabaseIcon],
+  ["SAMPLE DATABASE SYSTEMS", DatabaseIcon],
   ["MOBILE APPLICATIONS AND NEW TECHNOLOGIES", CodeIcon],
   ["ENGLISH FOR WORK", BookOpenTextIcon],
   ["Mathematics in the Modern World", CalculatorIcon],
