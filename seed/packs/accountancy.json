@@ -46,6 +46,250 @@
       ]
     }
   ],
+  "review": [
+    {
+      "id": "cpale",
+      "exam": "CPA Licensure Examination (CPALE)",
+      "topics": [
+        {
+          "id": "cpale-far",
+          "name": "Financial accounting and reporting",
+          "subtopics": [
+            {
+              "id": "cpale-far-framework",
+              "name": "Financial reporting framework and standard setters"
+            },
+            {
+              "id": "cpale-far-conceptual",
+              "name": "Conceptual framework and statement presentation"
+            },
+            {
+              "id": "cpale-far-financial-assets",
+              "name": "Cash and other financial assets"
+            },
+            {
+              "id": "cpale-far-other-assets",
+              "name": "Non-financial assets"
+            },
+            {
+              "id": "cpale-far-liabilities",
+              "name": "Financial liabilities"
+            },
+            {
+              "id": "cpale-far-equity",
+              "name": "Shareholders' equity"
+            },
+            {
+              "id": "cpale-far-smes",
+              "name": "PFRS for SMEs"
+            },
+            {
+              "id": "cpale-far-special",
+              "name": "Other topics, such as leases, income taxes and employee benefits"
+            }
+          ]
+        },
+        {
+          "id": "cpale-afar",
+          "name": "Advanced financial accounting and reporting",
+          "subtopics": [
+            {
+              "id": "cpale-afar-partnerships",
+              "name": "Partnership accounting"
+            },
+            {
+              "id": "cpale-afar-liquidation",
+              "name": "Corporate liquidation"
+            },
+            {
+              "id": "cpale-afar-joint",
+              "name": "Joint arrangements"
+            },
+            {
+              "id": "cpale-afar-revenue",
+              "name": "Revenue recognition"
+            },
+            {
+              "id": "cpale-afar-branches",
+              "name": "Home office and branches"
+            },
+            {
+              "id": "cpale-afar-combinations",
+              "name": "Business combinations"
+            },
+            {
+              "id": "cpale-afar-consolidation",
+              "name": "Consolidation"
+            },
+            {
+              "id": "cpale-afar-currency",
+              "name": "Foreign currency"
+            },
+            {
+              "id": "cpale-afar-costs",
+              "name": "Cost accounting"
+            },
+            {
+              "id": "cpale-afar-special",
+              "name": "Other special topics"
+            }
+          ]
+        },
+        {
+          "id": "cpale-ms",
+          "name": "Management services",
+          "subtopics": [
+            {
+              "id": "cpale-ms-costs",
+              "name": "Management accounting, cost concepts and behavior"
+            },
+            {
+              "id": "cpale-ms-budgeting",
+              "name": "Budgeting"
+            },
+            {
+              "id": "cpale-ms-capital",
+              "name": "Capital budgeting"
+            },
+            {
+              "id": "cpale-ms-finance",
+              "name": "Financial management"
+            },
+            {
+              "id": "cpale-ms-economics",
+              "name": "Economics"
+            },
+            {
+              "id": "cpale-ms-quantitative",
+              "name": "Quantitative methods"
+            }
+          ]
+        },
+        {
+          "id": "cpale-auditing",
+          "name": "Auditing",
+          "subtopics": [
+            {
+              "id": "cpale-auditing-fundamentals",
+              "name": "Fundamentals of auditing and assurance"
+            },
+            {
+              "id": "cpale-auditing-process",
+              "name": "Risk-based audit process"
+            },
+            {
+              "id": "cpale-auditing-attestation",
+              "name": "Attestation engagements"
+            },
+            {
+              "id": "cpale-auditing-practice",
+              "name": "Auditing practice"
+            }
+          ]
+        },
+        {
+          "id": "cpale-taxation",
+          "name": "Taxation",
+          "subtopics": [
+            {
+              "id": "cpale-taxation-principles",
+              "name": "Principles of taxation"
+            },
+            {
+              "id": "cpale-taxation-remedies",
+              "name": "Tax remedies"
+            },
+            {
+              "id": "cpale-taxation-income",
+              "name": "Income tax"
+            },
+            {
+              "id": "cpale-taxation-transfer",
+              "name": "Transfer taxes"
+            },
+            {
+              "id": "cpale-taxation-business",
+              "name": "Business taxes"
+            },
+            {
+              "id": "cpale-taxation-stamp",
+              "name": "Documentary stamp tax"
+            },
+            {
+              "id": "cpale-taxation-excise",
+              "name": "Excise tax"
+            },
+            {
+              "id": "cpale-taxation-local",
+              "name": "Local taxation"
+            },
+            {
+              "id": "cpale-taxation-preferential",
+              "name": "Preferential taxation"
+            }
+          ]
+        },
+        {
+          "id": "cpale-rfbt",
+          "name": "Regulatory framework for business transactions",
+          "subtopics": [
+            {
+              "id": "cpale-rfbt-obligations",
+              "name": "Obligations"
+            },
+            {
+              "id": "cpale-rfbt-contracts",
+              "name": "Contracts"
+            },
+            {
+              "id": "cpale-rfbt-sales",
+              "name": "Sales"
+            },
+            {
+              "id": "cpale-rfbt-credit",
+              "name": "Credit transactions"
+            },
+            {
+              "id": "cpale-rfbt-checks",
+              "name": "Bouncing checks"
+            },
+            {
+              "id": "cpale-rfbt-consumer",
+              "name": "Consumer protection"
+            },
+            {
+              "id": "cpale-rfbt-competition",
+              "name": "Philippine Competition Act"
+            },
+            {
+              "id": "cpale-rfbt-insolvency",
+              "name": "Financial rehabilitation and insolvency"
+            },
+            {
+              "id": "cpale-rfbt-procurement",
+              "name": "Government procurement"
+            },
+            {
+              "id": "cpale-rfbt-partnerships",
+              "name": "Partnerships"
+            },
+            {
+              "id": "cpale-rfbt-corporations",
+              "name": "Corporations"
+            },
+            {
+              "id": "cpale-rfbt-insurance",
+              "name": "Insurance"
+            },
+            {
+              "id": "cpale-rfbt-cooperatives",
+              "name": "Cooperatives"
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "formats": [
     {
       "name": "Journal entry solutions",

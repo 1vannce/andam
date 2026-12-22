@@ -45,6 +45,17 @@ type OldSection = z.infer<typeof oldSectionSchema>;
 export const storedSectionSchema = z.union([sectionSchema, oldSectionSchema]);
 export type StoredSection = z.infer<typeof storedSectionSchema>;
 
+// What an exam ahead covers. Saved work will be tagged with the IDs, so one never changes
+// once it is in use, and no two are the same in any pack. See docs/sources.md.
+const topic = { id: text, name: text };
+const examSchema = z.strictObject({
+  id: text,
+  exam: text,
+  topics: z
+    .array(z.strictObject({ ...topic, subtopics: z.array(z.strictObject(topic)).min(1).optional() }))
+    .min(1),
+});
+
 // A course pack, one file in seed/packs/: the starting formats of a course, and the
 // words in a subject's name that suggest some of them. A new course is a new file here.
 const packSchema = z.strictObject({
@@ -54,6 +65,9 @@ const packSchema = z.strictObject({
     // Words in lower case. The formats are kinds, from this pack.
     z.strictObject({ words: z.array(text).min(1), formats: z.array(text).min(1) }),
   ),
+  // The exams of the course, such as one board for each kind of engineer. Left out when
+  // it has none. No screen shows them yet.
+  review: z.array(examSchema).min(1).optional(),
   formats: z.array(
     z.strictObject({
       name: text,

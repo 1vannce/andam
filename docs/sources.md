@@ -1,4 +1,6 @@
-# Sources of the starter formats
+# Sources
+
+## Starter formats
 
 Where the Engineering, Accountancy and Business formats come from. No real student's sheet was used, so each has `starter: true` in `seed/packs/` and its pages ask the student to check it against the instructor's. When a real student confirms a format, take the mark out.
 
@@ -21,3 +23,19 @@ Only the structure was used, in our own words. None of their text is copied.
 | Marketing plan | [OpenStax, Marketing 2.3](https://openstax.org/books/principles-marketing/pages/2-3-purpose-and-structure-of-the-marketing-plan), [OpenStax, Entrepreneurship 8.5](https://openstax.org/books/entrepreneurship/pages/8-5-marketing-strategy-and-the-marketing-plan), [Nicolet College](https://nicoletcollege.pressbooks.pub/marketingfundamentals/?p=79) | Summary, mission, SWOT, target market, objectives, marketing mix, budget, controls |
 | Business or feasibility plan | [Development Academy of the Philippines, contents of its manual](https://library.dap.edu.ph/bib/908), [DTI business plan guide](https://filipiknow.net/wp-content/uploads/2020/07/DTI-business-plan-guide.pdf), [Central Philippine University, a study](https://repository.cpu.edu.ph/bitstream/20.500.12852/1649/1/MBA_BegasMGF_2020_exsum.pdf) | Summary, market, technical, management, financial and socio-economic studies |
 | Practicum report | [UST Commerce, guidelines 2022-2023](https://commerce.ust.edu.ph/wp-content/uploads/2022/07/PRAC_GUIDELINES_AY_2022_2023.pdf), [UST Commerce, guidelines 2021-2022](https://commerce.ust.edu.ph/wp-content/uploads/2021/12/8.-REVISED-PRACTICUM-GUIDELINES-AY-2021-2022.pdf), [CKS College, report guideline 2025](https://college.cksc.edu.ph/files/ojt/PRACTICUM_REPORT_GUIDELINE_05282025.pdf) | Company profile, reports of the work, what was learned and a summary, with the time record and certificate at the end. Schools differ most on this one |
+
+## Review topics
+
+The exam topics in `review` of a pack. No screen shows them yet. The names are in our own words, and none of the pages was opened: the topics were read from search results, some of them from review sites. **Check each list against the board's own table before a screen shows it.** Until then an ID may still change. Once work is tagged with one, it may not.
+
+| Exam | The board's own page | Also used, and what is missing |
+|---|---|---|
+| LET | [PRC, table of specifications 2025](https://www.prc.gov.ph/sites/default/files/2025-11%20published%20tos%20BOPT.pdf) | [PrepPH, coverage](https://prepph.com/blog/licensure-examination-for-teachers-board-exam-coverage). The fields of specialization have no topics |
+| CPALE | [PRC, table of specifications, Resolution 30 of 2022](https://www.prc.gov.ph/sites/default/files/2022-30%20BOA%20TOS%20Final.pdf) | [CPA Review PH](https://cpareview.ph/blog/cpale-coverage-scope-per-subject-table-of-specifications), [Lisensya Lab, taxation](https://lisensyalab.com/cpale/taxation-topic-weights/), [Lisensya Lab, business law](https://lisensyalab.com/cpale/rfbt-topic-weights/). A new table is reported for 2029, with the two financial accounting subjects joined |
+| Civil Engineer | [PRC, table of specifications 2022](https://www.prc.gov.ph/sites/default/files/2022-01%20Annex%20A%20published%20TOS%20Civil%20Engineering.pdf) | Only parts of the table were seen |
+| Electrical Engineer | [PRC, syllabi](https://www.prc.gov.ph/sites/default/files/Board%20of%20Electrical%20Engineering%20-%20Syllabi_0.pdf) | [PrepPH, coverage](https://prepph.com/blog/electrical-engineering-board-exam-coverage) |
+| Electronics Engineer | [PRC, table of specifications 2022](https://www.prc.gov.ph/sites/default/files/EE2022-10%20TOS.pdf) | [Inhenyero, coverage](https://www.inhenyero.com/2020/04/ece-board-exam-coverage.html), [Open Exam Prep](https://open-exam-prep.com/study-guides/ph-prc-electronics-engineering). The least sure of the lists. The file name says only EE, so check that it is this board |
+| Mechanical Engineer | [Republic Act 8495, for the three subjects](https://lawphil.net/statutes/repacts/ra1998/ra_8495_1998.html) | [Reviewers PH, coverage](https://reviewersph.com/prev/mech-coverage), for the topics. The first subject has none |
+| IT Passport | [PhilNITS](https://philnits.org/) | The three fields are its own. The topics under them follow the chapters of a review book. This one is optional, since IT has no board |
+
+Business has no board exam, so its pack has no `review`.

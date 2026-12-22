@@ -62,6 +62,376 @@
       ]
     }
   ],
+  "review": [
+    {
+      "id": "ce",
+      "exam": "Civil Engineer Licensure Examination",
+      "topics": [
+        {
+          "id": "ce-math",
+          "name": "Mathematics, surveying and transportation",
+          "subtopics": [
+            {
+              "id": "ce-math-calculus",
+              "name": "Calculus and differential equations"
+            },
+            {
+              "id": "ce-math-numerical",
+              "name": "Numerical methods"
+            },
+            {
+              "id": "ce-math-surveying",
+              "name": "Surveying"
+            },
+            {
+              "id": "ce-math-transportation",
+              "name": "Transportation and highway engineering"
+            },
+            {
+              "id": "ce-math-construction",
+              "name": "Construction management and methods"
+            }
+          ]
+        },
+        {
+          "id": "ce-hydraulics",
+          "name": "Hydraulics and geotechnical engineering",
+          "subtopics": [
+            {
+              "id": "ce-hydraulics-hydraulics",
+              "name": "Hydraulics"
+            },
+            {
+              "id": "ce-hydraulics-soil",
+              "name": "Soil mechanics"
+            },
+            {
+              "id": "ce-hydraulics-foundation",
+              "name": "Foundation engineering"
+            }
+          ]
+        },
+        {
+          "id": "ce-structural",
+          "name": "Structural analysis and design",
+          "subtopics": [
+            {
+              "id": "ce-structural-mechanics",
+              "name": "Engineering mechanics"
+            },
+            {
+              "id": "ce-structural-analysis",
+              "name": "Structural analysis"
+            },
+            {
+              "id": "ce-structural-design",
+              "name": "Structural design"
+            },
+            {
+              "id": "ce-structural-footing",
+              "name": "Footing analysis and design"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ee",
+      "exam": "Registered Electrical Engineer Licensure Examination",
+      "topics": [
+        {
+          "id": "ee-math",
+          "name": "Mathematics",
+          "subtopics": [
+            {
+              "id": "ee-math-algebra",
+              "name": "Algebra"
+            },
+            {
+              "id": "ee-math-trigonometry",
+              "name": "Trigonometry"
+            },
+            {
+              "id": "ee-math-geometry",
+              "name": "Analytic geometry"
+            },
+            {
+              "id": "ee-math-calculus",
+              "name": "Calculus"
+            },
+            {
+              "id": "ee-math-complex",
+              "name": "Complex numbers and vectors"
+            },
+            {
+              "id": "ee-math-statistics",
+              "name": "Probability and statistics"
+            },
+            {
+              "id": "ee-math-matrices",
+              "name": "Matrices"
+            },
+            {
+              "id": "ee-math-advanced",
+              "name": "Differential equations, Fourier series and Laplace transforms"
+            }
+          ]
+        },
+        {
+          "id": "ee-sciences",
+          "name": "Engineering sciences and allied subjects",
+          "subtopics": [
+            {
+              "id": "ee-sciences-chemistry",
+              "name": "General chemistry"
+            },
+            {
+              "id": "ee-sciences-physics",
+              "name": "College physics"
+            },
+            {
+              "id": "ee-sciences-materials",
+              "name": "Engineering materials"
+            },
+            {
+              "id": "ee-sciences-mechanics",
+              "name": "Engineering mechanics"
+            },
+            {
+              "id": "ee-sciences-thermodynamics",
+              "name": "Thermodynamics"
+            },
+            {
+              "id": "ee-sciences-fluids",
+              "name": "Fluid mechanics"
+            },
+            {
+              "id": "ee-sciences-economics",
+              "name": "Engineering economics and management"
+            },
+            {
+              "id": "ee-sciences-law",
+              "name": "Laws, ethics, contracts and specifications"
+            },
+            {
+              "id": "ee-sciences-computers",
+              "name": "Computer fundamentals"
+            },
+            {
+              "id": "ee-sciences-code",
+              "name": "Philippine Electrical Code"
+            }
+          ]
+        },
+        {
+          "id": "ee-professional",
+          "name": "Electrical engineering professional subjects",
+          "subtopics": [
+            {
+              "id": "ee-professional-circuits",
+              "name": "DC and AC circuits"
+            },
+            {
+              "id": "ee-professional-transients",
+              "name": "Transient response"
+            },
+            {
+              "id": "ee-professional-magnetic",
+              "name": "Magnetic circuits"
+            },
+            {
+              "id": "ee-professional-measurements",
+              "name": "Instruments and measurements"
+            },
+            {
+              "id": "ee-professional-machines",
+              "name": "Generators, motors and energy conversion"
+            },
+            {
+              "id": "ee-professional-power",
+              "name": "Power system components and transmission"
+            },
+            {
+              "id": "ee-professional-industry",
+              "name": "Electrical power industry"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ece",
+      "exam": "Electronics Engineer Licensure Examination",
+      "topics": [
+        {
+          "id": "ece-math",
+          "name": "Mathematics",
+          "subtopics": [
+            {
+              "id": "ece-math-differential",
+              "name": "Differential calculus"
+            },
+            {
+              "id": "ece-math-integral",
+              "name": "Integral calculus"
+            },
+            {
+              "id": "ece-math-equations",
+              "name": "Differential equations"
+            }
+          ]
+        },
+        {
+          "id": "ece-sciences",
+          "name": "General engineering and applied sciences",
+          "subtopics": [
+            {
+              "id": "ece-sciences-chemistry",
+              "name": "Chemistry for engineers"
+            },
+            {
+              "id": "ece-sciences-materials",
+              "name": "Materials science and engineering"
+            },
+            {
+              "id": "ece-sciences-economics",
+              "name": "Engineering economics"
+            },
+            {
+              "id": "ece-sciences-management",
+              "name": "Engineering management"
+            },
+            {
+              "id": "ece-sciences-law",
+              "name": "Laws, contracts, ethics and standards"
+            }
+          ]
+        },
+        {
+          "id": "ece-electronics",
+          "name": "Electronics engineering",
+          "subtopics": [
+            {
+              "id": "ece-electronics-networks",
+              "name": "DC and AC network analysis"
+            },
+            {
+              "id": "ece-electronics-resonance",
+              "name": "Resonance"
+            },
+            {
+              "id": "ece-electronics-two-port",
+              "name": "Two-port networks"
+            },
+            {
+              "id": "ece-electronics-diodes",
+              "name": "Diodes and power supplies"
+            },
+            {
+              "id": "ece-electronics-transistors",
+              "name": "Transistors"
+            },
+            {
+              "id": "ece-electronics-amplifiers",
+              "name": "Amplifiers, op-amps and oscillators"
+            },
+            {
+              "id": "ece-electronics-digital",
+              "name": "Digital electronics and microprocessors"
+            },
+            {
+              "id": "ece-electronics-industrial",
+              "name": "Industrial electronics"
+            }
+          ]
+        },
+        {
+          "id": "ece-systems",
+          "name": "Electronic systems and technologies",
+          "subtopics": [
+            {
+              "id": "ece-systems-signals",
+              "name": "Signals and signal processing"
+            },
+            {
+              "id": "ece-systems-digital",
+              "name": "Digital communications"
+            },
+            {
+              "id": "ece-systems-multiplexing",
+              "name": "Multiplexing and multiple access"
+            },
+            {
+              "id": "ece-systems-transmission",
+              "name": "Transmission lines and antennas"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "me",
+      "exam": "Mechanical Engineer Licensure Examination",
+      "topics": [
+        {
+          "id": "me-math",
+          "name": "Mathematics, engineering economics and basic engineering sciences"
+        },
+        {
+          "id": "me-power",
+          "name": "Power and industrial plant engineering",
+          "subtopics": [
+            {
+              "id": "me-power-thermodynamics",
+              "name": "Thermodynamics"
+            },
+            {
+              "id": "me-power-plants",
+              "name": "Steam, diesel, gas turbine and hydroelectric plants"
+            },
+            {
+              "id": "me-power-combustion",
+              "name": "Fuels, combustion and engines"
+            },
+            {
+              "id": "me-power-heat",
+              "name": "Heat transfer"
+            },
+            {
+              "id": "me-power-refrigeration",
+              "name": "Refrigeration and air conditioning"
+            },
+            {
+              "id": "me-power-fluids",
+              "name": "Fluid mechanics"
+            },
+            {
+              "id": "me-power-layout",
+              "name": "Plant design and layout"
+            }
+          ]
+        },
+        {
+          "id": "me-machine",
+          "name": "Machine design, materials and shop practice",
+          "subtopics": [
+            {
+              "id": "me-machine-elements",
+              "name": "Gears, shafts, bearings and joints"
+            },
+            {
+              "id": "me-machine-materials",
+              "name": "Materials"
+            },
+            {
+              "id": "me-machine-shop",
+              "name": "Shop practice"
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "formats": [
     {
       "name": "Engineering problem solution",
