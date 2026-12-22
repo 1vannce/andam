@@ -139,50 +139,97 @@ export function answerLabel(item: QuizItem): string | undefined {
   return label;
 }
 
-// How two answers are compared. The cases are in the table in ./quiz.test.ts: add a row
-// there before a change here.
+// How two answers are compared: each is put in one plain form, where only marks that
+// change its meaning stay. The cases are in the table in ./quiz.test.ts: add a row there
+// before a change here.
 type Same = (a: string, b: string) => boolean;
 
-// An answer in one plain form. Marks that change its meaning stay: signs, operators,
-// decimal points, brackets, primes, ":", "!" after a number or one letter, and a comma
-// between numbers. Everything else goes, spaces too.
+// Names that take a value, so "sin (x)" is not "sin" with a note, and "sin-1" is not a name.
+const FUNCTION = "(?:sin|cos|tan|cot|sec|csc|sinh|cosh|tanh|log|ln|exp|lim|sqrt|det|pi)";
+
+// The answer without the marks around it: "*Homo sapiens*", "'cell'" and "x^{2}". The same
+// marks stay where they are operators or primes, as in "2*3*4", "f' + g'" and "x^{2n}".
+const unwrap = (text: string) =>
+  text
+    .replace(/[‘’′]/g, "'")
+    .replace(/(?<![\p{L}\p{N})*])\*(?=\S)([^*]+)(?<=\S)\*(?![\p{L}\p{N}(*])/gu, "$1")
+    .replace(/(?<![\p{L}\p{N})'])'(?=\S)((?:[^']|(?<=\p{L})'(?=\p{L}))+)(?<=\S)'(?![\p{L}\p{N}('])/gu, "$1")
+    .replace(/([\^_])[{(](-?\d+|\p{L}(?=[)}](?!\p{L})))[)}](?!\d)/gu, "$1$2")
+    .replace(/_\{(\p{L}+)\}/gu, "$1")
+    .replace(/([\^_])\{([^{}]*)\}/g, "$1($2)");
+
 function plain(text: string): string {
-  const form = text
+  const form = unwrap(text)
     .toLowerCase()
     // One way to write each mark. "1½" is "1 1/2".
     .replace(/[¼-¾⅐-⅞]/g, (part) => ` ${part.normalize("NFKC")}`)
     .replace(/⁄/g, "/")
     .replace(/[‐‑‒–—−]/g, "-")
     .replace(/[″”"](?=\()/g, "''")
-    .replace(/[‘’′]/g, "'")
-    // Marks that only belong to a word: "Newton's", "students'", "and/or", "Eureka!", "No. 5".
-    .replace(/(?<=\p{L})'(?=\p{L})|(?<=\p{L}{3})'/gu, "")
-    .replace(/(?<=\p{L}{2})\s*\/\s*(?=\p{L}{2})|(?<=\p{L}{2})[!:]|(?<=\p{L})\./gu, " ")
-    // A dot is a decimal point only right before a digit.
+    .replace(/(?<=\d)\s*percent\b/g, "%")
+    .replace(/(?<=\d)\s*(?:º|degrees?\b)/g, "°")
+    // Marks that belong to a word: "it's", "students'", "Eureka!", "Note:", "and/or".
+    .replace(/(?<=\p{L}{2})'(?=\p{L})|(?<=\p{L})'(?=\p{L}{2})|(?<=\p{L}{3}s)'(?!\s*['(])/gu, "")
+    .replace(/(?<=\p{L}{3})(?:!|:(?=\s|$))/gu, " ")
+    .replace(/(?<=\p{L}{3})\s*\/\s*(?=\p{L}{2})|(?<=\p{L}{2})\s*\/\s*(?=\p{L}{3})/gu, " ")
+    // A dot is a decimal point only right before a digit: not in "U.S.A.", "No. 5" or "5 m."
+    .replace(/(?<=\p{L})\.(?=\p{L}{2})/gu, " ")
+    .replace(/(?<=\p{L})\./gu, "")
     .replace(/\.(?!\d)/g, " ")
-    // A gap between two numbers is a comma, and the commas in 1,000,000 go.
-    .replace(/(?<=\d)\s*[,;]\s*(?=-?\.?\d)|(?<=\d)\s+(?=\.?\d)/g, ",")
-    .replace(/(?<![\d.,])\d{1,3}(?:,\d{3})+(?!,?\d)/g, (number) => number.replace(/,/g, ""))
-    // The same number: .5 is 0.5, 0.50 is 0.5 and 5.00 is 5.
-    .replace(/(?<!\d)\.(?=\d)/g, "0.")
-    .replace(/\.0+(?!\d)|(?<=\.\d*[1-9])0+(?!\d)/g, "")
-    .replace(/,(?!-?\d)|(?<!\d),/g, "")
-    .replace(/[^\p{L}\p{M}\p{N}\p{Sm}\-^*/()[\]{}'!:.,]/gu, "");
-  // An answer that is only a mark, such as "%".
+    // The same number: .5 is 0.5, 0.50 is 0.5 and 5.00 is 5. "2.0.1" is not a number.
+    .replace(/(?<![\d.])(\d*)\.(\d+)(?!\.?\d)/g, (_, whole: string, part: string) => {
+      const digits = part.replace(/0+$/, "");
+      return (whole || "0") + (digits && `.${digits}`);
+    })
+    // A gap between two numbers is a comma. A comma next to a word or at the end goes.
+    .replace(/(?<=\d)\s+(?=\d)|;/g, ",")
+    .replace(/(?<=\p{L}{3}\s*),|,(?=\s*(?:\p{L}{3}|$))|(?<=\p{L}\s*),(?=\s*\p{L})/gu, " ")
+    .replace(/_/g, "")
+    .replace(/[^\p{L}\p{M}\p{N}\p{Sm}\-^*/()[\]{}'!:.,%°]/gu, " ")
+    // A space counts only between two letters, so "5 m" is "5m" and "x + 1" is "x+1".
+    .replace(/\s+/g, " ")
+    .replace(/(?<![\p{L}\p{M}]) | (?!\p{L})/gu, "");
+  // An answer that is only a mark, such as "?".
   return form || text.trim();
 }
 
-// A hyphen inside a name, as in "self-esteem", "B-12" or "3-D". One with spaces around
-// it, or between two single letters or two numbers, is a minus sign.
-const NAME_HYPHEN =
-  /(?<=\p{L}{2})[-‐‑–](?=\p{L})|(?<=\p{L})[-‐‑–](?=\p{L}{2}|\d)|(?<=\d)[-‐‑–](?=\p{L})/gu;
-// A note at the end, as in "12 (twelve)" or "Force (F)": it holds a word or follows one.
-const NOTE = /(?:(?<=\p{L}{2})\s+\([^()]*\)|(?<=\S)\s+\([^()]*\p{L}{2}[^()]*\))[\s.]*$/u;
-const withoutNote = (text: string) => text.replace(NOTE, "");
+// A hyphen in a name, next to a word of three letters or more, or between a capital and a
+// number: "self-esteem", "X-ray", "COVID-19", "B-12" and "3-D". Any other is a minus sign.
+const NAME_HYPHEN = new RegExp(
+  `(?<!(?<!\\p{L})${FUNCTION})(?:` +
+    "(?<=\\p{L}{3})[-‐‑–](?=[\\p{L}\\d])|(?<=[\\p{L}\\d])[-‐‑–](?=\\p{L}{3})|" +
+    "(?<=\\p{Lu})[-‐‑–](?=\\d)|(?<=\\d)[-‐‑–](?=\\p{Lu})" +
+    `)(?!${FUNCTION}(?!\\p{L}))`,
+  "gu",
+);
+// A number such as 1,000,000. "(2,500)" is a point, and "100, 200" is a list.
+const THOUSANDS = /(?<![\d.,([{])\d{1,3}(?:,\d{3})+(?!,?\d|[)\]}])/g;
+const joined = (text: string) => text.replace(THOUSANDS, (number) => number.replace(/,/g, ""));
 
 const sameMarks: Same = (a, b) => plain(a) === plain(b);
+// "self-esteem" may be typed as two words, and "e-mail" as one.
 const sameWords: Same = (a, b) =>
-  sameMarks(a, b) || sameMarks(a.replace(NAME_HYPHEN, " "), b.replace(NAME_HYPHEN, " "));
+  ["$&", " ", ""].some((hyphen) => {
+    const [x, y] = [a, b].map((text) => text.replace(NAME_HYPHEN, hyphen));
+    return sameMarks(x, y) || sameMarks(joined(x), joined(y));
+  });
+
+// A note at the end, as in "12 (twelve)", "Force (F = ma)" or "Water (H2O)".
+function withoutNote(text: string): string {
+  const [, answer, note] = text.match(/^(.*\S)\s+\(([^()]*)\)[\s.]*$/) ?? [];
+  if (!answer || new RegExp(`(?<!\\p{L})${FUNCTION}$`, "iu").test(answer)) return text;
+  // After a word it is a note, unless it is a Roman numeral, as in "Iron (III)", or a sum
+  // with no "=", as in "theta (r + 1)".
+  // After a number or a letter, it is a note only when it is words.
+  const isNote = /\p{L}{2}$/u.test(answer)
+    ? !/^(?:[IVX]|[ivx]{2,}|[IVX]{2,})$/.test(note.trim()) &&
+      (note.includes("=") || !/[\p{L}\d)]\s*[+*<>]\s*[\p{L}\d(]|\s-\s/u.test(note))
+    : /\p{L}{3}/u.test(note) &&
+      !/[\d+*/^=<>]/.test(note) &&
+      !new RegExp(`(?<!\\p{L})${FUNCTION}(?!\\p{L})`, "iu").test(note);
+  return isNote ? answer : text;
+}
+
 // Either side may leave out the note. Two notes must say the same.
 const sameAnswer: Same = (a, b) =>
   sameWords(a, b) || sameWords(withoutNote(a), b) || sameWords(a, withoutNote(b));
