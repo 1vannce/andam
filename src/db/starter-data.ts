@@ -187,11 +187,8 @@ export async function setUpAccount(
           })),
         );
     }
-    if (data.templates.length > 0) {
-      await tx
-        .insert(templates)
-        .values(data.templates.map((t) => ({ ownerId: user.id, ...t })));
-    }
+    // Someone who picked a course before the seed already has some of these.
+    await addMissingFormats(tx, user.id, data.templates);
     return { needsCourse: false };
   });
 }
