@@ -38,6 +38,7 @@ export function useFullScreen(name: string, part: RefObject<HTMLElement | null>)
       // tab, or the page was left. Next.js keeps it, hidden.
       if (open !== null) {
         open = null;
+        keepStep(false);
         // Takes its step out too, once a new page would have its own address.
         setTimeout(() => {
           if (open === null && window.location.href === address) history.back();
@@ -47,6 +48,8 @@ export function useFullScreen(name: string, part: RefObject<HTMLElement | null>)
       window.scrollTo(0, before);
     };
   }, [on, part]);
+
+  useEffect(dropOldStep, []);
 
   useEffect(() => {
     if (!on) return;
@@ -75,6 +78,7 @@ const listeners = new Set<() => void>();
 
 function change(name: string | null) {
   open = name;
+  keepStep(name !== null);
   listeners.forEach((listener) => listener());
 }
 
@@ -87,6 +91,33 @@ function close() {
 }
 
 const onBack = () => change(null);
+
+// The address in full screen, kept for a reload of this tab: the page opens again without
+// full screen, but its step in the history is still there.
+const STEP = "andam:full-screen";
+function keepStep(on: boolean) {
+  try {
+    if (on) sessionStorage.setItem(STEP, window.location.href);
+    else sessionStorage.removeItem(STEP);
+  } catch {
+    // Storage is blocked. Back then needs one more press after a reload.
+  }
+}
+
+let looked = false;
+function dropOldStep() {
+  if (looked) return;
+  looked = true;
+  try {
+    const address = sessionStorage.getItem(STEP);
+    keepStep(false);
+    const [load] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+    // Not after the address was typed again, which is a page of its own.
+    if (address === window.location.href && load?.type !== "navigate") history.back();
+  } catch {
+    // As above.
+  }
+}
 
 function subscribe(listener: () => void) {
   if (listeners.size === 0) window.addEventListener("popstate", onBack);

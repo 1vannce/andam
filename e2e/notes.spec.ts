@@ -231,6 +231,21 @@ test("on a page that gets shorter with the keyboard, scrolling does not move the
     tools.evaluate((tools) => Math.round(tools.getBoundingClientRect().bottom));
   await page.setViewportSize({ width: height, height: 200 });
   await expect.poll(bottom).toBe(200);
+  // What is typed there shows between the top and the buttons.
+  await editor(page).click();
+  for (let line = 0; line < 12; line++) {
+    await page.keyboard.type(`Line ${line}`);
+    await page.keyboard.press("Enter");
+  }
+  await page.keyboard.type("Last line");
+  const last = editor(page).getByText("Last line");
+  await expect.poll(async () => (await last.boundingBox())!.y).toBeGreaterThan(0);
+  const box = (await last.boundingBox())!;
+  const top = await tools.evaluate((tools) => tools.getBoundingClientRect().top);
+  expect(box.y + box.height).toBeLessThanOrEqual(top);
+  // Typing on that line does not move it.
+  await page.keyboard.type(" and more");
+  expect((await editor(page).getByText("Last line and more").boundingBox())!.y).toBeCloseTo(box.y, 0);
   await page.setViewportSize({ width, height: 420 });
   await expect.poll(bottom).toBe(420);
   await expect(bar).toBeHidden();
@@ -404,6 +419,21 @@ test("full screen that ends by itself leaves no step behind for Back", async ({ 
   await expect(page).toHaveURL(/\/items\/new/);
   // Longer than the step takes to go.
   await page.waitForTimeout(500);
+  await page.goBack();
+  await expect(page).toHaveURL("/");
+});
+
+test("after a reload in full screen, one Back leaves the page", async ({ home: page }) => {
+  await page.getByRole("link", { name: "Write a note" }).click();
+  await loaded(page);
+  await page.getByRole("button", { name: "Full screen", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Exit full screen" })).toBeVisible();
+  await page.reload();
+  await loaded(page);
+  // Longer than the old step takes to go.
+  await page.waitForTimeout(500);
+  await expect(page).toHaveURL(/\/items\/new/);
+  await expect(editor(page)).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL("/");
 });
