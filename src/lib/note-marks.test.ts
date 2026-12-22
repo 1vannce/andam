@@ -1,7 +1,7 @@
 import { EditorSelection, EditorState } from "@codemirror/state";
 import { describe, expect, test } from "vitest";
 import { noteLanguage } from "./note-editor";
-import { toggleMark, type NoteMark } from "./note-marks";
+import { emptyMarks, takeOutEmpty, textOf, toggleMark, type NoteMark } from "./note-marks";
 
 // `|` is the cursor, or two of them the ends of the selection.
 function press(mark: NoteMark, typed: string) {
@@ -118,5 +118,50 @@ describe("link", () => {
     ["[](https://exam|ple.com)", "https://exam|ple.com"],
   ])("%s", (typed, expected) => {
     expect(press("link", typed)).toBe(expected);
+  });
+});
+
+describe("marks with nothing in them", () => {
+  // Presses the buttons at the end of `text`, types `typed`, and moves the cursor to the start.
+  function leave(text: string, marks: NoteMark[], typed = "") {
+    let state = EditorState.create({
+      doc: text,
+      selection: { anchor: text.length },
+      extensions: [noteLanguage, emptyMarks],
+    });
+    for (const mark of marks) state = state.update(toggleMark(state, mark)).state;
+    if (typed) state = state.update(state.replaceSelection(typed)).state;
+    // With the cursor still between them they stay, but are not kept with the text.
+    expect(takeOutEmpty(state)).toBeNull();
+    expect(textOf(state)).toBe(typed || !marks.length ? state.doc.toString() : text);
+    state = state.update({ selection: { anchor: 0 } }).state;
+    const change = takeOutEmpty(state);
+    return change ? state.update(change).state.doc.toString() : state.doc.toString();
+  }
+
+  test.each<[NoteMark[]]>([[["bold"]], [["italic"]], [["math"]], [["link"]], [["bold", "italic"]]])(
+    "%s come out once the cursor leaves",
+    (marks) => {
+      expect(leave("so ", marks)).toBe("so ");
+    },
+  );
+
+  test("words typed in them stay, with their marks", () => {
+    expect(leave("so ", ["bold"], "big")).toBe("so **big**");
+    expect(leave("so ", ["link"], "page")).toBe("so [page]()");
+  });
+
+  test("the same signs typed by hand stay", () => {
+    expect(leave("so ****", [])).toBe("so ****");
+  });
+
+  test("a second button inside words takes out only its own", () => {
+    let state = EditorState.create({ extensions: [noteLanguage, emptyMarks] });
+    state = state.update(toggleMark(state, "bold")).state;
+    state = state.update(state.replaceSelection("big ")).state;
+    state = state.update(toggleMark(state, "math")).state;
+    expect(state.doc.toString()).toBe("**big $$**");
+    state = state.update({ selection: { anchor: 0 } }).state;
+    expect(state.update(takeOutEmpty(state)!).state.doc.toString()).toBe("**big **");
   });
 });

@@ -1,5 +1,12 @@
 import { ensureSyntaxTree, syntaxTree } from "@codemirror/language";
-import { EditorSelection, type EditorState, type TransactionSpec } from "@codemirror/state";
+import {
+  EditorSelection,
+  StateEffect,
+  StateField,
+  Transaction,
+  type EditorState,
+  type TransactionSpec,
+} from "@codemirror/state";
 import type { SyntaxNode } from "@lezer/common";
 
 // What each button above a note does (src/components/note-editor.tsx). A note is plain
@@ -30,6 +37,50 @@ export function toggleMark(state: EditorState, mark: NoteMark): TransactionSpec 
     default:
       return toggleStart(state, mark);
   }
+}
+
+// Marks a button put in with nothing between them yet, such as "****", and where they are
+// now. Left like that they would stay in the note, where they mark nothing.
+type Empty = { from: number; to: number; marks: string };
+const putEmpty = StateEffect.define<{ from: number; to: number }>();
+
+export const emptyMarks = StateField.define<Empty | null>({
+  create: () => null,
+  update(last, { changes, effects, startState, newDoc }) {
+    const now = last && {
+      ...last,
+      from: changes.mapPos(last.from, 1),
+      to: changes.mapPos(last.to, -1),
+    };
+    const put = effects.find((effect) => effect.is(putEmpty))?.value;
+    if (!put) return now;
+    // A second button inside the first one's marks, as in "**" and then "*".
+    const both =
+      last !== null &&
+      now !== null &&
+      now.from < put.from &&
+      put.to < now.to &&
+      startState.sliceDoc(last.from, last.to) === last.marks;
+    const { from, to } = both ? now : put;
+    return { from, to, marks: newDoc.sliceString(from, to) };
+  },
+});
+
+// Takes them out if they are still empty and the cursor has left them, or right `now`.
+export function takeOutEmpty(state: EditorState, now = false): TransactionSpec | null {
+  const empty = state.field(emptyMarks, false);
+  if (!empty || empty.from >= empty.to) return null;
+  const { from, to, marks } = empty;
+  if (state.sliceDoc(from, to) !== marks) return null;
+  const { main } = state.selection;
+  if (!now && main.from > from && main.to < to) return null;
+  return { changes: { from, to }, annotations: Transaction.addToHistory.of(false) };
+}
+
+// The note as it is kept: without marks that are still empty.
+export function textOf(state: EditorState): string {
+  const change = takeOutEmpty(state, true);
+  return (change ? state.update(change).state : state).doc.toString();
 }
 
 type Change = { from: number; to?: number; insert?: string };
@@ -153,6 +204,7 @@ function toggleAround(state: EditorState, mark: string, name: string): Transacti
     return {
       changes: { from: main.from, insert: mark + mark },
       selection: { anchor: main.from + size },
+      effects: putEmpty.of({ from: main.from, to: main.from + 2 * size }),
       scrollIntoView: true,
       userEvent: "input",
     };
@@ -230,6 +282,7 @@ function toggleLink(state: EditorState): TransactionSpec {
   return {
     changes: { from, to, insert },
     selection: { anchor: from + cursor },
+    effects: text ? [] : putEmpty.of({ from, to: from + insert.length }),
     scrollIntoView: true,
     userEvent: "input",
   };

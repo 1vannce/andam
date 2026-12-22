@@ -20,7 +20,7 @@ import {
 import { Tag, tags } from "@lezer/highlight";
 import { GFM, type MarkdownConfig, type MarkdownParser } from "@lezer/markdown";
 import { DISPLAY_MATH, INLINE_MATH } from "./document";
-import { toggleMark } from "./note-marks";
+import { emptyMarks, takeOutEmpty, textOf, toggleMark } from "./note-marks";
 
 // The box a note is typed in: Markdown that looks laid out while it is typed. Marks such
 // as ** and # are hidden until the cursor is at them, and the text itself never changes.
@@ -334,7 +334,10 @@ export function openNoteEditor({
         keymap.of([
           { key: "Mod-b", run: pressMark("bold") },
           { key: "Mod-i", run: pressMark("italic") },
+          // The marks do not go over two lines, and the new line comes after they are out.
+          { key: "Enter", run: (view) => tidyMarks(view, true) && continueList(view) },
           { key: "Enter", run: continueList },
+          { key: "Backspace", run: (view) => tidyMarks(view, true) },
           { key: "Backspace", run: deleteMarkupBackward },
           ...defaultKeymap,
           ...historyKeymap,
@@ -351,12 +354,26 @@ export function openNoteEditor({
           ...attributes,
         }),
         theme,
-        EditorView.updateListener.of(({ docChanged, state }) => {
-          if (docChanged) onChange(state.doc.toString());
+        emptyMarks,
+        EditorView.updateListener.of(({ docChanged, selectionSet, state, view }) => {
+          if (docChanged) onChange(textOf(state));
+          if (docChanged || selectionSet) tidyMarks(view);
+        }),
+        EditorView.domEventHandlers({
+          blur(_, view) {
+            // A visit to another app, such as to copy an address for a link, is not leaving.
+            if (view.root.activeElement !== view.contentDOM) tidyMarks(view, true);
+          },
         }),
       ],
     }),
   });
+}
+
+function tidyMarks(view: EditorView, now = false): boolean {
+  const change = takeOutEmpty(view.state, now);
+  if (change) view.dispatch(change);
+  return change !== null;
 }
 
 export const pressMark =
