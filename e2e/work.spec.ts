@@ -89,6 +89,7 @@ test("a template becomes a prompt, and the answer is saved and downloaded", asyn
       expect(await buzzes()).toEqual([20]);
       if (motion === "reduce") {
         expect(await page.locator(".finish-stamp").evaluate((stamp) => stamp.getAnimations().length)).toBe(0);
+        expect(await page.locator(".finish-sheet").evaluate((sheet) => sheet.getAnimations().length)).toBe(0);
       }
     });
   }

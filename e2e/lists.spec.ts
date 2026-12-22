@@ -173,6 +173,89 @@ test("class times typed on a subject show on Home with what is due today", async
   await expect(page).toHaveURL("/tasks");
 });
 
+test("the week strip shows the classes of the day that is picked", async ({ home: page }) => {
+  for (const [subject, days, time] of [
+    ["Sample Biology", "MTh", "7:30-9:00 AM"],
+    ["Sample Physics", "ThF", "1:00-2:30 PM"],
+  ]) {
+    await page.goto("/spaces");
+    await page.getByRole("link", { name: subject, exact: true }).click();
+    await page.getByRole("textbox", { name: "Days" }).fill(days);
+    await page.getByRole("textbox", { name: "Time" }).fill(time);
+    await page.getByRole("button", { name: "Save class times" }).click();
+    await expect(page.getByText("Class times saved.")).toBeVisible();
+  }
+
+  // A Thursday at 10 AM, in a week that ends in another month and year.
+  await page.clock.setFixedTime(new Date(2026, 11, 31, 10));
+  await page.goto("/");
+  const strip = page.getByRole("group", { name: "Days of this week" });
+  const day = (name: string) => strip.getByRole("button", { name, exact: true });
+  const classes = page.getByRole("region").filter({ has: strip }).getByRole("listitem");
+  await expect(strip.getByRole("button")).toHaveCount(7);
+  await expect(strip.getByRole("button").first()).toHaveAccessibleName("Mon, Dec 28, 1 class");
+  await expect(strip.getByRole("button").last()).toHaveAccessibleName("Sun, Jan 3, no classes");
+  for (const button of await strip.getByRole("button").all()) {
+    expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+  }
+  const today = day("Thu, Dec 31, 2 classes");
+  await expect(today).toHaveAttribute("aria-current", "date");
+  await expect(today).toHaveAttribute("aria-pressed", "true");
+  await expect(classes).toHaveCount(2);
+  await expect(classes.first().getByText("Ended")).toBeVisible();
+  await expect(page.getByText("2 classes today, no tasks due.")).toBeVisible();
+
+  // By keyboard. Another day's classes are not over, and the day is read out.
+  await day("Fri, Jan 1, 1 class").press("Enter");
+  await expect(page.getByRole("heading", { level: 2, name: "Fri, Jan 1" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Fri, Jan 1, 1 class" })).toBeAttached();
+  await expect(classes).toHaveCount(1);
+  await expect(classes.getByText("Sample Physics")).toBeVisible();
+  await day("Mon, Dec 28, 1 class").click();
+  await expect(classes.getByText("Sample Biology")).toBeVisible();
+  await expect(classes.getByText("Ended")).toBeHidden();
+  await expect(today).toHaveAttribute("aria-pressed", "false");
+  await expect(today).toHaveAttribute("aria-current", "date");
+  await day("Sun, Jan 3, no classes").click();
+  await expect(page.getByText("No classes on this day.")).toBeVisible();
+
+  // Leaving and coming back shows today again.
+  await menu(page, "Tasks").click();
+  await expect(page).toHaveURL("/tasks");
+  await menu(page, "Home").click();
+  await expect(today).toHaveAttribute("aria-pressed", "true");
+
+  // Left open past midnight, it moves on to the new day.
+  await page.clock.setFixedTime(new Date(2027, 0, 1, 0, 1));
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(day("Fri, Jan 1, 1 class")).toHaveAttribute("aria-current", "date");
+  await expect(day("Fri, Jan 1, 1 class")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("1 class today, no tasks due.")).toBeVisible();
+});
+
+test("with no subjects, Home's Add a subject opens the name box", async ({ home: page }) => {
+  for (const name of ["Sample Biology", "Sample Physics"]) {
+    await page.goto("/spaces");
+    await page.getByRole("link", { name, exact: true }).click();
+    await page.getByRole("button", { name: `Archive ${name}` }).click();
+    await expect(page.getByRole("button", { name: `Restore ${name}` })).toBeVisible();
+  }
+  await page.goto("/");
+  await page.getByRole("link", { name: "Add a subject" }).click();
+  const box = page.getByLabel("Name of the new subject");
+  await expect(box).toBeFocused();
+  await expect(page).toHaveURL("/spaces");
+  // Only that link opens it, not coming back to the page or loading it again.
+  await menu(page, "Tasks").click();
+  await expect(page).toHaveURL("/tasks");
+  await page.goBack();
+  await expect(page.getByRole("button", { name: "Add a subject" })).toBeVisible();
+  await expect(box).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Add a subject" })).toBeVisible();
+  await expect(box).toHaveCount(0);
+});
+
 test("a new look is saved to the account", async ({ home: page }) => {
   await openSettings(page);
   await page.getByRole("link", { name: /^Look/ }).click();

@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test, vi } from "vitest";
+import { TodayCounts } from "./today-date";
 import { TodayView } from "./today-view";
 
 // Monday at 10:00.
@@ -42,4 +43,90 @@ test("each class today is a card in its subject's color that says if it is on or
   expect(later).toContain("bg-paper-gray");
   expect(later).not.toContain("data-over");
   expect(later).not.toMatch(/Now|Ended/);
+});
+
+// The seven buttons of the week strip.
+const days = (html: string) => html.match(/<button .*?<\/button>/g)!;
+const label = (day: string) => day.match(/aria-label="([^"]*)"/)![1];
+const dots = (day: string) => day.match(/class-dot/g)?.length ?? 0;
+
+test("the strip runs Monday to Sunday, with today marked and picked and a dot per class", () => {
+  const html = renderToStaticMarkup(
+    <TodayView
+      subjects={[
+        { ...subject("One", "", "red"), schedule: [{ days: "MWF", time: "7:30-9:00 AM", room: "" }] },
+        {
+          ...subject("Two", "", null),
+          schedule: [
+            { days: "W", time: "9:00-10:00 AM", room: "" },
+            { days: "W", time: "1:00-2:30 PM", room: "" },
+          ],
+        },
+      ]}
+    />,
+  );
+  const strip = days(html);
+  expect(strip.map(label)).toEqual([
+    "Mon, Jan 5, 1 class",
+    "Tue, Jan 6, no classes",
+    "Wed, Jan 7, 3 classes",
+    "Thu, Jan 8, no classes",
+    "Fri, Jan 9, 1 class",
+    "Sat, Jan 10, no classes",
+    "Sun, Jan 11, no classes",
+  ]);
+  expect(strip.map(dots)).toEqual([1, 0, 3, 0, 1, 0, 0]);
+  expect(strip.map((day) => day.includes('aria-pressed="true"')).indexOf(true)).toBe(0);
+  expect(strip.map((day) => day.includes('aria-current="date"')).indexOf(true)).toBe(0);
+});
+
+test("a day's label does not say there are no classes when that is not known", () => {
+  // The second class cannot be read, so it may be on any day.
+  const schedule = [
+    { days: "M", time: "7:30-9:00 AM", room: "" },
+    { days: "TBA", time: "1:00-2:30 PM", room: "" },
+  ];
+  const html = renderToStaticMarkup(
+    <TodayView subjects={[{ ...subject("One", "", "red"), schedule }]} />,
+  );
+  expect(days(html).map(label).slice(0, 2)).toEqual(["Mon, Jan 5, 1 class", "Tue, Jan 6"]);
+  // The note that lists the class with no day.
+  expect(html).toContain("Some class times cannot be read");
+
+  // No class times at all.
+  const empty = renderToStaticMarkup(
+    <TodayView subjects={[{ ...subject("One", "", "red"), schedule: [] }]} />,
+  );
+  expect(days(empty).map(label).slice(0, 2)).toEqual(["Mon, Jan 5", "Tue, Jan 6"]);
+});
+
+const counts = (classes: number, ...dueDates: string[]) =>
+  renderToStaticMarkup(
+    <TodayCounts
+      subjects={Array.from({ length: classes }, (_, i) => subject(`${i}`, "1:00-2:30 PM", null))}
+      dueDates={dueDates}
+    />,
+  );
+
+test("the greeting counts today's classes and what is due today", () => {
+  const [today, tomorrow] = ["2026-01-05", "2026-01-06"];
+  expect(counts(2, today, tomorrow)).toContain("2 classes today, 1 task due.");
+  expect(counts(1, today, today)).toContain("1 class today, 2 tasks due.");
+  expect(counts(1)).toContain("1 class today, no tasks due.");
+  expect(counts(2, today)).toContain("2 ka klase karon, 1 ka deadline.");
+  expect(counts(2, today)).toContain("2 klase ngayon, 1 deadline.");
+});
+
+test("with no class times, the greeting does not say there are no classes", () => {
+  expect(counts(0, "2026-01-05")).toContain("1 task due today.");
+  expect(counts(0)).toContain("Andam na ka?");
+  // A class on another day is a known time, so today has none.
+  const tuesday = { ...subject("Two", "", null), schedule: [{ days: "T", time: "1:00-2:30 PM", room: "" }] };
+  expect(renderToStaticMarkup(<TodayCounts subjects={[tuesday]} dueDates={[]} />)).toContain(
+    "No classes today, no tasks due.",
+  );
+  // One that cannot be read may be today, so it is not said that there are none.
+  const unread = { ...subject("Three", "", null), schedule: [{ days: "M", time: "TBA", room: "" }] };
+  const both = renderToStaticMarkup(<TodayCounts subjects={[tuesday, unread]} dueDates={[]} />);
+  expect(both).toContain("Andam na ka?");
 });

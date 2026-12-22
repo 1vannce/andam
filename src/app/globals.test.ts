@@ -118,6 +118,23 @@ test.each(looks)("a subject's icon is clear on its chip in %s, %s", (_theme, _mo
   }
 });
 
+// The dots of the week strip in src/app/(app)/(home)/today-view.tsx.
+test.each(looks)("a class's dot is clear on its day in %s, %s", (_theme, _mode, selector) => {
+  const share = Number(css.match(/\.class-dot \{[^}]*currentColor (\d+)%/)![1]) / 100;
+  const raw = oklchOf(selector);
+  const color = colorsOf(selector);
+  const subjects = Object.entries(oklchOf("@theme inline")).filter(([name]) =>
+    name.startsWith("color-subject-"),
+  );
+  for (const [name, value] of [...subjects, ["no color", raw["muted-foreground"]] as const]) {
+    expect(contrast(mixLab(value, raw.foreground, share), color.muted), name).toBeGreaterThanOrEqual(3);
+  }
+  // Today is solid, so its dots are the ink of the main button.
+  expect(css).toMatch(/\.class-dot \{\s*background: var\(--primary-foreground\);/);
+  // The edge of the picked day.
+  expect(contrast(color.foreground, color.muted)).toBeGreaterThanOrEqual(3);
+});
+
 describe("the type, space and corner scales", () => {
   const tokens = (name: string) =>
     [...css.matchAll(new RegExp(`--${name}-(\\w+): ([\\d.]+)rem;`, "g"))].map(
@@ -265,6 +282,42 @@ describe("the colored papers", () => {
         expect(contrast(ink["muted-foreground"], surface)).toBeGreaterThanOrEqual(4.5);
       }
     }
+  });
+});
+
+// Buttons on the character's card have their own colors, the same in every look, since a
+// look's main color can be as light as the paper. See src/components/sheet-buddy.tsx.
+describe("the character's card", () => {
+  const color = colorsOf(".buddy-card");
+  const ink = colorsOf(".colored-paper").foreground;
+  const papers = colorsOf("@theme inline");
+  // Every paper a component puts it on.
+  const used = [
+    ["app/(app)/(home)/page.tsx", "purple"],
+    ["components/empty-state.tsx", "teal"],
+    ["components/finish-stamp.tsx", "yellow"],
+  ];
+
+  test.each(used)("in %s, buttons and the focus ring are clear on %s", (file, name) => {
+    expect(readFileSync(`src/${file}`, "utf8")).toContain(`bg-paper-${name}`);
+    const surface = papers[`color-paper-${name}`];
+    for (const line of ["primary", "input", "ring"]) {
+      expect(contrast(color[line], surface), line).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  test("the words on its buttons are readable, also when hovered or pressed", () => {
+    for (const surface of ["primary", "primary-pressed"]) {
+      expect(contrast(color["primary-foreground"], color[surface])).toBeGreaterThanOrEqual(4.5);
+    }
+    for (const surface of ["card", "muted"]) {
+      expect(contrast(ink, color[surface])).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  test("it is not a link, so a hover does not darken it", () => {
+    expect(css).toMatch(/\.buddy-card \{[^}]*background-image: none;/);
+    expect(css.indexOf(".buddy-card {")).toBeGreaterThan(css.indexOf(".colored-paper {"));
   });
 });
 
