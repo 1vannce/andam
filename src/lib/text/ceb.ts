@@ -665,6 +665,13 @@ export const ceb: Strings = {
   "module.researchAbout": "Mga research paper, sulat ug field work. Kopyahon ra gyud ang imong kaugalingong notes sama sa pagkasulat.",
   "module.it": "IT ug mga system",
   "module.itAbout": "Networking lab, code exercise, ug mga dokumento sa database, system ug testing. Ikaw ra ang modugang sa imong kaugalingong resulta ug screenshot.",
+  "module.engineering": "Engineering",
+  "module.engineeringAbout": "Solusyon sa mga problem, laboratory ug design report, ug mga plate. Ikaw ra ang modugang sa imong kaugalingong reading ug drawing.",
+  "module.business": "Accounting ug negosyo",
+  "module.businessAbout": "Solusyon sa accounting, case analysis, business plan ug practicum report. Gikan nimo ang mga kantidad ug resulta sa survey.",
+  // On a format made from public sources, until a real student confirms it.
+  "module.starter": "Sinugdanang format. Itandi kini sa format sa imong instructor.",
+  "module.starterMark": "Sinugdanang format",
   "module.more": "Ubang format",
   "together.link": "Tipona",
   "together.title": "Tiponon ang na-save nga trabaho",

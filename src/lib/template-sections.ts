@@ -1,6 +1,9 @@
 import { z } from "zod";
+import accountancyPack from "../../seed/packs/accountancy.json";
+import businessPack from "../../seed/packs/business.json";
 import corePack from "../../seed/packs/core.json";
 import educationPack from "../../seed/packs/education.json";
+import engineeringPack from "../../seed/packs/engineering.json";
 import itPack from "../../seed/packs/it.json";
 
 // The kinds of parts the AI leaves for the user. See docs/formats.md, "Blank parts".
@@ -42,6 +45,17 @@ type OldSection = z.infer<typeof oldSectionSchema>;
 export const storedSectionSchema = z.union([sectionSchema, oldSectionSchema]);
 export type StoredSection = z.infer<typeof storedSectionSchema>;
 
+// What an exam ahead covers. Saved work will be tagged with the IDs, so one never changes
+// once it is in use, and no two are the same in any pack. See docs/sources.md.
+const topic = { id: text, name: text };
+const examSchema = z.strictObject({
+  id: text,
+  exam: text,
+  topics: z
+    .array(z.strictObject({ ...topic, subtopics: z.array(z.strictObject(topic)).min(1).optional() }))
+    .min(1),
+});
+
 // A course pack, one file in seed/packs/: the starting formats of a course, and the
 // words in a subject's name that suggest some of them. A new course is a new file here.
 const packSchema = z.strictObject({
@@ -51,10 +65,15 @@ const packSchema = z.strictObject({
     // Words in lower case. The formats are kinds, from this pack.
     z.strictObject({ words: z.array(text).min(1), formats: z.array(text).min(1) }),
   ),
+  // The exams of the course, such as one board for each kind of engineer. Left out when
+  // it has none. No screen shows them yet.
+  review: z.array(examSchema).min(1).optional(),
   formats: z.array(
     z.strictObject({
       name: text,
       kind: text,
+      // Made from public sources, with no real student's sheet yet. Its pages say so.
+      starter: z.literal(true).optional(),
       sections: z.array(sectionSchema),
       rules: z.array(text),
     }),
@@ -62,13 +81,24 @@ const packSchema = z.strictObject({
 });
 
 // "core" fits any course. The rest are for one course each.
-export const PACKS = z.array(packSchema).parse([corePack, educationPack, itPack]);
+export const PACKS = z.array(packSchema).parse([
+  corePack,
+  educationPack,
+  itPack,
+  engineeringPack,
+  accountancyPack,
+  businessPack,
+]);
+
+// The formats as an account keeps them. Whether one is a starter stays in its pack.
+const formatsIn = (packs: typeof PACKS) =>
+  packs.flatMap(({ formats }) =>
+    formats.map(({ name, kind, sections, rules }) => ({ name, kind, sections, rules })),
+  );
 
 // The formats of the core pack and the named ones.
 export function formatsOfPacks(ids: string[]) {
-  return PACKS.filter(({ id }) => id === "core" || ids.includes(id)).flatMap(
-    ({ formats }) => formats,
-  );
+  return formatsIn(PACKS.filter(({ id }) => id === "core" || ids.includes(id)));
 }
 
 // What a user can pick as their course: every pack but the core one, which fits all.
@@ -78,7 +108,15 @@ export const COURSES = PACKS.filter(({ id }) => id !== "core").map(({ id, name }
 }));
 
 // Every starting format, from all packs.
-export const STARTING_FORMATS = PACKS.flatMap(({ formats }) => formats);
+export const STARTING_FORMATS = formatsIn(PACKS);
+
+const STARTER_KINDS = new Set(
+  PACKS.flatMap(({ formats }) => formats.filter(({ starter }) => starter).map(({ kind }) => kind)),
+);
+
+// Whether a format still needs a check against an instructor's own. It goes by the kind,
+// so a user's edits do not change it.
+export const isStarter = (kind: string) => STARTER_KINDS.has(kind);
 
 // The kind of every format a user makes herself. It has no starting format, so it is
 // never reset, never seeded and never part of a module.

@@ -8,7 +8,7 @@ import { Say } from "@/components/say";
 import { FieldBones, SectionBones, Skeleton, TitleBones } from "@/components/skeleton";
 import { queryAsUser } from "@/db";
 import { templates } from "@/db/schema";
-import { OWN_KIND, isEdited, readSections, starterFor } from "@/lib/template-sections";
+import { OWN_KIND, isEdited, isStarter, readSections, starterFor } from "@/lib/template-sections";
 import { OwnFormatForm } from "../own-format-form";
 import { EditFormatForm } from "./edit-format-form";
 
@@ -75,6 +75,7 @@ async function EditFormat({ params }: Pick<Props, "params">) {
       }}
       canReset={Boolean(starterFor(template.kind))}
       edited={isEdited(template)}
+      starter={isStarter(template.kind)}
     />
   );
 }

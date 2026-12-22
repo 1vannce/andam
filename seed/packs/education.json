@@ -63,6 +63,98 @@
       ]
     }
   ],
+  "review": [
+    {
+      "id": "let",
+      "exam": "Licensure Examination for Professional Teachers (LET)",
+      "topics": [
+        {
+          "id": "let-general",
+          "name": "General education",
+          "subtopics": [
+            {
+              "id": "let-general-english",
+              "name": "English"
+            },
+            {
+              "id": "let-general-filipino",
+              "name": "Filipino"
+            },
+            {
+              "id": "let-general-math",
+              "name": "Mathematics"
+            },
+            {
+              "id": "let-general-science",
+              "name": "Science and technology"
+            },
+            {
+              "id": "let-general-social",
+              "name": "Philippine history, government and society"
+            },
+            {
+              "id": "let-general-arts",
+              "name": "Arts and humanities"
+            },
+            {
+              "id": "let-general-ict",
+              "name": "Information and communication technology"
+            }
+          ]
+        },
+        {
+          "id": "let-professional",
+          "name": "Professional education",
+          "subtopics": [
+            {
+              "id": "let-professional-profession",
+              "name": "The teaching profession"
+            },
+            {
+              "id": "let-professional-learners",
+              "name": "Child and adolescent development"
+            },
+            {
+              "id": "let-professional-learning",
+              "name": "Facilitating learning"
+            },
+            {
+              "id": "let-professional-teaching",
+              "name": "Principles of teaching"
+            },
+            {
+              "id": "let-professional-inclusive",
+              "name": "Special and inclusive education"
+            },
+            {
+              "id": "let-professional-assessment",
+              "name": "Assessment of learning"
+            },
+            {
+              "id": "let-professional-curriculum",
+              "name": "Curriculum development"
+            },
+            {
+              "id": "let-professional-technology",
+              "name": "Educational technology"
+            },
+            {
+              "id": "let-professional-community",
+              "name": "School culture and community"
+            },
+            {
+              "id": "let-professional-practice",
+              "name": "Field study and practice teaching"
+            }
+          ]
+        },
+        {
+          "id": "let-specialization",
+          "name": "Field of specialization (secondary level)"
+        }
+      ]
+    }
+  ],
   "formats": [
     {
       "name": "Lab worksheet",

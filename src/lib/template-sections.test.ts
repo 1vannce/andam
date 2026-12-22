@@ -1,6 +1,9 @@
 import { expect, test } from "vitest";
 import {
+  formatsOfPacks,
   isEdited,
+  isStarter,
+  PACKS,
   readSections,
   sectionSchema,
   starterFor,
@@ -74,4 +77,46 @@ test("a starting format reads as not edited, and any change to it as edited", ()
   // A kind with no starting format has nothing to go back to.
   expect(starterFor("own-kind")).toBeUndefined();
   expect(isEdited({ kind: "own-kind", name: "Own", sections: [], rules: [] })).toBe(false);
+});
+
+test("the formats made from public sources are starters, and no others", () => {
+  for (const { id, formats } of PACKS) {
+    const made = ["engineering", "accountancy", "business"].includes(id);
+    for (const { kind } of formats) expect(isStarter(kind), kind).toBe(made);
+  }
+  expect(isStarter("own")).toBe(false);
+});
+
+// An account keeps only these fields, and the seed refuses any other.
+test("whether a format is a starter is not in what an account gets", () => {
+  for (const format of [...STARTING_FORMATS, ...formatsOfPacks(["engineering"])]) {
+    expect(Object.keys(format)).toEqual(["name", "kind", "sections", "rules"]);
+  }
+});
+
+test("the courses with an exam ahead have its topics, each with an ID of its own", () => {
+  const exams = Object.fromEntries(
+    PACKS.flatMap(({ id, review }) => (review ? [[id, review.map((exam) => exam.id)]] : [])),
+  );
+  expect(exams).toEqual({
+    education: ["let"],
+    it: ["it-passport"],
+    engineering: ["ce", "ee", "ece", "me"],
+    accountancy: ["cpale"],
+  });
+
+  const ids = PACKS.flatMap(({ review = [] }) =>
+    review.flatMap(({ id, topics }) => [
+      id,
+      ...topics.flatMap((topic) => [topic.id, ...(topic.subtopics ?? []).map((sub) => sub.id)]),
+    ]),
+  );
+  expect(new Set(ids).size).toBe(ids.length);
+  for (const id of ids) expect(id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  // A subtopic's ID starts with its topic's, so a tag tells both.
+  for (const { review = [] } of PACKS) {
+    for (const { id, subtopics = [] } of review.flatMap(({ topics }) => topics)) {
+      for (const sub of subtopics) expect(sub.id.startsWith(`${id}-`), sub.id).toBe(true);
+    }
+  }
 });

@@ -57,6 +57,68 @@
       ]
     }
   ],
+  "review": [
+    {
+      "id": "it-passport",
+      "exam": "IT Passport Examination (PhilNITS), optional",
+      "topics": [
+        {
+          "id": "itp-strategy",
+          "name": "Strategy",
+          "subtopics": [
+            {
+              "id": "itp-strategy-corporate",
+              "name": "Corporate and legal affairs"
+            },
+            {
+              "id": "itp-strategy-business",
+              "name": "Business strategy"
+            },
+            {
+              "id": "itp-strategy-system",
+              "name": "System strategy"
+            }
+          ]
+        },
+        {
+          "id": "itp-management",
+          "name": "Management",
+          "subtopics": [
+            {
+              "id": "itp-management-development",
+              "name": "Development technology"
+            },
+            {
+              "id": "itp-management-project",
+              "name": "Project management"
+            },
+            {
+              "id": "itp-management-service",
+              "name": "Service management"
+            }
+          ]
+        },
+        {
+          "id": "itp-technology",
+          "name": "Technology",
+          "subtopics": [
+            {
+              "id": "itp-technology-theory",
+              "name": "Basic theory"
+            },
+            {
+              "id": "itp-technology-systems",
+              "name": "Computer systems"
+            },
+            {
+              "id": "itp-technology-elements",
+              "name": "Technology elements, such as databases, networks and security"
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "formats": [
     {
       "name": "Networking lab",

@@ -26,10 +26,12 @@ export function EditFormatForm({
   template,
   canReset,
   edited,
+  starter,
 }: {
   template: { id: string; name: string; sections: TemplateSection[]; rules: string[] };
   canReset: boolean;
   edited: boolean;
+  starter: boolean;
 }) {
   const [name, setName] = useState(template.name);
   const [instructions, setInstructions] = useState(template.sections.map((s) => s.instructions));
@@ -58,6 +60,11 @@ export function EditFormatForm({
         <PageTitle>
           <Say k="formats.editTitle" />
         </PageTitle>
+        {starter && (
+          <p>
+            <Say k="module.starter" />
+          </p>
+        )}
         {edited && (
           <p className="text-muted-foreground">
             <Say k="formats.edited" />
