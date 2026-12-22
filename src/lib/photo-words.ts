@@ -16,6 +16,7 @@ const MIN_CONFIDENCE = 30;
 type ReadPiece = Piece & { sure: boolean };
 
 const DAYS = new RegExp(`^(?:${DAY}\\/?)+$`);
+const HALF = /^\W*(?:[AP]\.?M\.?|NN|NOON)\W*$/i;
 const HOUR = "(1[0-2]|0?[1-9])";
 const MINUTES = "([0-5][05])";
 // A class time whose small dots were lost: "7.30-9.00 AM", "900-10 30 AM", "100230PM".
@@ -176,23 +177,39 @@ function mendUnits(table: Table, row: Piece[]): Piece[] {
     .map((piece) => (piece === own[0] ? { ...piece, str: units } : piece));
 }
 
-// A subject code as the study load reader takes it: with its number, as in "XYZ-Q 4507",
-// or in one word. It is shown only when a subject has no name.
-function codeOf(words: Piece[]): string {
-  const code = words
-    .map(({ str }) => str)
-    .join(" ")
+const textOf = (words: Piece[]) => words.map(({ str }) => str).join(" ");
+
+// The words of a code, with the symbols that a photo gives for a letter or a digit.
+const plainCode = (words: Piece[]) =>
+  textOf(words)
     .replace(/[€£]/g, "E")
     .replace(/[!|]/g, "1")
     .replace(/[^A-Za-z0-9 /-]/g, "")
     .replace(/^[^A-Za-z]+|[^A-Za-z0-9]+$/g, "");
-  if (/^[A-Za-z]{2,8}(?:-[A-Z]{1,6})? ?\d{1,4}[A-Za-z]?(?:\/\S+)?$/.test(code)) return code;
-  return code.replace(/[ /]+/g, "-");
+
+// With its number, as in "XYZ-Q 4507", "XY QRS 2" or "K MAJOR 2".
+const NUMBERED =
+  /^(?:[A-Z] (?=[A-Z]{2,6} \d))?[A-Za-z]{2,8}(?:-[A-Z]{1,6}| [A-Z]{2,6})?[ -]?\d{1,4}[A-Za-z]?$/;
+// Whether a code has all its parts, as those or "QRS-TU" have.
+const isWhole = (code: string) => NUMBERED.test(code) || /^[A-Z]{2,8}-[A-Z]{1,6}$/.test(code);
+
+// A subject code as the study load reader takes it: with its number, or in one word. It is
+// shown only when a subject has no name.
+function codeOf(words: Piece[]): string {
+  const code = plainCode(words);
+  return NUMBERED.test(code.replace(/\/\S+$/, "")) ? code : code.replace(/[ /]+/g, "-");
 }
 
-// Whether a code has all its parts, as in "XY 4507" or "QRS-TU".
-const isWhole = (code: string) =>
-  /^(?:[A-Za-z]{2,8}(?:-[A-Z]{1,6})?[ -]?\d{1,4}[A-Za-z]?|[A-Z]{2,8}-[A-Z]{1,6})$/.test(code);
+// Whether the words under a heading are more than its own, since a column can start away
+// from its heading: "XY 4507 KITE MAKING" for a code, or "ZZ901 XY 4507" for a section.
+function isCrowded(section: Piece[], code: Piece[]): boolean {
+  // A code starts with a letter, so the start of this one is with the section.
+  if (section.length > 1 && !/^[A-Za-z€£]/.test(textOf(code))) return true;
+  const words = plainCode(code).split(" ");
+  const hasNumber = words.length === 2 && /\d/.test(words[1]);
+  return words.length > 1 && !hasNumber && !NUMBERED.test(plainCode(code).replace(/\/\S+$/, ""));
+}
+
 // The most letters that a code's second line can have.
 const MAX_WRAPPED = 12;
 
@@ -202,7 +219,6 @@ const MAX_WRAPPED = 12;
 // as it was read, such as what is printed under the table, unless it goes on with the row
 // above.
 function sectionRows(table: Table, rows: PageRow[]): Piece[][] {
-  const time = table.units && table.headings[table.headings.indexOf(table.units) + 1];
   const start = table.headings.find(({ str }) => /^section$/i.test(str))!.x;
   const done: { section?: Piece; code: Piece[]; rest: Piece[] }[] = [];
   for (const { items } of rows) {
@@ -211,14 +227,20 @@ function sectionRows(table: Table, rows: PageRow[]): Piece[][] {
     const rest = items.filter((piece) => {
       const heading = headingOf(table, piece);
       if (!heading || section.includes(piece) || code.includes(piece)) return false;
-      // The fees beside the subjects, or what is left of a time with no digits.
+      // The fees beside the subjects.
       if (/^(?:fee|amount)$/i.test(heading.str)) return false;
-      return heading !== time || /\d/.test(piece.str);
+      // What is left of an empty time. "TIME" itself can be read as "TlME" or "THE".
+      const isTime = /^t[a-z]{2,4}$/i.test(heading.str);
+      return !isTime || /\d/.test(piece.str) || DAYS.test(piece.str) || HALF.test(piece.str);
     });
     const text = section.map(({ str }) => str).join("");
     const hasSection = text.replace(/[^\p{L}\p{N}]/gu, "").length >= 3;
     const hasUnits = items.some((piece) => isUnits(table, piece));
-    const hasCode = isWhole(codeOf(code));
+    const hasCode = isWhole(plainCode(code));
+    if (isCrowded(section, code)) {
+      done.push({ code: [], rest: items });
+      continue;
+    }
     if ((hasUnits && (hasSection || code.length > 0)) || (hasCode && rest.length > 0)) {
       // The digit in a section is what tells a row. The row's number stands in for one
       // that was misread.
@@ -228,7 +250,7 @@ function sectionRows(table: Table, rows: PageRow[]): Piece[][] {
     }
     const above = done.at(-1);
     const isClose = above?.section && above.section.y - items[0].y <= table.slack * 4;
-    const isShort = code.map(({ str }) => str).join(" ").length <= MAX_WRAPPED;
+    const isShort = textOf(code).length <= MAX_WRAPPED;
     if (hasSection || !above?.section || (code.length > 0 && (hasCode || !isClose || !isShort))) {
       done.push({ code: [], rest: items });
       continue;

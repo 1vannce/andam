@@ -68,7 +68,8 @@ const X: Record<string, number> = {
   fee: 1600,
 };
 type Row = Partial<Record<keyof typeof X, string>>;
-const table = (rows: Row[], header: Row = {}): ReadBlock[] => [
+// `headings` moves a heading away from where its column starts.
+const table = (rows: Row[], header: Row = {}, headings: Partial<typeof X> = {}): ReadBlock[] => [
   {
     paragraphs: [
       {
@@ -87,7 +88,7 @@ const table = (rows: Row[], header: Row = {}): ReadBlock[] => [
         ].map((row, n) => {
           const y = 100 + n * 54;
           const words = Object.entries(row).flatMap(([column, text]) => {
-            let x = X[column];
+            let x = (n === 0 && headings[column]) || X[column];
             return text!.split(" ").map((part) => {
               const word = part.replace(/^\?/, "");
               const bbox = { x0: x, y0: y, x1: x + word.length * 14, y1: y + 30 };
@@ -168,7 +169,9 @@ test("leaves what is below the table as it was read, even with no total", () => 
     { section: "ZZ902", subject: "XY 4508", name: "PAPER BOATS", unit: "300" },
   ];
   const last = (...more: Row[]) =>
-    itemsToLines([piecesOf(table([...rows, ...more]))]).split("\n").at(-1);
+    itemsToLines([piecesOf(table([...rows, ...more]))])
+      .split("\n")
+      .at(-1);
   // Close under the subjects, and far below them, where units can be anything.
   expect(last(footer)).toBe("Prepared by Sample Person, Kite Office");
   expect(last({}, {}, {}, {}, { ...footer, unit: "300", time: "Room" })).toBe(
@@ -205,4 +208,45 @@ test("only a short part of a code, close under a row, goes on with that row's co
   // Far below, or too long.
   expect(read({}, { subject: "4507" })[0][0]).not.toMatch(/^XY 4507/);
   expect(read({ subject: "Signed by Sample Person" })[0][0]).toMatch(/^XY KITE MAKING/);
+});
+
+test("keeps the days and AM or PM of a class time, wherever its column is", () => {
+  const read = (row: Row, header: Row = {}) => {
+    const full = { section: "ZZ901", subject: "XY 4507", name: "KITE MAKING", unit: "300", ...row };
+    return parseStudyLoad(itemsToLines([piecesOf(table([full], header))]))[0];
+  };
+  const afternoon = [{ days: "MW", time: "1:00-4:00 PM", room: "" }];
+  expect(read({ time: "1-4 PM", day: "MW" }).meetings).toEqual(afternoon);
+  expect(read({ time: "MW", day: "1-4 PM" }, { time: "DAYS", day: "TIME" }).meetings).toEqual(
+    afternoon,
+  );
+  expect(read({ time: "730-9 00 AM", day: "TTH" }).meetings).toEqual([
+    { days: "TTH", time: "7:30-9:00 AM", room: "" },
+  ]);
+  expect(read({ time: "9-12 NN", day: "Sat" }).meetings).toEqual([
+    { days: "Sat", time: "9:00-12:00 NN", room: "" },
+  ]);
+  // What is left of an empty time is not a part of the name, even with no units.
+  expect(read({ unit: "", time: "PMxx" }).name).toBe("KITE MAKING");
+});
+
+test("reads a row whole when its columns do not start under their headings", () => {
+  const rows: Row[] = [
+    { section: "ZZ901", subject: "XY 4507", name: "KITE MAKING", unit: "300" },
+    { section: "ZZ902", subject: "QRS-TU", name: "PAPER BOATS", unit: "300" },
+    { name: "AND RIVERS" },
+    { section: "ZZ903", subject: "K MAJOR 2", name: "SAND CASTLES", unit: "300" },
+  ];
+  const read = (headings: Partial<typeof X>) =>
+    parseStudyLoad(itemsToLines([piecesOf(table(rows, {}, headings))])).map(
+      ({ code, name }) => `${code}: ${name}`,
+    );
+  const subjects = [
+    "XY 4507: KITE MAKING",
+    "QRS-TU: PAPER BOATS AND RIVERS",
+    "K MAJOR 2: SAND CASTLES",
+  ];
+  expect(read({})).toEqual(subjects);
+  expect(read({ name: 620 })).toEqual(subjects);
+  expect(read({ subject: 290 })).toEqual(subjects);
 });
