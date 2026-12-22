@@ -240,6 +240,7 @@ export const en = {
   // Files
   "files.add": "Add files",
   "files.types": "Photos, PDF, Word or PowerPoint, up to 25 MB each.",
+  "files.almostFull": (used: string, limit: string) => `Your storage is almost full: ${used} of ${limit} MB used.`,
   "files.retryNamed": (name: string) => `Try again: ${name}`,
   "files.close": "Close",
   "files.closeNamed": (name: string) => `Close the message about ${name}`,
@@ -365,6 +366,14 @@ export const en = {
   "privacy.title": "Privacy",
   "privacy.text": "What Andam keeps, who handles it, and how to have it deleted.",
   "privacy.open": "Read the privacy page",
+
+  // Storage
+  "storage.title": "Storage",
+  "storage.used": (used: string, limit: string) => `${used} of ${limit} MB used`,
+  "storage.almostFull": "Almost full. Delete files you no longer need on a subject's page.",
+  "storage.full":
+    "Full, so you cannot add files. Your files still open, download and delete. Delete some on a subject's page to make room.",
+  "storage.note": "Only files you upload count. Saved work, notes and tasks do not.",
 
   // Delete my account
   "deleteAccount.title": "Delete my account",
@@ -717,6 +726,10 @@ export const en = {
     "This type cannot be added. Use a photo, PDF, Word or PowerPoint file.",
   "msg.fileEmpty": "This file is empty.",
   "msg.fileTooBig": "This file is over 25 MB. Use a smaller one.",
+  "msg.storageFull":
+    "Your storage is full. Delete a file you no longer need, then try again.",
+  "msg.storageNoRoom":
+    "This file is bigger than the storage you have left. Delete a file, or use a smaller one.",
   "msg.notAdded": "Not added. Please try again.",
   "msg.notAddedConnection": "Not added. Check your connection and try again.",
   "msg.usePhoto": "use a JPG, PNG or WebP photo.",

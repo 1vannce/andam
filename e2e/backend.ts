@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage } from "node:http";
+import { sql } from "drizzle-orm";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
+import { asUser, type Db } from "../src/db/as-user";
 import { readSeedFiles } from "../src/db/seed-files";
 import { normalizeCode } from "../src/db/invites";
 import { inviteCodes } from "../src/db/schema";
@@ -19,18 +21,23 @@ import {
 } from "./settings";
 
 // Stands in for Supabase in the browser tests: a throwaway in-memory database with the
-// real migrations, and an Auth server with only the calls that the app makes.
-// Not covered: Storage, and Google's own pages. See e2e/README.md.
+// real migrations, and an Auth and a Storage server with only the calls that the app makes.
+// Not covered: Google's own pages. See e2e/README.md.
 
 type User = { id: string; email: string };
 const users = new Map<string, User>();
 const codes = new Map<string, User>();
 const sessions = new Map<string, User>();
+// Uploaded files, by path. Their rows are in `storage.objects`, under the real rules.
+const files = new Map<string, { bytes: Buffer; type: string }>();
+let db: Db;
 let handedOut = 0;
 let invitedOut = 0;
 
 async function main() {
-  const { db, client } = await createTestDb();
+  const test = await createTestDb();
+  const { client } = test;
+  db = test.db;
   for (const email of [...STUDENTS, ...INVITED, OUTSIDER]) {
     users.set(email, await addUser(db, email));
   }
@@ -66,6 +73,10 @@ async function main() {
     );
     response.writeHead(status, {
       "content-type": type,
+      // The browser sends files here itself, from the app's address.
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "*",
+      "access-control-allow-headers": "*",
       ...(location && { location }),
     });
     response.end(type === "application/json" && body ? JSON.stringify(body) : body);
@@ -77,6 +88,8 @@ type Answer = { status: number; body?: unknown; type?: string; location?: string
 async function answer(request: IncomingMessage): Promise<Answer> {
   const url = new URL(request.url!, AUTH_URL);
   const token = request.headers.authorization?.replace("Bearer ", "") ?? "";
+  if (request.method === "OPTIONS") return { status: 204 };
+  if (url.pathname.startsWith("/storage/v1/")) return store(request, url, sessions.get(token));
 
   switch (`${request.method} ${url.pathname}`) {
     case "GET /ready":
@@ -114,9 +127,7 @@ async function answer(request: IncomingMessage): Promise<Answer> {
     }
 
     case "POST /auth/v1/token": {
-      const chunks: Buffer[] = [];
-      for await (const chunk of request) chunks.push(chunk);
-      const { auth_code: code } = JSON.parse(Buffer.concat(chunks).toString());
+      const { auth_code: code } = JSON.parse((await bodyOf(request)).toString());
       const user = codes.get(code);
       if (!user) return { status: 400, body: { error_code: "bad_code", msg: "Unknown code" } };
       codes.delete(code);
@@ -134,6 +145,63 @@ async function answer(request: IncomingMessage): Promise<Answer> {
     default:
       return { status: 404, body: { msg: "Not part of the test server" } };
   }
+}
+
+async function bodyOf(request: IncomingMessage): Promise<Buffer> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of request) chunks.push(chunk);
+  return Buffer.concat(chunks);
+}
+
+// Storage. The rules of the bucket run in the database, as they do live. A signed address
+// works without a session, so its token is not checked again here.
+async function store(request: IncomingMessage, url: URL, user?: User): Promise<Answer> {
+  const path = decodeURIComponent(url.pathname.split("/uploads/")[1] ?? "");
+  const address = url.pathname.replace("/storage/v1", "");
+  const add = sql`insert into storage.objects (bucket_id, name) values ('uploads', ${path})`;
+
+  if (request.method === "PUT" && address.startsWith("/object/upload/sign/")) {
+    const form = await new Response(new Uint8Array(await bodyOf(request)), {
+      headers: { "content-type": request.headers["content-type"] ?? "" },
+    }).formData();
+    const file = form.get("") as File;
+    files.set(path, { bytes: Buffer.from(await file.arrayBuffer()), type: file.type });
+    await db.transaction(async (tx) => {
+      await tx.execute(add);
+      await tx.execute(sql`
+        update storage.objects set metadata = jsonb_build_object('size', ${file.size}::int)
+        where name = ${path}
+      `);
+    });
+    return { status: 200, body: {} };
+  }
+  if (request.method === "GET" && address.startsWith("/object/sign/")) {
+    const file = files.get(path);
+    return file ? { status: 200, type: file.type, body: file.bytes } : { status: 404, body: {} };
+  }
+
+  if (!user) return { status: 403, body: { message: "No session" } };
+  if (request.method === "POST" && address.startsWith("/object/upload/sign/")) {
+    // Storage tries the insert rule, then takes the row back.
+    const undo = new Error("undo");
+    const refusal = await asUser(db, user.id, async (tx) => {
+      await tx.execute(add);
+      throw undo;
+    }).catch((error) => (error === undo ? undefined : error));
+    if (refusal) return { status: 403, body: { message: "Refused by a rule" } };
+    return { status: 200, body: { url: `${address}?token=test` } };
+  }
+  if (request.method === "POST" && address.startsWith("/object/sign/")) {
+    return { status: 200, body: { signedURL: `${address}?token=test` } };
+  }
+  if (request.method === "DELETE" && address === "/object/uploads") {
+    const { prefixes } = JSON.parse((await bodyOf(request)).toString()) as { prefixes: string[] };
+    await asUser(db, user.id, (tx) =>
+      tx.execute(sql`delete from storage.objects where name in ${prefixes}`),
+    );
+    return { status: 200, body: [] };
+  }
+  return { status: 404, body: { message: "Not part of the test server" } };
 }
 
 function startSession(user: User) {

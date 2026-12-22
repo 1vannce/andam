@@ -3,9 +3,9 @@ import { revalidatePath } from "next/cache";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { queryAsUser } from "@/db";
 import { asUser, type Db, type Tx } from "@/db/as-user";
-import { items, profiles, spaces } from "@/db/schema";
+import { items, profiles, spaces, uploadLimits } from "@/db/schema";
 import { addUser, createTestDb } from "@/db/test-db";
-import { BUCKET, FILE_TYPES, MAX_BYTES } from "@/lib/files";
+import { BUCKET, FILE_TYPES, MAX_BYTES, USUAL_LIMIT } from "@/lib/files";
 import { createSessionClient, requireUser } from "@/lib/session";
 import { deleteFile, dropUpload, finishUpload, startUpload } from "./actions";
 import { GET } from "./[itemId]/route";
@@ -86,10 +86,10 @@ async function addSpace(user: User) {
 const newPath = (user: User, ending = "pdf") =>
   `${user.id}/${crypto.randomUUID()}.${ending}`;
 // What Storage does when a file arrives.
-async function arrive(path: string, age = "0 minutes") {
+async function arrive(path: string, age = "0 minutes", size = 0) {
   await db.execute(sql`
-    insert into storage.objects (bucket_id, name, created_at)
-    values ('uploads', ${path}, now() - ${age}::interval)
+    insert into storage.objects (bucket_id, name, created_at, metadata)
+    values ('uploads', ${path}, now() - ${age}::interval, jsonb_build_object('size', ${size}::int))
   `);
   return path;
 }
@@ -126,7 +126,7 @@ describe("adding a file", () => {
     expect(start.path).toMatch(new RegExp(`^${ana.id}/[0-9a-f-]{36}\\.pdf$`));
     const path = await arrive(start.path!);
     const finished = await finishUpload({ path, title: "Notes.pdf", spaceId });
-    expect(finished).toEqual({ id: expect.any(String) });
+    expect(finished).toEqual({ id: expect.any(String), space: { used: 0, limit: USUAL_LIMIT } });
     // The ID is the new row's, so a photo can be placed in saved work right away.
     expect(await rowsOf(ana)).toMatchObject([
       { id: finished.id, kind: "file", title: "Notes.pdf", filePath: path, spaceId },
@@ -163,6 +163,42 @@ describe("adding a file", () => {
     const bensSpace = await addSpace(ben);
     expect(await finishUpload({ path: own, title: "x", spaceId: bensSpace })).toEqual(REFUSED);
     expect(await rowsOf(ana)).toEqual([]);
+  });
+});
+
+describe("the storage limit", () => {
+  const MB = 1024 * 1024;
+  const NO_ROOM = { error: expect.stringContaining("bigger than the storage you have left") };
+  const start = (size: number) => startUpload({ extension: "pdf", size });
+  const OPEN = { url: expect.any(String), path: expect.any(String) };
+
+  test("a file that just fits may start, and one byte more may not", async () => {
+    await arrive(newPath(ana), "2 minutes", 10 * MB);
+    expect(await start(20 * MB)).toEqual(OPEN);
+    expect(await start(20 * MB + 1)).toEqual(NO_ROOM);
+  });
+
+  test("at the limit nothing starts, until a file is deleted", async () => {
+    const { id, path } = await addFile(ana);
+    await db.execute(
+      sql`update storage.objects set metadata = ${`{"size":${30 * MB}}`}::jsonb where name = ${path}`,
+    );
+    expect(await start(1)).toEqual({ error: expect.stringContaining("Your storage is full") });
+    expect(await deleteFile({ id })).toEqual({});
+    expect(await start(1)).toEqual(OPEN);
+  });
+
+  test("a file bigger than it said gets no row", async () => {
+    const path = await arrive(newPath(ana), "0 minutes", 30 * MB + 1);
+    expect(await finishUpload({ path, title: "x", spaceId })).toMatchObject(NO_ROOM);
+    expect(await rowsOf(ana)).toEqual([]);
+  });
+
+  test("follows the person's own limit, and only their files count", async () => {
+    await arrive(newPath(ben), "2 minutes", 25 * MB);
+    await db.insert(uploadLimits).values({ ownerId: ana.id, maxBytes: 5 * MB });
+    expect(await start(5 * MB)).toEqual(OPEN);
+    expect(await start(5 * MB + 1)).toEqual(NO_ROOM);
   });
 });
 

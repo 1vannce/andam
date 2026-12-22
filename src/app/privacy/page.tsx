@@ -37,6 +37,7 @@ export default function PrivacyPage() {
           <li>Your course, your look and your language.</li>
           <li>Your subjects, with their colors and class times, and your tasks.</li>
           <li>Your formats, with the changes you make to them.</li>
+          <li>How much storage your files may use, if it is not the usual 30 MB.</li>
           <li>
             Your saved work and the notes you write in Andam, with their titles, photo captions
             and the saved details they were made with.

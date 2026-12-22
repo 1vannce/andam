@@ -21,6 +21,7 @@ import { paperIcon, type SubjectColor } from "@/lib/subject-colors";
 import { COURSES } from "@/lib/template-sections";
 import { cn } from "@/lib/utils";
 import { OldAddress } from "./old-address";
+import { StorageMeter, StorageMeterBones } from "./storage-meter";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -65,6 +66,9 @@ export default function SettingsMenu() {
         }
       >
         <Menu />
+      </Suspense>
+      <Suspense fallback={<StorageMeterBones />}>
+        <StorageMeter />
       </Suspense>
       {/* Quiet, and away from the rows, so nobody opens it by mistake. */}
       <Link href="/settings/delete" className={buttonVariants({ variant: "ghost" })}>

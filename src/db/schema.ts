@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   check,
   date,
@@ -293,4 +294,17 @@ export const inviteUses = pgTable(
       .defaultNow(),
   },
   (t) => [index("invite_uses_code_idx").on(t.code)],
+).enableRLS();
+
+// How much space a person's uploads may take, when it is not the usual 30 MB. Set with
+// `npm run limit`. Like `invite_codes`: no policies and no grants. A user gets only their own
+// limit, from the function `upload_limit` in drizzle/0015_upload_limits.sql.
+export const uploadLimits = pgTable(
+  "upload_limits",
+  {
+    ownerId: ownerId().primaryKey(),
+    maxBytes: bigint("max_bytes", { mode: "number" }).notNull(),
+    ...timestamps,
+  },
+  (t) => [check("upload_limits_max_bytes_allowed", sql`${t.maxBytes} >= 0`)],
 ).enableRLS();

@@ -3,6 +3,7 @@ import { and, eq, gt, lt, notExists, sql } from "drizzle-orm";
 import { pgSchema, text, timestamp } from "drizzle-orm/pg-core";
 import { queryAsUser } from "@/db";
 import type { Tx } from "@/db/as-user";
+import { readUploadSpace, type UploadSpace } from "@/db/upload-limits";
 import { items } from "@/db/schema";
 import { BUCKET } from "./files";
 import { createSessionClient } from "./session";
@@ -98,3 +99,6 @@ export async function removeEveryFile(): Promise<void> {
     if (error) throw new Error("Storage did not delete every file.");
   }
 }
+
+// How much storage the signed-in user has used, and how much they have.
+export const getUploadSpace = (): Promise<UploadSpace> => queryAsUser(readUploadSpace);

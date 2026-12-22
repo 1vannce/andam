@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import type { Db } from "./as-user";
 import { canDeleteAccounts, removeAccount } from "./delete-account";
 import { createInvite, takeSeat } from "./invites";
-import { aiRequests, inviteUses, items, profiles, spaces, starterData, tasks, templates } from "./schema";
+import { aiRequests, inviteUses, items, profiles, spaces, starterData, tasks, templates, uploadLimits } from "./schema";
 import { saveStarterData, setUpAccount } from "./starter-data";
 import { addUser, createTestDb } from "./test-db";
 
@@ -33,6 +33,7 @@ async function fill(user: User) {
     { ownerId, spaceId: space.id, title: "x", kind: "file", filePath: `${ownerId}/a.pdf` },
   ]);
   await db.insert(aiRequests).values({ ownerId });
+  await db.insert(uploadLimits).values({ ownerId, maxBytes: 1 });
   await takeSeat(db, ownerId, await createInvite(db, { seats: 1 }));
 }
 

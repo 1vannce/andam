@@ -25,7 +25,7 @@ Edit `e2e/pages.look.ts` for a state it does not reach, and leave that edit out 
 
 ## Never the hosted Supabase
 
-`backend.ts` stands in for it: an in-memory database with the real migrations, and a small Auth server. `playwright.config.ts` points the app at them, and those values win over `.env.local`. The app has no test mode: sign-in, the allowlist and row level security all run as they do live.
+`backend.ts` stands in for it: an in-memory database with the real migrations, and a small Auth and Storage server. `playwright.config.ts` points the app at them, and those values win over `.env.local`. The app has no test mode: sign-in, the allowlist and row level security all run as they do live.
 
 The run leaves a build in `.next` that points at the test servers. Run `npm run build` again before `npm run start`.
 
@@ -38,5 +38,5 @@ The run leaves a build in `.next` that points at the test servers. Run `npm run 
 ## Not covered, check by hand
 
 - Google's own sign-in pages
-- File uploads and opening files, since Storage is not part of the test servers. The bucket's rules are tested in `src/db/uploads.test.ts`
+- The real Supabase Storage. `backend.ts` has a small stand-in with the real rules of the bucket, which are also tested in `src/db/uploads.test.ts`
 - Installing the app on a phone, and Safari (these tests use Chromium only)

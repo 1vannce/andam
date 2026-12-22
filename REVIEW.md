@@ -69,6 +69,8 @@ Access and data:
 
 Files and saved work:
 
+- Nobody can read or change a storage limit but their own through `upload_limit`, and the
+  bucket's insert and update rules both ask for room
 - The bucket stays private, and files open only through short signed links made
   after the row is read as the user
 - An uploaded file and its `items` row are saved and deleted together, with the

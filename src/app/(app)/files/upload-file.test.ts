@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { dropUpload, finishUpload, startUpload } from "./actions";
+import { shrinkPhoto } from "@/lib/shrink-photo";
 import { uploadFile } from "./upload-file";
 
 vi.mock("./actions");
+vi.mock("@/lib/shrink-photo");
 
 let answer: number | "offline";
 let sent: { url: string; form: FormData }[];
@@ -31,6 +33,7 @@ beforeEach(() => {
   vi.stubGlobal("XMLHttpRequest", FakeRequest);
   answer = 200;
   sent = [];
+  vi.mocked(shrinkPhoto).mockImplementation(async (file) => file);
   vi.mocked(startUpload).mockResolvedValue({ url: "https://storage/x", path: "me/x.heic" });
   vi.mocked(finishUpload).mockResolvedValue({ id: "new-row" });
   vi.mocked(dropUpload).mockResolvedValue({ saved: false });
@@ -87,4 +90,22 @@ test("reports an error when cleaning up fails too", async () => {
   answer = "offline";
   vi.mocked(dropUpload).mockRejectedValue(new Error());
   expect(await uploadFile(photo, "space", () => {})).toEqual(CAN_RETRY);
+});
+
+test("sends the smaller copy of a photo, and other files as they are", async () => {
+  const small = new File(["small"], "IMG 1.jpg", { type: "image/jpeg" });
+  vi.mocked(shrinkPhoto).mockResolvedValue(small);
+  await uploadFile(photo, "space", () => {});
+  expect(startUpload).toHaveBeenCalledWith({ extension: "jpg", size: 5 });
+  expect(finishUpload).toHaveBeenCalledWith(expect.objectContaining({ title: "IMG 1.jpg" }));
+  for (const name of ["a.pdf", "a.gif", "a.docx"]) {
+    await uploadFile(new File(["as it is"], name), "space", () => {});
+  }
+  expect(shrinkPhoto).toHaveBeenCalledOnce();
+});
+
+test("says when the file did not fit, and deletes it", async () => {
+  vi.mocked(finishUpload).mockResolvedValue({ error: "No room", space: { used: 2, limit: 1 } });
+  expect(await uploadFile(photo, "space", () => {})).toEqual({ error: "No room", canRetry: true });
+  expect(dropUpload).toHaveBeenCalled();
 });

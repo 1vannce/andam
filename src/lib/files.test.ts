@@ -1,5 +1,13 @@
 import { expect, test } from "vitest";
-import { FILE_TYPES, MAX_BYTES, checkFile, downloadName, opensInBrowser } from "./files";
+import {
+  FILE_TYPES,
+  MAX_BYTES,
+  checkFile,
+  downloadName,
+  inMegabytes,
+  isAlmostFull,
+  opensInBrowser,
+} from "./files";
 
 const file = (name: string, size = 1, type = "") => ({ name, size, type });
 
@@ -41,4 +49,11 @@ test.each([
   ["image", "a/b.heic", "image.heic"],
 ])("%s is downloaded with its ending", (title, path, name) => {
   expect(downloadName(title, path)).toBe(name);
+});
+
+test("sizes are shown in MB, never as more or full too early", () => {
+  const MB = 1024 * 1024;
+  expect([0, 1, 1.25 * MB, 29.99 * MB, 30 * MB].map(inMegabytes)).toEqual(["0", "0.1", "1.2", "29.9", "30"]);
+  expect(isAlmostFull({ used: 23.9 * MB, limit: 30 * MB })).toBe(false);
+  expect(isAlmostFull({ used: 24 * MB, limit: 30 * MB })).toBe(true);
 });

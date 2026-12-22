@@ -343,6 +343,7 @@ test("the export has every table and every user's rows", async () => {
     "starter_data",
     "tasks",
     "templates",
+    "upload_limits",
   ]);
   expect(rows.tasks).toHaveLength(await db.$count(tasks));
   expect(rows.profiles).toHaveLength(await db.$count(profiles));

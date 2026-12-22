@@ -58,6 +58,16 @@ The migrations also make a private Storage bucket named `uploads`: 25 MB per fil
 
 The browser sends a file straight to Storage, then the app saves its row in `items`. When that fails halfway, the app deletes the file. If even that fails, such as when the phone goes offline, the file is deleted at that user's next upload that starts an hour or more later. So do not put files in the bucket by hand. A file with no row is deleted the same way.
 
+Each person's files may take 30 MB together. To give one person another limit, after their first sign-in:
+
+```bash
+npm run limit -- --email name@example.com --mb 300   # up to 1000
+npm run limit -- --email name@example.com --usual    # back to 30 MB
+npm run limit                                        # how many people have their own limit
+```
+
+The free Supabase plan holds 1 GB for everyone together, so keep the sum of the limits under that. Someone over a lowered limit keeps their files, and cannot add more until they are under it.
+
 A file opens through a private link that works for 5 minutes.
 
 ## Remove someone

@@ -244,6 +244,7 @@ export const tl: Strings = {
   // Files
   "files.add": "Magdagdag ng file",
   "files.types": "Litrato, PDF, Word o PowerPoint, hanggang 25 MB bawat isa.",
+  "files.almostFull": (used: string, limit: string) => `Malapit nang mapuno ang storage mo: ${used} sa ${limit} MB ang nagamit.`,
   "files.retryNamed": (name: string) => `Subukan ulit: ${name}`,
   "files.close": "Isara",
   "files.closeNamed": (name: string) => `Isara ang mensahe tungkol sa ${name}`,
@@ -373,6 +374,14 @@ export const tl: Strings = {
   "privacy.title": "Privacy",
   "privacy.text": "Ano ang sine-save ng Andam, sino ang humahawak nito, at paano ito ipapabura. Nasa English ang page.",
   "privacy.open": "Basahin ang privacy page",
+
+  // Storage
+  "storage.title": "Storage",
+  "storage.used": (used: string, limit: string) => `${used} sa ${limit} MB ang nagamit`,
+  "storage.almostFull": "Malapit nang mapuno. Burahin ang mga file na hindi mo na kailangan, sa page ng subject.",
+  "storage.full":
+    "Puno na, kaya hindi ka makakapagdagdag ng file. Nabubuksan, nada-download at nabubura pa rin ang mga file mo. Magbura ng ilan sa page ng subject para lumuwag.",
+  "storage.note": "Ang mga file lang na in-upload mo ang binibilang. Hindi kasama ang naka-save na work, notes at gawain.",
 
   // Delete my account
   "deleteAccount.title": "Burahin ang account ko",
@@ -727,6 +736,10 @@ export const tl: Strings = {
     "Hindi maidaragdag ang uri na ito. Gumamit ng litrato, PDF, Word o PowerPoint file.",
   "msg.fileEmpty": "Walang laman ang file na ito.",
   "msg.fileTooBig": "Lampas 25 MB ang file na ito. Gumamit ng mas maliit.",
+  "msg.storageFull":
+    "Puno na ang storage mo. Burahin ang file na hindi mo na kailangan, saka subukan ulit.",
+  "msg.storageNoRoom":
+    "Mas malaki ang file na ito kaysa sa natitira mong storage. Magbura ng isang file, o gumamit ng mas maliit.",
   "msg.notAdded": "Hindi naidagdag. Pakisubukan ulit.",
   "msg.notAddedConnection":
     "Hindi naidagdag. Tingnan ang iyong connection at subukan ulit.",

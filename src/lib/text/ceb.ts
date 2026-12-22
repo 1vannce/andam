@@ -244,6 +244,7 @@ export const ceb: Strings = {
   // Files
   "files.add": "Dugangi og file",
   "files.types": "Litrato, PDF, Word o PowerPoint, hangtod 25 MB matag usa.",
+  "files.almostFull": (used: string, limit: string) => `Hapit na mapuno ang imong storage: ${used} sa ${limit} MB ang nagamit.`,
   "files.retryNamed": (name: string) => `Sulayi pag-usab: ${name}`,
   "files.close": "Sirad-i",
   "files.closeNamed": (name: string) => `Sirad-i ang mensahe bahin sa ${name}`,
@@ -372,6 +373,14 @@ export const ceb: Strings = {
   "privacy.title": "Privacy",
   "privacy.text": "Unsay gitipigan sa Andam, kinsay naggunit niini, ug unsaon pagpapapas. English ang page.",
   "privacy.open": "Basaha ang privacy page",
+
+  // Storage
+  "storage.title": "Storage",
+  "storage.used": (used: string, limit: string) => `${used} sa ${limit} MB ang nagamit`,
+  "storage.almostFull": "Hapit na mapuno. Papasa ang mga file nga dili na nimo kinahanglan, sa page sa subject.",
+  "storage.full":
+    "Puno na, busa dili ka makadugang og file. Maablihan, ma-download ug mapapas gihapon ang imong mga file. Papasa ang uban sa page sa subject aron moluwag.",
+  "storage.note": "Ang mga file ra nga imong gi-upload ang giihap. Dili apil ang na-save nga work, notes ug buluhaton.",
 
   // Delete my account
   "deleteAccount.title": "Papasa ang akong account",
@@ -725,6 +734,10 @@ export const ceb: Strings = {
     "Dili madugang kini nga klase. Gamit og litrato, PDF, Word o PowerPoint file.",
   "msg.fileEmpty": "Walay sulod kini nga file.",
   "msg.fileTooBig": "Labaw sa 25 MB kini nga file. Gamit og mas gamay.",
+  "msg.storageFull":
+    "Puno na ang imong storage. Papasa ang file nga dili na nimo kinahanglan, dayon sulayi pag-usab.",
+  "msg.storageNoRoom":
+    "Mas dako kini nga file kaysa sa nabilin nimong storage. Papasa ang usa ka file, o gamit og mas gamay.",
   "msg.notAdded": "Wala nadugang. Palihug sulayi pag-usab.",
   "msg.notAddedConnection":
     "Wala nadugang. Tan-awa ang imong connection ug sulayi pag-usab.",

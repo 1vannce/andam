@@ -8,9 +8,11 @@ import { queryAsUser } from "@/db";
 import { describeError } from "@/db/describe-error";
 import { items } from "@/db/schema";
 import { changeAsUser, showChange, type ChangeResult } from "@/lib/change-as-user";
+import { readUploadSpace, type UploadSpace } from "@/db/upload-limits";
 import { EXTENSIONS, MAX_BYTES, type Extension } from "@/lib/files";
 import { requireUser } from "@/lib/session";
 import {
+  getUploadSpace,
   hasArrived,
   lockUpload,
   removeFile,
@@ -20,6 +22,9 @@ import {
 
 // An upload takes three steps: `startUpload` gives the browser an address, the browser
 // sends the file there, and `finishUpload` saves the row. See ./upload-file.ts.
+
+const FULL = "Your storage is full. Delete a file you no longer need, then try again.";
+const NO_ROOM = "This file is bigger than the storage you have left. Delete a file, or use a smaller one.";
 
 // "<user ID>/<random ID>.<ending>". The database and Storage check whose folder it is.
 const path = z.string().regex(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.[a-z]+$/);
@@ -39,6 +44,18 @@ export async function startUpload(input: { extension: Extension; size: number })
     console.error("Leftover files were not removed.", describeError(error));
   }
 
+  // The bucket's own rule refuses someone who is at their limit, but it cannot know the size
+  // of a file that has not arrived. So the size is checked here, and again after it arrived.
+  try {
+    const { used, limit } = await getUploadSpace();
+    if (used >= limit) return { error: FULL };
+    if (used + parsed.data.size > limit) return { error: NO_ROOM };
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("The storage in use was not read.", describeError(error));
+    return { error: "The upload did not start. Please try again." };
+  }
+
   const { data, error } = await (
     await uploadsBucket()
   ).createSignedUploadUrl(`${user.id}/${randomUUID()}.${parsed.data.extension}`);
@@ -49,26 +66,32 @@ export async function startUpload(input: { extension: Extension; size: number })
   return { url: data.signedUrl, path: data.path };
 }
 
-// Gives the new row's ID, so a photo can be placed in saved work right away.
+// Gives the new row's ID, so a photo can be placed in saved work right away, and the space
+// used now, for a warning when it is almost full.
 export async function finishUpload(input: {
   path: string;
   title: string;
   spaceId: string;
-}): Promise<ChangeResult & { id?: string }> {
+}): Promise<ChangeResult & { id?: string; space?: UploadSpace }> {
   const id = randomUUID();
+  let space: UploadSpace | undefined;
   const result = await changeAsUser(
     z.object({ path, title: z.string().trim().min(1).max(200), spaceId: z.uuid() }),
     input,
     async (tx, { path, title, spaceId }, ownerId) => {
       await lockUpload(tx, path);
       if (!(await hasArrived(tx, path))) return [];
+      // The file counts by now. The caller deletes it when no row was saved.
+      space = await readUploadSpace(tx);
+      if (space.used > space.limit) return [];
       return tx
         .insert(items)
         .values({ id, ownerId, spaceId, title, kind: "file", filePath: path })
         .returning({ id: items.id });
     },
   );
-  return result.error ? result : { id };
+  if (!result.error) return { id, space };
+  return space && space.used > space.limit ? { error: NO_ROOM, space } : result;
 }
 
 // After a failed upload: deletes the file, unless its row was saved and only the
