@@ -521,6 +521,8 @@ export const en = {
   "make.cut": "The answer stopped before the end, so part of it may be missing. It is saved as new work.",
   "make.openCut": "Open it to check",
   "study.emptyTextNoAi": "Save one from the Quiz or Flashcards format, and it shows here.",
+  "study.itemCount": (count: number) => (count === 1 ? "1 item" : `${count} items`),
+  "study.cardCount": (count: number) => (count === 1 ? "1 card" : `${count} cards`),
   "study.cards": "Study the cards",
   "study.count": (card: number, total: number) => `Card ${card} of ${total}`,
   "study.show": "Show answer",

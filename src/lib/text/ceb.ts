@@ -531,6 +531,8 @@ export const ceb: Strings = {
   "make.cut": "Naputol ang tubag sa wala pa matapos, busa basin kulang ang bahin niini. Na-save kini isip bag-ong work.",
   "make.openCut": "Ablihi aron susihon",
   "study.emptyTextNoAi": "Pag-save og usa gikan sa Quiz o Flashcards nga format, ug makita kini dinhi.",
+  "study.itemCount": (count: number) => `${count} ka item`,
+  "study.cardCount": (count: number) => `${count} ka card`,
   "study.cards": "Tun-i ang mga card",
   "study.count": (card: number, total: number) => `Card ${card} sa ${total}`,
   "study.show": "Ipakita ang tubag",
