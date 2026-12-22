@@ -20,6 +20,7 @@ import type { PlainKey } from "@/lib/text";
 import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
 import { AiHelp } from "./ai-help";
+import { PickNotes, usePickedNotes, type NoteChoice } from "./pick-notes";
 import { SaveAnswer } from "./save-answer";
 import { SendFiles } from "./send-files";
 
@@ -33,6 +34,8 @@ type Props = {
   missingDetails: Record<string, string[]>;
   // Each Space's uploads, by Space.
   files: Record<string, SendFile[]>;
+  // The user's own notes, newest first.
+  notes: NoteChoice[];
   // Built-in AI help and what is left of today's limit, or null when it is off.
   ai: { left: number; limit: number } | null;
 };
@@ -51,6 +54,7 @@ export function FillForm({
   spaces,
   missingDetails,
   files,
+  notes,
   ai,
 }: Props) {
   const detailsKey = draftKey(userId, template.id, "details");
@@ -94,7 +98,18 @@ export function FillForm({
     [],
   );
 
-  const prompt = buildPrompt({ template, spaceName: space?.name, details, language });
+  // Notes of the chosen subject, then those with none.
+  const picked = usePickedNotes([
+    ...notes.filter(({ spaceId }) => space && spaceId === space.id),
+    ...notes.filter(({ spaceId }) => spaceId === null),
+  ]);
+  const prompt = buildPrompt({
+    template,
+    spaceName: space?.name,
+    details,
+    notes: picked.loaded,
+    language,
+  });
   // Parts the AI copies from the user's own data, checked before saving.
   const titles = (kind: BlankKind) =>
     template.sections.filter(({ blank }) => blank === kind).map(({ title }) => title);
@@ -213,10 +228,20 @@ export function FillForm({
         <ErrorText>{error}</ErrorText>
       </div>
 
-      {space && (
+      <PickNotes
+        picked={picked}
+        onPick={() => {
+          setCopy(undefined);
+          setError(undefined);
+        }}
+      />
+
+      {(space || picked.loaded.length > 0) && (
         <SendFiles
-          key={space.id}
-          files={files[space.id] ?? []}
+          key={space?.id}
+          files={(space && files[space.id]) ?? []}
+          hasNotes={picked.loaded.length > 0}
+          waiting={picked.loading}
           prompt={prompt}
           title={t("fill.filesTitle", template.name)}
           onSend={beforeSend}
@@ -229,6 +254,7 @@ export function FillForm({
           variant={asked || answer ? "outline" : "default"}
           className="w-full sm:w-auto"
           onClick={copyPrompt}
+          disabled={picked.loading}
           data-tour="fill-copy"
         >
           <CopyIcon aria-hidden data-icon="inline-start" />

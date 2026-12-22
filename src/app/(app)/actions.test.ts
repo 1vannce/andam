@@ -16,7 +16,7 @@ import * as taskActions from "./tasks/actions";
 
 const { saveDetails, saveLanguage, saveLook, saveTouches } = settingsActions;
 const { addSpace, archiveSpace, renameSpace, saveSpaceDetails, setSpaceColor } = spaceActions;
-const { deleteWork, editWork, saveWork, setWorkPhotos } = itemActions;
+const { deleteWork, editWork, readNotes, saveNote, saveWork, setWorkPhotos } = itemActions;
 const { addTask, deleteTask, editTask, setTaskStatus } = taskActions;
 
 // The real actions on a real (in-memory) database, with only the session faked.
@@ -499,6 +499,37 @@ describe("saved work", () => {
     expect(await workOf(ana)).toMatchObject([
       { content: { details: { Program: "Sample Program", Sem: "Space Sem" } } },
     ]);
+  });
+
+  test("a note has no format, and is edited like other saved work", async () => {
+    const spaceId = await spaceFor(ana);
+    const note = { title: " Cells ", text: "- [ ] **read**\n", spaceId };
+    const { id } = await saveNote(note);
+    const content = { templateKind: "my-note", parts: [] };
+    expect(await workOf(ana)).toMatchObject([
+      { id, kind: "work", title: "Cells", spaceId, content: { ...content, text: note.text } },
+    ]);
+    // With no saved details in it, unlike work made with a format.
+    expect(Object.keys((await workOf(ana))[0].content).sort()).toEqual(["parts", "templateKind", "text"]);
+
+    expect(await editWork({ id: id!, title: "Cells", text: "- [x] read", spaceId: null })).toEqual({});
+    expect(await workOf(ana)).toMatchObject([
+      { spaceId: null, content: { ...content, text: "- [x] read" } },
+    ]);
+    expect(await saveNote({ ...note, text: " \n" })).toEqual(REFUSED);
+    expect(await saveNote({ ...note, title: "" })).toEqual(REFUSED);
+  });
+
+  test("only the user's own notes can be read for a prompt", async () => {
+    const note = { title: "Cells", text: "# Cells", spaceId: null };
+    const { id: mine } = await saveNote(note);
+    const { id: work } = await saveWork(answer);
+    signInAs(ben);
+    const { id: bens } = await saveNote({ ...note, text: "Ben's" });
+    signInAs(ana);
+    expect(await readNotes([mine!, work!, bens!])).toEqual([{ id: mine, text: "# Cells" }]);
+    expect(await readNotes(["x"])).toBeNull();
+    expect(await readNotes([])).toBeNull();
   });
 
   test("the text is saved exactly as it was pasted", async () => {
