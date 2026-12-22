@@ -261,7 +261,11 @@ export function readStudyLoad(text: string): StudyLoadReading {
       continue;
     }
     if (/^(?:sub)?total\b/i.test(line)) inList = false;
-    const isFee = MONEY.test(line) || FEE_OR_TOTAL.test(line) || onlyNotAName(line);
+    // A row with its own section can be a subject with "total" or "fee" in its name.
+    const isFee =
+      MONEY.test(line) ||
+      onlyNotAName(line) ||
+      (FEE_OR_TOTAL.test(line) && !(loose && STARTS_ROW.test(line)));
     if (inList && !isFee && (hasOwn || LOST_UNITS.test(line))) unread.push(line);
     // A description that wraps goes on with the name of the row just above.
     const wraps =

@@ -120,7 +120,10 @@ function tableOf(lines: Piece[][]): Table | undefined {
       .flat()
       .filter(({ x, y }) => y < name.y - slack && x < (units?.x ?? Infinity))
       .sort((a, b) => b.y - a.y);
-    const total = below.find(({ str }) => /^(?:sub)?total$/i.test(str))?.y ?? -Infinity;
+    // It starts left of the names, since a subject's name can have the word too.
+    const total =
+      below.find(({ str, x }) => x < name.x - slack && /^(?:sub)?total$/i.test(str))?.y ??
+      -Infinity;
     const gap = gapBelow(
       name.y,
       below.map(({ y }) => y),
@@ -187,10 +190,17 @@ function codeOf(words: Piece[]): string {
   return code.replace(/[ /]+/g, "-");
 }
 
+// Whether a code has all its parts, as in "XY 4507" or "QRS-TU".
+const isWhole = (code: string) =>
+  /^(?:[A-Za-z]{2,8}(?:-[A-Z]{1,6})?[ -]?\d{1,4}[A-Za-z]?|[A-Z]{2,8}-[A-Z]{1,6})$/.test(code);
+// The most letters that a code's second line can have.
+const MAX_WRAPPED = 12;
+
 // The rows of a table that starts with the section, each with a section and a code that
 // the study load reader knows, even where a hyphen or a digit was lost. Only a row with
-// something in the units column is a subject. Any other stays as it was read, such as what
-// is printed under the table, unless it goes on with the row above.
+// something in the units column, or a whole code and a name, is a subject. Any other stays
+// as it was read, such as what is printed under the table, unless it goes on with the row
+// above.
 function sectionRows(table: Table, rows: PageRow[]): Piece[][] {
   const time = table.units && table.headings[table.headings.indexOf(table.units) + 1];
   const start = table.headings.find(({ str }) => /^section$/i.test(str))!.x;
@@ -207,7 +217,9 @@ function sectionRows(table: Table, rows: PageRow[]): Piece[][] {
     });
     const text = section.map(({ str }) => str).join("");
     const hasSection = text.replace(/[^\p{L}\p{N}]/gu, "").length >= 3;
-    if (items.some((piece) => isUnits(table, piece)) && (hasSection || code.length > 0)) {
+    const hasUnits = items.some((piece) => isUnits(table, piece));
+    const hasCode = isWhole(codeOf(code));
+    if ((hasUnits && (hasSection || code.length > 0)) || (hasCode && rest.length > 0)) {
       // The digit in a section is what tells a row. The row's number stands in for one
       // that was misread.
       const str = /\d/.test(text) ? text : `${done.length + 1}.`;
@@ -215,7 +227,9 @@ function sectionRows(table: Table, rows: PageRow[]): Piece[][] {
       continue;
     }
     const above = done.at(-1);
-    if (hasSection || !above?.section) {
+    const isClose = above?.section && above.section.y - items[0].y <= table.slack * 4;
+    const isShort = code.map(({ str }) => str).join(" ").length <= MAX_WRAPPED;
+    if (hasSection || !above?.section || (code.length > 0 && (hasCode || !isClose || !isShort))) {
       done.push({ code: [], rest: items });
       continue;
     }

@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { itemsToLines } from "./page-lines";
 import { piecesOf, type ReadBlock } from "./photo-words";
-import { parseStudyLoad } from "./study-load";
+import { parseStudyLoad, readStudyLoad } from "./study-load";
 
 // Lines as the reader gives them: words with a wide gap where there is a tab.
 const read = (...lines: string[]): ReadBlock[] => [
@@ -174,4 +174,35 @@ test("leaves what is below the table as it was read, even with no total", () => 
   expect(last({}, {}, {}, {}, { ...footer, unit: "300", time: "Room" })).toBe(
     "Prepared by Sample Person, Kite Office 300 Room",
   );
+});
+
+test("a total in a subject's name does not end the table", () => {
+  const rows: Row[] = [
+    { section: "ZZ901", subject: "XY 4507", name: "TOTAL KITE MAKING", unit: "300" },
+    { section: "ZZ902", subject: "?QRSTU", name: "PAPER BOATS", unit: "300" },
+    { subject: "Total", name: "Units", unit: "600" },
+  ];
+  const { subjects, unread } = readStudyLoad(itemsToLines([piecesOf(table(rows))]));
+  expect(subjects.map(({ code, name }) => [code, name])).toEqual([["QRSTU", "PAPER BOATS"]]);
+  // It could be a total, so the user is told of it.
+  expect(unread).toEqual(["ZZ901 XY 4507 TOTAL KITE MAKING 3.00"]);
+});
+
+test("only a short part of a code, close under a row, goes on with that row's code", () => {
+  const read = (...rows: Row[]) => {
+    const above = { section: "ZZ901", subject: "XY", name: "KITE MAKING", unit: "300" };
+    const { subjects, unread } = readStudyLoad(itemsToLines([piecesOf(table([above, ...rows]))]));
+    return [subjects.map(({ code, name }) => `${code} ${name}`), unread];
+  };
+  expect(read({ subject: "4507/QrsT8" })).toEqual([["XY 4507 KITE MAKING"], []]);
+  // A whole code of its own is another subject, though its section and units were not read.
+  for (const subject of ["XY 4508", "QRS-VW"]) {
+    expect(read({ subject, name: "PAPER BOATS" }), subject).toEqual([
+      ["XY KITE MAKING", `${subject} PAPER BOATS`],
+      [],
+    ]);
+  }
+  // Far below, or too long.
+  expect(read({}, { subject: "4507" })[0][0]).not.toMatch(/^XY 4507/);
+  expect(read({ subject: "Signed by Sample Person" })[0][0]).toMatch(/^XY KITE MAKING/);
 });
