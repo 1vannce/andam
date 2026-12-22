@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 import { queryAsUser } from "@/db";
+import type { AiShare } from "@/db/ai-turns";
 import { describeError } from "@/db/describe-error";
 import { spaces, templates } from "@/db/schema";
 import { aiProvider, aiSettings } from "@/lib/ai";
@@ -26,18 +27,20 @@ const inputSchema = z.object({
     .max(MAX_TASK, "Use 12,000 characters or fewer for AI help."),
 });
 
-// `answer` is the AI's text, for the user to check and save. `left` is what remains
-// of today's limit. `error` is a sentence to show, written as a "msg." line.
+// `answer` is the AI's text, for the user to check and save. `share` is what they have
+// left today. `error` is a sentence to show, written as a "msg." line.
 export type AiHelpResult = {
   answer?: string;
   cut?: boolean;
-  left?: number;
+  share?: AiShare;
   error?: string;
 };
 
 const MESSAGES = {
   off: "AI help is off for now. Copy the prompt and paste it in your AI chat.",
   usedUp: "You used all of today's AI help. Copy the prompt and paste it in your AI chat.",
+  sharedUsedUp:
+    "The AI help everyone shares is used up for today. Use Copy prompt or Send to AI instead, or try again tomorrow.",
   busy: "The free AI is busy right now. Try again in a minute, or copy the prompt.",
   tooLong: "This task is too long for AI help. Make it shorter, or copy the prompt.",
   failed: "AI help did not work this time. Try again, or copy the prompt.",
@@ -48,7 +51,7 @@ const MESSAGES = {
 // subject and settings, and sends it to the AI as text only. Nothing from the
 // browser goes to the AI but the typed task.
 export async function writeWithAi(input: unknown): Promise<AiHelpResult> {
-  const user = await requireUser();
+  await requireUser();
   const settings = aiSettings();
   const provider = aiProvider();
   if (!provider) return { error: MESSAGES.off };
@@ -97,13 +100,14 @@ export async function writeWithAi(input: unknown): Promise<AiHelpResult> {
     filesAttached: false,
   });
 
-  const result = await askWithTurn({ userId: user.id, settings, provider, prompt });
-  if (result.status === "ok") return { answer: result.text, cut: result.cut, left: result.left };
+  const result = await askWithTurn({ settings, provider, prompt });
+  if (result.status === "ok") return { answer: result.text, cut: result.cut, share: result.share };
   const error = {
     "used-up": MESSAGES.usedUp,
+    "shared-used-up": MESSAGES.sharedUsedUp,
     busy: MESSAGES.busy,
     "too-long": MESSAGES.tooLong,
     failed: MESSAGES.failed,
   }[result.status];
-  return result.left === undefined ? { error } : { error, left: result.left };
+  return result.share ? { error, share: result.share } : { error };
 }

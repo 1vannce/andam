@@ -643,6 +643,7 @@ export const en = {
   "msg.tooManyParts": "Use 30 parts or fewer.",
   "msg.aiOffShort": "AI help is off for now.",
   "msg.aiUsedUpShort": "You used all of today's AI help. Try again tomorrow.",
+  "msg.aiSharedUsedUpShort": "The AI help everyone shares is used up for today. Try again tomorrow.",
   "msg.aiBusyShort": "The free AI is busy right now. Try again in a minute.",
   "msg.aiWorkTooLong": "This work is too long for AI help. Use one of 12,000 characters or fewer.",
   "msg.aiFailedShort": "AI help did not work this time. Try again.",
@@ -685,6 +686,8 @@ export const en = {
   "msg.usePhoto": "use a JPG, PNG or WebP photo.",
   "msg.aiOff": "AI help is off for now. Copy the prompt and paste it in your AI chat.",
   "msg.aiUsedUp": "You used all of today's AI help. Copy the prompt and paste it in your AI chat.",
+  "msg.aiSharedUsedUp":
+    "The AI help everyone shares is used up for today. Use Copy prompt or Send to AI instead, or try again tomorrow.",
   "msg.aiBusy": "The free AI is busy right now. Try again in a minute, or copy the prompt.",
   "msg.aiTooLong": "This task is too long for AI help. Make it shorter, or copy the prompt.",
   "msg.aiFailed": "AI help did not work this time. Try again, or copy the prompt.",

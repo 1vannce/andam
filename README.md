@@ -102,7 +102,8 @@ To remove their data too, delete their files in Storage, then their user in Auth
 Set these in `.env.local`, and in Vercel for the deployed app:
 
 - `GROQ_API_KEY`: from the Groq console. Empty turns AI help off.
-- `AI_DAILY_LIMIT`: answers each user may get a day, counted in the `ai_requests` table. `0` turns AI help off. Empty means 20. Groq's free plan allows about 100 requests a day for the whole app, so keep the total under that.
+- `AI_DAILY_LIMIT`: the most answers one user may get a day, counted in the `ai_requests` table. `0` turns AI help off. Empty means 20.
+- `AI_DAILY_TOTAL`: answers the whole app may give a day. `0` turns AI help off. Empty means 100, about what Groq's free plan allows. It is split among the people who used AI help in the last 7 days: each gets at least 3 and at most `AI_DAILY_LIMIT`, until the total is used up. Both take a whole number from 0 to 1000, and anything else counts as empty.
 - `AI_MODEL` and `AI_TIME_ZONE`: optional. Empty means `openai/gpt-oss-120b` and `Asia/Manila`.
 
 In Groq, turn on Zero Data Retention in Settings > Data Controls. The code that talks to Groq is in `src/lib/ai/`, behind one small interface, so another service can take its place.

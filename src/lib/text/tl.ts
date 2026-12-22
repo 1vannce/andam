@@ -651,6 +651,7 @@ export const tl: Strings = {
   "msg.tooManyParts": "Gumamit ng 30 bahagi o mas kaunti.",
   "msg.aiOffShort": "Naka-off muna ang AI help.",
   "msg.aiUsedUpShort": "Nagamit mo na ang lahat ng AI help ngayong araw. Subukan ulit bukas.",
+  "msg.aiSharedUsedUpShort": "Ubos na ngayong araw ang AI help na pinaghahatian ng lahat. Subukan ulit bukas.",
   "msg.aiBusyShort": "Abala ang libreng AI ngayon. Subukan ulit pagkalipas ng isang minuto.",
   "msg.aiWorkTooLong": "Masyadong mahaba ang work na ito para sa AI help. Gumamit ng 12,000 letra o mas maikli.",
   "msg.aiFailedShort": "Hindi gumana ang AI help ngayon. Subukan ulit.",
@@ -696,6 +697,8 @@ export const tl: Strings = {
   "msg.usePhoto": "gumamit ng JPG, PNG o WebP na litrato.",
   "msg.aiOff": "Naka-off muna ang AI help. Kopyahin ang prompt at i-paste sa iyong AI chat.",
   "msg.aiUsedUp": "Nagamit mo na ang lahat ng AI help ngayong araw. Kopyahin ang prompt at i-paste sa iyong AI chat.",
+  "msg.aiSharedUsedUp":
+    "Ubos na ngayong araw ang AI help na pinaghahatian ng lahat. Kopyahin ang prompt o ipadala sa AI app, o subukan ulit bukas.",
   "msg.aiBusy": "Abala ang libreng AI ngayon. Subukan ulit pagkalipas ng isang minuto, o kopyahin ang prompt.",
   "msg.aiTooLong": "Masyadong mahaba ang gawaing ito para sa AI help. Paikliin ito, o kopyahin ang prompt.",
   "msg.aiFailed": "Hindi gumana ang AI help ngayon. Subukan ulit, o kopyahin ang prompt.",

@@ -1,12 +1,13 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
-import { queryAsUser, releaseAiTurn } from "@/db";
-import { releaseTurn } from "@/db/ai-turns";
+import { queryAsUser, releaseAiTurn, takeAiTurn } from "@/db";
+import { releaseTurn, takeTurn } from "@/db/ai-turns";
 import { asUser, type Db } from "@/db/as-user";
 import { aiRequests, profiles, spaces, templates } from "@/db/schema";
 import { addUser, createTestDb } from "@/db/test-db";
 import { aiProvider, aiSettings, type AiAnswer } from "@/lib/ai";
 import { requireUser } from "@/lib/session";
+import { translateMessage } from "@/lib/text";
 import { writeWithAi } from "./actions";
 
 // The real action on a real (in-memory) database, with the session and the AI faked.
@@ -19,6 +20,7 @@ let close: () => Promise<void>;
 let ana: { id: string; email: string };
 let ben: { id: string; email: string };
 let templateId: string;
+const SETTINGS = { enabled: true, limit: 2, total: 10, timeZone: "Asia/Manila" };
 const answer = vi.fn<(prompt: string) => Promise<AiAnswer>>();
 
 beforeAll(async () => {
@@ -28,6 +30,8 @@ afterAll(() => close());
 
 beforeEach(async () => {
   vi.clearAllMocks();
+  // The app's total counts everyone, so each test starts with nobody's turns.
+  await db.delete(aiRequests);
   ana = await addUser(db, "ana@example.com");
   ben = await addUser(db, "ben@example.com");
   await db.insert(profiles).values([{ ownerId: ana.id, language: "tl" }, { ownerId: ben.id }]);
@@ -43,17 +47,19 @@ beforeEach(async () => {
     .returning();
   vi.mocked(requireUser).mockResolvedValue(ana);
   vi.mocked(queryAsUser).mockImplementation((query) => asUser(db, ana.id, query));
+  vi.mocked(takeAiTurn).mockImplementation((rules) => takeTurn(db, ana.id, rules));
   vi.mocked(releaseAiTurn).mockImplementation((id) => releaseTurn(db, ana.id, id));
-  vi.mocked(aiSettings).mockReturnValue({ enabled: true, limit: 2, timeZone: "Asia/Manila" });
+  vi.mocked(aiSettings).mockReturnValue(SETTINGS);
   vi.mocked(aiProvider).mockReturnValue({ name: "Fake", answer });
   answer.mockResolvedValue({ status: "ok", text: "1. A question", cut: false });
 });
 
+const share = (left: number) => ({ left, limit: 2, sharedUsedUp: false });
 const ask = (input: Record<string, unknown> = {}) =>
   writeWithAi({ templateId, spaceId: null, details: "Photosynthesis, 10 items", ...input });
 
 test("builds the prompt on the server and gives the answer, counting one turn", async () => {
-  expect(await ask()).toEqual({ answer: "1. A question", cut: false, left: 1 });
+  expect(await ask()).toEqual({ answer: "1. A question", cut: false, share: share(1) });
   const prompt = answer.mock.calls[0][0];
   expect(prompt).toContain("Make this for me: Quiz.");
   expect(prompt).toContain("Photosynthesis, 10 items");
@@ -89,10 +95,34 @@ test("stops at the daily limit before it asks the AI", async () => {
   await ask();
   await ask();
   expect(await ask()).toEqual({
-    error: expect.stringContaining("today's AI help"),
-    left: 0,
+    error: expect.stringContaining("You used all of today's AI help"),
+    share: share(0),
   });
   expect(answer).toHaveBeenCalledTimes(2);
+});
+
+test("stops at the app's total, and points to Copy prompt and Send to AI", async () => {
+  vi.mocked(aiSettings).mockReturnValue({ ...SETTINGS, total: 1 });
+  await db.insert(aiRequests).values({ ownerId: ben.id });
+  const { error, share } = await ask();
+  expect(error).toMatch(/everyone shares is used up.*Copy prompt or Send to AI/);
+  expect(translateMessage("tl", error!)).not.toBe(error);
+  expect(share).toEqual({ left: 0, limit: 2, sharedUsedUp: true });
+  expect(answer).not.toHaveBeenCalled();
+});
+
+test("a failed try gives the app's last turn back", async () => {
+  vi.mocked(aiSettings).mockReturnValue({ ...SETTINGS, total: 1 });
+  answer.mockResolvedValue({ status: "busy" });
+  expect((await ask()).share).toEqual({ left: 1, limit: 2, sharedUsedUp: false });
+});
+
+test("a turn that cannot be taken asks no AI", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.mocked(takeAiTurn).mockRejectedValue(new Error("lock timeout"));
+  expect(await ask()).toEqual({ error: expect.stringContaining("did not work this time") });
+  expect(answer).not.toHaveBeenCalled();
+  log.mockRestore();
 });
 
 test.each([
@@ -101,7 +131,7 @@ test.each([
   ["failed", "did not work this time"],
 ] as const)("a %s answer is a kind message and uses no turn", async (status, message) => {
   answer.mockResolvedValue({ status });
-  expect(await ask()).toEqual({ error: expect.stringContaining(message), left: 2 });
+  expect(await ask()).toEqual({ error: expect.stringContaining(message), share: share(2) });
   expect(await db.$count(aiRequests, eq(aiRequests.ownerId, ana.id))).toBe(0);
 });
 

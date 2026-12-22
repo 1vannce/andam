@@ -12,10 +12,10 @@ import {
   TitleBones,
 } from "@/components/skeleton";
 import { Say } from "@/components/say";
-import { queryAsUser } from "@/db";
+import { aiShare, queryAsUser } from "@/db";
 import { items, spaces, templates } from "@/db/schema";
 import { aiSettings } from "@/lib/ai";
-import { startOfDay, usedToday } from "@/lib/ai/usage";
+import { todaysRules } from "@/lib/ai/usage";
 import { extensionOf } from "@/lib/files";
 import { mergeDetails, missingDetails, readDetails } from "@/lib/saved-details";
 import { requireUser } from "@/lib/session";
@@ -70,7 +70,7 @@ async function Fill({ params }: Pick<Props, "params">) {
 
   const user = await requireUser();
   const ai = aiSettings();
-  const { template, activeSpaces, profile, uploads, notes, aiUsed } = await queryAsUser(async (tx) => {
+  const rows = queryAsUser(async (tx) => {
     const activeSpaces = await tx.query.spaces.findMany({
       columns: { id: true, name: true, details: true },
       where: isNull(spaces.archivedAt),
@@ -126,9 +126,12 @@ async function Fill({ params }: Pick<Props, "params">) {
           ),
         )
         .orderBy(desc(items.updatedAt)),
-      aiUsed: ai.enabled ? await usedToday(tx, user.id, startOfDay(ai.timeZone)) : 0,
     };
   });
+  const [{ template, activeSpaces, profile, uploads, notes }, share] = await Promise.all([
+    rows,
+    ai.enabled ? aiShare(todaysRules(ai)) : null,
+  ]);
   if (!template) notFound();
 
   const sections = readSections(template.kind, template.sections);
@@ -154,7 +157,7 @@ async function Fill({ params }: Pick<Props, "params">) {
       spaces={activeSpaces.map(({ id, name }) => ({ id, name }))}
       missingDetails={missing}
       notes={notes}
-      ai={ai.enabled ? { left: Math.max(ai.limit - aiUsed, 0), limit: ai.limit } : null}
+      ai={share}
       files={Object.fromEntries(
         activeSpaces.map(({ id }) => [
           id,

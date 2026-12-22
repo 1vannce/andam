@@ -650,6 +650,7 @@ export const ceb: Strings = {
   "msg.tooManyParts": "Gamit og 30 ka bahin o gamay pa.",
   "msg.aiOffShort": "Sirado sa pagkakaron ang AI help.",
   "msg.aiUsedUpShort": "Nagamit na nimo tanan nga AI help karong adlawa. Sulayi usab ugma.",
+  "msg.aiSharedUsedUpShort": "Nahurot na karong adlawa ang AI help nga gipaambitan sa tanan. Sulayi usab ugma.",
   "msg.aiBusyShort": "Busy ang libre nga AI karon. Sulayi usab human sa usa ka minuto.",
   "msg.aiWorkTooLong": "Taas kaayo kining work para sa AI help. Gamit og 12,000 ka letra o mubo pa.",
   "msg.aiFailedShort": "Wala molihok ang AI help karon. Sulayi usab.",
@@ -694,6 +695,8 @@ export const ceb: Strings = {
   "msg.usePhoto": "gamit og JPG, PNG o WebP nga litrato.",
   "msg.aiOff": "Sirado sa pagkakaron ang AI help. Kopyaha ang prompt ug i-paste sa imong AI chat.",
   "msg.aiUsedUp": "Nagamit na nimo tanan nga AI help karong adlawa. Kopyaha ang prompt ug i-paste sa imong AI chat.",
+  "msg.aiSharedUsedUp":
+    "Nahurot na karong adlawa ang AI help nga gipaambitan sa tanan. Kopyaha ang prompt o ipadala sa AI app, o sulayi usab ugma.",
   "msg.aiBusy": "Busy ang libre nga AI karon. Sulayi usab human sa usa ka minuto, o kopyaha ang prompt.",
   "msg.aiTooLong": "Taas kaayo kini nga buluhaton para sa AI help. Mubo-a, o kopyaha ang prompt.",
   "msg.aiFailed": "Wala molihok ang AI help karon. Sulayi usab, o kopyaha ang prompt.",

@@ -5,6 +5,7 @@ import { useId, useLayoutEffect, useState, useTransition } from "react";
 import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
+import type { AiShare } from "@/db/ai-turns";
 import { read, store, useStored } from "@/lib/device-store";
 import { writeWithAi } from "./actions";
 
@@ -19,8 +20,7 @@ export function AiHelp({
   spaceId,
   details,
   results,
-  initialLeft,
-  limit,
+  initialShare,
   ready,
   answerKey,
   beforeKey,
@@ -31,8 +31,7 @@ export function AiHelp({
   details: string;
   // Parts the AI copies from the user's own results, which it cannot see here.
   results: string[];
-  initialLeft: number;
-  limit: number;
+  initialShare: AiShare;
   // Checks that a task is typed, and shows the message if not.
   ready: () => boolean;
   // Called when an answer came, after it is in the answer box.
@@ -43,7 +42,7 @@ export function AiHelp({
   beforeKey: string;
 }) {
   const [pending, startTransition] = useTransition();
-  const [left, setLeft] = useState(initialLeft);
+  const [share, setShare] = useState(initialShare);
   const [error, setError] = useState<string>();
   const [done, setDone] = useState<"done" | "cut">();
   const replaced = useStored(beforeKey);
@@ -65,7 +64,7 @@ export function AiHelp({
     startTransition(async () => {
       try {
         const result = await writeWithAi({ templateId, spaceId, details });
-        if (result.left !== undefined) setLeft(result.left);
+        if (result.share) setShare(result.share);
         if (result.answer) {
           // Read now, so text typed while the AI was writing is kept too.
           const before = read(answerKey);
@@ -101,16 +100,24 @@ export function AiHelp({
           variant="outline"
           className="w-full sm:w-auto"
           onClick={write}
-          disabled={pending || left <= 0}
+          disabled={pending || share.left <= 0}
           aria-describedby={`${id}-left`}
         >
           <SparkleIcon aria-hidden data-icon="inline-start" />
           <Say k={pending ? "fill.aiWriting" : "fill.aiWrite"} />
         </Button>
-        <p id={`${id}-left`} className="text-sm text-muted-foreground">
-          <Say k="fill.aiLeft" args={[left, limit]} />
-        </p>
+        {!share.sharedUsedUp && (
+          <p id={`${id}-left`} className="text-sm text-muted-foreground">
+            <Say k="fill.aiLeft" args={[share.left, share.limit]} />
+          </p>
+        )}
       </div>
+      {/* The same line as the server's message, so it does not show twice. */}
+      {share.sharedUsedUp && !error && (
+        <p id={`${id}-left`}>
+          <Say k="msg.aiSharedUsedUp" />
+        </p>
+      )}
       <div role="status" className="empty:hidden">
         {done === "done" && (
           <p className="font-semibold">

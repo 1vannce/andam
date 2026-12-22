@@ -1,6 +1,6 @@
 import "server-only";
 import { requireUser } from "@/lib/session";
-import { releaseTurn } from "./ai-turns";
+import { readShare, releaseTurn, takeTurn, type AiRules } from "./ai-turns";
 import { asUser, type Tx } from "./as-user";
 import { takeSeat } from "./invites";
 import { getDb } from "./owner";
@@ -23,6 +23,19 @@ export const joinWithCode = (user: { id: string }, code: string) =>
 // Called by the sign-in callback, after `checkAccess` let the user in.
 export const prepareAccount = (user: { id: string; email: string }) =>
   setUpAccount(getDb(), user);
+
+// What the signed-in user has left of today's AI help. It counts everyone's turns, so it
+// runs as the database owner, and gives back numbers only. See src/db/ai-turns.ts.
+export async function aiShare(rules: AiRules) {
+  const user = await requireUser();
+  return readShare(getDb(), user.id, rules);
+}
+
+// Takes one of today's turns for the signed-in user, if they and the app have one left.
+export async function takeAiTurn(rules: AiRules) {
+  const user = await requireUser();
+  return takeTurn(getDb(), user.id, rules);
+}
 
 // Gives back the signed-in user's turn of the daily AI limit, for a try that got no
 // answer. See src/db/ai-turns.ts.
