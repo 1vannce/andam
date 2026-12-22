@@ -122,7 +122,7 @@ export function readQuiz(text: string): QuizItem[] {
 export function answerLabel(item: QuizItem): string | undefined {
   // A choice's own words may come without a formula on lines of its own under it.
   const gives = (text: string, answer: string, same: Same) =>
-    same(text, answer) || same(text.split("\n")[0], answer);
+    same(answer, text) || same(answer, text.split("\n")[0]);
   // The closest match wins, so "Iron (II)" is not taken for "Iron".
   for (const same of [sameText, sameAnswer]) {
     const byText = item.choices.find(({ text }) => gives(text, item.answer, same));
@@ -144,11 +144,11 @@ export function answerLabel(item: QuizItem): string | undefined {
   return close.length === 1 ? close[0].label : undefined;
 }
 
-// How two answers are compared: only clear formatting is left out, and everything else
-// must be as the answer key has it. A right answer marked wrong shows next to the key, but
+// How an answer is compared with the key: only clear formatting is left out, and everything
+// else must be as the key has it. A key of plain words is a little looser: see sameWords. A right answer marked wrong shows next to the key, but
 // a wrong one marked right may go unseen. The cases are in the table in ./quiz.test.ts: add
 // a row there before a change here.
-type Same = (a: string, b: string) => boolean;
+type Same = (key: string, given: string) => boolean;
 
 // One way to write each mark, without the marks around words or formulas.
 const unwrap = (text: string) =>
@@ -193,8 +193,8 @@ const tidy = (text: string) =>
 const THOUSANDS = /(?<![\d.,([{])\d{1,3}(?:,\d{3})+(?!,?\d|[)\]}]|,\s)/g;
 const joined = (text: string) => text.replace(THOUSANDS, (number) => number.replace(/,/g, ""));
 
-const sameText: Same = (a, b) => {
-  const [x, y] = [a, b].map(unwrap);
+const sameText: Same = (key, given) => {
+  const [x, y] = [key, given].map(unwrap);
   return tidy(x) === tidy(y) || tidy(joined(x)) === tidy(joined(y));
 };
 
@@ -205,16 +205,49 @@ const NAME_HYPHEN =
   /(?<=(?<![\p{L}\d])(?=\p{L}*\p{Ll})\p{L}{2,})-(?=\p{L}*\p{Ll})(?=\p{L}{2})|(?<=(?<![\p{L}\d])\p{Lu})-(?=\p{L}*\p{Ll})(?=\p{L}{3})|(?<=(?<![\p{L}\d])\p{Lu}\p{L}*)-(?=\d+(?![\p{L}\d.]))|(?<=(?<![\p{L}\d.])\d)-(?=D(?![\p{L}\d]))/gu;
 const MATH = /[+*/^=<>()[\]{}\p{Sm}]|(?:^|\s)-|-\s|\d-\d/u;
 
-// "Wi-Fi" may be typed as one word or two.
-const sameAnswer: Same = (a, b) => {
-  if (sameText(a, b)) return true;
-  const texts = [a, b].map(unwrap);
-  if (texts.some((text) => MATH.test(text))) return false;
+// "Wi-Fi" may be typed as one word or two. A hyphen typed into a key of capitals, such as
+// "ABCD", is not one in a name.
+const sameName: Same = (key, given) => {
+  const texts = [key, given].map(unwrap);
+  if (texts.some((text) => MATH.test(text)) || !/[\p{Ll}\d]/u.test(texts[0])) return false;
   return [" ", ""].some((gap) => {
     const [x, y] = texts.map((text) => tidy(text.replace(NAME_HYPHEN, gap)));
     return x === y;
   });
 };
+
+// A key of plain words, such as "Mitochondria (powerhouse of the cell)", "U.S.A." or
+// "e-mail". Its note may be left out, and its commas, dots, "!" and hyphens are formatting.
+// A number, a math sign, a prime, a function, a minus sign or any other bracket in the key
+// makes it strict again.
+const NOT_WORDS =
+  /[\d\p{No}=+*/^<>_%°$\\()[\]{}\p{Sm}-]|(?<!\p{L}{2})'|(?<!\p{L})(?:sin|cos|tan|cot|sec|csc|log|ln|exp|lim|sqrt|det|pi|theta)(?!\p{L})/iu;
+const WORD_HYPHEN =
+  /(?<=(?<!\p{L})(?=\p{L}*\p{Ll})\p{L}{2,})-(?=\p{L}*\p{Ll})(?=\p{L}{2})|(?<=(?<!\p{L})\p{L})-(?=\p{L}*\p{Ll})(?=\p{L}{3})/gu;
+// Words in brackets after a word, or after a name such as "Vitamin C". "(F)", "(III)", "(x, y)" and "(kg)" are not notes.
+const NOTE = /(?<=\p{L}{2}|\p{L}{2} \p{Lu})\s+\((?![^()]*(?<!\p{L})(?:[b-z]|[ivx]+)(?!\p{L}))(?=[^()]*\p{Ll}{3})[\p{L}\p{M}\s,.'-]+\)$/u;
+
+const sameWords: Same = (key, given) => {
+  const [full, typed] = [key, given].map(unwrap);
+  const short = full.replace(NOTE, "");
+  const note = full.slice(short.length).replace(/[()]/g, " ");
+  if (key.includes("$") || NOT_WORDS.test((short + note).replace(WORD_HYPHEN, " "))) return false;
+  const loose = (text: string, gap: string) =>
+    tidy(
+      text
+        .replace(WORD_HYPHEN, /\p{Ll}/u.test(full) ? gap : "-")
+        .replace(/,|(?<=\p{L}{3})!/gu, " ")
+        // "U.S.A." is one word, and "Dr.Jose" is two.
+        .replace(/\.(?=\p{L}{2})/gu, " ")
+        .replace(/(?<=\p{L})\./gu, ""),
+    );
+  return [full, short].some((text) =>
+    [" ", ""].some((gap) => loose(text, gap) === loose(typed, gap)),
+  );
+};
+
+const sameAnswer: Same = (key, given) =>
+  sameText(key, given) || sameName(key, given) || sameWords(key, given);
 
 const isTrue = (answer: string) => /^(true|t|tama)\b/i.test(answer.trim());
 
@@ -223,5 +256,5 @@ export function isRight(item: QuizItem, given: string): boolean {
   if (!given.trim()) return false;
   if (item.kind === "choice") return given === answerLabel(item);
   if (item.kind === "true-false") return isTrue(item.answer) === (given === "true");
-  return sameAnswer(given, item.answer);
+  return sameAnswer(item.answer, given);
 }
