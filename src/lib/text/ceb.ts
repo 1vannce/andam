@@ -100,6 +100,7 @@ export const ceb: Strings = {
   "home.open": "Ablihi ang Andam",
   "common.save": "I-save",
   "common.saving": "Nag-save...",
+  "common.saved": "Na-save na",
   "common.cancel": "Ayaw na",
   "common.adding": "Gidugang...",
   "common.archived": "Naka-archive",

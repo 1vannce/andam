@@ -96,6 +96,7 @@ export const en = {
   "home.open": "Open Andam",
   "common.save": "Save",
   "common.saving": "Saving...",
+  "common.saved": "Saved",
   "common.cancel": "Cancel",
   "common.adding": "Adding...",
   "common.archived": "Archived",

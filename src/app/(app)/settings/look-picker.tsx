@@ -3,6 +3,7 @@
 import { DeviceMobileIcon, MoonIcon, SunIcon } from "@phosphor-icons/react/ssr";
 import { useId, useRef, useState } from "react";
 import { ErrorText } from "@/components/error-text";
+import { SaveStatus } from "@/components/save-status";
 import { Say } from "@/components/say";
 import {
   MODE_NAMES,
@@ -23,7 +24,7 @@ const MODE_ICONS: Record<Mode, typeof SunIcon> = {
 
 export function LookPicker({ saved }: { saved: Look }) {
   const [look, setLook] = useState(saved);
-  const { error, save } = useSave();
+  const { pending, saved: isSaved, error, save } = useSave({ background: true });
   const lastSaved = useRef(saved);
   const lastPick = useRef(saved);
   const id = useId();
@@ -119,6 +120,7 @@ export function LookPicker({ saved }: { saved: Look }) {
         </div>
       </fieldset>
 
+      <SaveStatus pending={pending} saved={isSaved} />
       <ErrorText>{error}</ErrorText>
     </div>
   );
