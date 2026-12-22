@@ -275,7 +275,6 @@ export const en = {
     "You get the formats that fit any course, such as notes and a reviewer. You can also make your own.",
   "course.keeps": "Changing it adds formats. The ones you have now stay.",
   "course.pick": "Pick your course",
-  "course.change": "Change your course",
   "course.none": "Not picked yet",
   "settings.guide": "How Andam works",
   "settings.account": "Account",

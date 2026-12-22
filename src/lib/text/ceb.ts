@@ -281,7 +281,6 @@ export const ceb: Strings = {
     "Makuha nimo ang mga format nga haom sa bisan unsang kurso, sama sa notes ug reviewer. Makahimo pud ka og imong kaugalingon.",
   "course.keeps": "Kung usbon nimo, madugangan ang mga format. Magpabilin ang naa nimo karon.",
   "course.pick": "Pilia imong kurso",
-  "course.change": "Usba imong kurso",
   "course.none": "Wala pa mapili",
   "settings.guide": "Unsaon paggamit ang Andam",
   "settings.account": "Account",

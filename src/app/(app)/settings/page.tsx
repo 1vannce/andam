@@ -28,10 +28,35 @@ export default function SettingsMenu() {
         <Say k="nav.settings" />
       </PageTitle>
       <OldAddress />
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-muted p-4">
+        <h2 className="sr-only">
+          <Say k="settings.account" />
+        </h2>
+        <Suspense
+          fallback={
+            // The rows below say when it is still loading, so the card keeps its height.
+            <Skeleton className="space-y-0 [&>.skeleton-late]:hidden">
+              {/* The card is gray like the bones, so these are a step darker. */}
+              <div className="flex items-center gap-4">
+                <Bone className="size-14 shrink-0 rounded-xl bg-border" />
+                <div className="space-y-2">
+                  <Bone className="h-6 w-36 bg-border" />
+                  <Bone className="h-4 w-44 bg-border" />
+                </div>
+              </div>
+            </Skeleton>
+          }
+        >
+          <Person />
+        </Suspense>
+        {/* Takes back the gap above the button's empty error line, so it sits in the middle. */}
+        <div className="-mb-3">
+          <SignOutButton />
+        </div>
+      </section>
       <Suspense
         fallback={
           <Skeleton>
-            <Bone className="h-24 rounded-xl" />
             <RowsBones />
           </Skeleton>
         }
@@ -61,92 +86,87 @@ const RowsBones = () => (
   </div>
 );
 
-async function Menu() {
+async function Person() {
   const [user, profile] = await Promise.all([requireUser(), getProfile()]);
   const email = user.email ?? "";
   const name = profile?.name?.trim();
+  return (
+    <div className="flex min-w-0 items-center gap-4">
+      <span
+        aria-hidden
+        className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-card text-2xl font-bold uppercase"
+      >
+        {[...(name || email)][0]}
+      </span>
+      <div className="min-w-0">
+        {name && <p className="text-xl font-semibold wrap-anywhere">{name}</p>}
+        <p className="text-sm wrap-anywhere text-muted-foreground">{email}</p>
+      </div>
+    </div>
+  );
+}
+
+async function Menu() {
+  const profile = await getProfile();
   const language = LANGUAGE_NAMES[profile?.language ?? "en"];
   const mix = profile?.languageMix;
   const course =
     profile?.courseName ?? COURSES.find(({ id }) => id === profile?.course)?.name;
 
   return (
-    <>
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-muted p-4">
-        <h2 className="sr-only">
-          <Say k="settings.account" />
-        </h2>
-        <div className="flex min-w-0 items-center gap-4">
-          <span
-            aria-hidden
-            className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-card text-2xl font-bold uppercase"
-          >
-            {[...(name || email)][0]}
-          </span>
-          <div className="min-w-0">
-            {name && <p className="text-xl font-semibold wrap-anywhere">{name}</p>}
-            <p className="text-sm wrap-anywhere text-muted-foreground">{email}</p>
-          </div>
-        </div>
-        {/* Takes back the gap above the button's empty error line, so it sits in the middle. */}
-        <div className="-mb-3">
-          <SignOutButton />
-        </div>
-      </section>
-      <ul className="space-y-3">
-        <Row
-          href="/settings/details"
-          Icon={IdentificationCardIcon}
-          title={<Say k="settings.details" />}
-          value={<Say k="settings.detailsText" />}
-        />
-        <Row
-          href="/settings/look"
-          Icon={PaletteIcon}
-          title={<Say k="settings.look" />}
-          value={
-            <>
-              <Say k={`theme.${profile?.theme ?? "black-and-white"}`} />,{" "}
-              <span className="lowercase">
-                <Say k={`mode.${profile?.mode ?? "system"}`} />
-              </span>
-            </>
-          }
-        />
-        <Row
-          href="/settings/language"
-          Icon={TranslateIcon}
-          title={<Say k="language.title" />}
-          value={
-            mix ? (
-              <Say k="settings.mixed" args={[language, LANGUAGE_NAMES[mix]]} />
-            ) : (
-              <Say k="settings.noMix" args={[language]} />
-            )
-          }
-        />
-        <Row
-          href="/course"
-          Icon={GraduationCapIcon}
-          title={<Say k="course.title" />}
-          value={course ?? <Say k="course.none" />}
-        />
-        <Row
-          href="/settings/help"
-          Icon={LifebuoyIcon}
-          title={<Say k="settings.help" />}
-          value={
-            <>
-              <Say k="settings.helpTours" />
-              {/* Already installed: the page says nothing about it. */}
-              <span className="[@media(display-mode:standalone)]:hidden">
-                <Say k="settings.helpInstall" />
-              </span>
-            </>
-          }
-        />
-      </ul>
-    </>
+    <ul className="space-y-3">
+      <Row
+        href="/settings/details"
+        Icon={IdentificationCardIcon}
+        title={<Say k="settings.details" />}
+        value={<Say k="settings.detailsText" />}
+      />
+      <Row
+        href="/settings/look"
+        Icon={PaletteIcon}
+        title={<Say k="settings.look" />}
+        value={
+          <>
+            <Say k={`theme.${profile?.theme ?? "black-and-white"}`} />,{" "}
+            <span className="lowercase">
+              <Say k={`mode.${profile?.mode ?? "system"}`} />
+            </span>
+          </>
+        }
+      />
+      <Row
+        href="/settings/language"
+        Icon={TranslateIcon}
+        title={<Say k="language.title" />}
+        value={
+          mix ? (
+            <Say k="settings.mixed" args={[language, LANGUAGE_NAMES[mix]]} />
+          ) : (
+            <Say k="settings.noMix" args={[language]} />
+          )
+        }
+      />
+      <Row
+        href="/course"
+        Icon={GraduationCapIcon}
+        title={<Say k="course.title" />}
+        value={course ?? <Say k="course.none" />}
+      />
+      <Row
+        href="/settings/help"
+        Icon={LifebuoyIcon}
+        title={<Say k="settings.help" />}
+        value={
+          <>
+            <Say k="settings.helpTours" />
+            {/* Already installed: the page says nothing about it. */}
+            <span className="[@media(display-mode:standalone)]:hidden">
+              <Say k="settings.helpInstall" />
+            </span>
+          </>
+        }
+      />
+    </ul>
   );
 }
 

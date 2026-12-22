@@ -282,7 +282,6 @@ export const tl: Strings = {
   "course.keeps":
     "Kapag binago mo ito, madaragdagan ang mga format. Mananatili ang mga nasa iyo ngayon.",
   "course.pick": "Piliin ang kurso mo",
-  "course.change": "Baguhin ang kurso mo",
   "course.none": "Wala pang napili",
   "settings.guide": "Paano gamitin ang Andam",
   "settings.account": "Account",
