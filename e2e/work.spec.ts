@@ -325,6 +325,19 @@ test("the Study page lists saved quizzes and flashcards", async ({ home: page })
   await page.goto("/formats");
   await page.getByRole("link", { name: /^Open Study/ }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Quizzes" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Cells quiz/ })).toContainText("1 item");
   await page.getByRole("link", { name: /^Cells quiz/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Cells quiz" })).toBeVisible();
+
+  await openFormat(page, /^Flashcards/);
+  await page.getByLabel("What is the task?").fill("Parts");
+  await page.getByRole("button", { name: "Copy prompt" }).click();
+  await page.getByLabel("Title").fill("Cell parts");
+  await page
+    .getByLabel("The answer")
+    .fill("| Front | Back |\n| --- | --- |\n| Nucleus | Control |\n| Wall | Shape |");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Cell parts" })).toBeVisible();
+  await page.goto("/study");
+  await expect(page.getByRole("link", { name: /^Cell parts/ })).toContainText("2 cards");
 });

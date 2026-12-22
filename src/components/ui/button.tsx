@@ -32,7 +32,7 @@ const buttonVariants = cva(
 )
 
 // For a button whose words can be longer than a phone is wide.
-const WRAPPING = "h-auto min-h-13 max-w-full py-2 text-center whitespace-normal"
+const WRAPPING = "h-auto min-h-13 max-w-full py-2 text-center whitespace-normal wrap-anywhere"
 
 function Button({
   className,

@@ -57,8 +57,14 @@ export function DueView({ tasks }: { tasks: DueTask[] }) {
             </ul>
             {/* The link covers the whole card. The button look is on the words inside
                 it, since a button clips what it draws outside itself. */}
-            <Link href="/tasks" className="inline-block outline-none after:absolute after:inset-0">
-              <span className={cn(buttonVariants({ variant: "gray" }))}>
+            <Link href="/tasks" className="group inline-block outline-none after:absolute after:inset-0">
+              <span
+                className={cn(
+                  buttonVariants({ variant: "gray" }),
+                  // The card-wide link takes the pointer, so the look follows the link.
+                  "group-hover:bg-[color-mix(in_oklch,var(--foreground)_8%,var(--muted))] group-active:scale-97",
+                )}
+              >
                 <Say k="today.seeTasks" />
               </span>
             </Link>
