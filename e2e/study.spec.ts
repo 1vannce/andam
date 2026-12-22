@@ -23,18 +23,18 @@ test("a typed quiz answer shows next to the answer key once checked", async ({ h
   await page.getByRole("button", { name: "Check my answers" }).click();
   await expect(page.getByText("You got 1 of 3.")).toBeVisible();
 
-  const wrong = page.getByRole("group", { name: "1. What is 2 - 7?" });
-  await expect(wrong.getByText("You typed: 5")).toBeVisible();
-  await expect(wrong.getByText("Not quite. The answer is: -5")).toBeVisible();
-
-  const right = page.getByRole("group", { name: "2. How many meters" });
-  await expect(right.getByText("Right.")).toBeVisible();
-  await expect(right.getByText("You typed: 1000m")).toBeVisible();
-  await expect(right.getByText("The answer key: 1,000 m")).toBeVisible();
-
-  const blank = page.getByRole("group", { name: "3. What is half of one?" });
-  await expect(blank.getByText("Not quite. The answer is: 0.5")).toBeVisible();
-  await expect(blank.getByText("You typed:")).toHaveCount(0);
+  // Each line is in the page in every language, so only the text that shows is read.
+  const shows = async (name: string, texts: string[]) => {
+    for (const text of texts) {
+      await expect(page.getByRole("group", { name })).toContainText(text, { useInnerText: true });
+    }
+  };
+  await shows("1. What is 2 - 7?", ["You typed: 5", "Not quite. The answer is: -5"]);
+  await shows("2. How many meters", ["Right.", "You typed: 1000m", "The answer key: 1,000 m"]);
+  await shows("3. What is half of one?", ["Not quite. The answer is: 0.5"]);
+  await expect(page.getByRole("group", { name: "3. What is half of one?" })).not.toContainText(
+    "You typed:",
+  );
 });
 
 test("the flashcard buttons fit the screen", async ({ home: page }) => {
@@ -61,9 +61,11 @@ test("the flashcard buttons fit the screen", async ({ home: page }) => {
     expect(previous.y).toBeCloseTo(flip.y, 0);
   }
 
-  await page.getByRole("button", { name: "Show answer" }).click();
-  await expect(page.getByText("Holds the DNA.")).toBeVisible();
-  await page.getByRole("button", { name: "Next card" }).click();
-  await expect(page.getByText("Card 2 of 2")).toBeVisible();
-  await expect(page.getByText("Makes proteins.")).toHaveCount(0);
+  // The saved table below has the same words.
+  const cards = page.getByRole("region", { name: "Study the cards" });
+  await cards.getByRole("button", { name: "Show answer" }).click();
+  await expect(cards.getByText("Holds the DNA.")).toBeVisible();
+  await cards.getByRole("button", { name: "Next card" }).click();
+  await expect(cards.getByText("Ribosome")).toBeVisible();
+  await expect(cards.getByText("Makes proteins.")).toHaveCount(0);
 });
