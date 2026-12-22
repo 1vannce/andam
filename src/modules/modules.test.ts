@@ -1,11 +1,11 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import starterFile from "../../seed/templates.json";
+import { STARTING_FORMATS } from "../lib/template-sections";
 import { en } from "../lib/text/en";
 import { MODULES, moduleOf, workViewFor } from ".";
 
-const kinds = starterFile.map(({ kind }) => kind);
+const kinds = STARTING_FORMATS.map(({ kind }) => kind);
 
 test("every format a module holds is a starting format", () => {
   for (const entry of MODULES) {

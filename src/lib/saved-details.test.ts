@@ -1,6 +1,4 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { templatesFileSchema } from "@/db/starter-data";
 import { formatDay, today } from "./day";
 import { plainText, type Block, type Run } from "./document";
 import {
@@ -12,11 +10,9 @@ import {
   readDetails,
   savedLabels,
 } from "./saved-details";
+import { STARTING_FORMATS } from "./template-sections";
 
-const starter = templatesFileSchema.parse(
-  JSON.parse(readFileSync("seed/templates.json", "utf8")),
-);
-const sectionsOf = (kind: string) => starter.find((t) => t.kind === kind)!.sections;
+const sectionsOf = (kind: string) => STARTING_FORMATS.find((t) => t.kind === kind)!.sections;
 
 // What a block says, with blanks in {braces} and table rows as "cell | cell".
 const say = (runs: Run[]) =>

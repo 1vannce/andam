@@ -8,7 +8,7 @@ export type ModuleManifest = {
   // Its name and one line about it, as app text keys.
   name: PlainKey;
   about: PlainKey;
-  // The kinds of the starting formats it holds, from seed/templates.json.
+  // The kinds of the starting formats it holds, from seed/packs/.
   formats: string[];
   // A way to use saved work made with one of its formats, shown above the work.
   // `aiOn` is whether built-in AI help is on.

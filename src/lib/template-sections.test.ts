@@ -1,18 +1,14 @@
-import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { templatesFileSchema } from "@/db/starter-data";
 import {
   isEdited,
   readSections,
   sectionSchema,
   starterFor,
   storedSectionSchema,
+  STARTING_FORMATS,
 } from "./template-sections";
 
-const starterTemplates = templatesFileSchema.parse(
-  JSON.parse(readFileSync("seed/templates.json", "utf8")),
-);
-const lab = starterTemplates.find((t) => t.kind === "lab-worksheet")!;
+const lab = STARTING_FORMATS.find((t) => t.kind === "lab-worksheet")!;
 
 test("parts in the new shape are read as they are", () => {
   expect(readSections("lab-worksheet", lab.sections)).toEqual(lab.sections);

@@ -1,9 +1,8 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
+import { STARTING_FORMATS } from "./template-sections";
 
-type Format = { name: string; sections: { title: string }[] };
-
-const templates: Format[] = JSON.parse(readFileSync("seed/templates.json", "utf8"));
+const templates = STARTING_FORMATS;
 const doc = readFileSync("docs/formats.md", "utf8").replace(/\r\n/g, "\n");
 
 // Headings that say a little more or less than the format's name.
@@ -47,8 +46,8 @@ function parts(name: string, body: string): string[] {
   }
 }
 
-test("docs/formats.md and seed/templates.json name the same formats", () => {
-  expect([...written.keys()]).toEqual(templates.map(({ name }) => name));
+test("docs/formats.md and the packs name the same formats", () => {
+  expect([...written.keys()].sort()).toEqual(templates.map(({ name }) => name).sort());
 });
 
 test("each format has the same parts, in the same order", () => {

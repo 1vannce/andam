@@ -122,6 +122,7 @@ export const ceb: Strings = {
   "spaces.all": "Tanang subjects",
   "spaces.noWork":
     "Wala pa. Pilia kini nga subject inig puno nimo og format, dayon i-save ang tubag.",
+  "spaces.formats": "Mga format para ani nga subject",
   "spaces.files": "Mga file",
   "spaces.detailsText":
     "Para sa trabaho niini nga subject lang. Biyai nga blangko aron gamiton ang naa sa Settings.",
@@ -491,7 +492,9 @@ export const ceb: Strings = {
   "module.group": "Lider sa grupo",
   "module.groupAbout": "Peer rating sheet. Aron ihatag ang mga bahin sa imong grupo isip usa ka file, gamita ang Tipona sa page sa subject.",
   "module.research": "Research ug field study",
-  "module.researchAbout": "Research outline, consent letter, observation log ug reflection journal. Kopyahon ra gyud ang imong kaugalingong notes sama sa pagkasulat.",
+  "module.researchAbout": "Mga research paper, sulat ug field work. Kopyahon ra gyud ang imong kaugalingong notes sama sa pagkasulat.",
+  "module.it": "IT ug mga system",
+  "module.itAbout": "Networking lab, code exercise, ug mga dokumento sa database, system ug testing. Ikaw ra ang modugang sa imong kaugalingong resulta ug screenshot.",
   "module.more": "Ubang format",
   "together.link": "Tipona",
   "together.title": "Tiponon ang na-save nga trabaho",

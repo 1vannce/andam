@@ -1,7 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import { peopleFileSchema, templatesFileSchema } from "./starter-data";
+import { STARTING_FORMATS } from "../lib/template-sections";
+import { peopleFileSchema } from "./starter-data";
 
 // Errors name the file and the field, never the private values inside.
 function readJson<T>(path: string, schema: z.ZodType<T>): T {
@@ -30,6 +31,7 @@ export function readSeedFiles(folder = "seed") {
   return {
     source,
     people: readJson(source, peopleFileSchema).people,
-    templates: readJson(join(folder, "templates.json"), templatesFileSchema),
+    // The formats of every pack in seed/packs/.
+    templates: STARTING_FORMATS,
   };
 }
