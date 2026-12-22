@@ -90,15 +90,16 @@ describe("Word", () => {
 
   test("draws a tick box in place of a dot, and after a number", async () => {
     const xml = await xmlOf("- [ ] do\n- [x] done\n- plain");
-    expect(xml).toMatch(/☐.*?do<.*?☑.*?done</);
+    expect(xml).toMatch(/☐.*?do<.*?☒.*?done</);
     expect(xml).not.toMatch(/\[[ x]\]/);
-    // In a font that draws them in ink, and not as emoji.
-    expect(xml.match(/Segoe UI Symbol[^>]*\/><\/w:rPr><w:t[^>]*>[☐☑]/g)).toHaveLength(2);
+    // In a font that has them, and with no mark that another font draws as an emoji.
+    expect(xml).not.toContain("☑");
+    expect(xml.match(/Segoe UI Symbol[^>]*\/><\/w:rPr><w:t[^>]*>[☐☒]/g)).toHaveLength(2);
     // Only the plain item has Word's own dot.
     expect(xml.match(/<w:numPr>/g)).toHaveLength(1);
     const numbered = await xmlOf("1. [ ] do\n2. [x] done");
     expect(numbered.match(/<w:numPr>/g)).toHaveLength(2);
-    expect(numbered).toMatch(/☐ .*?do<.*?☑ .*?done</);
+    expect(numbered).toMatch(/☐ .*?do<.*?☒ .*?done</);
   });
 
   test("places a photo with its caption, scaled to the page, and marks one that did not load", async () => {

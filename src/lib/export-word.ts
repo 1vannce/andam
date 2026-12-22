@@ -29,7 +29,7 @@ const SIZES: Record<Paper, { width: number; height: number }> = {
 const MARGIN = 1440;
 const INDENT = 432;
 const FONT = "Times New Roman";
-// It has no tick boxes, and the font Word picks by itself can draw them as emoji.
+// It has no tick boxes.
 const BOX_FONT = "Segoe UI Symbol";
 const HEADINGS = [
   HeadingLevel.HEADING_1,
@@ -160,7 +160,9 @@ export function wordDocument(
             : { indent: hanging };
       // Word puts a "•" or a number that counts in front by itself. The rest is typed.
       const number = list.ordered && !counts ? item.label : "";
-      const box = item.ticked === undefined ? "" : markOf({ ...item, label: "•" });
+      // Word's own ticked box is a ☒. A phone or a Mac without the font draws ☑ as an emoji.
+      const box =
+        item.ticked === undefined ? "" : markOf({ ...item, label: "•" }).replace("☑", "☒");
       const front = [
         ...(number ? [new TextRun(`${number}${box ? " " : "\t"}`)] : []),
         ...(box ? [new TextRun({ text: `${box}${counts ? " " : "\t"}`, font: BOX_FONT })] : []),
