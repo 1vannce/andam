@@ -123,116 +123,94 @@ export function answerLabel(item: QuizItem): string | undefined {
   // A choice's own words may come without a formula on lines of its own under it.
   const gives = (text: string, answer: string, same: Same) =>
     same(text, answer) || same(text.split("\n")[0], answer);
-  // The closest match wins, so "2x" is not taken for "2-x", nor "Iron (II)" for "Iron".
-  for (const same of [sameMarks, sameWords, sameAnswer]) {
+  // The closest match wins, so "Iron (II)" is not taken for "Iron".
+  for (const same of [sameText, sameAnswer]) {
     const byText = item.choices.find(({ text }) => gives(text, item.answer, same));
     if (byText) return byText.label;
   }
   const letter = item.answer.match(/^\(?([a-d])(?:[.)]\s*(.*)|\s+(.*)|)$/i);
-  if (!letter) return undefined;
-  const label = letter[1].toLowerCase();
-  // "b" and "b) Chloroplast" give b. "A nucleus" is text, not the letter a.
-  if (letter[3] !== undefined) {
+  if (letter) {
+    const label = letter[1].toLowerCase();
+    // "b" and "b) Chloroplast" give b. "A nucleus" is text, not the letter a.
+    if (letter[3] === undefined) return label;
     const choice = item.choices.find((c) => c.label === label);
-    return choice && gives(choice.text, letter[3], sameAnswer) ? label : undefined;
+    if (choice && gives(choice.text, letter[3], sameAnswer)) return label;
   }
-  return label;
+  // A key may leave out a choice's note in brackets, if that fits only one choice.
+  const bare = (text: string) => text.replace(/\([^()]*\)/g, " ");
+  const close = item.choices.filter(
+    ({ text }) => bare(text).trim() && gives(bare(text), bare(item.answer), sameAnswer),
+  );
+  return close.length === 1 ? close[0].label : undefined;
 }
 
-// How two answers are compared: each is put in one plain form, where only marks that
-// change its meaning stay. The cases are in the table in ./quiz.test.ts: add a row there
-// before a change here.
+// How two answers are compared: only clear formatting is left out, and everything else
+// must be as the answer key has it. A right answer marked wrong shows next to the key, but
+// a wrong one marked right may go unseen. The cases are in the table in ./quiz.test.ts: add
+// a row there before a change here.
 type Same = (a: string, b: string) => boolean;
 
-// Names that take a value, so "sin (x)" is not "sin" with a note, and "sin-1" is not a name.
-const FUNCTION = "(?:sin|cos|tan|cot|sec|csc|sinh|cosh|tanh|log|ln|exp|lim|sqrt|det|pi)";
-
-// The answer without the marks around it: "*Homo sapiens*", "'cell'" and "x^{2}". The same
-// marks stay where they are operators or primes, as in "2*3*4", "f' + g'" and "x^{2n}".
+// One way to write each mark, without the marks around words or formulas.
 const unwrap = (text: string) =>
   text
-    .replace(/[‘’′]/g, "'")
-    .replace(/(?<![\p{L}\p{N})*])\*(?=\S)([^*]+)(?<=\S)\*(?![\p{L}\p{N}(*])/gu, "$1")
-    .replace(/(?<![\p{L}\p{N})'])'(?=\S)((?:[^']|(?<=\p{L})'(?=\p{L}))+)(?<=\S)'(?![\p{L}\p{N}('])/gu, "$1")
-    .replace(/([\^_])[{(](-?\d+|\p{L}(?=[)}](?!\p{L})))[)}](?!\d)/gu, "$1$2")
-    .replace(/_\{(\p{L}+)\}/gu, "$1")
-    .replace(/([\^_])\{([^{}]*)\}/g, "$1($2)");
-
-function plain(text: string): string {
-  const form = unwrap(text)
-    .toLowerCase()
-    // One way to write each mark. "1½" is "1 1/2".
+    .trim()
     .replace(/[¼-¾⅐-⅞]/g, (part) => ` ${part.normalize("NFKC")}`)
     .replace(/⁄/g, "/")
     .replace(/[‐‑‒–—−]/g, "-")
-    .replace(/[″”"](?=\()/g, "''")
-    .replace(/(?<=\d)\s*percent\b/g, "%")
-    .replace(/(?<=\d)\s*(?:º|degrees?\b)/g, "°")
-    // Marks that belong to a word: "it's", "students'", "Eureka!", "Note:", "and/or".
-    .replace(/(?<=\p{L}{2})'(?=\p{L})|(?<=\p{L})'(?=\p{L}{2})|(?<=\p{L}{3}s)'(?!\s*['(])/gu, "")
-    .replace(/(?<=\p{L}{3})(?:!|:(?=\s|$))/gu, " ")
-    .replace(/(?<=\p{L}{3})\s*\/\s*(?=\p{L}{2})|(?<=\p{L}{2})\s*\/\s*(?=\p{L}{3})/gu, " ")
-    // A dot is a decimal point only right before a digit: not in "U.S.A.", "No. 5" or "5 m."
-    .replace(/(?<=\p{L})\.(?=\p{L}{2})/gu, " ")
-    .replace(/(?<=\p{L})\./gu, "")
-    .replace(/\.(?!\d)/g, " ")
-    // The same number: .5 is 0.5, 0.50 is 0.5 and 5.00 is 5. "2.0.1" is not a number.
-    .replace(/(?<![\d.])(\d*)\.(\d+)(?!\.?\d)/g, (_, whole: string, part: string) => {
+    .replace(/[‘’′]/g, "'")
+    .replace(/º/g, "°")
+    .replace(/(?<!\.)\.$/, "")
+    // LaTeX: "$x^{2}$" is "x^2". "x^{2n}" is "x^(2n)", since "x^2n" is also x^2 times n.
+    .replace(/(\$\$?)(?=\S)([^$]+)(?<=\S)\1/g, "$2")
+    .replace(/([\^_])[{(](-?\d+|\p{L}(?=[)}](?!\p{L})))[)}](?!\d)/gu, "$1$2")
+    .replace(/_\{(\p{L}+)\}(?!\p{L})/gu, "_$1")
+    .replace(/([\^_])\{([^{}]*)\}/g, "$1($2)")
+    // "*Homo sapiens*", "“cell”" and "'cell'", but not "2*3*4", "f' + g'" or "5'3".
+    .replace(/(?<!\d\s*|[\p{L})*_])(\*\*?|_)(?=\S)([^*_]+)(?<=\S)\1(?![\p{L}\p{N}(*_])/gu, "$2")
+    .replace(/(?<![\p{L}\p{N})'])["“](?=\S)([^"“”]+)(?<=\S)["”](?![\p{L}\p{N}(])/gu, "$1")
+    .replace(/(?<![\p{L}\p{N})'])'(?=\S)((?:[^']|(?<=\p{L})'(?=\p{L}))+)(?<=\S)'(?![\p{L}\p{N}('])/gu, "$1")
+    .replace(/["”″]/g, "''")
+    .replace(/(?<=\p{L}{3})'(?=s(?!\p{L}))/gu, "");
+
+// The rest of the formatting: capitals, spaces and zeros that change nothing.
+const tidy = (text: string) =>
+  text
+    .toLowerCase()
+    // .5 is 0.5, 0.50 is 0.5 and 5.00 is 5. "2.0.1" and "v1.10" are not numbers.
+    .replace(/(?<![\d.\p{L}])(\d*)\.(\d+)(?!\.?\d)/gu, (_, whole: string, part: string) => {
       const digits = part.replace(/0+$/, "");
       return (whole || "0") + (digits && `.${digits}`);
     })
-    // A gap between two numbers is a comma. A comma next to a word or at the end goes.
-    .replace(/(?<=\d)\s+(?=\d)|;/g, ",")
-    .replace(/(?<=\p{L}{3}\s*),|,(?=\s*(?:\p{L}{3}|$))|(?<=\p{L}\s*),(?=\s*\p{L})/gu, " ")
-    .replace(/_/g, "")
-    .replace(/[^\p{L}\p{M}\p{N}\p{Sm}\-^*/()[\]{}'!:.,%°]/gu, " ")
-    // A space counts only between two letters, so "5 m" is "5m" and "x + 1" is "x+1".
+    // "not able" keeps its space. "x + 1" is "x+1", and "5 m" is "5m".
     .replace(/\s+/g, " ")
-    .replace(/(?<![\p{L}\p{M}]) | (?!\p{L})/gu, "");
-  // An answer that is only a mark, such as "?".
-  return form || text.trim();
-}
+    .replace(/ (?=[-+*/^_=<>:,;%°()[\]{}\p{Sm}])|(?<=[-+*/^_=<>:,;()[\]{}\p{Sm}]) |(?<=\d) (?=\p{L})/gu, "")
+    .trim();
 
-// A hyphen in a name, next to a word of three letters or more, or between a capital and a
-// number: "self-esteem", "X-ray", "COVID-19", "B-12" and "3-D". Any other is a minus sign.
-const NAME_HYPHEN = new RegExp(
-  `(?<!(?<!\\p{L})${FUNCTION})(?:` +
-    "(?<=\\p{L}{3})[-‐‑–](?=[\\p{L}\\d])|(?<=[\\p{L}\\d])[-‐‑–](?=\\p{L}{3})|" +
-    "(?<=\\p{Lu})[-‐‑–](?=\\d)|(?<=\\d)[-‐‑–](?=\\p{Lu})" +
-    `)(?!${FUNCTION}(?!\\p{L}))`,
-  "gu",
-);
-// A number such as 1,000,000. "(2,500)" is a point, and "100, 200" is a list.
-const THOUSANDS = /(?<![\d.,([{])\d{1,3}(?:,\d{3})+(?!,?\d|[)\]}])/g;
+// The commas in a number such as 1,000,000. "(2,500)" is a point, and "100, 200" a list.
+const THOUSANDS = /(?<![\d.,([{])\d{1,3}(?:,\d{3})+(?!,?\d|[)\]}]|,\s)/g;
 const joined = (text: string) => text.replace(THOUSANDS, (number) => number.replace(/,/g, ""));
 
-const sameMarks: Same = (a, b) => plain(a) === plain(b);
-// "self-esteem" may be typed as two words, and "e-mail" as one.
-const sameWords: Same = (a, b) =>
-  ["$&", " ", ""].some((hyphen) => {
-    const [x, y] = [a, b].map((text) => text.replace(NAME_HYPHEN, hyphen));
-    return sameMarks(x, y) || sameMarks(joined(x), joined(y));
+const sameText: Same = (a, b) => {
+  const [x, y] = [a, b].map(unwrap);
+  return tidy(x) === tidy(y) || tidy(joined(x)) === tidy(joined(y));
+};
+
+// A hyphen in a name: "Wi-Fi", "co-op", "X-ray", "COVID-19", "B-12" and "3-D". In "x-1",
+// "2-x" and "a-b" it is a minus sign, and so is any hyphen in an answer with math in it.
+const NAME_HYPHEN =
+  /(?<=(?<![\p{L}\d])\p{L}{2,})-(?=\p{L}{2})|(?<=(?<![\p{L}\d])\p{Lu})-(?=\p{L}{3})|(?<=(?<![\p{L}\d])\p{Lu}\p{L}*)-(?=\d+(?![\p{L}\d.]))|(?<=(?<![\p{L}\d.])\d+)-(?=\p{Lu}(?![\p{L}\d]))/gu;
+const MATH = /[+*/^=<>()[\]{}\p{Sm}]|(?:^|\s)-|-\s|\d-\d/u;
+
+// "Wi-Fi" may be typed as one word or two.
+const sameAnswer: Same = (a, b) => {
+  if (sameText(a, b)) return true;
+  const texts = [a, b].map(unwrap);
+  if (texts.some((text) => MATH.test(text))) return false;
+  return [" ", ""].some((gap) => {
+    const [x, y] = texts.map((text) => tidy(text.replace(NAME_HYPHEN, gap)));
+    return x === y;
   });
-
-// A note at the end, as in "12 (twelve)", "Force (F = ma)" or "Water (H2O)".
-function withoutNote(text: string): string {
-  const [, answer, note] = text.match(/^(.*\S)\s+\(([^()]*)\)[\s.]*$/) ?? [];
-  if (!answer || new RegExp(`(?<!\\p{L})${FUNCTION}$`, "iu").test(answer)) return text;
-  // After a word it is a note, unless it is a Roman numeral, as in "Iron (III)", or a sum
-  // with no "=", as in "theta (r + 1)".
-  // After a number or a letter, it is a note only when it is words.
-  const isNote = /\p{L}{2}$/u.test(answer)
-    ? !/^(?:[IVX]|[ivx]{2,}|[IVX]{2,})$/.test(note.trim()) &&
-      (note.includes("=") || !/[\p{L}\d)]\s*[+*<>]\s*[\p{L}\d(]|\s-\s/u.test(note))
-    : /\p{L}{3}/u.test(note) &&
-      !/[\d+*/^=<>]/.test(note) &&
-      !new RegExp(`(?<!\\p{L})${FUNCTION}(?!\\p{L})`, "iu").test(note);
-  return isNote ? answer : text;
-}
-
-// Either side may leave out the note. Two notes must say the same.
-const sameAnswer: Same = (a, b) =>
-  sameWords(a, b) || sameWords(withoutNote(a), b) || sameWords(a, withoutNote(b));
+};
 
 const isTrue = (answer: string) => /^(true|t|tama)\b/i.test(answer.trim());
 
