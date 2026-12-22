@@ -25,6 +25,26 @@ test("a laptop's side menu has every page, with no More and no round +", async (
   await title(page, "Saved work");
 });
 
+test("Home's card has today's date, and on a phone a gear at the top opens Settings", async ({
+  home: page,
+}) => {
+  const card = page.locator("section").filter({ has: greeting(page) });
+  // The other languages are in the page too, hidden.
+  const date = card.getByText(/^[A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}$/);
+  await expect(date.filter({ visible: true })).toHaveCount(1);
+  const gear = page.getByRole("banner").locator(":scope > a[href='/settings']");
+  if (isWide(page)) return expect(gear).toBeHidden();
+  await expect(gear).toHaveAccessibleName("Settings");
+  const box = (await gear.boundingBox())!;
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(48);
+  // At the right edge, in the row of the logo.
+  expect(Math.round(box.x + box.width)).toBe(page.viewportSize()!.width - 16);
+  const logo = (await page.getByRole("banner").getByRole("link", { name: "Andam" }).boundingBox())!;
+  expect(Math.round(box.y + box.height / 2)).toBe(Math.round(logo.y + logo.height / 2));
+  await gear.click();
+  await title(page, "Settings");
+});
+
 test("a note written from Notes stays with Notes", async ({ home: page }) => {
   await menu(page, "Notes").click();
   await title(page, "Notes");

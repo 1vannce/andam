@@ -6,9 +6,9 @@ Pick a format that holds a task's rules, fill it in, and send one ready prompt t
 
 What works now:
 
-- **Tabs.** A phone has five tabs at the bottom: Home, Subjects, Notes, Study and More. More opens Tasks, Formats, Saved work and Settings. From 768 px a side menu shows them all in the same order.
+- **Tabs.** A phone has five tabs at the bottom: Home, Subjects, Notes, Study and More. More opens Tasks, Formats, Saved work and Settings. A gear beside the logo opens Settings too. From 768 px a side menu shows them all in the same order.
 - **Quick add.** On a phone, the round + on Home, Subjects, Notes, Study and Tasks starts a note, a format or a task.
-- **Home.** The next task due, today's classes, your subjects and your newest saved work.
+- **Home.** Today's date, the next task due, today's classes, your subjects and your newest saved work.
 - **Fill in a format.** Pick a format, choose a subject if you want, and type the task. Tap "Copy prompt" and paste it into an AI chat.
 - **Send to AI.** When the subject has files, tick the ones to send. On a device that can share files, "Send to AI app" opens the Share menu with the prompt and the files, and you pick the AI app. It also copies the prompt, since some apps drop it. "Save as one PDF" joins the chosen photos and PDFs into one file that you attach in the chat yourself.
 - **Formats.** Nineteen come with the app: lab worksheet, calculations, semi-detailed lesson plan, module, daily lesson plan (5E), lesson plan (ILAW), simple notes, letter, script, reviewer, quiz with answer key, flashcards, answer cleanup, teacher-made test, peer rating sheet, research outline, consent and permission letter, observation log and reflection journal. Simple notes turn a module, slides or notes you attach or paste into short notes with plain explanations, examples and a quick check. The Formats tab shows them all as papers. Their rules are in [docs/formats.md](docs/formats.md).

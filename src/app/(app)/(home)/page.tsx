@@ -1,6 +1,5 @@
 import {
   ArrowRightIcon,
-  GearSixIcon,
   NotePencilIcon,
   PencilSimpleIcon,
 } from "@phosphor-icons/react/ssr";
@@ -34,27 +33,16 @@ export default function HomePage() {
   return (
     <div className="space-y-8">
       <div className="space-y-4">
-        {/* The bottom bar has no room for Settings. From 768 px it is in the side menu, and
-            the date is in the card. */}
-        <div className="flex items-center justify-between gap-4 md:hidden">
-          <TodayDate />
-          <Link href="/settings" className={cn(buttonVariants({ variant: "outline" }))}>
-            <GearSixIcon aria-hidden data-icon="inline-start" />
-            <Say k="nav.settings" />
-          </Link>
-        </div>
         <section
           className={cn(
             BUDDY_CARD,
             "flex items-center justify-between gap-2 bg-paper-purple py-4 pr-3 pl-4 md:gap-8 md:px-8 md:py-6",
           )}
         >
-          {/* As tall as a name and a count of two lines each, so nothing moves on a phone
-              when they come in. */}
-          <div className="flex min-h-33 min-w-0 flex-col justify-center gap-1 wrap-anywhere">
-            <div className="max-md:hidden">
-              <TodayDate />
-            </div>
+          {/* As tall as the date, and a name and a count of two lines each, so the card keeps
+              its height on a phone when they come in. */}
+          <div className="flex min-h-40 min-w-0 flex-col justify-center gap-1 wrap-anywhere">
+            <TodayDate />
             <PageTitle>
               <Suspense fallback={<Say k="home.greeting" args={[""]} />}>
                 <Greeting />
