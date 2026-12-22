@@ -130,6 +130,7 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
         content: {
           text: result.text,
           templateKind: kind,
+          formatName: template.name,
           savedOn,
           details: mergeDetails(readDetails(profile?.details), readDetails(space?.details)),
         },
