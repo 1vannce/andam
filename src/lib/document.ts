@@ -20,7 +20,9 @@ export type Run = {
   math?: "inline" | "display";
 };
 export type Align = "left" | "center" | "right";
-export type ListItem = { label: string; blocks: Block[] };
+// `ticked` is set when the item starts with "[ ]" or "[x]": a tick box, empty or not. It
+// takes the place of a "•", and comes after a number.
+export type ListItem = { label: string; ticked?: boolean; blocks: Block[] };
 export type Block =
   | { type: "heading"; level: number; runs: Run[] }
   | { type: "paragraph"; runs: Run[] }
@@ -171,11 +173,28 @@ function readBlock(token: Tokens.Generic): Block[] {
   }
 }
 
+const BOX = /^\s*\[([ xX])\](?=\s|$)(.*)/;
+// The sign of a sum right after "[x]".
+const NOT_A_TICK = /^\s*(?:[=+/×·≈≤≥→^]|[<>](?=[\s\d=]))/;
+
+// Whether a list item starts with a tick box. In chemistry, "[X]" is the amount of X, so a
+// capital one is a tick only in a list that also has a "[ ]" or "[x]". `typed` is the item
+// after its "-" or number, and `list` gives all items of its list the same way. The note
+// editor uses this too, so a note looks the same before and after it is saved.
+export function isTickBox(typed: string, list: () => string[]): boolean {
+  const isBox = (item: string, marks: string) => {
+    const [, mark, after] = BOX.exec(item) ?? [];
+    return mark !== undefined && marks.includes(mark) && !NOT_A_TICK.test(after);
+  };
+  return isBox(typed, " x") || (isBox(typed, "X") && list().some((item) => isBox(item, " x")));
+}
+
 function readList(list: Tokens.List): Block {
   // The number and the mark after it, as in "3." or "3)".
   const typed = list.items.map((item) => /^\s*(\d+)([.)])/.exec(item.raw) ?? []);
   // Many people number every item "1." and let the app count.
   const allSame = typed.every(([, number]) => number === typed[0][1]);
+  const texts = list.items.map(({ raw }) => raw.replace(/^\s*(?:[-*+]|\d+[.)])/, ""));
   return {
     type: "list",
     ordered: list.ordered,
@@ -183,15 +202,37 @@ function readList(list: Tokens.List): Block {
       const [, number, mark] = typed[i];
       const label = `${allSame && i > 0 ? Number(number) + i : number}${mark}`;
       const blocks = readBlocks(item.tokens.filter((t) => t.type !== "checkbox"));
-      if (item.task) {
-        const box = { text: item.checked ? "[x] " : "[ ] " };
-        if (blocks[0]?.type === "paragraph") blocks[0].runs.unshift(box);
-        else blocks.unshift({ type: "paragraph", runs: [box] });
+      const isBox = isTickBox(texts[i], () => texts);
+      let ticked = item.task && isBox ? item.checked : undefined;
+      const [first] = blocks;
+      if (item.task && !isBox) {
+        // "[X] = 0.1 M" is the amount of X. It stays as typed.
+        const mark = /\[[ xX]\]/.exec(item.raw)![0];
+        if (first?.type === "paragraph") first.runs.unshift({ text: `${mark} ` });
+        else blocks.unshift({ type: "paragraph", runs: [{ text: mark }] });
+      } else if (isBox && !item.task && first?.type === "paragraph") {
+        // A box with no words after it yet, which Markdown does not call a task.
+        const alone = /^\[[ xX]\]/.exec(item.text)?.[0];
+        if (alone && plainText(first.runs).trim() === alone) {
+          ticked = alone !== "[ ]";
+          first.runs = [];
+        }
       }
-      return { label: list.ordered ? label : "•", blocks };
+      return {
+        label: list.ordered ? label : "•",
+        ...(ticked !== undefined && { ticked }),
+        blocks,
+      };
     }),
   };
 }
+
+// What stands in front of a list item in a file, as text: "•", "1.", "☐" or "1. ☑".
+export const markOf = ({ label, ticked }: ListItem): string => {
+  if (ticked === undefined) return label;
+  const box = ticked ? "☑" : "☐";
+  return label === "•" ? box : `${label} ${box}`;
+};
 
 // The cells of one line of a table. "\|" is a line inside a cell, not the end of it.
 const countCells = (line: string) =>
@@ -259,6 +300,9 @@ function collectRuns(tokens: Token[], outer: Style, runs: Run[]) {
         break;
       case "br":
         add("\n");
+        break;
+      case "checkbox":
+        // Kept in the list item, by readList.
         break;
       case "escape":
         add(token.text);
@@ -401,7 +445,10 @@ function withWorksheetHeader(blocks: Block[]): Block[] {
         ? splitLines(block.runs)
         : block.type === "list" && !block.ordered
           ? block.items.flatMap((item) =>
-              item.blocks.map((b) => (b.type === "paragraph" ? b.runs : [])),
+              // A tick box is not a part of the header.
+              item.ticked === undefined
+                ? item.blocks.map((b) => (b.type === "paragraph" ? b.runs : []))
+                : [[]],
             )
           : [];
     if (more.length === 0 || !more.every((line) => headerPlace(plainText(line)))) break;

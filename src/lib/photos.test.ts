@@ -98,6 +98,15 @@ describe("placing photos", () => {
     expect(withoutPhotos(placed)).toEqual(blocks);
   });
 
+  test("a checklist that names a part does not start it", () => {
+    const placed = placePhotos(
+      readDocument("## To do\n\n- [x] Documentation\n\n## Documentation\n\nPhotos:"),
+      LAB,
+      [photo(1, "Documentation")],
+    );
+    expect(outline(placed)).toEqual(["To do", "list", "Documentation", "Photos:", "photo 1: "]);
+  });
+
   test("a part the text never names gets its photos at the end, under its name", () => {
     const blocks = readDocument("# Activity 4\n\nAll done.");
     const placed = placePhotos(blocks, LAB, [photo(1, "Documentation", "Day 1")]);

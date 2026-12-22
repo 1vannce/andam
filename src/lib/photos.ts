@@ -16,11 +16,13 @@ const partName = (text: string) =>
     .replace(/\s+/g, " ");
 
 // Where a part starts: a heading with its name, or a line that is only its name. A
-// numbered line, such as "6. Documentation:", is read as a list of one.
+// numbered line, such as "6. Documentation:", is read as a list of one. A line of a
+// checklist starts no part.
 function startsPart(block: Block, names: Set<string>): string | undefined {
   if (block.type === "list") {
     const [item, ...more] = block.items;
     const [first, ...rest] = item?.blocks ?? [];
+    if (item?.ticked !== undefined) return undefined;
     if (more.length > 0 || rest.length > 0 || first?.type !== "paragraph") return undefined;
     return startsPart(first, names);
   }

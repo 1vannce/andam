@@ -82,7 +82,10 @@ test("a note is written with the buttons, saved in a subject and used in a promp
     await expect(page.getByRole("heading", { level: 1, name: "Cell notes" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Cells" })).toBeVisible();
     await expect(page.getByText("nucleus", { exact: true })).toHaveClass(/font-semibold/);
-    await expect(page.getByRole("listitem").filter({ hasText: "[x] read" })).toBeVisible();
+    // Tick boxes to look at, with words for a screen reader.
+    const items = page.locator(".paper").getByRole("listitem");
+    await expect(items).toHaveText([/^(?!.*Not done).*Done.*read$/, /Not done.*draw$/]);
+    await expect(page.locator(".paper")).not.toContainText("[");
     await expect(page.getByRole("img", { name: "v = d/t" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Download Word file" })).toBeVisible();
   });
@@ -161,6 +164,16 @@ test("a note needs no subject, and the buttons move to a phone's keyboard", asyn
   await expect(editor(page)).toBeFocused();
   await page.keyboard.type("Loud");
   await expect.poll(bottom).toBe(400);
+  // While the page moves under the keyboard, the buttons are away.
+  await page.evaluate(() => {
+    const seen = window.visualViewport!;
+    Object.defineProperty(seen, "offsetTop", { value: 30, configurable: true });
+    seen.dispatchEvent(new Event("scroll"));
+  });
+  await expect(tools).toBeHidden();
+  await expect(tools).toBeVisible();
+  await expect.poll(bottom).toBe(430);
+  await page.evaluate(() => delete (window.visualViewport as { offsetTop?: number }).offsetTop);
   await setVisible(null);
   await expect.poll(bottom).not.toBe(400);
 
@@ -178,4 +191,249 @@ test("a note needs no subject, and the buttons move to a phone's keyboard", asyn
   await expect(editor(page)).not.toContainText("Loud");
   await openFormat(page, /^Calculations/);
   await expect(page.getByLabel("Loose note")).toBeVisible();
+});
+
+test("on a page that gets shorter with the keyboard, scrolling does not move the buttons", async ({
+  home: page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "a laptop has no keyboard on the screen");
+  const meta = page.locator("meta[name=viewport]");
+  const bar = page.getByRole("navigation", { name: "Main" });
+  await page.getByRole("link", { name: "Write a note" }).click();
+  await loaded(page);
+  await expect(meta).toHaveCount(1);
+  await expect(meta).toHaveAttribute("content", /interactive-widget=resizes-content/);
+
+  // As Android does it there: the window itself is shorter while the keyboard is open.
+  const { width, height } = page.viewportSize()!;
+  await editor(page).click();
+  await page.setViewportSize({ width, height: 420 });
+  const tools = page.getByRole("group", { name: "Formatting" });
+  await expect(bar).toBeHidden();
+  // Measured in each frame of a scroll.
+  const places = await page.evaluate(async () => {
+    const tools = document.querySelector("[role=group][aria-label=Formatting]")!;
+    const seen: number[] = [];
+    for (let y = 0; y <= 300; y += 25) {
+      window.scrollTo(0, y);
+      seen.push(Math.round(tools.getBoundingClientRect().bottom));
+      await new Promise(requestAnimationFrame);
+      seen.push(Math.round(tools.getBoundingClientRect().bottom));
+    }
+    return [...new Set(seen)];
+  });
+  expect(places).toEqual([420]);
+  await expect(tools).toBeVisible();
+
+  // Turned on its side and back with the keyboard open.
+  const bottom = () =>
+    tools.evaluate((tools) => Math.round(tools.getBoundingClientRect().bottom));
+  await page.setViewportSize({ width: height, height: 200 });
+  await expect.poll(bottom).toBe(200);
+  await page.setViewportSize({ width, height: 420 });
+  await expect.poll(bottom).toBe(420);
+  await expect(bar).toBeHidden();
+
+  // The title's keyboard does not bring the bar back, and closing it does.
+  await page.getByLabel("Title").focus();
+  await expect(bar).toBeHidden();
+  await page.setViewportSize({ width, height });
+  await expect(bar).toBeVisible();
+
+  // Other pages keep the browser's own way.
+  await page.getByRole("link", { name: "Home", exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(meta).toHaveCount(1);
+  await expect(meta).not.toHaveAttribute("content", /interactive-widget/);
+});
+
+test("a button tapped with nothing to mark leaves nothing behind", async ({ home: page }) => {
+  await page.goto("/items/new");
+  await loaded(page);
+  await page.getByLabel("Title").fill("Tidy note");
+  await editor(page).click();
+  await page.keyboard.type("Cells");
+  await enter(page);
+  await tool(page, "Bold").click();
+  await expect(editor(page)).toContainText("****");
+  await enter(page);
+  await expect(editor(page)).not.toContainText("*");
+  await page.keyboard.type("Walls ");
+  await tool(page, "Bold").click();
+  await tool(page, "Italic").click();
+  await page.keyboard.press("Home");
+  await expect(editor(page)).not.toContainText("*");
+  await page.keyboard.press("End");
+  await tool(page, "Bold").click();
+  await page.keyboard.type("thick");
+  await page.keyboard.press("End");
+  // Left in the last line, then saved with the cursor still there, as an iPhone can do.
+  await enter(page);
+  await tool(page, "Formula").click();
+  await expect(editor(page)).toContainText("$$");
+  await page
+    .getByRole("button", { name: "Save", exact: true })
+    .evaluate((button: HTMLButtonElement) => button.click());
+  await expect(page.getByRole("heading", { level: 1, name: "Tidy note" })).toBeVisible();
+  await expect(page.getByText("thick", { exact: true })).toHaveClass(/font-semibold/);
+  await expect(page.locator(".paper")).toHaveText(/^Cells\s*Walls thick$/);
+  // Nothing of it waits in the next new note.
+  await page.goto("/items/new");
+  await loaded(page);
+  await expect(editor(page)).not.toContainText("Cells");
+});
+
+test("a note is written and read in full screen, and Back leaves only that", async ({
+  home: page,
+}) => {
+  const open = page.getByRole("button", { name: "Full screen", exact: true });
+  const close = page.getByRole("button", { name: "Exit full screen" });
+  const menu = page.getByRole("navigation", { name: "Main" });
+
+  await test.step("writing: only the note is left, with the cursor where it was", async () => {
+    await page.getByRole("link", { name: "Write a note" }).click();
+    await loaded(page);
+    await page.getByLabel("Title").fill("Long note");
+    await editor(page).click();
+    await page.keyboard.type("Before ");
+    await open.click();
+    await expect(close).toBeVisible();
+    await expect(menu).toBeHidden();
+    await expect(page.getByLabel("Title")).toBeHidden();
+    await expect(page.getByRole("button", { name: "Save", exact: true })).toBeHidden();
+    await expect(editor(page)).toBeFocused();
+    await page.keyboard.type("and after");
+    await tool(page, "Heading").click();
+  });
+
+  await test.step("Back, Escape and the button each leave it, with the text kept", async () => {
+    await page.goBack();
+    await expect(open).toBeVisible();
+    await expect(page).toHaveURL(/\/items\/new/);
+    await expect(menu).toBeVisible();
+    await expect(page.getByLabel("Title")).toHaveValue("Long note");
+    await expect(editor(page)).toContainText("Before and after");
+    await open.click();
+    await expect(close).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(open).toBeVisible();
+    await open.click();
+    // Two quick taps go back once.
+    await close.dblclick();
+    await expect(page.getByLabel("Title")).toBeVisible();
+    await expect(page).toHaveURL(/\/items\/new/);
+  });
+
+  await test.step("a refresh, as after a save, does not take the way out away", async () => {
+    await page.getByLabel("Title").focus();
+    await open.click();
+    // The title is out of sight, so the way out has the focus.
+    await expect(close).toBeFocused();
+    const refreshed = page.waitForResponse((response) => response.url().includes("_rsc="));
+    await page.evaluate(() =>
+      (window as unknown as { next: { router: { refresh(): void } } }).next.router.refresh(),
+    );
+    await (await refreshed).finished();
+    // Next.js writes the history again once the new page is in.
+    await page.waitForTimeout(500);
+    await close.click();
+    await expect(page.getByLabel("Title")).toBeVisible();
+    await expect(page).toHaveURL(/\/items\/new/);
+  });
+
+  await test.step("a reload in full screen keeps the text", async () => {
+    await open.click();
+    await expect(close).toBeVisible();
+    await page.reload();
+    await expect(page.getByLabel("Title")).toHaveValue("Long note");
+    await loaded(page);
+    await expect(editor(page)).toContainText("Before and after");
+  });
+
+  await test.step("reading: only the paper is left, and its own title", async () => {
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Long note" })).toBeVisible();
+    await open.click();
+    await expect(close).toBeVisible();
+    await expect(menu).toBeHidden();
+    await expect(page.getByRole("button", { name: "Edit" })).toBeHidden();
+    await expect(page.getByRole("group", { name: "Formatting" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1, name: "Long note" })).toHaveCount(1);
+    await expect(page.getByText("Before and after")).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole("button", { name: "Edit" })).toBeVisible();
+    await expect(page.locator("[data-full-screen]")).toHaveCount(0);
+  });
+
+  await test.step("editing: Back keeps what is not saved", async () => {
+    await page.getByRole("button", { name: "Edit" }).click();
+    await loaded(page);
+    await open.click();
+    await editor(page).click();
+    await page.keyboard.press("ControlOrMeta+End");
+    await page.keyboard.type(" more");
+    await page.goBack();
+    await expect(page.getByRole("heading", { level: 1, name: "Edit note" })).toBeVisible();
+    await expect(editor(page)).toContainText("Before and after more");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByText("Before and after more")).toBeVisible();
+    // The step before is still the page before.
+    await expect(page.getByRole("heading", { level: 1, name: "Long note" })).toBeVisible();
+  });
+});
+
+test("full screen that ends by itself leaves no step behind for Back", async ({ home: page }) => {
+  await page.getByRole("link", { name: "Write a note" }).click();
+  await loaded(page);
+  await editor(page).click();
+  await page.keyboard.type("Mine");
+  await page.getByRole("button", { name: "Full screen", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Exit full screen" })).toBeVisible();
+
+  // The same new note changes in another tab, so the editor opens again.
+  const other = await page.context().newPage();
+  await other.goto("/items/new");
+  await other.evaluate(() => {
+    const key = Object.keys(localStorage).find((key) => key.endsWith(":my-note:text"))!;
+    localStorage.setItem(key, "Theirs");
+  });
+  await other.close();
+  await expect(editor(page)).toContainText("Theirs");
+  await expect(page.getByRole("button", { name: "Full screen", exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/items\/new/);
+  // Longer than the step takes to go.
+  await page.waitForTimeout(500);
+  await page.goBack();
+  await expect(page).toHaveURL("/");
+});
+
+test("a saved checklist is copied with its ticks, and an amount of X is not one", async ({
+  home: page,
+}) => {
+  await page.getByRole("link", { name: "Write a note" }).click();
+  await loaded(page);
+  await page.getByLabel("Title").fill("Rates");
+  await editor(page).click();
+  await page.keyboard.type("- [x] read");
+  await enter(page);
+  await page.keyboard.type("draw");
+  await enter(page);
+  await enter(page);
+  await page.keyboard.type("Then");
+  await enter(page);
+  await enter(page);
+  await page.keyboard.type("- [X] at equilibrium: 0.2 M");
+  // Away from the marks, so the boxes are drawn.
+  await page.getByLabel("Title").focus();
+  await expect(editor(page).getByRole("checkbox")).toHaveCount(2);
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Rates" })).toBeVisible();
+  await expect(page.getByText("[X] at equilibrium: 0.2 M")).toBeVisible();
+  const copied = await page.locator('[data-tour="item-paper"]').evaluate((paper) => {
+    getSelection()!.selectAllChildren(paper);
+    return getSelection()!.toString();
+  });
+  expect(copied).toMatch(/☑\s*read\s*☐\s*draw/);
+  expect(copied).not.toMatch(/Done|Not done/);
 });

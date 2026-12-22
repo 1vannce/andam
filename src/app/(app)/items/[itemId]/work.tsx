@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { PhotoPart } from "@/lib/photos";
 import type { Formulas } from "@/lib/formulas";
 import type { SavedParts } from "@/lib/saved-details";
+import { useKeyboard } from "@/lib/use-keyboard";
 import { useSave } from "@/lib/use-save";
 import { cn } from "@/lib/utils";
 import type { WorkPhoto } from "@/lib/work";
@@ -64,6 +65,8 @@ export function Work({
   const [editing, setEditing] = useState(false);
   // The photos as they are on the page now, captions being typed included.
   const [current, setCurrent] = useState(photos);
+  // Its keyboard makes this page shorter (`viewport` in ./page.tsx), for captions too.
+  useKeyboard();
   if (editing) {
     return (
       <WorkForm
@@ -221,7 +224,8 @@ function WorkForm({ work, spaces, isNote, onClose }: Props & { onClose: () => vo
             onChange={(event) => setText(event.target.value)}
             required
             aria-describedby={`${id}-marks`}
-            className="field-sizing-fixed h-[60dvh] bg-card leading-relaxed"
+            // On a phone, not a part of the screen's height, which changes with the keyboard.
+            className="field-sizing-fixed h-100 lg:h-[60dvh] bg-card leading-relaxed"
           />
           <p id={`${id}-marks`} className="text-sm text-muted-foreground">
             <Say k="work.marks" />

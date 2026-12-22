@@ -225,6 +225,11 @@ export const en = {
   "note.link": "Link",
   "note.math": "Formula",
   "note.tick": "Done",
+  "note.noTick": "Not done",
+
+  // A note or a saved work with nothing else on the screen
+  "full.open": "Full screen",
+  "full.close": "Exit full screen",
 
   // Files
   "files.add": "Add files",
