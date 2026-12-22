@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { joinWithCode, prepareAccount, queryAsUser } from "@/db";
+import { joinOpenly, joinWithCode, prepareAccount, queryAsUser } from "@/db";
 import { hasJoined } from "@/db/joined";
 import { fakeSupabase, googleUser } from "@/lib/fake-auth";
 import { createSessionClient } from "@/lib/session";
@@ -103,6 +103,44 @@ test.each([
   useUser(user);
   expect(await callback("?code=abc", "ABCDE-FGHJK")).toBe(path);
   expect(joinWithCode).not.toHaveBeenCalled();
+});
+
+test.each(["", "0", "-5", "many", "1.5"])("open sign-up is off with OPEN_PLACES=%s", async (value) => {
+  vi.stubEnv("OPEN_PLACES", value);
+  useUser(googleUser("ben@example.com"));
+  expect(await callback("?code=abc")).toBe("/not-open");
+  expect(joinOpenly).not.toHaveBeenCalled();
+});
+
+test("open sign-up lets someone in while a place is free", async () => {
+  vi.stubEnv("OPEN_PLACES", "5");
+  const auth = useUser(googleUser("ben@example.com"));
+  vi.mocked(joinOpenly).mockImplementation(async () => {
+    vi.mocked(hasJoined).mockResolvedValue(true);
+    return true;
+  });
+  expect(await callback("?code=abc")).toBe("/");
+  expect(prepareAccount).toHaveBeenCalledWith({ id: "user-1", email: "ben@example.com" });
+  expect(auth.signOut).not.toHaveBeenCalled();
+});
+
+test("with every place taken, someone new is in line and signed out", async () => {
+  vi.stubEnv("OPEN_PLACES", "5");
+  const auth = useUser(googleUser("ben@example.com"));
+  vi.mocked(joinOpenly).mockResolvedValue(false);
+  expect(await callback("?code=abc")).toBe("/not-open?waiting=1");
+  expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+  expect(prepareAccount).not.toHaveBeenCalled();
+});
+
+test("open sign-up takes no place for a wrong code or an unverified email", async () => {
+  vi.stubEnv("OPEN_PLACES", "5");
+  vi.mocked(joinWithCode).mockResolvedValue(false);
+  useUser(googleUser("ben@example.com"));
+  expect(await callback("?code=abc", "WRONG")).toBe("/not-open?invite=1");
+  useUser(googleUser("ben@example.com", false));
+  expect(await callback("?code=abc")).toBe("/not-open");
+  expect(joinOpenly).not.toHaveBeenCalled();
 });
 
 test("a missing or bad code goes back to the sign-in page", async () => {

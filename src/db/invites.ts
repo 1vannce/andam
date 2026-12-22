@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
-import { asc, count, eq } from "drizzle-orm";
+import { and, asc, count, eq, isNotNull } from "drizzle-orm";
 import type { Db } from "./as-user";
-import { inviteCodes, inviteUses } from "./schema";
+import { inviteCodes, inviteUses, openPlaces } from "./schema";
 
 // No 0, O, 1, I or L, which look alike in a chat message.
 const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -52,9 +52,15 @@ export const listInvites = (db: Db) =>
 
 // In a transaction, like every query of the app: the test database keeps connections
 // apart only inside one. See playwright.config.ts.
+// A seat is one of an invite code, or an open place (./open-places.ts).
 export function hasSeat(db: Db, userId: string): Promise<boolean> {
   return db.transaction(
-    async (tx) => (await tx.$count(inviteUses, eq(inviteUses.ownerId, userId))) > 0,
+    async (tx) =>
+      (await tx.$count(inviteUses, eq(inviteUses.ownerId, userId))) > 0 ||
+      (await tx.$count(
+        openPlaces,
+        and(eq(openPlaces.ownerId, userId), isNotNull(openPlaces.letInAt)),
+      )) > 0,
   );
 }
 

@@ -24,7 +24,7 @@ function googleEmails(user: User): string[] {
 }
 
 // The only place that decides who gets in: a listed email, or someone who joined with an
-// invite code. Asks the Auth server on every call, and the database for someone off the
+// invite code or has an open place. Asks the Auth server on every call, and the database for someone off the
 // list, so a removed user or an ended session stops working at once.
 export async function checkAccess(supabase: SupabaseClient): Promise<Access> {
   const {

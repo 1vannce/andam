@@ -339,6 +339,7 @@ test("the export has every table and every user's rows", async () => {
     "invite_codes",
     "invite_uses",
     "items",
+    "open_places",
     "profiles",
     "spaces",
     "starter_data",

@@ -311,6 +311,21 @@ export const inviteUses = pgTable(
   (t) => [index("invite_uses_code_idx").on(t.code)],
 ).enableRLS();
 
+// People who signed in with no email on the list and no invite code, while open sign-up is on.
+// `letInAt` is empty for someone still waiting. Like `invite_codes`: no policies and no
+// grants. See src/db/open-places.ts.
+export const openPlaces = pgTable(
+  "open_places",
+  {
+    ownerId: ownerId().primaryKey(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    letInAt: timestamp("let_in_at", { withTimezone: true }),
+  },
+  (t) => [index("open_places_waiting_idx").on(t.createdAt).where(sql`${t.letInAt} is null`)],
+).enableRLS();
+
 // How much space a person's uploads may take, when it is not the usual 30 MB. Set with
 // `npm run limit`. Like `invite_codes`: no policies and no grants. A user gets only their own
 // limit, from the function `upload_limit` in drizzle/0015_upload_limits.sql.

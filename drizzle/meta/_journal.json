@@ -134,6 +134,13 @@
       "when": 1797956759128,
       "tag": "0018_shelf",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797957136922,
+      "tag": "0019_open_places",
+      "breakpoints": true
     }
   ]
 }

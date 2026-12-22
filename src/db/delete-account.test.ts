@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import type { Db } from "./as-user";
 import { canDeleteAccounts, removeAccount } from "./delete-account";
 import { createInvite, takeSeat, makeCode } from "./invites";
+import { takeOpenPlace } from "./open-places";
 import { aiRequests, classPacks, inviteUses, items, profiles, spaces, starterData, tasks, templates, uploadLimits } from "./schema";
 import { saveStarterData, setUpAccount } from "./starter-data";
 import { addUser, createTestDb } from "./test-db";
@@ -37,6 +38,7 @@ async function fill(user: User) {
     .insert(classPacks)
     .values({ ownerId, name: "x", code: makeCode(), formats: [{ name: "x", sections: [], rules: [] }] });
   await db.insert(uploadLimits).values({ ownerId, maxBytes: 1 });
+  await takeOpenPlace(db, ownerId, 100);
   await takeSeat(db, ownerId, await createInvite(db, { seats: 1 }));
 }
 

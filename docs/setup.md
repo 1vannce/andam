@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Copy `.env.example` to `.env.local` and fill it in, then open http://localhost:3000. Only emails in `ALLOWED_EMAILS`, and people who joined with an invite code, can sign in.
+Copy `.env.example` to `.env.local` and fill it in, then open http://localhost:3000. Only emails in `ALLOWED_EMAILS`, people who joined with an invite code, and people with an open place (off by default), can sign in.
 
 Set `CONTACT_EMAIL` to the address people can write to. The privacy page shows it to everyone. With none set, the app still works, but Report a problem is hidden.
 
@@ -51,6 +51,26 @@ npm run invite -- --close ABCDE-FGHJK      # nobody new can join with it
 ```
 
 The course IDs are in `seed/packs/`. Closing a code does not shut out people who already joined. The seed does not reach people who joined with a code: when a pack grows, they get its new formats by saving their course again in Settings.
+
+## Open sign-up
+
+Off by default. `OPEN_PLACES=20` lets the next 20 people join with no invite code, 20 in all and not 20 a day. After that, new people wait in line, and see so on the sign-in page. Raise the number, and the ones who waited longest get a place the next time anyone new signs in. Lowering it, or taking it out, keeps everyone who is in. Andam sends no emails, so people check by signing in again.
+
+Before you turn it on:
+
+- Decide on users under 18. The app does not ask for an age.
+- Check the storage. Each person may use 30 MB, and the free plan of Supabase has 1 GB for everyone, so about 30 people can fill it.
+- Set `CONTACT_EMAIL`, since people you do not know need a way to reach you.
+- Publish the Google sign-in app in Google Cloud. While it is in testing, only its test users can sign in.
+- `AI_DAILY_TOTAL` is shared by everyone, so each person gets fewer answers a day.
+
+To see the line, run this in the SQL Editor of Supabase:
+
+```sql
+select count(*) filter (where let_in_at is not null) as inside,
+       count(*) filter (where let_in_at is null) as waiting
+from open_places;
+```
 
 ## Courses people ask for
 
@@ -92,7 +112,7 @@ The three reach the browser and are put in when the app is built, so deploy agai
 
 ## Remove someone
 
-1. Take their email out of `ALLOWED_EMAILS`. If they joined with an invite code, close the code, then delete their row in `invite_uses`. The app stops letting them in.
+1. Take their email out of `ALLOWED_EMAILS`. If they joined with an invite code, close the code, then delete their row in `invite_uses`. If they joined by open sign-up, turn it off, then delete their row in `open_places`. The app stops letting them in.
 2. Delete their row in `profiles`. Until then they can still reach their own folder by calling Storage directly, past the app.
 
 They can do this themselves: Settings, "Delete my account" deletes their files, account and rows, their `starter_data` row too. Steps 1 and 4 below are still yours then.

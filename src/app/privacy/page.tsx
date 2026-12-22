@@ -59,14 +59,18 @@ export default function PrivacyPage() {
           <li>When you used the built-in AI, to keep to the daily limits.</li>
           <li>The invite code you joined with, if you used one.</li>
           <li>
+            If you signed in with no invite code while Andam was open to new people: when you got in
+            line, and when you got a place.
+          </li>
+          <li>
             If the maker of Andam set up your account before you first signed in: the email
             address, name, subjects, look and welcome message they typed for you.
           </li>
         </ul>
         <p>
           If you sign in with Google but do not have access to Andam, you are signed out again.
-          Your basic Google profile and sign-in record still stay, and you can ask to have them
-          deleted.
+          Your basic Google profile, your sign-in record and your place in line, if you have one,
+          still stay, and you can ask to have them deleted.
         </p>
       </Part>
 

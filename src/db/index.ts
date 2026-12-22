@@ -5,6 +5,7 @@ import { asUser, type Tx } from "./as-user";
 import { countJoin, findClassPack } from "./class-packs";
 import { canDeleteAccounts, removeAccount } from "./delete-account";
 import { takeSeat } from "./invites";
+import { openPlacesFrom, takeOpenPlace } from "./open-places";
 import { getDb } from "./owner";
 import { setUpAccount } from "./starter-data";
 
@@ -21,6 +22,11 @@ export async function queryAsUser<T>(
 // of the code, and `checkAccess` then lets them in. False when the code does not work.
 export const joinWithCode = (user: { id: string }, code: string) =>
   takeSeat(getDb(), user.id, code);
+
+// The same, with no code, while open sign-up is on. False when every place is taken: the user
+// is then in line. See ./open-places.ts.
+export const joinOpenly = (user: { id: string }) =>
+  takeOpenPlace(getDb(), user.id, openPlacesFrom(process.env.OPEN_PLACES));
 
 // Called by the sign-in callback, after `checkAccess` let the user in.
 export const prepareAccount = (user: { id: string; email: string }) =>
