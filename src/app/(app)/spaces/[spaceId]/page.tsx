@@ -10,10 +10,10 @@ import { PageTitle } from "@/components/page-title";
 import {
   ButtonBone,
   CardBones,
-  RowBones,
   SectionBones,
   Skeleton,
   TitleBones,
+  WorkBones,
 } from "@/components/skeleton";
 import { Say } from "@/components/say";
 import { SubjectChip } from "@/components/subject-chip";
@@ -52,7 +52,7 @@ export default function SpacePage({ params }: Props) {
           <Skeleton>
             <TitleBones />
             <SectionBones>
-              <RowBones count={3} />
+              <WorkBones count={3} />
             </SectionBones>
             <SectionBones>
               <ButtonBone className="w-40" />
@@ -142,7 +142,7 @@ async function Space({ params }: Pick<Props, "params">) {
           <Section title="nav.items">
             {work.length > 0 ? (
               <>
-                <WorkCards rows={work} />
+                <WorkCards rows={work.map((row) => ({ ...row, color: space.color }))} />
                 {work.length > 1 && (
                   <Link
                     href={`/spaces/${spaceId}/together`}

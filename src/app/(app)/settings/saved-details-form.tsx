@@ -172,7 +172,8 @@ export function SavedDetailsForm({
         )}
         <ErrorText>{error}</ErrorText>
         <div className="flex flex-wrap items-center gap-4">
-          <Button type="submit" disabled={pending}>
+          {/* The main button in Settings. On a subject's page that is Add task. */}
+          <Button type="submit" variant={spaceId ? "outline" : "default"} disabled={pending}>
             <Say k={pending ? "common.saving" : "details.save"} />
           </Button>
           <p role="status" className="text-muted-foreground empty:hidden">

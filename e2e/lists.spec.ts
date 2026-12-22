@@ -359,6 +359,30 @@ test("research and field study formats are grouped on Formats", async ({ home: p
   await expect(page.getByRole("heading", { level: 1, name: "Observation log" })).toBeVisible();
 });
 
+test("Formats can show one group, picked by keyboard", async ({ home: page }) => {
+  await page.goto("/formats");
+  const groups = page.getByRole("group", { name: "Show" });
+  const all = groups.getByRole("button", { name: "All" });
+  const writing = groups.getByRole("button", { name: "Writing" });
+  const headings = page.getByRole("main").getByRole("heading", { level: 2 });
+  await expect(all).toHaveAttribute("aria-pressed", "true");
+  // A button for each group on the page, and none for a group this person does not have.
+  await expect(headings).toHaveText(
+    (await groups.getByRole("button").allInnerTexts()).slice(1),
+    { useInnerText: true },
+  );
+
+  await writing.press("Enter");
+  await expect(writing).toHaveAttribute("aria-pressed", "true");
+  await expect(all).toHaveAttribute("aria-pressed", "false");
+  await expect(headings).toHaveCount(1);
+  await expect(page.getByRole("link", { name: /^Letter/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Reviewer/ })).toHaveCount(0);
+
+  await all.press("Space");
+  await expect(page.getByRole("link", { name: /^Reviewer/ })).toBeVisible();
+});
+
 test("a subject's color can be picked and is kept", async ({ home: page }) => {
   await menu(page, "Subjects").click();
   await page.getByRole("button", { name: "Add a subject" }).click();
