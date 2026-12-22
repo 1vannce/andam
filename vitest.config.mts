@@ -1,3 +1,4 @@
+import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
@@ -15,6 +16,6 @@ export default defineConfig({
     // Each database test file starts its own PGlite. On a busy laptop that can pass the
     // 10 second default, so its setup gets longer and fewer files run at the same time.
     hookTimeout: 60_000,
-    maxWorkers: process.env.CI ? undefined : 4,
+    maxWorkers: process.env.CI ? undefined : Math.min(4, Math.max(1, availableParallelism() - 1)),
   },
 });

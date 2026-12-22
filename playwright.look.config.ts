@@ -6,6 +6,7 @@ import base from "./playwright.config";
 export default defineConfig({
   ...base,
   testMatch: "*.look.ts",
+  outputDir: "test-results-look", // keeps the traces of the last browser test run
   retries: 0,
   reporter: "list",
   projects: [{ name: "look", use: devices["Desktop Chrome"] }],

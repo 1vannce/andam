@@ -30,7 +30,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Develop: `npm run dev` (http://localhost:3000)
 - Single test: `npx vitest run src/proxy.test.ts`
 - Verify: `npm run lint`, `npm run test:run`, `npm run build`
-- Browser tests: `npm run test:e2e`. It builds the app and starts its own test servers, never the hosted ones. Run `npx playwright install chromium` once first. How to write one: `e2e/README.md`. When another session is running them, use other ports: `E2E_PORT_OFFSET=10 npm run test:e2e`
+- Browser tests: `npm run test:e2e`. It builds the app and starts its own test servers, never the hosted ones. Run `npx playwright install chromium` once first. How to write one: `e2e/README.md`. When another worktree is running them, use other ports: `E2E_PORT_OFFSET=10 npm run test:e2e`
 - Pictures of the screens, for a look check: `npm run look` (widths, themes, modes, languages: `e2e/README.md`)
 - Make a migration after a change to `src/db/schema.ts`: `npm run db:generate` (does not connect to a database)
 - `npm run db:migrate`, `npm run db:seed` and `npm run db:export` use the hosted database. Ask the owner before running them.

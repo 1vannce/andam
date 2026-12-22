@@ -13,7 +13,7 @@ Two runs at the same time, such as in two worktrees, need their own ports: `E2E_
 
 ## Pictures of the screens
 
-`npm run look` opens the app with sample data and saves a picture of each page to `look/`, which git ignores. Use it for a look check instead of writing a new script. It checks nothing by itself: open the pictures.
+`npm run look` opens the app with sample data and saves a picture of each page to `look/`, which git ignores and each run clears. Use it for a look check instead of writing a new script. It checks nothing by itself: open the pictures.
 
 ```bash
 npm run look                                             # main pages, 4 widths, pink light, English

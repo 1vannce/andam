@@ -1,3 +1,4 @@
+import { rmSync } from "node:fs";
 import type { Page } from "@playwright/test";
 import { LANGUAGE_NAMES } from "../src/lib/language";
 import { MODE_NAMES, THEME_NAMES } from "../src/lib/look";
@@ -36,14 +37,41 @@ async function addSample(page: Page) {
   await page.getByRole("button", { name: "Save class times" }).click();
   await expect(page.getByText("Class times saved.")).toBeVisible();
 
-  await openFormat(page, /^Simple notes/);
+  // The Study page lists only quizzes and flashcards.
+  for (const [format, title] of [[/^Flashcards/, "Cell parts"], [/^Simple notes/, "Cells and energy"]] as const) {
+    await openFormat(page, format);
+    await page.getByLabel("Subject (optional)").selectOption("Sample Biology");
+    await page.getByLabel("What is the task?").fill(title);
+    await page.getByRole("button", { name: "Copy prompt" }).click();
+    await page.getByLabel("Title").fill(title);
+    await page.getByLabel("The answer").fill(`# ${title}\n\nPlants store energy as sugar.`);
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+  }
+
+  await page.goto("/tasks");
+  await page.getByRole("button", { name: "Add task" }).click();
+  await page.getByRole("textbox", { name: "Task", exact: true }).fill("Finish the worksheet");
+  await page.getByLabel("Due date (optional)").fill("2020-01-15");
   await page.getByLabel("Subject (optional)").selectOption("Sample Biology");
-  await page.getByLabel("What is the task?").fill("Cells and energy");
-  await page.getByRole("button", { name: "Copy prompt" }).click();
-  await page.getByLabel("Title").fill("Cells and energy");
-  await page.getByLabel("The answer").fill("# Cells and energy\n\nPlants store energy as sugar.");
-  await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Cells and energy" })).toBeVisible();
+  await page.locator("form").getByRole("button", { name: "Add task" }).click();
+  await expect(page.getByText("Finish the worksheet")).toBeVisible();
+}
+
+// Each page load ends by showing the look and language saved in the account, which would undo the
+// ones chosen for a picture. This notes that moment on <html>, so the script can wait for it.
+async function markAccountLook(page: Page) {
+  await page.addInitScript(() => {
+    let real: typeof window.setLook;
+    Object.defineProperty(window, "setLook", {
+      configurable: true,
+      get: () => real && ((value: string) => {
+        real(value);
+        document.documentElement.dataset.lookReady = "yes";
+      }),
+      set: (value) => (real = value),
+    });
+  });
 }
 
 test("pictures", async ({ home: page, context }) => {
@@ -52,9 +80,13 @@ test("pictures", async ({ home: page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   if (process.env.LOOK_MOTION === "reduce") await page.emulateMedia({ reducedMotion: "reduce" });
   await addSample(page);
+  await markAccountLook(page);
+  rmSync("look", { recursive: true, force: true }); // no old picture can pass for a new one
 
   for (const name of PAGES) {
-    await page.goto(name === "home" ? "/" : `/${name}`);
+    const response = await page.goto(name === "home" ? "/" : `/${name}`);
+    expect(response?.ok(), `the page "${name}" opens`).toBe(true);
+    await expect(page.locator("html[data-look-ready]")).toBeAttached();
     await expect(page.getByRole("heading").filter({ visible: true }).first()).toBeVisible();
     await expect(page.locator(".skeleton")).toHaveCount(0);
     for (const language of LANGUAGES) {
