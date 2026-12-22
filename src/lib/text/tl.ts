@@ -227,6 +227,10 @@ export const tl: Strings = {
   "note.math": "Formula",
   "note.tick": "Tapos na",
 
+  // A note or a saved work with nothing else on the screen
+  "full.open": "Full screen",
+  "full.close": "Lumabas sa full screen",
+
   // Files
   "files.add": "Magdagdag ng file",
   "files.types": "Litrato, PDF, Word o PowerPoint, hanggang 25 MB bawat isa.",

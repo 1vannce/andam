@@ -1,5 +1,5 @@
 import { asc, isNull } from "drizzle-orm";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { BackLink } from "@/components/back-link";
 import { PageTitle } from "@/components/page-title";
@@ -11,6 +11,8 @@ import { requireUser } from "@/lib/session";
 import { NoteForm } from "./note-form";
 
 export const metadata: Metadata = { title: "New note" };
+// A phone's keyboard makes the page shorter, so the note's buttons stay on top of it.
+export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 
 type Props = PageProps<"/items/new">;
 

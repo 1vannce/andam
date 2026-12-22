@@ -221,6 +221,10 @@ export const en = {
   "note.math": "Formula",
   "note.tick": "Done",
 
+  // A note or a saved work with nothing else on the screen
+  "full.open": "Full screen",
+  "full.close": "Exit full screen",
+
   // Files
   "files.add": "Add files",
   "files.types": "Photos, PDF, Word or PowerPoint, up to 25 MB each.",

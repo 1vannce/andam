@@ -581,6 +581,24 @@
   }
 }
 
+/* No bottom bar on a phone while its keyboard is open (src/lib/use-keyboard.ts). */
+@media (width < 48rem) {
+  [data-keyboard] header nav {
+    display: none;
+  }
+}
+
+/*
+ * Full screen (src/lib/use-full-screen.ts): what is beside the part goes, and the boxes
+ * around it add no space or width of their own. The page still has its one scrollbar.
+ */
+[data-full-screen="behind"] {
+  display: none !important;
+}
+[data-full-screen="around"] {
+  display: contents !important;
+}
+
 /*
  * App text comes in every language (src/components/say.tsx). src/lib/language.ts
  * sets `data-language` on <html>, and only that language shows. English when unset.

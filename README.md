@@ -25,6 +25,7 @@ What works now:
 - **Files.** Add photos, PDF, Word and PowerPoint files to a subject, up to 25 MB each.
 - **Tasks.** Keep a simple list with due dates. Tick a task off when it is done.
 - **Language.** The app's text comes in English, Bisaya or Tagalog. "Mix in a second language" changes only how the AI explains, such as Taglish, and never the buttons or menus. "Bisaya touches", on by default, keeps a few friendly Bisaya lines, such as "Andam na ka?" on Home. Turn it off to see them plainly in the app's language.
+- **Full screen.** A button shows only the note while you write it, or only the text of any saved work while you read it. Back, Escape or the same button leaves it.
 - **AI help.** On a format's page, "Write it here" asks a free AI (Groq) for the answer and puts it in the answer box to check and save. Andam builds the same prompt as "Copy prompt" on the server and sends only the typed task, never files, photos or notes. Each user gets 20 answers a day by default, and the page shows how many are left. With no `GROQ_API_KEY` it is off, and "Copy prompt" and "Send to AI" work as before.
 - **Andam na!** A finished Word or PDF download, or a Send to AI where every picked file went, gets a short stamp. With reduced motion on, the stamp just shows.
 - **Course.** Someone new picks their course at their first sign-in and gets its formats. If it is not listed, they type its name and get the formats that fit any course. Changing it in Settings adds formats and removes none.

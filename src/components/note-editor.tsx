@@ -12,11 +12,13 @@ import {
   TextItalicIcon,
 } from "@phosphor-icons/react/ssr";
 import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from "react";
+import { FULL_SCREEN, FULL_SCREEN_BAR, FullScreenButton } from "@/components/full-screen";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { NoteMark } from "@/lib/note-marks";
 import type { PlainKey } from "@/lib/text";
-import { useKeyboardEdge } from "@/lib/use-keyboard-edge";
+import { useFullScreen } from "@/lib/use-full-screen";
+import { useKeyboard } from "@/lib/use-keyboard";
 import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
 
@@ -52,12 +54,15 @@ export function NoteEditor({
 }) {
   const [editor, setEditor] = useState<Editor>();
   const [typing, setTyping] = useState(false);
+  const all = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const plain = useRef<HTMLTextAreaElement>(null);
   const id = useId();
   const t = useText();
   // On a phone, the buttons sit on top of the keyboard while the note is typed.
-  const edge = useKeyboardEdge(typing);
+  const keyboard = useKeyboard();
+  const edge = typing ? keyboard : null;
+  const fullScreen = useFullScreen("note", all);
 
   const changed = useEffectEvent(onChange);
   const open = useEffectEvent((load: typeof import("@/lib/note-editor")) => {
@@ -108,16 +113,32 @@ export function NoteEditor({
     };
   }, []);
 
+  // The line being typed stays in sight.
+  useEffect(() => {
+    if (editor?.view.hasFocus) editor.view.dispatch({ scrollIntoView: true });
+  }, [editor, fullScreen.on]);
+
   return (
-    <div className="space-y-2">
-      <label
-        id={`${id}-label`}
-        htmlFor={`${id}-plain`}
-        className="block font-semibold"
-        onClick={() => editor?.view.focus()}
+    <div
+      ref={all}
+      className={fullScreen.on ? cn(FULL_SCREEN, "[--note-height:calc(100dvh-10rem)]") : "space-y-2"}
+    >
+      <div
+        className={cn(
+          "flex items-center justify-between gap-4",
+          fullScreen.on && cn(FULL_SCREEN_BAR, "z-20"),
+        )}
       >
-        {label}
-      </label>
+        <label
+          id={`${id}-label`}
+          htmlFor={`${id}-plain`}
+          className="font-semibold"
+          onClick={() => editor?.view.focus()}
+        >
+          {label}
+        </label>
+        <FullScreenButton on={fullScreen.on} disabled={busy} onClick={fullScreen.toggle} />
+      </div>
       <div
         inert={busy}
         className="rounded-lg border border-input bg-card focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50"
@@ -125,7 +146,7 @@ export function NoteEditor({
         onBlur={() => setTyping(false)}
       >
         {/* Keeps its height while the buttons are down at the keyboard. */}
-        <div className="sticky top-0 z-10 h-13">
+        <div className={cn("sticky z-10 h-13", fullScreen.on ? "top-16" : "top-0")}>
           <div
             role="group"
             aria-label={t("note.tools")}
@@ -133,9 +154,12 @@ export function NoteEditor({
               "grid grid-cols-8 border-b border-border bg-card",
               edge === null
                 ? "rounded-t-lg sm:flex"
-                : "fixed inset-x-0 top-0 z-20 -translate-y-full border-t",
+                : "fixed inset-x-0 z-20 border-t",
+              edge === "resized" && "bottom-0",
+              edge === "moving" && "invisible",
+              typeof edge === "number" && "-translate-y-full",
             )}
-            style={edge === null ? undefined : { top: edge }}
+            style={typeof edge === "number" ? { top: edge } : undefined}
             // A tap must not take the cursor out of the note, which closes the keyboard.
             onMouseDown={(event) => event.preventDefault()}
           >
@@ -163,7 +187,7 @@ export function NoteEditor({
             onChange={(event) => onChange(event.target.value)}
             placeholder={t("note.example")}
             aria-describedby={hintId}
-            className="min-h-[50dvh] rounded-t-none border-0 px-4 py-4 leading-relaxed focus-visible:ring-0 dark:bg-transparent"
+            className="min-h-(--note-height,25rem) rounded-t-none border-0 px-4 py-4 leading-relaxed focus-visible:ring-0 dark:bg-transparent"
           />
         )}
       </div>

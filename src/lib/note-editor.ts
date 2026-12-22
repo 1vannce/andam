@@ -298,7 +298,8 @@ const liveMarks = (tickLabel: string) =>
 const theme = EditorView.theme({
   "&.cm-focused": { outline: "none" },
   ".cm-scroller": { fontFamily: "inherit", lineHeight: "inherit" },
-  ".cm-content": { minHeight: "50dvh", padding: "1rem 0", caretColor: "var(--foreground)" },
+  // Not a part of the screen's height, which changes with a phone's keyboard.
+  ".cm-content": { minHeight: "var(--note-height, 25rem)", padding: "1rem 0", caretColor: "var(--foreground)" },
   ".cm-line": { padding: "0 1rem" },
   ".cm-placeholder": { color: "var(--muted-foreground)" },
 });
@@ -343,8 +344,8 @@ export function openNoteEditor({
           ...historyKeymap,
         ]),
         EditorView.lineWrapping,
-        // Room for the buttons above the text, and for the bar at the bottom of a phone.
-        EditorView.scrollMargins.of(() => ({ top: 64, bottom: 96 })),
+        // Room for the bars above the text, and for the one at the bottom of a phone.
+        EditorView.scrollMargins.of(() => ({ top: 128, bottom: 96 })),
         placeholder(example),
         // CodeMirror turns these off, but a note is words, not code.
         EditorView.contentAttributes.of({

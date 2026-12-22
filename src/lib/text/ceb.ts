@@ -227,6 +227,10 @@ export const ceb: Strings = {
   "note.math": "Formula",
   "note.tick": "Nahuman",
 
+  // A note or a saved work with nothing else on the screen
+  "full.open": "Full screen",
+  "full.close": "Gawas sa full screen",
+
   // Files
   "files.add": "Dugangi og file",
   "files.types": "Litrato, PDF, Word o PowerPoint, hangtod 25 MB matag usa.",
