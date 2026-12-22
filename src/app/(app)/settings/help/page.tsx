@@ -7,6 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { contactEmail } from "@/lib/contact";
 import { requireUser } from "@/lib/session";
 import { TOUR_PAGES } from "@/lib/tour";
+import { cn } from "@/lib/utils";
 import { ReportProblem } from "../report-problem";
 import { SettingsPage } from "../settings-page";
 import { TourReplay } from "../tour-replay";
@@ -73,7 +74,7 @@ export default function HelpPage() {
         <p className="text-muted-foreground">
           <Say k="privacy.text" />
         </p>
-        <Link href="/privacy" className={buttonVariants({ variant: "outline" })}>
+        <Link href="/privacy" className={cn(buttonVariants({ variant: "outline" }))}>
           <Say k="privacy.open" />
         </Link>
       </section>

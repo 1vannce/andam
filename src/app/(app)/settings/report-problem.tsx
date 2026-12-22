@@ -6,6 +6,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import type { PlainKey } from "@/lib/text";
 import { useText } from "@/lib/use-text";
+import { cn } from "@/lib/utils";
 
 // The names in the menu. Only one of these goes in the email: never an address, an ID, a
 // title or anything the user typed in Andam.
@@ -81,7 +82,7 @@ export function ReportProblem({ email }: { email: string }) {
           page ? t("report.subject", t(page)) : t("report.subjectPlain"),
           t("report.body"),
         )}
-        className={buttonVariants({ variant: "outline" })}
+        className={cn(buttonVariants({ variant: "outline" }))}
       >
         <Say k="report.write" />
       </a>

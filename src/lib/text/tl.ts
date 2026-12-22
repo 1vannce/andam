@@ -370,7 +370,7 @@ export const tl: Strings = {
   "report.subjectPlain": "Problema sa Andam",
   "report.body": "Ano ang nangyari:",
   "privacy.title": "Privacy",
-  "privacy.text": "Ano ang itinatago ng Andam, sino ang humahawak nito, at paano ito ipapabura. Nasa English ang page.",
+  "privacy.text": "Ano ang sine-save ng Andam, sino ang humahawak nito, at paano ito ipapabura. Nasa English ang page.",
   "privacy.open": "Basahin ang privacy page",
 
   // New prompt

@@ -6,6 +6,7 @@ import { signIn } from "@/app/auth/actions";
 import { Sheets } from "@/components/sheets";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import { SignInButton } from "./sign-in-button";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -62,7 +63,7 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
         </form>
         <Link
           href="/privacy"
-          className={buttonVariants({ variant: "gray" })}
+          className={cn(buttonVariants({ variant: "gray" }))}
         >
           Privacy: what Andam keeps
         </Link>
