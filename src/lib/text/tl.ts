@@ -627,6 +627,13 @@ export const tl: Strings = {
   // S3
   "nav.itemsShort": "Naka-save",
   "nav.tasksShort": "Mga gawain",
+  "popup.missing": "Punan ang field na ito.",
+  "popup.box": "I-check ang box na ito para makapagpatuloy.",
+  "popup.file": "Pumili ng file.",
+  "popup.type": "Tingnan ang tinype mo. Hindi pa tama ang porma.",
+  "popup.long": "Masyadong mahaba ito. Paikliin.",
+  "popup.pattern": "Sundin ang hinihinging porma.",
+  "popup.other": "Tingnan ang field na ito.",
 };
 
 // The friendly Bisaya lines above, plain, for when "Bisaya touches" is off.

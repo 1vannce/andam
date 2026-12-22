@@ -626,4 +626,11 @@ export const ceb: Strings = {
   // S3
   "nav.itemsShort": "Na-save",
   "nav.tasksShort": "Buluhaton",
+  "popup.missing": "Sulati kini nga field.",
+  "popup.box": "I-check kini nga box aron makapadayon.",
+  "popup.file": "Pagpili og file.",
+  "popup.type": "Susiha ang imong gi-type. Dili pa sakto ang porma.",
+  "popup.long": "Taas ra kaayo kini. Pamub-i.",
+  "popup.pattern": "Sunda ang gipangayo nga porma.",
+  "popup.other": "Susiha kini nga field.",
 };
