@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ClearDrafts } from "./clear-drafts";
 
 export const metadata: Metadata = { title: "Not open yet" };
 
-export default function NotOpenPage() {
+export default function NotOpenPage({ searchParams }: PageProps<"/not-open">) {
   return (
     <main
       lang="en"
@@ -16,10 +17,26 @@ export default function NotOpenPage() {
       <p className="text-base text-muted-foreground">
         Andam is not open to this account. You have been signed out.
       </p>
+      <Suspense>
+        <InviteProblem searchParams={searchParams} />
+      </Suspense>
       <Link href="/sign-in" className={cn(buttonVariants({ variant: "outline" }))}>
-        Use another account
+        Back to sign in
       </Link>
       <ClearDrafts />
     </main>
+  );
+}
+
+// The same line for a wrong and a full code, so nobody can test which codes are real.
+async function InviteProblem({
+  searchParams,
+}: Pick<PageProps<"/not-open">, "searchParams">) {
+  if (!(await searchParams).invite) return null;
+  return (
+    <p role="alert" className="font-semibold text-destructive">
+      That invite code did not work. It may be typed wrong, full or closed. Check it with
+      the person who gave it to you.
+    </p>
   );
 }

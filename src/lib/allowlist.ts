@@ -3,7 +3,7 @@ export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
-// `list` is the comma-separated ALLOWED_EMAILS value. An empty or missing list lets nobody in.
+// `list` is the comma-separated ALLOWED_EMAILS value. An empty or missing list has nobody on it.
 export function isAllowedEmail(
   email: string,
   list: string | undefined,

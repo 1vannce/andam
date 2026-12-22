@@ -1,7 +1,9 @@
+import { CaretDownIcon } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { signIn } from "@/app/auth/actions";
 import { Sheets } from "@/components/sheets";
+import { Input } from "@/components/ui/input";
 import { SignInButton } from "./sign-in-button";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -28,8 +30,33 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
         <Suspense>
           <SignInError searchParams={searchParams} />
         </Suspense>
-        <form action={signIn}>
+        <form action={signIn} className="space-y-4">
           <SignInButton />
+          {/* Only for a first sign-in, so it stays out of the way after that. */}
+          <details className="group space-y-2">
+            <summary className="flex min-h-12 w-fit cursor-pointer items-center gap-2 rounded-lg font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring">
+              I have an invite code
+              <CaretDownIcon aria-hidden className="size-5 group-open:rotate-180" />
+            </summary>
+            <div className="max-w-sm space-y-2">
+              <label htmlFor="invite-code" className="block font-semibold">
+                Invite code
+              </label>
+              <Input
+                id="invite-code"
+                name="code"
+                maxLength={40}
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                aria-describedby="invite-code-note"
+                className="bg-card"
+              />
+              <p id="invite-code-note" className="text-sm text-muted-foreground">
+                Type it here, then continue with Google. You need it only the first time.
+              </p>
+            </div>
+          </details>
         </form>
       </div>
     </main>

@@ -8,6 +8,7 @@ import {
   MAX_RULES,
 } from "@/app/(app)/formats/limits";
 import { Say, SayMessage } from "@/components/say";
+import { MAX_COURSE_NAME } from "@/app/(app)/course/limits";
 import { MAX_DETAIL_LENGTH } from "@/lib/saved-details";
 import { MAX_MEETINGS, MAX_SUBJECTS } from "@/lib/study-load";
 import { MAX_CAPTION_LENGTH, MAX_PHOTOS, MAX_WORK_LENGTH } from "@/lib/work";
@@ -70,6 +71,7 @@ describe("app text", () => {
     expect(en["msg.tooManyRules"]).toContain(String(MAX_RULES));
     expect(en["msg.partTitleLength"]).toContain(String(MAX_PART_TITLE));
     expect(en["msg.tooManyParts"]).toContain(String(MAX_PARTS));
+    expect(en["msg.courseNameLength"]).toContain(String(MAX_COURSE_NAME));
     expect(en["msg.loadMany"]).toContain(String(MAX_SUBJECTS));
     expect(en["msg.loadTimes"]).toContain(String(MAX_MEETINGS));
   });

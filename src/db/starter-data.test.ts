@@ -2,6 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { formatsOfPacks, STARTING_FORMATS } from "../lib/template-sections";
 import { asUser, type Db } from "./as-user";
+import { startCourse } from "./course";
 import { readAllRows } from "./export-rows";
 import { profiles, spaces, starterData, tasks, templates } from "./schema";
 import { saveStarterData, setUpAccount } from "./starter-data";
@@ -165,6 +166,18 @@ test("someone who signed in before the seed still gets their data", async () => 
   expect(rows.spaces).toHaveLength(2);
 });
 
+test("a late claim adds no second copy of the formats of a picked course", async () => {
+  const user = await addUser(db, "picked@example.com");
+  await setUpAccount(db, user);
+  await asUser(db, user.id, (tx) => startCourse(tx, user.id, { course: "it" }));
+  await saveStarterData(db, [person("picked@example.com")], starterTemplates);
+  await setUpAccount(db, user);
+
+  const kinds = (await ownRows(user.id)).templates.map((t) => t.kind);
+  expect(kinds).toEqual(expect.arrayContaining(["networking-lab", "lesson-plan"]));
+  expect(new Set(kinds).size).toBe(kinds.length);
+});
+
 test("a late claim keeps a profile the user already filled in", async () => {
   const user = await addUser(db, "named@example.com");
   await setUpAccount(db, user);
@@ -322,6 +335,8 @@ test("the export has every table and every user's rows", async () => {
   const rows = await readAllRows(db);
   expect(Object.keys(rows).sort()).toEqual([
     "ai_requests",
+    "invite_codes",
+    "invite_uses",
     "items",
     "profiles",
     "spaces",

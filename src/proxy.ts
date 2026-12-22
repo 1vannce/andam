@@ -15,7 +15,7 @@ const PUBLIC_PATHS = [
   "/icons/icon-maskable-512.png",
 ];
 
-// Checks the allowlist on every request, and saves refreshed or cleared session
+// Checks who may come in on every request, and saves refreshed or cleared session
 // cookies, which a page cannot do.
 export async function proxy(request: NextRequest) {
   if (PUBLIC_PATHS.includes(request.nextUrl.pathname)) {

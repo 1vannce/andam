@@ -9,6 +9,8 @@ type Fixtures = {
   pageErrors: Error[];
   // Gives a person with starter data who has never signed in.
   nextStudent: () => Promise<Student>;
+  // Gives a person who is not on the allowed list and has never signed in.
+  nextInvited: () => Promise<Student>;
   // A page that is signed in as a new person and on Home, with the welcome message
   // closed and the page tours turned off.
   home: Page;
@@ -29,6 +31,13 @@ export const test = base.extend<Fixtures>({
   nextStudent: async ({ request }, provide) => {
     await provide(async () => {
       const response = await request.post(`${AUTH_URL}/next-student`);
+      expect(response.ok(), await response.text()).toBe(true);
+      return response.json();
+    });
+  },
+  nextInvited: async ({ request }, provide) => {
+    await provide(async () => {
+      const response = await request.post(`${AUTH_URL}/next-invited`);
       expect(response.ok(), await response.text()).toBe(true);
       return response.json();
     });
@@ -57,8 +66,12 @@ export const greeting = (page: Page) =>
 
 // Goes through the app's own sign-in. Only Google's page is replaced, so a run that
 // would use the real Supabase stops here.
-export async function signIn(page: Page, email: string) {
+export async function signIn(page: Page, email: string, invite?: string) {
   await page.goto("/sign-in");
+  if (invite) {
+    await page.getByText("I have an invite code").click();
+    await page.getByLabel("Invite code").fill(invite);
+  }
   await page.getByRole("button", { name: "Continue with Google" }).click();
   await page.waitForURL(`${AUTH_URL}/**`);
   await page.getByLabel("Email").fill(email);

@@ -5,7 +5,6 @@ import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { PageTitle } from "@/components/page-title";
 import { Say } from "@/components/say";
-import { SignOutButton } from "@/components/sign-out-button";
 import { CardBones, Skeleton } from "@/components/skeleton";
 import { buttonVariants, WRAPPING } from "@/components/ui/button";
 import { queryAsUser } from "@/db";
@@ -65,7 +64,9 @@ async function FormatList() {
         title={<Say k="home.noTemplates" />}
         example={<Say k="home.noTemplatesText" />}
       >
-        <SignOutButton variant="default" />
+        <Link href="/course" className={cn(buttonVariants())}>
+          <Say k="course.pick" />
+        </Link>
       </EmptyState>
     );
   }

@@ -85,6 +85,20 @@
       "when": 1797743649054,
       "tag": "0011_subject_schedule",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797917024627,
+      "tag": "0012_invites_and_course",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797917025212,
+      "tag": "0013_invites_grants",
+      "breakpoints": true
     }
   ]
 }

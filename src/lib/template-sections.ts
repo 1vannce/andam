@@ -71,6 +71,12 @@ export function formatsOfPacks(ids: string[]) {
   );
 }
 
+// What a user can pick as their course: every pack but the core one, which fits all.
+export const COURSES = PACKS.filter(({ id }) => id !== "core").map(({ id, name }) => ({
+  id,
+  name,
+}));
+
 // Every starting format, from all packs.
 export const STARTING_FORMATS = PACKS.flatMap(({ formats }) => formats);
 
