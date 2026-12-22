@@ -166,13 +166,15 @@ function Bubbles({
     let ready = false;
     const timer = setInterval(() => {
       if (!loaded() && Date.now() - began < LONGEST_WAIT) return;
-      // A page can open with its form ready to type in, such as /tasks#add. The tour
-      // would take the focus out of it, so it looks once more and waits for the form.
-      if (!ready || document.activeElement?.matches("input, select, textarea")) {
+      // A page can open with its form ready to type in, such as /tasks#add, so it looks
+      // once more.
+      if (!ready) {
         ready = true;
         return;
       }
       clearInterval(timer);
+      // The tour would take the focus out of a field in use. It waits for the next visit.
+      if (document.activeElement?.matches("input, select, textarea")) return;
       const found = steps.filter(({ target }) => findTarget(target));
       // Started counts as seen, so leaving the page halfway does not show it again.
       start.current();

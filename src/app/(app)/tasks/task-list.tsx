@@ -2,7 +2,7 @@
 
 import { PlusIcon } from "@phosphor-icons/react/ssr";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
@@ -49,7 +49,9 @@ export function TaskList({
   beside?: boolean;
 }) {
   // The one open form: "new", or the ID of the task being edited.
-  const [open, setOpen] = useState<string>();
+  const [picked, setOpen] = useState<string>();
+  // Closed again if that task is gone, such as after Delete in its form.
+  const open = picked === "new" || tasks.some(({ id }) => id === picked) ? picked : undefined;
   const t = useText();
   const close = () => setOpen(undefined);
   const today = useToday();
@@ -61,18 +63,25 @@ export function TaskList({
   // again on coming back.
   const router = useRouter();
   const root = useRef<HTMLDivElement>(null);
+  // A form that was already open, also of another task, keeps what was typed. It may be
+  // out of sight, and the focus brings it back.
+  const openForm = useEffectEvent(() => {
+    if (!open) setOpen("new");
+  });
   useEffect(() => {
     if (!beside) return;
     let frame = 0;
     const add = () => {
       frame = requestAnimationFrame(() => {
         setFilter("all");
-        // A form that was already open, also of another task, keeps what was typed. It
-        // may be out of sight, and the focus brings it back.
-        setOpen((now) => now ?? "new");
-        frame = requestAnimationFrame(() =>
-          root.current?.querySelector<HTMLInputElement>("form input")?.focus(),
-        );
+        openForm();
+        frame = requestAnimationFrame(() => {
+          const field = root.current?.querySelector<HTMLInputElement>("form input");
+          // The form of a done task can be in the closed list of done ones.
+          const done = field?.closest("details");
+          if (done) done.open = true;
+          field?.focus();
+        });
       });
     };
     // Tells the + that the form opens here, so its link does not lead anywhere.

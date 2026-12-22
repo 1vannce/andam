@@ -175,6 +175,37 @@ test.describe("on a phone", () => {
     await expect(taskField(page)).toHaveCount(0);
   });
 
+  test("the + opens a task form after a delete, and one in the closed done list", async ({
+    home: page,
+  }) => {
+    const add = async (title: string) => {
+      await pick(page, "Add a task");
+      await taskField(page).fill(title);
+      await page.locator("form").getByRole("button", { name: "Add task" }).click();
+      await expect(taskField(page)).toHaveCount(0);
+    };
+    await add("Old task");
+    await page.getByRole("button", { name: "Edit Old task" }).click();
+    await page.getByRole("button", { name: "Delete" }).click();
+    await page.getByRole("button", { name: "Yes, delete it" }).click();
+    await expect(taskField(page)).toHaveCount(0);
+    await pick(page, "Add a task");
+    await expect(taskField(page)).toBeFocused();
+    await expect(taskField(page)).toHaveValue("");
+    await page.getByRole("button", { name: "Cancel" }).click();
+
+    await add("Done task");
+    await page.getByRole("checkbox", { name: /Done task/ }).check();
+    const done = page.locator("summary").filter({ visible: true });
+    await done.click();
+    await page.getByRole("button", { name: "Edit Done task" }).click();
+    await done.click();
+    await expect(taskField(page)).toBeHidden();
+    await pick(page, "Add a task");
+    await expect(taskField(page)).toBeFocused();
+    await expect(taskField(page)).toHaveValue("Done task");
+  });
+
   test("a task form opened by the + is not covered by the page tour", async ({ home: page }) => {
     await openSettings(page);
     await page.getByRole("link", { name: /^Help/ }).click();
@@ -189,6 +220,11 @@ test.describe("on a phone", () => {
     await expect(bubble).toHaveCount(0);
     await expect(taskField(page)).toBeFocused();
     await page.getByRole("button", { name: "Cancel" }).click();
+    // Not in the middle of this visit either, but on the next one.
+    await page.waitForTimeout(500);
+    await expect(bubble).toHaveCount(0);
+    await menu(page, "Home").click();
+    await openFromMenu(page, "Tasks");
     await expect(bubble).toContainText("Add a task with its due date.");
   });
 
