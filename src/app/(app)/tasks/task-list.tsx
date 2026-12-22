@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { Say } from "@/components/say";
-import type { SpaceChoice } from "@/components/space-select";
 import { Button } from "@/components/ui/button";
 import { today } from "@/lib/day";
 import {
@@ -21,7 +20,7 @@ import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
 import { addTask } from "./actions";
 import { TaskForm } from "./task-form";
-import { BESIDE, TaskRow } from "./task-row";
+import { BESIDE, TaskRow, type TaskSpace } from "./task-row";
 
 // Looks again when the app comes back to the screen, since a phone can keep it
 // open past midnight. The server leaves it unknown: its day may not be the user's.
@@ -45,7 +44,7 @@ export function TaskList({
   beside = false,
 }: {
   tasks: Task[];
-  spaces: SpaceChoice[];
+  spaces: TaskSpace[];
   spaceId?: string | null;
   beside?: boolean;
 }) {
@@ -172,7 +171,7 @@ export function TaskList({
                   type="button"
                   aria-pressed={filter === value}
                   onClick={() => setFilter(value)}
-                  className="min-h-12 rounded-lg border border-border bg-card px-4 font-semibold text-muted-foreground outline-none hover:border-input focus-visible:ring-3 focus-visible:ring-ring aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+                  className="min-h-12 rounded-lg border border-border bg-card px-4 font-semibold text-muted-foreground outline-none hover:border-input focus-visible:ring-3 focus-visible:ring-ring aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-foreground forced-colors:aria-pressed:forced-color-adjust-none forced-colors:aria-pressed:bg-[Highlight] forced-colors:aria-pressed:text-[HighlightText]"
                 >
                   <Say k={`tasks.filter.${value}`} />
                 </button>

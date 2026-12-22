@@ -55,6 +55,37 @@ test("Show me around shows each page's tour once", async ({ page, nextStudent })
   await expect(bubble(page)).toHaveCount(0);
 });
 
+test("the bubble on Formats moves to a card that shows when the filter takes its card out", async ({
+  page,
+  nextStudent,
+}) => {
+  await firstVisit(page, await nextStudent());
+  await page.getByRole("button", { name: "Show me around" }).click();
+  await expect(bubble(page)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await openFromMenu(page, "Formats");
+  await expect(bubble(page)).toContainText("Each card is the layout of one kind of task.");
+
+  const writing = page.getByRole("group", { name: "Show" }).getByRole("button", { name: "Writing" });
+  await writing.click();
+  const card = page.getByRole("listitem").filter({ hasText: "Answer cleanup" });
+  await expect(card).toHaveAttribute("data-tour-on", "");
+  // The same step, right under or above that card and all on the screen.
+  await expect(bubble(page)).toContainText("Step 1 of 2");
+  await expect(bubble(page)).toBeInViewport({ ratio: 1 });
+  await expect(async () => {
+    const [box, at] = [(await bubble(page).boundingBox())!, (await card.boundingBox())!];
+    const gap = Math.max(box.y - at.y - at.height, at.y - box.y - box.height);
+    expect(gap).toBeGreaterThan(0);
+    expect(gap).toBeLessThan(24);
+  }).toPass();
+  // The focus stays on the button that was pressed.
+  await expect(writing).toBeFocused();
+
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(bubble(page)).toContainText("Make your own.");
+});
+
 test("the invite takes the focus once, not again on coming back", async ({
   page,
   nextStudent,
@@ -166,4 +197,32 @@ test("a slow press on Add a subject still opens the box during the tour", async 
   await page.mouse.up();
   await expect(page.getByLabel("Name of the new subject")).toBeFocused();
   await expect(bubble(page)).toContainText("Open a subject");
+});
+
+test("Home's Add a subject keeps the focus in the name box, and the tour waits", async ({
+  home: page,
+}) => {
+  for (const name of ["Sample Biology", "Sample Physics"]) {
+    await page.goto("/spaces");
+    await page.getByRole("link", { name, exact: true }).click();
+    await page.getByRole("button", { name: `Archive ${name}` }).click();
+    await expect(page.getByRole("button", { name: `Restore ${name}` })).toBeVisible();
+  }
+  await openSettings(page);
+  await page.getByRole("link", { name: /^Help/ }).click();
+  await page.getByRole("button", { name: "Show all again" }).click();
+  await expect(bubble(page)).toContainText("Step 1 of 2");
+  await bubble(page).getByRole("button", { name: "Skip" }).click();
+
+  await page.getByRole("link", { name: "Add a subject" }).click();
+  const box = page.getByLabel("Name of the new subject");
+  await expect(box).toBeFocused();
+  // Longer than the tour takes to start on a loaded page.
+  await page.waitForTimeout(500);
+  await expect(bubble(page)).toHaveCount(0);
+  await expect(box).toBeFocused();
+
+  // Once the box closes, the tour has both header buttons to point at.
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(bubble(page)).toContainText("Step 1 of 2");
 });

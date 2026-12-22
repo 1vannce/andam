@@ -9,12 +9,16 @@ import { TickBox } from "@/components/tick-box";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { TASK_STATUSES } from "@/db/schema";
+import { DOT, type SubjectColor } from "@/lib/subject-colors";
 import { isOverdue, type Task, type TaskStatus } from "@/lib/tasks";
 import { useSave } from "@/lib/use-save";
 import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
 import { deleteTask, editTask, setTaskStatus } from "./actions";
 import { TaskForm } from "./task-form";
+
+// `color` is only needed where the rows name their subject.
+export type TaskSpace = SpaceChoice & { color?: SubjectColor | null };
 
 // On a laptop, the open form sits to the right of what it belongs to.
 export const BESIDE = "lg:absolute lg:top-0 lg:left-full lg:z-10 lg:ml-8 lg:w-96";
@@ -30,7 +34,7 @@ export function TaskRow({
   onClose,
 }: {
   task: Task;
-  spaces: SpaceChoice[];
+  spaces: TaskSpace[];
   today?: string;
   showSpace: boolean;
   beside: boolean;
@@ -86,7 +90,18 @@ export function TaskRow({
                     />
                   </span>
                 )}
-                {space && <span className="min-w-0 break-words">{space.name}</span>}
+                {space && (
+                  <span className="flex min-w-0 items-baseline gap-2">
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "size-3 shrink-0 rounded-full forced-colors:border",
+                        space.color ? DOT[space.color] : "bg-muted-foreground",
+                      )}
+                    />
+                    <span className="min-w-0 break-words">{space.name}</span>
+                  </span>
+                )}
               </span>
             </span>
           </label>

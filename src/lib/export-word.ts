@@ -13,7 +13,7 @@ import {
   TextRun,
   type IParagraphOptions,
 } from "docx";
-import { columnWidths, typedMath, type Align, type Block, type Run } from "./document";
+import { columnWidths, markOf, typedMath, type Align, type Block, type Run } from "./document";
 import type { FormulaPictures } from "./formula-image";
 import { formulaKey } from "./formulas";
 import type { Paper } from "./paper";
@@ -29,6 +29,8 @@ const SIZES: Record<Paper, { width: number; height: number }> = {
 const MARGIN = 1440;
 const INDENT = 432;
 const FONT = "Times New Roman";
+// It has no tick boxes, and the font Word picks by itself can draw them as emoji.
+const BOX_FONT = "Segoe UI Symbol";
 const HEADINGS = [
   HeadingLevel.HEADING_1,
   HeadingLevel.HEADING_2,
@@ -150,17 +152,21 @@ export function wordDocument(
       const startsWithText = first?.type === "paragraph";
       const runs = startsWithText ? first.runs : [];
       const hanging = { left, hanging: INDENT };
-      const options: IParagraphOptions = !list.ordered
-        ? { bullet: { level }, indent: hanging }
-        : counts
-          ? { numbering: { reference, level }, indent: hanging }
-          : { indent: hanging };
-      const typed = list.ordered && !counts ? [{ text: `${item.label}\t` }] : [];
+      const options: IParagraphOptions =
+        !list.ordered && item.ticked === undefined
+          ? { bullet: { level }, indent: hanging }
+          : counts
+            ? { numbering: { reference, level }, indent: hanging }
+            : { indent: hanging };
+      // Word puts a "•" or a number that counts in front by itself. The rest is typed.
+      const number = list.ordered && !counts ? item.label : "";
+      const box = item.ticked === undefined ? "" : markOf({ ...item, label: "•" });
+      const front = [
+        ...(number ? [new TextRun(`${number}${box ? " " : "\t"}`)] : []),
+        ...(box ? [new TextRun({ text: `${box}${counts ? " " : "\t"}`, font: BOX_FONT })] : []),
+      ];
       return [
-        paragraph([...typed, ...runs], {
-          ...options,
-          spacing: { after: 60 },
-        }),
+        paragraph(runs, { ...options, spacing: { after: 60 } }, front),
         ...draw(startsWithText ? rest : item.blocks, {
           ...place,
           indent: left,
@@ -214,13 +220,13 @@ export function wordDocument(
     });
   }
 
-  function paragraph(runs: Run[], options: IParagraphOptions = {}) {
+  function paragraph(runs: Run[], options: IParagraphOptions = {}, before: TextRun[] = []) {
     // A formula on a line of its own is centered.
-    const display = runs.length === 1 && runs[0].math === "display";
+    const display = before.length === 0 && runs.length === 1 && runs[0].math === "display";
     return new Paragraph({
       ...(display && { alignment: AlignmentType.CENTER }),
       ...options,
-      children: textRuns(runs),
+      children: [...before, ...textRuns(runs)],
     });
   }
 

@@ -88,6 +88,19 @@ describe("Word", () => {
     expect(skipping).toContain("5.");
   });
 
+  test("draws a tick box in place of a dot, and after a number", async () => {
+    const xml = await xmlOf("- [ ] do\n- [x] done\n- plain");
+    expect(xml).toMatch(/☐.*?do<.*?☑.*?done</);
+    expect(xml).not.toMatch(/\[[ x]\]/);
+    // In a font that draws them in ink, and not as emoji.
+    expect(xml.match(/Segoe UI Symbol[^>]*\/><\/w:rPr><w:t[^>]*>[☐☑]/g)).toHaveLength(2);
+    // Only the plain item has Word's own dot.
+    expect(xml.match(/<w:numPr>/g)).toHaveLength(1);
+    const numbered = await xmlOf("1. [ ] do\n2. [x] done");
+    expect(numbered.match(/<w:numPr>/g)).toHaveLength(2);
+    expect(numbered).toMatch(/☐ .*?do<.*?☑ .*?done</);
+  });
+
   test("places a photo with its caption, scaled to the page, and marks one that did not load", async () => {
     const blob = await toWord(withPhotos(), "a4", IMAGES);
     const xml = await readWord(blob, "word/document.xml");
@@ -213,6 +226,17 @@ describe("PDF", () => {
     // An n with a loose tilde is drawn as one letter.
     expect((await make("Nin\u0303a")).missing).toEqual([]);
     expect((await make("Done 🎉")).missing).toEqual(["🎉"]);
+  });
+
+  test("draws a tick box in place of a dot", async () => {
+    const loaded: string[] = [];
+    const list = readDocument("- [ ] do\n- [x] done\n\n1. [x] first");
+    const { missing } = await toPdf(list, "a4", (file) => {
+      loaded.push(file);
+      return loadFont(file);
+    });
+    expect(missing).toEqual([]);
+    expect(loaded).toEqual([FONT_FILES.regular, FONT_FILES.symbols]);
   });
 
   test("loads only the fonts the text needs", async () => {

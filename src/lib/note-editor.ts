@@ -19,8 +19,8 @@ import {
 } from "@codemirror/view";
 import { Tag, tags } from "@lezer/highlight";
 import { GFM, type MarkdownConfig, type MarkdownParser } from "@lezer/markdown";
-import { DISPLAY_MATH, INLINE_MATH } from "./document";
-import { toggleMark } from "./note-marks";
+import { DISPLAY_MATH, INLINE_MATH, isTickBox } from "./document";
+import { emptyMarks, takeOutEmpty, textOf, toggleMark } from "./note-marks";
 
 // The box a note is typed in: Markdown that looks laid out while it is typed. Marks such
 // as ** and # are hidden until the cursor is at them, and the text itself never changes.
@@ -28,6 +28,7 @@ import { toggleMark } from "./note-marks";
 // src/components/note-editor.tsx, and what the buttons do in ./note-marks.ts.
 
 const formula = Tag.define();
+type SyntaxNode = ReturnType<typeof syntaxTree>["topNode"];
 
 // The parts that saved work reads in its own way (src/lib/document.ts), read the same here.
 const likeSavedWork: MarkdownConfig = {
@@ -200,6 +201,16 @@ export function drawMarks(
   // With the one space after the mark.
   const hideWithSpace = (from: number, to: number) =>
     hide(from, doc.sliceString(to, to + 1) === " " ? to + 1 : to);
+  // The tick box of a list item, if saved work draws one there too.
+  const boxOf = (item: SyntaxNode | null | undefined) => {
+    const box = item?.getChild("Task")?.getChild("TaskMarker");
+    if (!item || !box) return null;
+    const texts = () =>
+      (item.parent?.getChildren("ListItem") ?? []).map((other) =>
+        doc.sliceString(other.getChild("ListMark")?.to ?? other.from, other.to),
+      );
+    return isTickBox(doc.sliceString(box.from, doc.lineAt(box.from).to), texts) ? box : null;
+  };
   const quoted = new Set<number>();
   // A part can be in two visible pieces of a long note.
   const seen = new Set<string>();
@@ -239,7 +250,7 @@ export function drawMarks(
           case "ListMark": {
             if (parent?.parent?.name !== "BulletList") break;
             // A tick box can also be in a later paragraph of the same item.
-            const box = parent.getChild("Task")?.getChild("TaskMarker");
+            const box = boxOf(parent);
             const task = box && box.from <= doc.lineAt(from).to ? box : null;
             if (at(from, task ? task.to : to)) break;
             if (task) hide(from, task.from);
@@ -247,7 +258,9 @@ export function drawMarks(
             break;
           }
           case "TaskMarker": {
-            const mark = parent?.parent?.getChild("ListMark");
+            const item = parent?.parent;
+            if (boxOf(item)?.from !== from) break;
+            const mark = item?.getChild("ListMark");
             if (at(mark?.from ?? from, to)) break;
             const checked = doc.sliceString(from, to) !== "[ ]";
             replace(Decoration.replace({ widget: new Tick(checked, tickLabel) }), from, to);
@@ -298,7 +311,8 @@ const liveMarks = (tickLabel: string) =>
 const theme = EditorView.theme({
   "&.cm-focused": { outline: "none" },
   ".cm-scroller": { fontFamily: "inherit", lineHeight: "inherit" },
-  ".cm-content": { minHeight: "50dvh", padding: "1rem 0", caretColor: "var(--foreground)" },
+  // Not a part of the screen's height, which changes with a phone's keyboard.
+  ".cm-content": { minHeight: "var(--note-height, 25rem)", padding: "1rem 0", caretColor: "var(--foreground)" },
   ".cm-line": { padding: "0 1rem" },
   ".cm-placeholder": { color: "var(--muted-foreground)" },
 });
@@ -334,14 +348,17 @@ export function openNoteEditor({
         keymap.of([
           { key: "Mod-b", run: pressMark("bold") },
           { key: "Mod-i", run: pressMark("italic") },
+          // The marks do not go over two lines, and the new line comes after they are out.
+          { key: "Enter", run: (view) => tidyMarks(view, true) && continueList(view) },
           { key: "Enter", run: continueList },
+          { key: "Backspace", run: (view) => tidyMarks(view, true) },
           { key: "Backspace", run: deleteMarkupBackward },
           ...defaultKeymap,
           ...historyKeymap,
         ]),
         EditorView.lineWrapping,
-        // Room for the buttons above the text, and for the bar at the bottom of a phone.
-        EditorView.scrollMargins.of(() => ({ top: 64, bottom: 96 })),
+        // Room for the bars above the text, and for the one at the bottom of a phone.
+        EditorView.scrollMargins.of(() => ({ top: 128, bottom: 96 })),
         placeholder(example),
         // CodeMirror turns these off, but a note is words, not code.
         EditorView.contentAttributes.of({
@@ -351,12 +368,26 @@ export function openNoteEditor({
           ...attributes,
         }),
         theme,
-        EditorView.updateListener.of(({ docChanged, state }) => {
-          if (docChanged) onChange(state.doc.toString());
+        emptyMarks,
+        EditorView.updateListener.of(({ docChanged, selectionSet, state, view }) => {
+          if (docChanged) onChange(textOf(state));
+          if (docChanged || selectionSet) tidyMarks(view);
+        }),
+        EditorView.domEventHandlers({
+          blur(_, view) {
+            // A visit to another app, such as to copy an address for a link, is not leaving.
+            if (view.root.activeElement !== view.contentDOM) tidyMarks(view, true);
+          },
         }),
       ],
     }),
   });
+}
+
+function tidyMarks(view: EditorView, now = false): boolean {
+  const change = takeOutEmpty(view.state, now);
+  if (change) view.dispatch(change);
+  return change !== null;
 }
 
 export const pressMark =

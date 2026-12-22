@@ -15,6 +15,9 @@ test("a finish shows the stamp to the eye and the line to everyone", () => {
   expect(html).toMatch(/^<div role="status"/);
   expect(html).toContain('<div aria-hidden="true" class="finish-sheet ');
   expect(html).toMatch(/<svg [^>]*class="finish-stamp [^"]*text-primary/);
+  // The sheet character, on its own card.
+  expect(html).toMatch(/<svg viewBox="0 0 120 120" aria-hidden="true"/);
+  expect(html).toContain("buddy-card");
   expect(html).toContain('<p class="text-base font-semibold">Andam na!</p>');
 });
 
@@ -30,7 +33,7 @@ test("the moment is over in under 0.7 s", () => {
   expect(seconds("finish-stamp")).toBeLessThan(0.7);
 });
 
-test("with reduced motion, the stamp does not move", () => {
+test("with reduced motion, the stamp and the character do not move", () => {
   const still = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
   expect(still).toMatch(/::after \{\s*animation: none !important;/);
 });

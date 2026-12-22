@@ -1,10 +1,11 @@
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { BackLink } from "@/components/back-link";
 import { DocumentView } from "@/components/document-view";
+import { FullScreenReader } from "@/components/full-screen";
 import { Bone, ButtonBone, PaperBones, Skeleton, TitleBones } from "@/components/skeleton";
 import { Say } from "@/components/say";
 import { queryAsUser } from "@/db";
@@ -30,6 +31,8 @@ import { Tour } from "../../tour";
 import { Work } from "./work";
 
 export const metadata: Metadata = { title: "Saved work" };
+// For the note editor, as in ../new/page.tsx.
+export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 
 type Props = PageProps<"/items/[itemId]">;
 
@@ -165,9 +168,11 @@ async function Item({ params }: Pick<Props, "params">) {
       >
         {/* A module's way to use this work, such as flashcards to flip. */}
         {workViewFor(templateKind)?.({ id: item.id, text, aiOn: aiSettings().enabled })}
-        <div data-tour="item-paper">
-          <DocumentView blocks={blocks} formulas={formulas} />
-        </div>
+        <FullScreenReader title={item.title}>
+          <div data-tour="item-paper">
+            <DocumentView blocks={blocks} formulas={formulas} />
+          </div>
+        </FullScreenReader>
       </Work>
     </>
   );

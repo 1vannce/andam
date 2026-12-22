@@ -199,7 +199,7 @@ function Bubbles({
 
   useLayoutEffect(() => {
     if (!run) return;
-    const { at, target } = run;
+    const { at, target, steps } = run;
     target.setAttribute("data-tour-on", "");
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     target.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
@@ -207,7 +207,18 @@ function Bubbles({
     const used = () => next(at, true);
     target.addEventListener("click", used);
     target.addEventListener("focusin", used);
+    // The part can go while its bubble is open, such as a card the filter on Formats takes
+    // out. The bubble then points at the step's part that shows now, or moves on without
+    // one. This also runs when an element is hidden or removed. The focus stays put.
+    const watch = new ResizeObserver(() => {
+      if (visible(target)) return;
+      const other = findTarget(steps[at].target);
+      if (!other) return next(at, true);
+      setRun((now) => (now?.target === target ? { ...now, target: other } : now));
+    });
+    watch.observe(target);
     return () => {
+      watch.disconnect();
       target.removeAttribute("data-tour-on");
       target.removeEventListener("click", used);
       target.removeEventListener("focusin", used);

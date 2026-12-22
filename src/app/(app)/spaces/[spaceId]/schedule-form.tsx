@@ -131,7 +131,8 @@ export function ScheduleForm({ spaceId, schedule }: { spaceId: string; schedule:
             <Say k="load.addTime" />
           </Button>
         )}
-        <Button type="submit" disabled={pending}>
+        {/* Not solid: the page's main button is Add task. */}
+        <Button type="submit" variant="outline" disabled={pending}>
           <Say k={pending ? "common.saving" : "schedule.save"} />
         </Button>
         <p role="status" className="text-muted-foreground empty:hidden">

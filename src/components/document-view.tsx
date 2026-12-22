@@ -2,6 +2,7 @@ import { plainText, typedMath, type Align, type Block, type Run } from "@/lib/do
 import { formulaKey, formulaSvg, type Formulas } from "@/lib/formulas";
 import { cn } from "@/lib/utils";
 import { Paper } from "./paper";
+import { Say } from "./say";
 
 // Shows saved work on the page, from the same blocks that the Word and PDF files use.
 // `formulas` are drawn on the server by src/lib/draw-formulas.ts.
@@ -42,7 +43,8 @@ function BlockView({ block, formulas }: { block: Block } & Drawn) {
     }
     case "paragraph":
       return (
-        <p className="whitespace-pre-line">
+        // An empty one is a tick box with no words yet.
+        <p className="whitespace-pre-line empty:h-[1lh]">
           <Text runs={block.runs} formulas={formulas} />
         </p>
       );
@@ -60,9 +62,20 @@ function BlockView({ block, formulas }: { block: Block } & Drawn) {
                   ? { listStyleType: `"${item.label} "` }
                   : undefined
               }
-              className="space-y-2"
+              // A tick box takes the place of a dot, and comes after a number.
+              className={cn(
+                "space-y-2",
+                item.ticked !== undefined && !block.ordered && "-ml-6 list-none",
+              )}
             >
-              <Blocks blocks={item.blocks} formulas={formulas} />
+              {item.ticked === undefined ? (
+                <Blocks blocks={item.blocks} formulas={formulas} />
+              ) : (
+                <div className="relative space-y-2 pl-8">
+                  <Ticked ticked={item.ticked} />
+                  <Blocks blocks={item.blocks} formulas={formulas} />
+                </div>
+              )}
             </li>
           ))}
         </List>
@@ -147,6 +160,33 @@ function BlockView({ block, formulas }: { block: Block } & Drawn) {
       );
   }
 }
+
+// A tick box on paper, only to look at: ink, as in the Word and PDF files. The one that
+// takes a tap is src/components/tick-box.tsx. It is as tall as a line of text.
+const Ticked = ({ ticked }: { ticked: boolean }) => (
+  <span className="absolute top-0 left-0 flex h-[1lh] items-center">
+    <svg
+      aria-hidden
+      viewBox="0 0 20 20"
+      className="size-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x={2} y={2} width={16} height={16} rx={4} />
+      {ticked && <path d="M6 10.5l3 3 5.5-6.5" />}
+    </svg>
+    {/* Copied text says which are done, as in a file. The words are for a screen reader. */}
+    <span aria-hidden className="sr-only">
+      {ticked ? "☑ " : "☐ "}
+    </span>
+    <span className="sr-only select-none">
+      <Say k={ticked ? "note.tick" : "note.noTick"} />
+    </span>
+  </span>
+);
 
 // One line of runs, with its formulas drawn. Also used for a flashcard's side.
 export const Text = ({ runs, formulas }: { runs: Run[] } & Drawn) =>

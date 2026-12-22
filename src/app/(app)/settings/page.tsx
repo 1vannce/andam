@@ -16,7 +16,9 @@ import { SignOutButton } from "@/components/sign-out-button";
 import { LANGUAGE_NAMES } from "@/lib/language";
 import { getProfile } from "@/lib/profile";
 import { requireUser } from "@/lib/session";
+import { paperIcon, type SubjectColor } from "@/lib/subject-colors";
 import { COURSES } from "@/lib/template-sections";
+import { cn } from "@/lib/utils";
 import { OldAddress } from "./old-address";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -94,7 +96,7 @@ async function Person() {
     <div className="flex min-w-0 items-center gap-4">
       <span
         aria-hidden
-        className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-card text-2xl font-bold uppercase"
+        className={cn(paperIcon("purple"), "size-14 rounded-xl text-2xl font-bold uppercase")}
       >
         {[...(name || email)][0]}
       </span>
@@ -118,12 +120,14 @@ async function Menu() {
       <Row
         href="/settings/details"
         Icon={IdentificationCardIcon}
+        color="blue"
         title={<Say k="settings.details" />}
         value={<Say k="settings.detailsText" />}
       />
       <Row
         href="/settings/look"
         Icon={PaletteIcon}
+        color="pink"
         title={<Say k="settings.look" />}
         value={
           <>
@@ -137,6 +141,7 @@ async function Menu() {
       <Row
         href="/settings/language"
         Icon={TranslateIcon}
+        color="yellow"
         title={<Say k="language.title" />}
         value={
           mix ? (
@@ -149,12 +154,14 @@ async function Menu() {
       <Row
         href="/course"
         Icon={GraduationCapIcon}
+        color="orange"
         title={<Say k="course.title" />}
         value={course ?? <Say k="course.none" />}
       />
       <Row
         href="/settings/help"
         Icon={LifebuoyIcon}
+        color="green"
         title={<Say k="settings.help" />}
         value={
           <>
@@ -174,11 +181,13 @@ async function Menu() {
 function Row({
   href,
   Icon,
+  color,
   title,
   value,
 }: {
   href: string;
   Icon: typeof PaletteIcon;
+  color: SubjectColor;
   title: ReactNode;
   value: ReactNode;
 }) {
@@ -190,7 +199,7 @@ function Row({
       >
         <span
           aria-hidden
-          className="subject-chip flex size-12 shrink-0 items-center justify-center rounded-lg text-muted-foreground"
+          className={paperIcon(color)}
         >
           <Icon weight="duotone" className="size-7" />
         </span>

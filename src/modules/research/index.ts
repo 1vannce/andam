@@ -1,3 +1,4 @@
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/ssr";
 import type { ModuleManifest } from "../types";
 
 // Research and field study: a research outline, consent letters, observation logs,
@@ -6,6 +7,8 @@ export const research: ModuleManifest = {
   id: "research",
   name: "module.research",
   about: "module.researchAbout",
+  color: "pink",
+  Icon: MagnifyingGlassIcon,
   formats: [
     "research-outline",
     "consent-letter",

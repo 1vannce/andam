@@ -25,3 +25,13 @@ test("a done task has its tick box ticked and its title crossed out", () => {
   expect(open).not.toMatch(/checked=""/);
   expect(open).not.toContain("line-through");
 });
+
+test("a task has a dot in the color of its subject, and gray for one with no color", () => {
+  const task = { id: "1", title: "Lab report", spaceId: "biology", dueDate: null, status: "todo" } as const;
+  const space = { id: "biology", name: "Biology", archived: false };
+  const list = (color: "teal" | null) =>
+    renderToStaticMarkup(<TaskList tasks={[task]} spaces={[{ ...space, color }]} />);
+  expect(list("teal")).toContain("bg-subject-teal");
+  expect(list(null)).not.toContain("bg-subject-");
+  expect(list(null)).toContain("bg-muted-foreground");
+});

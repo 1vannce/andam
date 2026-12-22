@@ -1,8 +1,9 @@
 import type { Page } from "@playwright/test";
 import { expect, openFormat, test } from "./fixtures";
 
-async function save(page: Page, format: RegExp, title: string, answer: string) {
+async function save(page: Page, format: RegExp, title: string, answer: string, subject = "") {
   await openFormat(page, format);
+  await page.getByLabel("Subject (optional)").selectOption(subject);
   await page.getByLabel("What is the task?").fill(title);
   await page.getByRole("button", { name: "Copy prompt" }).click();
   await page.getByLabel("Title").fill(title);
@@ -68,4 +69,31 @@ test("the flashcard buttons fit the screen", async ({ home: page }) => {
   await cards.getByRole("button", { name: "Next card" }).click();
   await expect(cards.getByText("Ribosome")).toBeVisible();
   await expect(cards.getByText("Makes proteins.")).toHaveCount(0);
+});
+
+test("a saved quiz has the color of its subject, and gray without one", async ({ home: page }) => {
+  const quiz = "## Test items\n1. What is 2 + 2?\n\n## Answer key\n1. 4";
+  const card = (name: string) =>
+    page.getByRole("link", { name: new RegExp(`^${name}`) }).locator(".colored-paper");
+  const pick = async (color: string) => {
+    await page.goto("/spaces");
+    await page.getByRole("link", { name: "Sample Biology", exact: true }).click();
+    const saved = page.waitForResponse(
+      (response) => response.request().method() === "POST" && response.ok(),
+    );
+    await page.getByText(color, { exact: true }).click();
+    await saved;
+  };
+  await save(page, /^Quiz with answer key/, "Cells quiz", quiz, "Sample Biology");
+  await save(page, /^Quiz with answer key/, "Loose quiz", quiz);
+
+  await pick("Teal");
+  for (const path of ["/study", "/items"]) {
+    await page.goto(path);
+    await expect(card("Cells quiz")).toHaveClass(/bg-paper-teal/);
+    await expect(card("Loose quiz")).toHaveClass(/bg-paper-gray/);
+  }
+  await pick("No color");
+  await page.goto("/study");
+  await expect(card("Cells quiz")).toHaveClass(/bg-paper-gray/);
 });

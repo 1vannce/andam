@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { PageTitle } from "@/components/page-title";
 import { Say } from "@/components/say";
-import { CardBones, Skeleton } from "@/components/skeleton";
+import { Skeleton, WorkBones } from "@/components/skeleton";
 import { buttonVariants, WRAPPING } from "@/components/ui/button";
 import { queryAsUser } from "@/db";
 import { cn } from "@/lib/utils";
@@ -13,6 +13,8 @@ import { TourHint } from "../tour";
 import { WorkCards, listWork } from "./work-cards";
 
 export const metadata: Metadata = { title: "Saved work" };
+
+const COLUMNS = "md:grid-cols-2 xl:grid-cols-3";
 
 export default function ItemsPage() {
   return (
@@ -30,7 +32,7 @@ export default function ItemsPage() {
       <Suspense
         fallback={
           <Skeleton>
-            <CardBones />
+            <WorkBones className={COLUMNS} />
           </Skeleton>
         }
       >
@@ -53,6 +55,6 @@ async function AllWork() {
       </Link>
     </EmptyState>
   ) : (
-    <WorkCards rows={rows} className="md:grid-cols-2 xl:grid-cols-3" />
+    <WorkCards rows={rows} className={COLUMNS} />
   );
 }
