@@ -271,11 +271,11 @@ test("keeps every word of a name under a heading with TITLE in it", () => {
 });
 
 test("joins the number of a code of two words that wraps before it", () => {
-  // The number is `aside` from the start of its column, as it can be in a photo.
+  // The line with the number is `aside` from its column, as it can be in a photo.
   const read = (aside: number, ...rows: Row[]) => {
     const blocks = table(rows);
     for (const { words } of blocks[0].paragraphs.flatMap(({ lines }) => lines)) {
-      for (const { text, bbox } of words) if (text === "2") bbox.x0 += aside;
+      for (const { text, bbox } of words) if (/^(?:2|4507\/.+)$/.test(text)) bbox.x0 += aside;
     }
     return parseStudyLoad(itemsToLines([piecesOf(blocks)])).map(({ code, name }) => [code, name]);
   };
@@ -292,6 +292,24 @@ test("joins the number of a code of two words that wraps before it", () => {
         [`${letters} 2`, "KITE MAKING AND FLYING"],
         ["XY 4508", "PAPER BOATS"],
       ]);
+    }
+  }
+  // With a second code after a slash, which is left out.
+  for (const letters of ["XY", "QR STUV"]) {
+    const kites = { section: "ZZ901", subject: letters, name: "KITE MAKING", unit: "300" };
+    for (const subject of ["4507/QrsT8", "4507/QRS-A1"]) {
+      for (const aside of [0, 6]) {
+        const message = `${letters}, ${subject}, ${aside}`;
+        expect(read(aside, kites, { subject }, boats), message).toEqual([
+          [`${letters} 4507`, "KITE MAKING"],
+          ["XY 4508", "PAPER BOATS"],
+        ]);
+        const second = { subject, name: "AND FLYING" };
+        expect(read(aside, kites, second, boats), message).toEqual([
+          [`${letters} 4507`, "KITE MAKING AND FLYING"],
+          ["XY 4508", "PAPER BOATS"],
+        ]);
+      }
     }
   }
 });

@@ -263,7 +263,8 @@ function sectionRows(table: Table, rows: PageRow[]): Piece[][] {
     const text = section.map(({ str }) => str).join("");
     const hasSection = text.replace(/[^\p{L}\p{N}]/gu, "").length >= 3;
     const hasUnits = items.some((piece) => isUnits(table, piece));
-    const hasCode = isWhole(plainCode(code));
+    // Not the end of the code above, whose own second code can look whole: "4507/QRS-A1".
+    const hasCode = !WRAPPED_NUMBER.test(textOf(code)) && isWhole(plainCode(code));
     if (isCrowded(section, code) && !wraps(code, items[0].y, rows[n + 1])) {
       done.push({ code: [], rest: items });
       continue;
