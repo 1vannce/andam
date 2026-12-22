@@ -177,8 +177,9 @@ const BOX = /^\s*\[([ xX])\](?=\s|$)(.*)/;
 // The sign of a sum right after "[X]".
 const SUM = /^\s*(?:[=+/×·≈≤≥→^]|[<>](?=[\s\d=]))/;
 // The same after "[x]" and "[ ]", but "+" or "→" and a word is a task: "[ ] → pass it".
+// A formula such as "NaCl" or "Cl" is not a word.
 // One rule for both, or a tap on the box would take the box away.
-const SMALL_SUM = /^\s*(?:[=/×·≈≤≥^]|[+→](?!\s*\p{L}{2})|[<>](?=[\s\d=]))/u;
+const SMALL_SUM = /^\s*(?:[=/×·≈≤≥^]|[+→](?!\s*\p{Lu}?\p{Ll}{2})|[<>](?=[\s\d=]))/u;
 
 // Whether a list item starts with a tick box. In chemistry, "[X]" is the amount of X, so a
 // capital one is a tick only in a list that also has a "[ ]" or "[x]". `typed` is the item

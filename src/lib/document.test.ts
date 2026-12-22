@@ -135,7 +135,9 @@ describe("lists", () => {
     ["- [X] = 1\n- [ ] = 2\n- [X] a", ["• [X] = 1", "• [ ] = 2", "• [X] a"]],
     ["- [X] # Rate", ["• [X] # Rate"]],
     ["- [x] → [Y]\n- [ ] + 2", ["• [x] → [Y]", "• [ ] + 2"]],
+    ["- [x] → NaCl\n- [x] + Cl⁻\n- [ ] + H2O", ["• [x] → NaCl", "• [x] + Cl⁻", "• [ ] + H2O"]],
     // A task, before and after its box is ticked.
+    ["- [ ] → Submit it\n- [x] → Submit it", ["☐ → Submit it", "☑ → Submit it"]],
     ["- [ ] → pass it\n- [ ] + add more", ["☐ → pass it", "☐ + add more"]],
     ["- [x] → pass it\n- [x] + add more", ["☑ → pass it", "☑ + add more"]],
     ["- [x] <b>bold</b>\n- [x] **do**", ["☑ <b>bold</b>", "☑ do"]],
