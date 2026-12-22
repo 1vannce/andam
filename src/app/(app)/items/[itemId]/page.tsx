@@ -26,6 +26,7 @@ import { aiSettings } from "@/lib/ai";
 import { readSections } from "@/lib/template-sections";
 import { NOTE_KIND, PHOTO_EXTENSIONS, readWork } from "@/lib/work";
 import { workViewFor } from "@/modules";
+import { ItemTab } from "../../item-tab";
 import { Tour } from "../../tour";
 import { Work } from "./work";
 
@@ -38,12 +39,10 @@ type Props = PageProps<"/items/[itemId]">;
 export default function ItemPage({ params }: Props) {
   return (
     <div className="max-w-4xl space-y-4">
-      <BackLink href="/items">
-        <Say k="items.all" />
-      </BackLink>
       <Suspense
         fallback={
           <Skeleton>
+            <Bone className="w-32" />
             <div className="space-y-2">
               <TitleBones />
               <Bone className="w-32" />
@@ -139,35 +138,42 @@ async function Item({ params }: Pick<Props, "params">) {
   const photos = work.photos.filter(({ fileId }) => present.has(fileId));
   const blocks = withSavedParts(placePhotos(readDocument(text, textKind), parts, photos), saved);
   const formulas = drawFormulas(blocks);
+  const isNote = templateKind === NOTE_KIND;
   return (
-    <Work
-      key={item.id}
-      work={{ id: item.id, title: item.title, spaceId: item.spaceId, text, templateKind: textKind }}
-      spaces={allSpaces.map(({ id, name, archivedAt }) => ({
-        id,
-        name,
-        archived: archivedAt !== null,
-      }))}
-      isNote={templateKind === NOTE_KIND}
-      parts={parts}
-      photos={work.photos}
-      missing={work.photos.map(({ fileId }) => fileId).filter((fileId) => !present.has(fileId))}
-      spacePhotos={spaceFiles
-        .filter(({ filePath }) =>
-          PHOTO_EXTENSIONS.some((extension) => extension === extensionOf(filePath ?? "")),
-        )
-        .map(({ id, title }) => ({ id, title }))}
-      saved={saved}
-      missingDetails={hasSaved ? missingDetails(sections, details) : null}
-      formulas={formulas}
-    >
-      {/* A module's way to use this work, such as flashcards to flip. */}
-      {workViewFor(templateKind)?.({ id: item.id, text, aiOn: aiSettings().enabled })}
-      <FullScreenReader title={item.title}>
-        <div data-tour="item-paper">
-          <DocumentView blocks={blocks} formulas={formulas} />
-        </div>
-      </FullScreenReader>
-    </Work>
+    <>
+      <ItemTab tab={isNote ? "/notes" : "/items"} />
+      <BackLink href={isNote ? "/notes" : "/items"}>
+        <Say k={isNote ? "notes.all" : "items.all"} />
+      </BackLink>
+      <Work
+        key={item.id}
+        work={{ id: item.id, title: item.title, spaceId: item.spaceId, text, templateKind: textKind }}
+        spaces={allSpaces.map(({ id, name, archivedAt }) => ({
+          id,
+          name,
+          archived: archivedAt !== null,
+        }))}
+        isNote={isNote}
+        parts={parts}
+        photos={work.photos}
+        missing={work.photos.map(({ fileId }) => fileId).filter((fileId) => !present.has(fileId))}
+        spacePhotos={spaceFiles
+          .filter(({ filePath }) =>
+            PHOTO_EXTENSIONS.some((extension) => extension === extensionOf(filePath ?? "")),
+          )
+          .map(({ id, title }) => ({ id, title }))}
+        saved={saved}
+        missingDetails={hasSaved ? missingDetails(sections, details) : null}
+        formulas={formulas}
+      >
+        {/* A module's way to use this work, such as flashcards to flip. */}
+        {workViewFor(templateKind)?.({ id: item.id, text, aiOn: aiSettings().enabled })}
+        <FullScreenReader title={item.title}>
+          <div data-tour="item-paper">
+            <DocumentView blocks={blocks} formulas={formulas} />
+          </div>
+        </FullScreenReader>
+      </Work>
+    </>
   );
 }

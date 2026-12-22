@@ -208,6 +208,11 @@ export const en = {
     `Sending ${name}: ${percent < 100 ? `${percent}%` : "saving..."}`,
 
   // The user's own notes
+  "nav.notes": "Notes",
+  "notes.pageText": "The notes you wrote yourself, the last one changed first.",
+  "notes.empty": "No notes yet",
+  "notes.emptyText": "Write down what you learn in your own words, with or without a subject.",
+  "notes.all": "All notes",
   "note.start": "Write a note",
   "note.new": "New note",
   "note.editTitle": "Edit note",
@@ -688,6 +693,11 @@ export const en = {
   // S3
   "nav.itemsShort": "Saved work",
   "nav.tasksShort": "Tasks",
+  "nav.more": "More",
+  // The round + above a phone's bottom bar
+  "quick.open": "Add something new",
+  "quick.format": "Use a format",
+  "quick.task": "Add a task",
   "popup.missing": "Fill in this field.",
   "popup.date": "This date is not complete or not valid.",
   "popup.box": "Tick this box to go on.",

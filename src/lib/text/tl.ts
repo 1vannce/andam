@@ -212,6 +212,11 @@ export const tl: Strings = {
     `Ipinapadala ang ${name}: ${percent < 100 ? `${percent}%` : "sine-save..."}`,
 
   // The user's own notes
+  "nav.notes": "Notes",
+  "notes.pageText": "Ang mga note na ikaw mismo ang sumulat, ang huling binago muna.",
+  "notes.empty": "Wala pang note",
+  "notes.emptyText": "Isulat ang natutunan mo sa sarili mong salita, may subject man o wala.",
+  "notes.all": "Lahat ng note",
   "note.start": "Magsulat ng note",
   "note.new": "Bagong note",
   "note.editTitle": "Baguhin ang note",
@@ -699,6 +704,10 @@ export const tl: Strings = {
   // S3
   "nav.itemsShort": "Naka-save",
   "nav.tasksShort": "Mga gawain",
+  "nav.more": "Iba pa",
+  "quick.open": "Magdagdag ng bago",
+  "quick.format": "Gumamit ng format",
+  "quick.task": "Magdagdag ng gawain",
   "popup.missing": "Punan ang field na ito.",
   "popup.date": "Kulang o hindi tama ang petsang ito.",
   "popup.box": "I-check ang box na ito para makapagpatuloy.",

@@ -3,6 +3,7 @@ import { expect, test, vi } from "vitest";
 import { TaskList } from "./task-list";
 
 vi.mock("./actions", () => ({}));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }) }));
 
 test("an empty subject page does not say there are no tasks at all", () => {
   expect(renderToStaticMarkup(<TaskList tasks={[]} spaces={[]} />)).toContain("Wala kay buluhaton karon");
