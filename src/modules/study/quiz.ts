@@ -120,32 +120,72 @@ export function readQuiz(text: string): QuizItem[] {
 // The letter of a multiple choice answer, such as "b" from "b) Photosynthesis", or the
 // choice whose text the answer gives.
 export function answerLabel(item: QuizItem): string | undefined {
-  const said = normalize(item.answer);
-  // A choice's own words, without a formula on lines of its own under it.
-  const own = (text: string) => normalize(text.split("\n")[0]);
-  const byText = item.choices.find(({ text }) => normalize(text) === said || own(text) === said);
-  if (byText) return byText.label;
+  // A choice's own words may come without a formula on lines of its own under it.
+  const gives = (text: string, answer: string, same: Same) =>
+    same(text, answer) || same(text.split("\n")[0], answer);
+  // The closest match wins, so "2x" is not taken for "2-x", nor "Iron (II)" for "Iron".
+  for (const same of [sameMarks, sameWords, sameAnswer]) {
+    const byText = item.choices.find(({ text }) => gives(text, item.answer, same));
+    if (byText) return byText.label;
+  }
   const letter = item.answer.match(/^\(?([a-d])(?:[.)]\s*(.*)|\s+(.*)|)$/i);
   if (!letter) return undefined;
   const label = letter[1].toLowerCase();
-  const rest = letter[2] ?? letter[3];
   // "b" and "b) Chloroplast" give b. "A nucleus" is text, not the letter a.
   if (letter[3] !== undefined) {
     const choice = item.choices.find((c) => c.label === label);
-    const given = normalize(rest ?? "");
-    return choice && (normalize(choice.text) === given || own(choice.text) === given)
-      ? label
-      : undefined;
+    return choice && gives(choice.text, letter[3], sameAnswer) ? label : undefined;
   }
   return label;
 }
 
-export const normalize = (text: string) =>
-  text
+// How two answers are compared. The cases are in the table in ./quiz.test.ts: add a row
+// there before a change here.
+type Same = (a: string, b: string) => boolean;
+
+// An answer in one plain form. Marks that change its meaning stay: signs, operators,
+// decimal points, brackets, primes, ":", "!" after a number or one letter, and a comma
+// between numbers. Everything else goes, spaces too.
+function plain(text: string): string {
+  const form = text
     .toLowerCase()
-    .replace(/\(.*?\)/g, " ")
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim();
+    // One way to write each mark. "1½" is "1 1/2".
+    .replace(/[¼-¾⅐-⅞]/g, (part) => ` ${part.normalize("NFKC")}`)
+    .replace(/⁄/g, "/")
+    .replace(/[‐‑‒–—−]/g, "-")
+    .replace(/[″”"](?=\()/g, "''")
+    .replace(/[‘’′]/g, "'")
+    // Marks that only belong to a word: "Newton's", "students'", "and/or", "Eureka!", "No. 5".
+    .replace(/(?<=\p{L})'(?=\p{L})|(?<=\p{L}{3})'/gu, "")
+    .replace(/(?<=\p{L}{2})\s*\/\s*(?=\p{L}{2})|(?<=\p{L}{2})[!:]|(?<=\p{L})\./gu, " ")
+    // A dot is a decimal point only right before a digit.
+    .replace(/\.(?!\d)/g, " ")
+    // A gap between two numbers is a comma, and the commas in 1,000,000 go.
+    .replace(/(?<=\d)\s*[,;]\s*(?=-?\.?\d)|(?<=\d)\s+(?=\.?\d)/g, ",")
+    .replace(/(?<![\d.,])\d{1,3}(?:,\d{3})+(?!,?\d)/g, (number) => number.replace(/,/g, ""))
+    // The same number: .5 is 0.5, 0.50 is 0.5 and 5.00 is 5.
+    .replace(/(?<!\d)\.(?=\d)/g, "0.")
+    .replace(/\.0+(?!\d)|(?<=\.\d*[1-9])0+(?!\d)/g, "")
+    .replace(/,(?!-?\d)|(?<!\d),/g, "")
+    .replace(/[^\p{L}\p{M}\p{N}\p{Sm}\-^*/()[\]{}'!:.,]/gu, "");
+  // An answer that is only a mark, such as "%".
+  return form || text.trim();
+}
+
+// A hyphen inside a name, as in "self-esteem", "B-12" or "3-D". One with spaces around
+// it, or between two single letters or two numbers, is a minus sign.
+const NAME_HYPHEN =
+  /(?<=\p{L}{2})[-‐‑–](?=\p{L})|(?<=\p{L})[-‐‑–](?=\p{L}{2}|\d)|(?<=\d)[-‐‑–](?=\p{L})/gu;
+// A note at the end, as in "12 (twelve)" or "Force (F)": it holds a word or follows one.
+const NOTE = /(?:(?<=\p{L}{2})\s+\([^()]*\)|(?<=\S)\s+\([^()]*\p{L}{2}[^()]*\))[\s.]*$/u;
+const withoutNote = (text: string) => text.replace(NOTE, "");
+
+const sameMarks: Same = (a, b) => plain(a) === plain(b);
+const sameWords: Same = (a, b) =>
+  sameMarks(a, b) || sameMarks(a.replace(NAME_HYPHEN, " "), b.replace(NAME_HYPHEN, " "));
+// Either side may leave out the note. Two notes must say the same.
+const sameAnswer: Same = (a, b) =>
+  sameWords(a, b) || sameWords(withoutNote(a), b) || sameWords(a, withoutNote(b));
 
 const isTrue = (answer: string) => /^(true|t|tama)\b/i.test(answer.trim());
 
@@ -154,5 +194,5 @@ export function isRight(item: QuizItem, given: string): boolean {
   if (!given.trim()) return false;
   if (item.kind === "choice") return given === answerLabel(item);
   if (item.kind === "true-false") return isTrue(item.answer) === (given === "true");
-  return normalize(given) === normalize(item.answer);
+  return sameAnswer(given, item.answer);
 }

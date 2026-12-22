@@ -165,3 +165,120 @@ test("an answer that only starts with T or F is typed, not true or false", () =>
   expect(kinds("F. Scott Fitzgerald")).toBe("typed");
   expect(kinds("T. rex")).toBe("typed");
 });
+
+// Typed answers: the answer key, what the user typed, and whether it is right.
+const TYPED: [key: string, typed: string, right: boolean][] = [
+  // Words: capitals, spaces and small marks do not count.
+  ["Cytoplasm", "  cytoplasm ", true],
+  ["Cytoplasm", "nucleus", false],
+  ["Cytoplasm", "", false],
+  ["Cytoplasm", "...", false],
+  ["Red, white and blue.", "red white and blue", true],
+  ["Eureka!", "eureka", true],
+  ["“Cells”", "cells", true],
+  ["U.S.A.", "USA", true],
+  ["and/or", "and or", true],
+  ["I/O", "i/o", true],
+  // Hyphens inside a name.
+  ["Self-esteem", "self esteem", true],
+  ["Vitamin B-12", "vitamin b12", true],
+  ["COVID-19", "COVID 19", true],
+  ["COVID–19", "covid-19", true],
+  ["3-D", "3D", true],
+  ["X-ray", "xray", true],
+  // Apostrophes and primes.
+  ["Newton's 2nd law", "Newton’s 2nd law", true],
+  ["Newton's 2nd law", "Newtons 2nd law", true],
+  ["Students' rights", "students rights", true],
+  ["f'(x) = 2x", "f(x) = 2x", false],
+  ["f'(x) = 2x", "f’(x)=2x", true],
+  ["f''(x)", "f”(x)", true],
+  ["f''(x)", "f'(x)", false],
+  ["5'3", "53", false],
+  ["5'3\"", "5’3”", true],
+  // A note in brackets at the end may be left out. Brackets that are the answer may not.
+  ["12 (twelve)", "12", true],
+  ["12", "12 (twelve)", true],
+  ["Mitochondria (powerhouse of the cell)", "mitochondria.", true],
+  ["Force (F = ma)", "force", true],
+  ["Force (F).", "force", true],
+  ["Iron (II)", "Iron (III)", false],
+  ["2 (x+1)", "2", false],
+  ["2x(x+1)", "2x(x+2)", false],
+  ["(2, 3)", "(9, 9)", false],
+  ["(2, 3)", "(2,3)", true],
+  ["(2, -3)", "(2 - 3)", false],
+  ["sin (pi)", "sin(pi)", true],
+  // Minus signs and operators.
+  ["5", "-5", false],
+  ["-5", "5", false],
+  ["-5", " -5 ", true],
+  ["-5", "−5", true],
+  ["$-5$", "-5", true],
+  ["-5 cm", "5 cm", false],
+  ["x + 1", "x-1", false],
+  ["x + 1", "X+1", true],
+  ["x - 1", "x-1", true],
+  ["x - 1", "x1", false],
+  ["x-y", "xy", false],
+  ["F = ma", "F - ma", false],
+  ["F = ma", "f=ma", true],
+  ["m/s", "ms", false],
+  ["√2", "2", false],
+  ["10^2", "102", false],
+  // Numbers: commas, decimal points, ratios and lists.
+  ["1,000 km", "1000km", true],
+  ["1,234,567", "1234567", true],
+  ["5 m", "5m.", true],
+  ["3.5", "35", false],
+  ["No. 5", "no.5", true],
+  ["1. 5", "15", false],
+  ["7:30 a.m.", "7:30 AM", true],
+  ["1, 2, 3", "123", false],
+  ["1, 2, 3", "1,2,3", true],
+  ["1, 2, 3", "1 2 3", true],
+  ["100, 200", "100,200", true],
+  ["December 25, 1990", "december 25 1990", true],
+  ["3:1", "31", false],
+  ["3:1", "3 : 1", true],
+  // Decided: the same number written another way is right.
+  ["0.50", "0.5", true],
+  ["5.00", "5", true],
+  ["0.5", ".5", true],
+  ["0.50", "0.05", false],
+  ["1.050", "1.05", true],
+  ["$1,000.00", "1000", true],
+  ["100.0", "10", false],
+  ["100", "1", false],
+  ["1/2", "½", true],
+  ["1 1/2", "1½", true],
+  ["11/2", "1½", false],
+  // Decided: a factorial is not the number alone.
+  ["n!", "n", false],
+  ["n!", "N!", true],
+  ["5!", "5", false],
+  // An answer that is only a mark.
+  ["%", "%", true],
+  ["%", "$", false],
+];
+
+test.each(TYPED)("the key %j and the typed answer %j: %s", (answer, given, right) => {
+  expect(isRight({ number: 1, question: "", choices: [], kind: "typed", answer }, given)).toBe(
+    right,
+  );
+});
+
+test("an answer key that gives a choice's words picks the choice closest to them", () => {
+  const pick = (choices: string[], answer: string) =>
+    answerLabel({
+      number: 1,
+      question: "",
+      choices: choices.map((text, i) => ({ label: "abcd"[i], text })),
+      kind: "choice",
+      answer,
+    });
+  expect(pick(["5", "-5"], "-5")).toBe("b");
+  expect(pick(["Iron", "Iron (II)"], "Iron (II)")).toBe("b");
+  expect(pick(["2-x", "2x"], "2x")).toBe("b");
+  expect(pick(["Iron", "Copper (Cu)"], "copper")).toBe("b");
+});
