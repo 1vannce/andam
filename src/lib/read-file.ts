@@ -1,3 +1,4 @@
+import type { PDFPageProxy } from "unpdf/pdfjs";
 import type { Piece } from "./page-lines";
 
 // Reads the text of a PDF, or of photos of a page, in the browser, so the file never
@@ -65,17 +66,63 @@ async function loadPdfReader() {
   return reader;
 }
 
+// How many dots across to draw a scanned page: as many as the picture on it has, since
+// drawing it at any size in between blurs small print. A small one is drawn a whole number
+// of times bigger, if the photo reader takes that, and a big one as big as it takes.
+const MIN_SIDE = 1700;
+const MAX_SIDE = 3000;
+export async function scanWidth(page: PDFPageProxy, OPS: Record<string, number>): Promise<number> {
+  const { fnArray, argsArray } = await page.getOperatorList();
+  // How long one step across and one step up are on the page, where the picture goes.
+  let place = [1, 0, 0, 1];
+  const places: number[][] = [];
+  let widest = { area: 0, dots: 0 };
+  fnArray.forEach((fn, i) => {
+    if (fn === OPS.save || fn === OPS.paintFormXObjectBegin) places.push(place);
+    if (fn === OPS.restore || fn === OPS.paintFormXObjectEnd) place = places.pop() ?? place;
+    else if (fn === OPS.transform || fn === OPS.paintFormXObjectBegin) {
+      // A form may have no size of its own.
+      const [a, b, c, d] = (fn === OPS.transform ? argsArray[i] : argsArray[i][0]) ?? [1, 0, 0, 1];
+      const [e, f, g, h] = place;
+      place = [a * e + b * g, a * f + b * h, c * e + d * g, c * f + d * h];
+    } else if (
+      fn === OPS.paintImageXObject ||
+      fn === OPS.paintInlineImageXObject ||
+      fn === OPS.paintImageMaskXObject
+    ) {
+      const [picture, width = picture?.width] = argsArray[i];
+      const across = Math.hypot(place[0], place[1]);
+      const area = across * Math.hypot(place[2], place[3]);
+      if (width > 0 && area > widest.area) widest = { area, dots: width / across };
+    }
+  });
+  const { width, height } = page.getViewport({ scale: 1 });
+  const longest = widest.dots * Math.max(width, height);
+  // No picture, or only a small one, such as a logo on a page that is drawn.
+  if (widest.area < (width * height) / 2)
+    return Math.round((MAX_SIDE * width) / Math.max(width, height));
+  const times = Math.min(
+    Math.max(1, Math.ceil(MIN_SIDE / longest)),
+    // Not past what the reader takes, which would shrink it again.
+    Math.floor(MAX_SIDE / longest) || MAX_SIDE / longest,
+  );
+  return Math.round(widest.dots * width * times);
+}
+
 // The text in a PDF, or a picture of its first pages when it is a scan.
 async function readPdf(file: File): Promise<{ pages: Piece[][] } | { scans: Blob[] }> {
-  const { extractTextItems, getDocumentProxy, renderPageAsImage } = await loaded(loadPdfReader());
+  const { extractTextItems, getDocumentProxy, getResolvedPDFJS, renderPageAsImage } =
+    await loaded(loadPdfReader());
   const pdf = await getDocumentProxy(new Uint8Array(await file.arrayBuffer()));
   try {
     const { items } = await extractTextItems(pdf);
     if (!isScan(items)) return { pages: items };
+    const { OPS } = await getResolvedPDFJS();
     const scans: Blob[] = [];
     for (let page = 1; page <= Math.min(MAX_PAGES, pdf.numPages); page++) {
-      const image = await renderPageAsImage(pdf, page, { width: 2300, format: "jpeg" });
-      scans.push(new Blob([new Uint8Array(image)], { type: "image/jpeg" }));
+      const width = await scanWidth(await pdf.getPage(page), OPS);
+      const image = await renderPageAsImage(pdf, page, { width, format: "png" });
+      scans.push(new Blob([new Uint8Array(image)], { type: "image/png" }));
     }
     return { scans };
   } finally {

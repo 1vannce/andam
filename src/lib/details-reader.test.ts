@@ -214,3 +214,30 @@ test("a file that could be either, or neither, is for the user to say", () => {
   // Labels alone do not make a study load a worksheet.
   expect(kindOf([page("Name: SAMPLE PERSON", ...SUBJECTS)])).toBe("load");
 });
+
+test("a much smaller word after a name is one to check, and a lone small letter goes", () => {
+  const read = (...words: [text: string, fontSize: number][]) => {
+    let x = 30;
+    const pieces = words.map(([str, fontSize]) => {
+      const piece = { str, x, y: 800, fontSize, width: str.length * 10 };
+      x += piece.width + 8;
+      return piece;
+    });
+    return findDetails([pieces], "load", LABELS);
+  };
+  const name: [string, number][] = [
+    ["Name:", 40],
+    ["SAMPLE,", 40],
+    ["PERSON", 40],
+  ];
+  // Nothing after the label.
+  expect(read(["Name:", 40])).toEqual([]);
+  expect(read(...name, ["BAKER", 36])).toEqual([{ label: "Name", value: "SAMPLE, PERSON BAKER" }]);
+  // It can be the end of the name, read apart from the rest.
+  expect(read(...name, ["KiTE", 20])).toEqual([
+    { label: "Name", value: "SAMPLE, PERSON KiTE", check: true },
+  ]);
+  expect(read(...name, ["a", 20])).toEqual([
+    { label: "Name", value: "SAMPLE, PERSON", check: true },
+  ]);
+});

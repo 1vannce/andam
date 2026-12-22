@@ -17,7 +17,8 @@ import {
   MAX_SUBJECTS,
   type Meeting,
   looksLikeSubject,
-  parseStudyLoad,
+  readStudyLoad,
+  titleCase,
 } from "@/lib/study-load";
 import { DOT, SUBJECT_COLORS, type SubjectColor, nextColor } from "@/lib/subject-colors";
 import type { PlainKey } from "@/lib/text";
@@ -30,7 +31,14 @@ import { applyStudyLoad } from "./actions";
 
 const MAX_PASTE = 20_000;
 
-type Row = { keep: boolean; name: string; color: SubjectColor | null; meetings: Meeting[] };
+type Row = {
+  keep: boolean;
+  name: string;
+  color: SubjectColor | null;
+  meetings: Meeting[];
+  // The name as read, when it is in capitals and can be in Title Case instead.
+  caps?: string;
+};
 
 const EMPTY_MEETING: Meeting = { days: "", time: "", room: "" };
 
@@ -49,6 +57,9 @@ export function StudyLoadForm({
   settings: DetailsPlace;
 }) {
   const [rows, setRows] = useState<Row[]>();
+  // What the file did not give. The lines are only shown here, and never sent.
+  const [missed, setMissed] = useState<{ merged: boolean; unread: string[] }>();
+  const [inTitleCase, setInTitleCase] = useState(false);
   const [problem, setProblem] = useState<PlainKey>();
   const reader = useFileReader();
   const [pasted, setPasted] = useState("");
@@ -67,6 +78,7 @@ export function StudyLoadForm({
       setDone(undefined);
       // The rows read from the study load go too, so they do not wait in a hidden page.
       setRows(undefined);
+      setMissed(undefined);
       setFound(undefined);
       setFilled(false);
     },
@@ -78,8 +90,10 @@ export function StudyLoadForm({
 
   function show(pages: Piece[][]) {
     const text = itemsToLines(pages);
-    const subjects = parseStudyLoad(text);
+    const { subjects, unread, merged } = readStudyLoad(text);
     if (subjects.length === 0) return setProblem("load.noSubjects");
+    setMissed({ merged, unread });
+    setInTitleCase(false);
     const used: (string | null)[] = existing.map(({ color }) => color);
     setRows(
       subjects.map((subject) => {
@@ -88,7 +102,14 @@ export function StudyLoadForm({
         const color = match?.color ?? nextColor(used);
         used.push(color);
         // A row with no class time and no units may be something else on the page.
-        return { keep: looksLikeSubject(subject), name: title, color, meetings: subject.meetings };
+        return {
+          keep: looksLikeSubject(subject),
+          name: title,
+          color,
+          meetings: subject.meetings,
+          // A code standing in for a name stays as it is.
+          caps: subject.name && titleCase(title) !== title ? title : undefined,
+        };
       }),
     );
     const details = findDetails(pages, "load", settings.labels);
@@ -105,6 +126,18 @@ export function StudyLoadForm({
         n === m ? { ...meeting, ...next } : meeting,
       ),
     });
+
+  // Only names still as read, or as this wrote them. One the user typed stays.
+  function changeCase(on: boolean) {
+    setInTitleCase(on);
+    setRows(
+      rows?.map((row) => {
+        if (!row.caps) return row;
+        const [from, to] = on ? [row.caps, titleCase(row.caps)] : [titleCase(row.caps), row.caps];
+        return row.name === from ? { ...row, name: to } : row;
+      }),
+    );
+  }
 
   // Kept in the same place on the page, so it stays as it is while the subjects are set up.
   const withDetails = (main: ReactNode) => (
@@ -230,6 +263,41 @@ export function StudyLoadForm({
       <p className="text-muted-foreground">
         <Say k="load.check" />
       </p>
+      {missed && (missed.merged || missed.unread.length > 0) && (
+        <div className="space-y-2 rounded-xl bg-muted p-4">
+          {missed.merged && (
+            <p className="font-semibold">
+              <Say k="load.merged" />
+            </p>
+          )}
+          {missed.unread.length > 0 && (
+            <>
+              <p className="font-semibold">
+                <Say k="load.unread" args={[missed.unread.length]} />
+              </p>
+              <p className="text-muted-foreground">
+                <Say k="load.unreadNote" />
+              </p>
+              <ul className="space-y-1 text-sm break-words">
+                {missed.unread.map((line, i) => (
+                  <li key={i}>{line}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      )}
+      {rows.some(({ caps }) => caps) && (
+        <label className="flex min-h-12 items-center gap-3 font-semibold">
+          <input
+            type="checkbox"
+            checked={inTitleCase}
+            onChange={(event) => changeCase(event.target.checked)}
+            className="size-5 shrink-0 accent-primary"
+          />
+          <Say k="load.titleCase" />
+        </label>
+      )}
       <ol className="space-y-4">
         {rows.map((row, i) => {
           const match = matchOf(row.name);
@@ -371,6 +439,7 @@ export function StudyLoadForm({
           variant="ghost"
           onClick={() => {
             setRows(undefined);
+            setMissed(undefined);
             setFound(undefined);
             setFilled(false);
           }}

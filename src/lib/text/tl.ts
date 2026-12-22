@@ -410,6 +410,11 @@ export const tl: Strings = {
   "load.startOver": "Magsimula ulit",
   "load.done": (count: number) => `Na-set up na ang ${count} subject.`,
   "load.seeSubjects": "Tingnan ang iyong mga subject",
+  // S1
+  "load.merged": "Hindi nahati sa mga subject ang file na ito. Subukan ang litrato, o i-paste ang listahan.",
+  "load.unread": (count: number) => `${count} linya ang hindi nabasa`,
+  "load.unreadNote": "Dito lang ito makikita, sa device mo. Kung may subject kang kinukuha rito, idagdag ito sa ilalim ng listahan.",
+  "load.titleCase": "Gawing Title Case ang mga pangalang ALL CAPS",
   "spaces.fromLoad": "I-set up mula sa iyong study load",
 
   // Today on Home and class times
