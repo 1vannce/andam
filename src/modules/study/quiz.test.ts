@@ -332,6 +332,23 @@ const TYPED: [key: string, typed: string, right: boolean][] = [
   ["1,000 km", "100 km", false],
   ["1.5.2", "1.52", false],
   ["cell.", "cell", true],
+  // The third review.
+  ["AB-CD", "ABCD", false],
+  ["AB-CD", "AB CD", false],
+  ["MR-MC", "mrmc", false],
+  ["180-A", "180A", false],
+  ["2-X", "2X", false],
+  ["Self-Esteem", "self esteem", true],
+  ["$5-$10", "5-10", false],
+  ["$5/$10", "5/10", false],
+  ["$5-$10", "$5 - $10", true],
+  ["$x$ and $y$", "x and y", true],
+  ["2^½", "2^1/2", false],
+  ["2^½", "2^(1/2)", true],
+  ["2^-½", "2^-1/2", false],
+  ["1/½", "1/1/2", false],
+  ["½^2", "1/2^2", false],
+  ["$2^{½}$", "2^(1/2)", true],
   // Strict on purpose: right to a person, but the rule that let them pass also let wrong
   // answers pass. Only clear formatting is left out.
   ["Red, white and blue.", "red white and blue", false],
@@ -387,4 +404,9 @@ test("an answer key that gives a choice's words picks the choice closest to them
   expect(pick(["Iron", "Iron (II)"], "Iron (II)")).toBe("b");
   expect(pick(["2-x", "2x"], "2x")).toBe("b");
   expect(pick(["Iron", "Copper (Cu)"], "copper")).toBe("b");
+  // Only the choice may have a note the key leaves out. The key counts as written.
+  expect(pick(["f(3)", "f(4)"], "f(2)")).toBeUndefined();
+  expect(pick(["Iron (II)", "Copper (I)"], "Iron (III)")).toBeUndefined();
+  expect(pick(["2(x+1)", "3(x+1)"], "2(x-1)")).toBeUndefined();
+  expect(pick(["Iron (II)", "Iron (III)"], "Iron")).toBeUndefined();
 });

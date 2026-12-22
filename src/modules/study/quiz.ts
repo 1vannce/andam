@@ -136,10 +136,10 @@ export function answerLabel(item: QuizItem): string | undefined {
     const choice = item.choices.find((c) => c.label === label);
     if (choice && gives(choice.text, letter[3], sameAnswer)) return label;
   }
-  // A key may leave out a choice's note in brackets, if that fits only one choice.
-  const bare = (text: string) => text.replace(/\([^()]*\)/g, " ");
-  const close = item.choices.filter(
-    ({ text }) => bare(text).trim() && gives(bare(text), bare(item.answer), sameAnswer),
+  // A key may leave out the note at the end of a choice, as in "Copper (Cu)", if that fits
+  // only one choice. The key itself counts as written.
+  const close = item.choices.filter(({ text }) =>
+    gives(text.replace(/(?<=\S)\s+\([^()]*\)\s*$/, ""), item.answer, sameAnswer),
   );
   return close.length === 1 ? close[0].label : undefined;
 }
@@ -154,14 +154,17 @@ type Same = (a: string, b: string) => boolean;
 const unwrap = (text: string) =>
   text
     .trim()
+    .replace(/[‐‑‒–—−]/g, "-")
+    // "1½" is "1 1/2", and "2^½" is "2^(1/2)".
+    .replace(/(?<=[\^_/÷]\s*-?\s*)[¼-¾⅐-⅞]|[¼-¾⅐-⅞](?=\s*\^)/g, "($&)")
     .replace(/[¼-¾⅐-⅞]/g, (part) => ` ${part.normalize("NFKC")}`)
     .replace(/⁄/g, "/")
-    .replace(/[‐‑‒–—−]/g, "-")
     .replace(/[‘’′]/g, "'")
     .replace(/º/g, "°")
     .replace(/(?<!\.)\.$/, "")
     // LaTeX: "$x^{2}$" is "x^2". "x^{2n}" is "x^(2n)", since "x^2n" is also x^2 times n.
-    .replace(/(\$\$?)(?=\S)([^$]+)(?<=\S)\1/g, "$2")
+    // "$5-$10" is money, not a formula.
+    .replace(/(\$\$?)(?=\S)([^$]+)(?<=\S)\1(?!\.?\d)/g, "$2")
     .replace(/([\^_])[{(](-?\d+|\p{L}(?=[)}](?!\p{L})))[)}](?!\d)/gu, "$1$2")
     .replace(/_\{(\p{L}+)\}(?!\p{L})/gu, "_$1")
     .replace(/([\^_])\{([^{}]*)\}/g, "$1($2)")
@@ -195,10 +198,11 @@ const sameText: Same = (a, b) => {
   return tidy(x) === tidy(y) || tidy(joined(x)) === tidy(joined(y));
 };
 
-// A hyphen in a name: "Wi-Fi", "co-op", "X-ray", "COVID-19", "B-12" and "3-D". In "x-1",
-// "2-x" and "a-b" it is a minus sign, and so is any hyphen in an answer with math in it.
+// A hyphen in a name: "Wi-Fi", "co-op", "X-ray", "COVID-19", "B-12" and "3-D". Words need a
+// small letter, so "AB-CD" keeps it. In "x-1", "2-X" and "a-b" it is a minus sign, and so is
+// any hyphen in an answer with math in it.
 const NAME_HYPHEN =
-  /(?<=(?<![\p{L}\d])\p{L}{2,})-(?=\p{L}{2})|(?<=(?<![\p{L}\d])\p{Lu})-(?=\p{L}{3})|(?<=(?<![\p{L}\d])\p{Lu}\p{L}*)-(?=\d+(?![\p{L}\d.]))|(?<=(?<![\p{L}\d.])\d+)-(?=\p{Lu}(?![\p{L}\d]))/gu;
+  /(?<=(?<![\p{L}\d])(?=\p{L}*\p{Ll})\p{L}{2,})-(?=\p{L}*\p{Ll})(?=\p{L}{2})|(?<=(?<![\p{L}\d])\p{Lu})-(?=\p{L}*\p{Ll})(?=\p{L}{3})|(?<=(?<![\p{L}\d])\p{Lu}\p{L}*)-(?=\d+(?![\p{L}\d.]))|(?<=(?<![\p{L}\d.])\d)-(?=D(?![\p{L}\d]))/gu;
 const MATH = /[+*/^=<>()[\]{}\p{Sm}]|(?:^|\s)-|-\s|\d-\d/u;
 
 // "Wi-Fi" may be typed as one word or two.
