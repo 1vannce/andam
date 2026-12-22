@@ -178,7 +178,10 @@ const Ticked = ({ ticked }: { ticked: boolean }) => (
       <rect x={2} y={2} width={16} height={16} rx={4} />
       {ticked && <path d="M6 10.5l3 3 5.5-6.5" />}
     </svg>
-    {/* Not a part of the text when it is copied. */}
+    {/* Copied text says which are done, as in a file. The words are for a screen reader. */}
+    <span aria-hidden className="sr-only">
+      {ticked ? "☑ " : "☐ "}
+    </span>
     <span className="sr-only select-none">
       <Say k={ticked ? "note.tick" : "note.noTick"} />
     </span>

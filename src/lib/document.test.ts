@@ -129,6 +129,11 @@ describe("lists", () => {
     ["- [x] [ ]\n- [ ] [x]", ["☑ [ ]", "☐ [x]"]],
     // The amount of a substance, in chemistry.
     ["- [X] = 0.1 M\n- [X]/[Y]\n- [x] < 5 g", ["• [X] = 0.1 M", "• [X]/[Y]", "• [x] < 5 g"]],
+    ["- [X] at equilibrium: 0.2 M\n- [Y] = 1", ["• [X] at equilibrium: 0.2 M", "• [Y] = 1"]],
+    ["- [X] initial = 0.5 M\n- [X] - 0.02", ["• [X] initial = 0.5 M", "• [X] - 0.02"]],
+    ["1. [X] : [Y]\n2. [X]", ["1. [X] : [Y]", "2. [X]"]],
+    ["- [X] = 1\n- [ ] = 2\n- [X] a", ["• [X] = 1", "• [ ] = 2", "• [X] a"]],
+    ["- [X] # Rate", ["• [X] # Rate"]],
     ["- [x] <b>bold</b>\n- [x] **do**", ["☑ <b>bold</b>", "☑ do"]],
   ])("%j", (text, expected) => {
     const [list] = readDocument(text);

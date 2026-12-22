@@ -173,14 +173,28 @@ function readBlock(token: Tokens.Generic): Block[] {
   }
 }
 
+const BOX = /^\s*\[([ xX])\](?=\s|$)(.*)/;
 // The sign of a sum right after "[x]".
 const NOT_A_TICK = /^\s*(?:[=+/×·≈≤≥→^]|[<>](?=[\s\d=]))/;
+
+// Whether a list item starts with a tick box. In chemistry, "[X]" is the amount of X, so a
+// capital one is a tick only in a list that also has a "[ ]" or "[x]". `typed` is the item
+// after its "-" or number, and `list` gives all items of its list the same way. The note
+// editor uses this too, so a note looks the same before and after it is saved.
+export function isTickBox(typed: string, list: () => string[]): boolean {
+  const isBox = (item: string, marks: string) => {
+    const [, mark, after] = BOX.exec(item) ?? [];
+    return mark !== undefined && marks.includes(mark) && !NOT_A_TICK.test(after);
+  };
+  return isBox(typed, " x") || (isBox(typed, "X") && list().some((item) => isBox(item, " x")));
+}
 
 function readList(list: Tokens.List): Block {
   // The number and the mark after it, as in "3." or "3)".
   const typed = list.items.map((item) => /^\s*(\d+)([.)])/.exec(item.raw) ?? []);
   // Many people number every item "1." and let the app count.
   const allSame = typed.every(([, number]) => number === typed[0][1]);
+  const texts = list.items.map(({ raw }) => raw.replace(/^\s*(?:[-*+]|\d+[.)])/, ""));
   return {
     type: "list",
     ordered: list.ordered,
@@ -188,13 +202,15 @@ function readList(list: Tokens.List): Block {
       const [, number, mark] = typed[i];
       const label = `${allSame && i > 0 ? Number(number) + i : number}${mark}`;
       const blocks = readBlocks(item.tokens.filter((t) => t.type !== "checkbox"));
-      let ticked = item.task ? item.checked : undefined;
+      const isBox = isTickBox(texts[i], () => texts);
+      let ticked = item.task && isBox ? item.checked : undefined;
       const [first] = blocks;
-      if (item.task && first?.type === "paragraph" && NOT_A_TICK.test(item.text)) {
+      if (item.task && !isBox) {
         // "[X] = 0.1 M" is the amount of X. It stays as typed.
-        ticked = undefined;
-        first.runs.unshift({ text: `${/\[[ xX]\]/.exec(item.raw)![0]} ` });
-      } else if (!item.task && first?.type === "paragraph") {
+        const mark = /\[[ xX]\]/.exec(item.raw)![0];
+        if (first?.type === "paragraph") first.runs.unshift({ text: `${mark} ` });
+        else blocks.unshift({ type: "paragraph", runs: [{ text: mark }] });
+      } else if (isBox && !item.task && first?.type === "paragraph") {
         // A box with no words after it yet, which Markdown does not call a task.
         const alone = /^\[[ xX]\]/.exec(item.text)?.[0];
         if (alone && plainText(first.runs).trim() === alone) {
