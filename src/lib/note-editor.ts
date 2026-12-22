@@ -203,8 +203,15 @@ export function drawMarks(
     hide(from, doc.sliceString(to, to + 1) === " " ? to + 1 : to);
   // The tick box of a list item, if saved work draws one there too.
   const boxOf = (item: SyntaxNode | null | undefined) => {
-    const box = item?.getChild("Task")?.getChild("TaskMarker");
-    if (!item || !box) return null;
+    if (!item) return null;
+    // With no words after it yet, the box is only text to the Markdown reader.
+    const text = item.getChild("ListMark")?.nextSibling;
+    const alone =
+      text?.name === "Paragraph" && /^\[[ xX]\]\s*$/.test(doc.sliceString(text.from, text.to));
+    const box = alone
+      ? { from: text.from, to: text.from + 3 }
+      : item.getChild("Task")?.getChild("TaskMarker");
+    if (!box) return null;
     const texts = () =>
       (item.parent?.getChildren("ListItem") ?? []).map((other) =>
         doc.sliceString(other.getChild("ListMark")?.to ?? other.from, other.to),
@@ -257,9 +264,11 @@ export function drawMarks(
             else replace(bullet, from, to);
             break;
           }
+          case "Paragraph":
           case "TaskMarker": {
-            const item = parent?.parent;
-            if (boxOf(item)?.from !== from) break;
+            // A paragraph is one only when the box is all it has.
+            const item = name === "Paragraph" ? parent : parent?.parent;
+            if (item?.name !== "ListItem" || boxOf(item)?.from !== from) break;
             const mark = item?.getChild("ListMark");
             if (at(mark?.from ?? from, to)) break;
             const checked = doc.sliceString(from, to) !== "[ ]";

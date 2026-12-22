@@ -35,6 +35,11 @@ describe("a note with no cursor in it", () => {
     ["- [ ] one\n- [X] two", "☐ one\n☑ two"],
     // The amount of X, so a tap must not change it.
     ["- [X] = 0.1 M\n- [X] at equilibrium", "• [X] = 0.1 M\n• [X] at equilibrium"],
+    // No words after the box yet.
+    ["- [x]\n- [ ]\n- [ ] one", "☑\n☐\n☐ one"],
+    ["- [x]\n  more\n- [X]", "• [x]\n  more\n☑"],
+    ["- [X]\n- [Y]", "• [X]\n• [Y]"],
+    ["- [ ] → one\n- [x] → two", "☐ → one\n☑ → two"],
     ["> said\n> twice", "▌said\n▌twice"],
     ["see [this page](https://example.com) now", "see this page now"],
     // Read as saved work reads them: src/lib/document.ts.
