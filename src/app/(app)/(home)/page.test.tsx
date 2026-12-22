@@ -34,9 +34,10 @@ test("home page shows card shapes, not a Loading line, while the subjects load",
   expect(html).not.toContain('<p class="text-muted-foreground">');
 });
 
-test("home's header has a labelled way to Settings", () => {
-  const html = renderToStaticMarkup(
-    <HomePage />,
-  );
-  expect(html).toMatch(/<a [^>]*href="\/settings"[^>]*>.*?Settings.*?<\/a>/);
+test("today's date is in the greeting card, above the greeting, at every width", () => {
+  const html = renderToStaticMarkup(<HomePage />);
+  // The line is empty until the day is known, and keeps its height.
+  const date = '<p class="min-h-6 text-muted-foreground"></p>';
+  expect(html.split(date)).toHaveLength(2);
+  expect(html).toMatch(new RegExp(`<section class="[^"]*buddy-card[^"]*"><div class="[^"]*">${date}<h1`));
 });
