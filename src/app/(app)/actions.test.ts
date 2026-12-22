@@ -3,12 +3,13 @@ import { revalidatePath } from "next/cache";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { queryAsUser } from "@/db";
 import { asUser, type Db } from "@/db/as-user";
-import { items, profiles, spaces, tasks } from "@/db/schema";
+import { items, profiles, spaces, tasks, templates } from "@/db/schema";
 import { addUser, createTestDb } from "@/db/test-db";
 import { requireUser } from "@/lib/session";
 import * as fileActions from "./files/actions";
 import * as formatActions from "./formats/actions";
 import * as itemActions from "./items/actions";
+import { listWork } from "./items/work-cards";
 import * as settingsActions from "./settings/actions";
 import * as spaceActions from "./spaces/actions";
 import * as studyLoadActions from "./spaces/study-load/actions";
@@ -450,6 +451,40 @@ describe("saved work", () => {
     signInAs(ben);
     const { id: bens } = await saveWork({ ...answer, templateKind: "own", templateId });
     expect((await workOf(ben)).find((row) => row.id === bens)!.content).not.toHaveProperty("parts");
+  });
+
+  test("its card names the format it was made with", async () => {
+    const [{ id: templateId }] = await db
+      .insert(templates)
+      .values({ ownerId: ana.id, kind: "lab-worksheet", name: "My lab sheet", sections: [], rules: [] })
+      .returning();
+    const { id: ownId } = await formatActions.addOwnFormat({
+      name: "Book report",
+      sections: [{ title: "Summary", instructions: "Retell it." }],
+      rules: [],
+    });
+    await saveWork({ ...answer, title: "Kept", templateId });
+    await saveWork({ ...answer, title: "Own", templateKind: "own", templateId: ownId });
+    await saveNote({ title: "Note", text: "Cells", spaceId: null });
+    // Saved before the name was kept.
+    await db.insert(items).values(
+      ["lab-worksheet", "own"].map((templateKind) => ({
+        ownerId: ana.id,
+        kind: "work" as const,
+        title: `Older ${templateKind}`,
+        content: { text: "Cells", templateKind },
+      })),
+    );
+    await db.update(templates).set({ name: "Renamed" }).where(eq(templates.id, templateId));
+
+    const rows = await queryAsUser((tx) => listWork(tx));
+    expect(Object.fromEntries(rows.map(({ title, format }) => [title, format]))).toEqual({
+      Kept: "My lab sheet",
+      Own: "Book report",
+      Note: null,
+      "Older lab-worksheet": "Renamed",
+      "Older own": null,
+    });
   });
 
   test("a user can save, edit and delete it", async () => {

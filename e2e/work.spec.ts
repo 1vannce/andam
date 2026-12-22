@@ -59,6 +59,13 @@ test("a template becomes a prompt, and the answer is saved and downloaded", asyn
     await expect(page.getByText("The strips changed.")).toBeVisible();
   });
 
+  await test.step("its card says which format made it", async () => {
+    const saved = page.url();
+    await page.goto("/items");
+    await expect(page.getByRole("link", { name: /Activity 4/ })).toContainText("Lab worksheet");
+    await page.goto(saved);
+  });
+
   // Counts the phone's buzzes.
   await page.evaluate(() => {
     const buzzes: number[] = [];

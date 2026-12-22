@@ -100,7 +100,7 @@ test("makes flashcards from the saved text and saves them in the same subject", 
     spaceId,
     kind: "work",
     title: "Flashcards: Cell notes",
-    content: expect.objectContaining({ savedOn: DAY }),
+    content: expect.objectContaining({ savedOn: DAY, formatName: "Flashcards" }),
   });
   expect(readWork(row.content)).toMatchObject({
     text: "| Front | Back |",

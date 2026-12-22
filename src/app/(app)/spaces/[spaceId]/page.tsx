@@ -1,4 +1,4 @@
-import { asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { NotePencilIcon, StackIcon } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -29,7 +29,7 @@ import { describeMeeting, readSchedule } from "@/lib/study-load";
 import { cn } from "@/lib/utils";
 import { FileRows } from "../../files/file-rows";
 import { UploadFiles } from "../../files/upload-files";
-import { WorkCards } from "../../items/work-cards";
+import { WorkCards, listWork } from "../../items/work-cards";
 import { SavedDetailsForm } from "../../settings/saved-details-form";
 import { TaskList } from "../../tasks/task-list";
 import { ColorPicker } from "./color-picker";
@@ -76,7 +76,7 @@ async function Space({ params }: Pick<Props, "params">) {
   const spaceId = id.data;
 
   const user = await requireUser();
-  const { allSpaces, saved, spaceTasks, details, profile, formats } = await queryAsUser(async (tx) => ({
+  const { allSpaces, work, files, spaceTasks, details, profile, formats } = await queryAsUser(async (tx) => ({
     allSpaces: await tx.query.spaces.findMany({
       columns: {
         id: true,
@@ -88,9 +88,11 @@ async function Space({ params }: Pick<Props, "params">) {
       },
       orderBy: asc(spaces.name),
     }),
-    saved: await tx.query.items.findMany({
-      columns: { id: true, title: true, kind: true },
-      where: eq(items.spaceId, spaceId),
+    // This `where` takes the place of the one in `listWork`.
+    work: await listWork(tx).where(and(eq(items.kind, "work"), eq(items.spaceId, spaceId))),
+    files: await tx.query.items.findMany({
+      columns: { id: true, title: true },
+      where: and(eq(items.spaceId, spaceId), eq(items.kind, "file")),
       orderBy: desc(items.updatedAt),
     }),
     spaceTasks: await tx.query.tasks.findMany({
@@ -109,9 +111,7 @@ async function Space({ params }: Pick<Props, "params">) {
 
   const { labels, usedIn } = details;
   const schedule = readSchedule(space.schedule);
-  const work = saved.filter(({ kind }) => kind === "work");
   const suggested = space.archivedAt ? [] : suggestedFormats(space.name, formats);
-  const files = saved.filter(({ kind }) => kind === "file");
   return (
     <div key={spaceId} className="space-y-8">
       <div className="space-y-4">
@@ -141,7 +141,7 @@ async function Space({ params }: Pick<Props, "params">) {
         <div className="min-w-0 space-y-8">
           <Section title="nav.items">
             {work.length > 0 ? (
-              <WorkCards rows={work.map((row) => ({ ...row, color: space.color }))} />
+              <WorkCards rows={work.map((row) => ({ ...row, space: null }))} />
             ) : (
               <p className="text-muted-foreground">
                 <Say k="spaces.noWork" />
