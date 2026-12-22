@@ -12,5 +12,9 @@ export default defineConfig({
   },
   test: {
     include: ["src/**/*.test.{ts,tsx}"],
+    // Each database test file starts its own PGlite. On a busy laptop that can pass the
+    // 10 second default, so its setup gets longer and fewer files run at the same time.
+    hookTimeout: 60_000,
+    maxWorkers: process.env.CI ? undefined : 4,
   },
 });
