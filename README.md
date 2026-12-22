@@ -17,7 +17,7 @@ The same app on a laptop and a tablet:
 
 ## The problem
 
-School tasks such as lab worksheets and lesson plans have strict format rules, and students type those rules into an AI chat again for every task. Andam keeps the rules, so a student types only the task. It is a private app for students: only listed emails and people with an invite code get in.
+School tasks such as lab worksheets and lesson plans have strict format rules. A new AI chat may not know them, so a student has to give them again. Andam is a private app for students that keeps the rules, so they type only the task.
 
 ## Key features
 
@@ -41,20 +41,10 @@ School tasks such as lab worksheets and lesson plans have strict format rules, a
 - **Invite seat locking.** Joining [locks the invite code's row](src/db/invites.ts) before it counts the seats, so two people cannot both take the last one.
 - **Tests and CI.** Over 1,500 unit and database tests. [CI](.github/workflows/ci.yml) runs lint, tests and a build on every pull request, then browser tests at phone and laptop sizes once it is not a draft.
 
-## Run it locally
-
-You need Node 24 and a Supabase project with Google sign-in.
-
-1. Run `npm install`.
-2. Copy `.env.example` to `.env.local` and fill it in. Put your email in `ALLOWED_EMAILS`.
-3. In Supabase, add `http://localhost:3000/auth/callback` to the redirect URLs.
-4. Run `npm run db:migrate`. It changes the database in `DATABASE_URL`.
-5. Run `npm run dev` and open http://localhost:3000.
-
 ## Full docs
 
 - [All features](docs/features.md)
-- [Setup](docs/setup.md): [database](docs/setup.md#database), [invite people](docs/setup.md#invite-people), [remove someone](docs/setup.md#remove-someone), [AI help](docs/setup.md#ai-help) and [backups](docs/setup.md#back-up-the-data)
+- [Maintainer notes](docs/setup.md): [database](docs/setup.md#database), [invite people](docs/setup.md#invite-people), [remove someone](docs/setup.md#remove-someone), [AI help](docs/setup.md#ai-help) and [backups](docs/setup.md#back-up-the-data)
 - [Format rules](docs/formats.md)
 - [Browser tests](e2e/README.md)
 
