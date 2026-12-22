@@ -76,7 +76,7 @@ export function LookPicker({ saved }: { saved: Look }) {
                 <input
                   type="radio"
                   name={`${id}-theme`}
-                  className="size-4 shrink-0 accent-primary outline-none"
+                  className="size-4 shrink-0 accent-accent-foreground outline-none"
                   checked={look.theme === theme}
                   onChange={() => pick({ ...look, theme })}
                 />

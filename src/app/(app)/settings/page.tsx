@@ -10,7 +10,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 import { PageTitle } from "@/components/page-title";
-import { Bone, CardBones, Skeleton } from "@/components/skeleton";
+import { Bone, Skeleton } from "@/components/skeleton";
 import { Say } from "@/components/say";
 import { SignOutButton } from "@/components/sign-out-button";
 import { LANGUAGE_NAMES } from "@/lib/language";
@@ -32,7 +32,7 @@ export default function SettingsMenu() {
         fallback={
           <Skeleton>
             <Bone className="h-24 rounded-xl" />
-            <CardBones count={5} />
+            <RowsBones />
           </Skeleton>
         }
       >
@@ -41,6 +41,25 @@ export default function SettingsMenu() {
     </div>
   );
 }
+
+// The five rows: an icon, a name and the value under it.
+const RowsBones = () => (
+  <div className="space-y-3">
+    {[0, 1, 2, 3, 4].map((i) => (
+      <div
+        key={i}
+        className="flex items-center gap-4 rounded-xl border border-border bg-card p-4"
+      >
+        <Bone className="size-12 shrink-0 rounded-lg" />
+        <div className="min-w-0 flex-1 space-y-2">
+          <Bone className="h-6 w-32" />
+          <Bone className="h-4 w-3/5" />
+        </div>
+        <Bone className="size-5 shrink-0" />
+      </div>
+    ))}
+  </div>
+);
 
 async function Menu() {
   const [user, profile] = await Promise.all([requireUser(), getProfile()]);
@@ -116,7 +135,15 @@ async function Menu() {
           href="/settings/help"
           Icon={LifebuoyIcon}
           title={<Say k="settings.help" />}
-          value={<Say k="settings.helpText" />}
+          value={
+            <>
+              <Say k="settings.helpTours" />
+              {/* Already installed: the page says nothing about it. */}
+              <span className="[@media(display-mode:standalone)]:hidden">
+                <Say k="settings.helpInstall" />
+              </span>
+            </>
+          }
         />
       </ul>
     </>
