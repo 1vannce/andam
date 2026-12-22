@@ -1,6 +1,6 @@
 // A calendar day, such as "2026-12-18", with no time or time zone.
 
-// Today, as the user's device sees it.
+// Today, as the user's device sees it. Not `toISOString`, which is UTC.
 export const today = (now = new Date()) =>
   [now.getFullYear(), now.getMonth() + 1, now.getDate()]
     .map((part) => String(part).padStart(2, "0"))

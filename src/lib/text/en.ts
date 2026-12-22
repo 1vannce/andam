@@ -1,4 +1,4 @@
-import { formatDay } from "@/lib/tasks";
+import { formatShortDay } from "@/lib/tasks";
 
 const WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -135,11 +135,11 @@ export const en = {
   "tasks.allDone": "Everything is done.",
   "tasks.doneCount": (count: number) => `Done (${count})`,
   "tasks.overdue": (date: string, today?: string) =>
-    `Overdue: ${formatDay(date, today)}`,
+    `Overdue: ${formatShortDay(date, today)}`,
   "tasks.today": (date: string, today?: string) =>
-    `Today: ${formatDay(date, today)}`,
+    `Today: ${formatShortDay(date, today)}`,
   "tasks.due": (date: string, today?: string) =>
-    `Due ${formatDay(date, today)}`,
+    `Due ${formatShortDay(date, today)}`,
   "tasks.statusOf": (title: string) => `Status of ${title}`,
   "tasks.edit": "Edit",
   "tasks.editNamed": (title: string) => `Edit ${title}`,
@@ -405,7 +405,7 @@ export const en = {
 
   // Today on Home and class times
   "today.title": "Today",
-  "today.date": (date: string) => formatDay(date),
+  "today.date": (date: string) => formatShortDay(date),
   "today.classes": "Classes",
   "today.now": "Now",
   "today.noClasses": "No classes today.",

@@ -1,4 +1,4 @@
-import { type DayNames, formatDay } from "@/lib/tasks";
+import { type DayNames, formatShortDay } from "@/lib/tasks";
 import type { Strings } from "./en";
 
 // All app text in Tagalog.
@@ -142,11 +142,11 @@ export const tl: Strings = {
   "tasks.allDone": "Tapos na lahat.",
   "tasks.doneCount": (count: number) => `Tapos na (${count})`,
   "tasks.overdue": (date: string, today?: string) =>
-    `Lampas na: ${formatDay(date, today, DAYS)}`,
+    `Lampas na: ${formatShortDay(date, today, DAYS)}`,
   "tasks.today": (date: string, today?: string) =>
-    `Ngayon: ${formatDay(date, today, DAYS)}`,
+    `Ngayon: ${formatShortDay(date, today, DAYS)}`,
   "tasks.due": (date: string, today?: string) =>
-    `Deadline ${formatDay(date, today, DAYS)}`,
+    `Deadline ${formatShortDay(date, today, DAYS)}`,
   "tasks.statusOf": (title: string) => `Status ng ${title}`,
   "tasks.edit": "Baguhin",
   "tasks.editNamed": (title: string) => `Baguhin ang ${title}`,
@@ -414,7 +414,7 @@ export const tl: Strings = {
 
   // Today on Home and class times
   "today.title": "Ngayong araw",
-  "today.date": (date: string) => formatDay(date, undefined, DAYS),
+  "today.date": (date: string) => formatShortDay(date, undefined, DAYS),
   "today.classes": "Mga klase",
   "today.now": "Ngayon",
   "today.noClasses": "Walang klase ngayon.",

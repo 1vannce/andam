@@ -6,7 +6,8 @@ import { EmptyState } from "@/components/empty-state";
 import { Say } from "@/components/say";
 import type { SpaceChoice } from "@/components/space-select";
 import { Button } from "@/components/ui/button";
-import { filterTasks, localDate, sortTasks, TASK_FILTERS, type Task, type TaskFilter } from "@/lib/tasks";
+import { today } from "@/lib/day";
+import { filterTasks, sortTasks, TASK_FILTERS, type Task, type TaskFilter } from "@/lib/tasks";
 import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
 import { addTask } from "./actions";
@@ -21,7 +22,7 @@ function useToday(): string | undefined {
       document.addEventListener("visibilitychange", onChange);
       return () => document.removeEventListener("visibilitychange", onChange);
     },
-    () => localDate(),
+    () => today(),
     () => undefined,
   );
 }
