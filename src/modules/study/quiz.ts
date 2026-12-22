@@ -173,6 +173,8 @@ const unwrap = (text: string) =>
     .replace(/(?<![\p{L}\p{N})'])["“](?=\S)([^"“”]+)(?<=\S)["”](?![\p{L}\p{N}(])/gu, "$1")
     .replace(/(?<![\p{L}\p{N})'])'(?=\S)((?:[^']|(?<=\p{L})'(?=\p{L}))+)(?<=\S)'(?![\p{L}\p{N}('])/gu, "$1")
     .replace(/["”″]/g, "''")
+    // The dot inside the marks, as in "**Cell.**".
+    .replace(/(?<!\.)\.$/, "")
     .replace(/(?<=\p{L}{3})'(?=s(?!\p{L}))/gu, "");
 
 // The rest of the formatting: capitals, spaces and zeros that change nothing.
@@ -198,11 +200,21 @@ const sameText: Same = (key, given) => {
   return tidy(x) === tidy(y) || tidy(joined(x)) === tidy(joined(y));
 };
 
-// A hyphen in a name: "Wi-Fi", "co-op", "X-ray", "COVID-19", "B-12" and "3-D". Words need a
-// small letter, so "AB-CD" keeps it. In "x-1", "2-X" and "a-b" it is a minus sign, and so is
-// any hyphen in an answer with math in it.
-const NAME_HYPHEN =
-  /(?<=(?<![\p{L}\d])(?=\p{L}*\p{Ll})\p{L}{2,})-(?=\p{L}*\p{Ll})(?=\p{L}{2})|(?<=(?<![\p{L}\d])\p{Lu})-(?=\p{L}*\p{Ll})(?=\p{L}{3})|(?<=(?<![\p{L}\d])\p{Lu}\p{L}*)-(?=\d+(?![\p{L}\d.]))|(?<=(?<![\p{L}\d.])\d)-(?=D(?![\p{L}\d]))/gu;
+// A word: three letters or more with no capital inside, or a short one from everyday words
+// with a hyphen. So "Wi-Fi", "co-op" and "check-up" are words, and "Vf-Vi" and "ab-cd" are not.
+const WORD =
+  "(?:\\p{L}\\p{Ll}{2,}|(?:[Ww]i|[Ff]i|[Hh]i|[Cc]o|[Oo]p|[Rr]e|[Ee]x|[Uu]p|[Ii]n|[Oo]n|[Oo]f|[Oo]ff|[Tt]o|[Bb]y))(?!\\p{L})";
+const START = "(?<![\\p{L}\\d])";
+// A hyphen between two words, or between one letter and a word, as in "x-ray".
+const between = (letter: string) =>
+  `(?<=${START}${WORD})-(?=${WORD})|(?<=${START}${letter})-(?=\\p{L}\\p{Ll}{2,}(?!\\p{L}))`;
+// A hyphen in a name, also "COVID-19", "B-12" and "3-D". In "x-1", "2-X" and "a-b" it is a
+// minus sign, and so is any hyphen in an answer with math in it.
+const NAME_HYPHEN = new RegExp(
+  `${between("\\p{Lu}")}|(?<=${START}(?:\\p{Lu}|\\p{Lu}\\p{L}{2,}))-(?=\\d+(?![\\p{L}\\d.]))|` +
+    "(?<=(?<![\\p{L}\\d.])\\d)-(?=D(?![\\p{L}\\d]))",
+  "gu",
+);
 const MATH = /[+*/^=<>()[\]{}\p{Sm}]|(?:^|\s)-|-\s|\d-\d/u;
 
 // "Wi-Fi" may be typed as one word or two. A hyphen typed into a key of capitals, such as
@@ -222,10 +234,10 @@ const sameName: Same = (key, given) => {
 // makes it strict again.
 const NOT_WORDS =
   /[\d\p{No}=+*/^<>_%°$\\()[\]{}\p{Sm}-]|(?<!\p{L}{2})'|(?<!\p{L})(?:sin|cos|tan|cot|sec|csc|log|ln|exp|lim|sqrt|det|pi|theta)(?!\p{L})/iu;
-const WORD_HYPHEN =
-  /(?<=(?<!\p{L})(?=\p{L}*\p{Ll})\p{L}{2,})-(?=\p{L}*\p{Ll})(?=\p{L}{2})|(?<=(?<!\p{L})\p{L})-(?=\p{L}*\p{Ll})(?=\p{L}{3})/gu;
-// Words in brackets after a word, or after a name such as "Vitamin C". "(F)", "(III)", "(x, y)" and "(kg)" are not notes.
-const NOTE = /(?<=\p{L}{2}|\p{L}{2} \p{Lu})\s+\((?![^()]*(?<!\p{L})(?:[b-z]|[ivx]+)(?!\p{L}))(?=[^()]*\p{Ll}{3})[\p{L}\p{M}\s,.'-]+\)$/u;
+const WORD_HYPHEN = new RegExp(between("\\p{L}"), "gu");
+// Words in brackets after a word, or after a name such as "Vitamin C". "(F)", "(III)", "(x, y)" and "(kg)" are not notes,
+// but the letters in "(e.g. an x-ray)" are fine.
+const NOTE = /(?<=\p{L}{2}|\p{L}{2} \p{Lu})\s+\((?![^()]*(?<=[\s(,])(?:[b-z]|[ivx]+)(?=[\s),]))(?=[^()]*\p{Ll}{3})[\p{L}\p{M}\s,.'-]+\)$/u;
 
 const sameWords: Same = (key, given) => {
   const [full, typed] = [key, given].map(unwrap);
