@@ -3,8 +3,8 @@ import { INK, type SubjectColor } from "@/lib/subject-colors";
 import { subjectIcon } from "@/lib/subject-icons";
 import { cn } from "@/lib/utils";
 
-// A subject's icon on a tint of its color. The name is always beside it, so nothing
-// depends on seeing it. A subject with no color gets a gray one.
+// A subject's icon on a tint of its color, or on colored paper, dark on a white wash. The
+// name is always beside it, so nothing depends on seeing it. No color gives a gray one.
 export function SubjectChip({ name, color }: { name: string; color: SubjectColor | null }) {
   return (
     <span

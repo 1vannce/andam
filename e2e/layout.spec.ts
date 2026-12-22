@@ -153,6 +153,8 @@ test("no screen scrolls sideways at any width", async ({ home: page, context }) 
 test("every list has one scrollbar on a laptop", async ({ home: page }) => {
   // Enough subjects to fill more than the screen.
   await page.goto("/spaces");
+  // The name box stays open, so its own button adds each one.
+  await page.getByRole("button", { name: "Add a subject" }).click();
   for (let i = 1; i <= 10; i++) {
     await page.getByLabel("Name of the new subject").fill(`Extra subject ${i}`);
     await page.getByRole("button", { name: "Add a subject" }).click();

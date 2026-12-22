@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
+import { PlusIcon } from "@phosphor-icons/react/ssr";
+import { type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
@@ -8,38 +9,87 @@ import { Input } from "@/components/ui/input";
 import { useSave } from "@/lib/use-save";
 import { addSpace } from "./actions";
 
-export function AddSpace() {
+// The top of Subjects: its title, the way to the study load, and the main button, which
+// opens the box for a new subject's name.
+export function AddSpace({ title, load }: { title: ReactNode; load: ReactNode }) {
+  const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const { pending, error, save } = useSave();
   const id = useId();
+  const field = useRef<HTMLInputElement>(null);
+  const addButton = useRef<HTMLButtonElement>(null);
+
+  // Next.js keeps a page in memory after leaving it. It opens again with the box closed.
+  useLayoutEffect(() => () => setOpen(false), []);
 
   return (
-    <form
-      data-tour="subjects-add"
-      className="max-w-xl space-y-2"
-      onSubmit={(event) => {
-        event.preventDefault();
-        save(() => addSpace({ name }), { onSaved: () => setName("") });
-      }}
-    >
-      <label htmlFor={id} className="block font-semibold">
-        <Say k="spaces.newName" />
-      </label>
-      <div className="flex gap-2">
-        <Input
-          id={id}
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          required
-          maxLength={80}
-          autoComplete="off"
-          className="bg-card"
-        />
-        <Button type="submit" variant="outline" disabled={pending}>
-          <Say k={pending ? "common.adding" : "spaces.add"} />
-        </Button>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        {title}
+        <div className="flex flex-wrap gap-3 max-sm:w-full max-sm:flex-col">
+          {load}
+          {/* While the box is open, its own Add is the main button. This one is only
+              hidden, so Cancel can give the focus back to it. */}
+          <Button
+            ref={addButton}
+            data-tour="subjects-add"
+            className={open ? "hidden" : undefined}
+            onClick={() => setOpen(true)}
+          >
+            <PlusIcon aria-hidden data-icon="inline-start" />
+            <Say k="spaces.add" />
+          </Button>
+        </div>
       </div>
-      <ErrorText>{error}</ErrorText>
-    </form>
+      {open && (
+        <form
+          className="space-y-4 rounded-xl bg-muted p-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            // The box stays open for the next one, since subjects are often added in a row.
+            save(() => addSpace({ name }), {
+              onSaved: () => {
+                setName("");
+                field.current?.focus();
+              },
+            });
+          }}
+        >
+          <div className="max-w-xl space-y-2">
+            <label htmlFor={id} className="block font-semibold">
+              <Say k="spaces.newName" />
+            </label>
+            <Input
+              ref={field}
+              id={id}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              required
+              maxLength={80}
+              autoFocus
+              autoComplete="off"
+              className="bg-card"
+            />
+          </div>
+          <ErrorText>{error}</ErrorText>
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" disabled={pending}>
+              <Say k={pending ? "common.adding" : "spaces.add"} />
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setName("");
+                setOpen(false);
+                // After the button shows again.
+                requestAnimationFrame(() => addButton.current?.focus());
+              }}
+            >
+              <Say k="common.cancel" />
+            </Button>
+          </div>
+        </form>
+      )}
+    </div>
   );
 }

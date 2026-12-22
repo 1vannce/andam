@@ -4,9 +4,24 @@ import { FIRST_NAME } from "./settings";
 
 test("a Space can be added, renamed, archived and restored", async ({ home: page }) => {
   await menu(page, "Subjects").click();
-  await page.getByLabel("Name of the new subject").fill("Thesis group");
-  await page.getByRole("button", { name: "Add a subject" }).click();
+  const add = page.getByRole("button", { name: "Add a subject" });
+  const box = page.getByLabel("Name of the new subject");
+  await expect(box).toHaveCount(0);
+
+  // By keyboard: the box opens with the focus in it, and Cancel gives the focus back.
+  await add.press("Enter");
+  await expect(box).toBeFocused();
+  await page.getByRole("button", { name: "Cancel" }).press("Enter");
+  await expect(box).toHaveCount(0);
+  await expect(add).toBeFocused();
+
+  await add.press("Enter");
+  await box.fill("Thesis group");
+  await box.press("Enter");
   await expect(page.getByRole("link", { name: "Thesis group" })).toBeVisible();
+  // It stays open and empty for the next one.
+  await expect(box).toHaveValue("");
+  await expect(box).toBeFocused();
 
   // Renaming and archiving are on the subject's own page.
   await page.getByRole("link", { name: "Thesis group" }).click();
@@ -327,13 +342,18 @@ test("research and field study formats are grouped on Formats", async ({ home: p
 
 test("a subject's color can be picked and is kept", async ({ home: page }) => {
   await menu(page, "Subjects").click();
+  await page.getByRole("button", { name: "Add a subject" }).click();
   await page.getByLabel("Name of the new subject").fill("Color test");
   await page.getByRole("button", { name: "Add a subject" }).click();
   await page.getByRole("link", { name: "Color test" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Color test" })).toBeVisible();
 
+  const saved = page.waitForResponse(
+    (response) => response.request().method() === "POST" && response.ok(),
+  );
   await page.getByText("Teal", { exact: true }).click();
   await expect(page.getByLabel("Teal")).toBeChecked();
+  await saved;
   await page.reload();
   await expect(page.getByLabel("Teal")).toBeChecked();
 });
