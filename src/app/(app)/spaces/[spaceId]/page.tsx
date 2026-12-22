@@ -141,32 +141,32 @@ async function Space({ params }: Pick<Props, "params">) {
         <div className="min-w-0 space-y-8">
           <Section title="nav.items">
             {work.length > 0 ? (
-              <>
-                <WorkCards rows={work.map((row) => ({ ...row, color: space.color }))} />
-                {work.length > 1 && (
-                  <Link
-                    href={`/spaces/${spaceId}/together`}
-                    className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}
-                  >
-                    <StackIcon aria-hidden data-icon="inline-start" />
-                    <Say k="together.link" />
-                  </Link>
-                )}
-              </>
+              <WorkCards rows={work.map((row) => ({ ...row, color: space.color }))} />
             ) : (
               <p className="text-muted-foreground">
                 <Say k="spaces.noWork" />
               </p>
             )}
-            {!space.archivedAt && (
-              <Link
-                href={`/items/new?space=${spaceId}`}
-                className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}
-              >
-                <NotePencilIcon aria-hidden data-icon="inline-start" />
-                <Say k="note.start" />
-              </Link>
-            )}
+            <div className="flex flex-wrap gap-2 empty:hidden">
+              {work.length > 1 && (
+                <Link
+                  href={`/spaces/${spaceId}/together`}
+                  className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}
+                >
+                  <StackIcon aria-hidden data-icon="inline-start" />
+                  <Say k="together.link" />
+                </Link>
+              )}
+              {!space.archivedAt && (
+                <Link
+                  href={`/items/new?space=${spaceId}`}
+                  className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}
+                >
+                  <NotePencilIcon aria-hidden data-icon="inline-start" />
+                  <Say k="note.start" />
+                </Link>
+              )}
+            </div>
           </Section>
           {suggested.length > 0 && (
             <Section title="spaces.formats">
