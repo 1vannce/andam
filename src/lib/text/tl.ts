@@ -100,6 +100,7 @@ export const tl: Strings = {
   "home.open": "Buksan ang Andam",
   "common.save": "I-save",
   "common.saving": "Sine-save...",
+  "common.saved": "Na-save na",
   "common.cancel": "Huwag na",
   "common.adding": "Idinadagdag...",
   "common.archived": "Naka-archive",

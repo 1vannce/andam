@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import { ErrorText } from "@/components/error-text";
+import { SaveStatus } from "@/components/save-status";
 import { Say } from "@/components/say";
 import {
   NativeSelect,
@@ -28,7 +29,7 @@ export function LanguagePicker({
   const [choice, setChoice] = useState(saved);
   // Which control was used last, so a failed save is reported beside it.
   const [fromMix, setFromMix] = useState(false);
-  const { error, save } = useSave();
+  const { pending, saved: isSaved, error, save } = useSave({ background: true });
   const lastSaved = useRef(saved);
   const lastPick = useRef(saved);
   const id = useId();
@@ -91,6 +92,7 @@ export function LanguagePicker({
         </div>
       </fieldset>
 
+      <SaveStatus pending={!fromMix && pending} saved={!fromMix && isSaved} />
       <ErrorText>{fromMix ? null : error}</ErrorText>
 
       <BisayaTouches saved={savedTouches} />
@@ -100,6 +102,7 @@ export function LanguagePicker({
         <h2 className="text-2xl font-semibold">
           <Say k="language.answers" />
         </h2>
+        <SaveStatus pending={fromMix && pending} saved={fromMix && isSaved} />
         <div className="space-y-2">
           <label htmlFor={`${id}-mix`} className="block font-semibold">
             <Say k="language.mix" />
@@ -147,7 +150,7 @@ export function LanguagePicker({
 // Its own save, so a failed one is reported beside it and undoes only it.
 function BisayaTouches({ saved }: { saved: boolean }) {
   const [on, setOn] = useState(saved);
-  const { error, save } = useSave();
+  const { pending, saved: isSaved, error, save } = useSave({ background: true });
   const lastSaved = useRef(saved);
   const lastPick = useRef(saved);
   const id = useId();
@@ -186,6 +189,7 @@ function BisayaTouches({ saved }: { saved: boolean }) {
       <p id={`${id}-note`} className="pl-8 text-sm text-muted-foreground">
         <Say k="language.touchesNote" />
       </p>
+      <SaveStatus below pending={pending} saved={isSaved} />
       <ErrorText>{error}</ErrorText>
     </div>
   );
