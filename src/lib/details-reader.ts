@@ -128,6 +128,25 @@ function wrapped(line: Line, at: number, value: Cell, next: Line | undefined, wo
   return { text: rest.text, sure: !!column && column.x - value.end < word + 2 * size };
 }
 
+// A photo can leave a scrap at the end of a name, or read its last letters as a smaller
+// word. A lone letter or mark goes. A word stays, since it can be a part of the name, and
+// either way the name is one to check.
+function withoutScraps(value: string, from: Cell, { row }: Line) {
+  const items = row.items.filter(
+    ({ str, x }) => x >= from.x && x < from.end && value.includes(str.trim()),
+  );
+  const size = Math.max(...items.map(({ fontSize }) => fontSize));
+  let [name, check] = [value, false];
+  for (const { str, fontSize } of [...items].reverse()) {
+    const word = str.trim();
+    if (fontSize >= size * 0.7 || !name.endsWith(word)) break;
+    check = true;
+    if (/\p{L}{2}/u.test(word)) break;
+    name = name.slice(0, -word.length).trim();
+  }
+  return { value: name, check };
+}
+
 // The values beside a label: "Name: Sample", or the label and value in two columns.
 function pairsIn(lines: Line[], words: Words): Pair[] {
   const pairs: Pair[] = [];
@@ -148,6 +167,11 @@ function pairsIn(lines: Line[], words: Words): Pair[] {
       }
       const cut = cutAtLabel(value, words);
       value = cut.value;
+      if (value && NAMES.includes(label)) {
+        const name = withoutScraps(value, from, line);
+        value = name.value;
+        cut.check ||= name.check;
+      }
       if (isEmpty(value) || HEADINGS.includes(keyOf(value))) return;
       const more = cut.whole ? wrapped(line, i, from, lines[n + 1], words) : undefined;
       if (more?.sure) value = `${value} ${more.text}`;

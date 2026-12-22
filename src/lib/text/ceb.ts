@@ -410,6 +410,11 @@ export const ceb: Strings = {
   "load.startOver": "Sugod pag-usab",
   "load.done": (count: number) => `Na-set up na ang ${count} ka subject.`,
   "load.seeSubjects": "Tan-awa ang imong mga subject",
+  // S1
+  "load.merged": "Wala mabahin sa mga subject kini nga file. Sulayi og litrato, o i-paste ang lista.",
+  "load.unread": (count: number) => `${count} ka linya ang wala mabasa`,
+  "load.unreadNote": "Dinhi ra kini makita, sa imong device. Kon naay subject nga imong gikuha, idugang kini sa ubos sa lista.",
+  "load.titleCase": "Himoang Title Case ang mga ngalan nga ALL CAPS",
   "spaces.fromLoad": "I-set up gikan sa imong study load",
 
   // Today on Home and class times

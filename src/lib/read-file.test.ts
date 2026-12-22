@@ -1,9 +1,10 @@
 import { readFile as read } from "node:fs/promises";
+import { getResolvedPDFJS } from "unpdf";
 import { expect, test } from "vitest";
 import { findDetails, kindOf } from "./details-reader";
 import { readDocument } from "./document";
 import { toPdf } from "./export-pdf";
-import { readFiles } from "./read-file";
+import { readFiles, scanWidth } from "./read-file";
 import { drawSavedParts, withSavedParts } from "./saved-details";
 import type { TemplateSection } from "./template-sections";
 
@@ -50,4 +51,45 @@ test("says what is wrong with a file it cannot use", async () => {
   expect(await readFile(pdfFile(new Uint8Array(10 * 1024 * 1024 + 1)))).toEqual({
     problem: "tooBig",
   });
+});
+
+test("a scanned page is drawn as big as the picture on it", async () => {
+  const { OPS } = await getResolvedPDFJS();
+  const pageOf = (list: [number, unknown[]][]) =>
+    ({
+      getOperatorList: async () => ({
+        fnArray: list.map(([fn]) => fn),
+        argsArray: list.map(([, args]) => args),
+      }),
+      getViewport: () => ({ width: 612, height: 792 }),
+    }) as unknown as Parameters<typeof scanWidth>[0];
+  // A page with a small picture, and one that fills it, inside its own frame.
+  const widthOf = (dots: number, side = 1) => {
+    const drawn: [number, unknown[]][] = [
+      [OPS.save, []],
+      [OPS.transform, [40, 0, 0, 40, 10, 10]],
+      [OPS.paintImageXObject, ["logo", 900, 900]],
+      [OPS.restore, []],
+      [OPS.transform, [0.5, 0, 0, 0.5, 0, 0]],
+      [OPS.transform, [1224 * side, 0, 0, 1584 * side, 0, 0]],
+      [OPS.paintImageXObject, ["scan", dots, (dots * 792) / 612]],
+    ];
+    return scanWidth(pageOf(dots ? drawn : []), OPS);
+  };
+  expect(await widthOf(1530)).toBe(1530);
+  // Small ones by a whole number, and big ones down to what the photo reader takes.
+  expect(await widthOf(612)).toBe(1836);
+  expect(await widthOf(5100)).toBe(2318);
+  // Twice as big would be too big, and then shrunk again.
+  expect(await widthOf(1275)).toBe(1275);
+  // No picture on the page, or only small ones.
+  expect(await widthOf(0)).toBe(2318);
+  expect(await widthOf(600, 0.2)).toBe(2318);
+  // A picture placed by a form that has its own size.
+  const inForm = [
+    [OPS.paintFormXObjectBegin, [[612, 0, 0, 792, 0, 0], null]],
+    [OPS.paintImageXObject, ["scan", 1530, 1980]],
+    [OPS.paintFormXObjectEnd, []],
+  ] as [number, unknown[]][];
+  expect(await scanWidth(pageOf(inForm), OPS)).toBe(1530);
 });
