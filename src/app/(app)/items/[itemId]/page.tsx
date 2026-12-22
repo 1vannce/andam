@@ -23,7 +23,7 @@ import {
 } from "@/lib/saved-details";
 import { aiSettings } from "@/lib/ai";
 import { readSections } from "@/lib/template-sections";
-import { PHOTO_EXTENSIONS, readWork } from "@/lib/work";
+import { NOTE_KIND, PHOTO_EXTENSIONS, readWork } from "@/lib/work";
 import { workViewFor } from "@/modules";
 import { Tour } from "../../tour";
 import { Work } from "./work";
@@ -145,6 +145,7 @@ async function Item({ params }: Pick<Props, "params">) {
         name,
         archived: archivedAt !== null,
       }))}
+      isNote={templateKind === NOTE_KIND}
       parts={parts}
       photos={work.photos}
       missing={work.photos.map(({ fileId }) => fileId).filter((fileId) => !present.has(fileId))}

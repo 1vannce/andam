@@ -1,5 +1,5 @@
 import { asc, desc, eq } from "drizzle-orm";
-import { StackIcon } from "@phosphor-icons/react/ssr";
+import { NotePencilIcon, StackIcon } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -157,6 +157,15 @@ async function Space({ params }: Pick<Props, "params">) {
               <p className="text-muted-foreground">
                 <Say k="spaces.noWork" />
               </p>
+            )}
+            {!space.archivedAt && (
+              <Link
+                href={`/items/new?space=${spaceId}`}
+                className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}
+              >
+                <NotePencilIcon aria-hidden data-icon="inline-start" />
+                <Say k="note.start" />
+              </Link>
             )}
           </Section>
           {suggested.length > 0 && (
