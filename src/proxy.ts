@@ -7,6 +7,8 @@ const PUBLIC_PATHS = [
   "/sign-in",
   "/not-open",
   "/auth/callback",
+  // Read before signing in, and by Google. It holds no user data.
+  "/privacy",
   // Fetched by the browser, with no session, to install the app. They hold no user data.
   "/manifest.webmanifest",
   "/apple-icon.png",

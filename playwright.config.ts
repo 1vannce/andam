@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { APP_URL, AUTH_URL, DATABASE_PORT, STUDENTS } from "./e2e/settings";
+import { APP_URL, AUTH_URL, CONTACT, DATABASE_PORT, STUDENTS } from "./e2e/settings";
 
 // Browser tests in e2e/, against a production build. Nothing here reaches the hosted
 // Supabase: e2e/backend.ts stands in for it. These values win over .env.local, and a
@@ -42,6 +42,7 @@ export default defineConfig({
         // run in one, but the driver's own type lookup does not, so `fetch_types` turns it off.
         DATABASE_URL: `postgres://postgres:postgres@127.0.0.1:${DATABASE_PORT}/postgres?sslmode=disable&fetch_types=false`,
         ALLOWED_EMAILS: STUDENTS.join(","),
+        CONTACT_EMAIL: CONTACT,
       },
     },
   ],

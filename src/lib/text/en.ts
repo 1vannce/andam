@@ -349,6 +349,23 @@ export const en = {
     "open Andam in Chrome, tap the three dots, then Install app or Add to Home screen.",
   "install.signIn": "The installed app may ask you to sign in once more.",
 
+  // Report a problem, and the link to the privacy page, in Settings, Help
+  "report.title": "Report a problem",
+  "report.text": "Is something wrong or confusing? This opens your mail app with the page name filled in. Write what happened and send it to the maker of Andam.",
+  "report.page": "Which page?",
+  "report.anyPage": "Not sure, or more than one",
+  "report.write": "Write the email",
+  "report.noApp": "No mail app on this device? Write to this address:",
+  "report.copy": "Copy the address",
+  "report.copied": "Address copied.",
+  "report.blocked": "Your browser blocked copying. The address is selected above, so copy it by hand.",
+  "report.subject": (page: string) => `Problem in Andam: ${page}`,
+  "report.subjectPlain": "Problem in Andam",
+  "report.body": "What happened:",
+  "privacy.title": "Privacy",
+  "privacy.text": "What Andam keeps, who handles it, and how to have it deleted.",
+  "privacy.open": "Read the privacy page",
+
   // New prompt
   "formats.editTitle": "Edit format",
   "formats.edit": "Edit this format",
@@ -533,7 +550,7 @@ export const en = {
   "fill.aiSharedUsedUp":
     "The AI help everyone shares is used up for today. Use Copy prompt instead, or try again tomorrow.",
   "fill.aiNote":
-    "Andam sends only your task to Groq, a free AI service. Your files, photos and notes stay here.",
+    "Andam sends your task, the format, the subject's name and the language to Groq, a free AI service. Your files, photos and notes stay here.",
   "fill.aiNoResults": (parts: string) =>
     `AI help cannot see your files, so ${parts} stay blank. Use Send to AI or your own AI chat for those.`,
   "fill.aiDone": "Done. The answer is below. Check it, then save it.",

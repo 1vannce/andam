@@ -356,6 +356,23 @@ export const ceb: Strings = {
   "install.signIn":
     "Basin mangayo ang na-install nga app nga mo-sign in ka pag-usab.",
 
+  // Report a problem, and the link to the privacy page, in Settings, Help
+  "report.title": "I-report ang problema",
+  "report.text": "Naa bay sayop o makalibog? Moabli ni sa imong mail app nga nabutang na ang ngalan sa page. Isulat unsay nahitabo ug ipadala sa naghimo sa Andam.",
+  "report.page": "Asa nga page?",
+  "report.anyPage": "Dili sigurado, o labaw sa usa",
+  "report.write": "Isulat ang email",
+  "report.noApp": "Walay mail app ani nga device? Sulat ani nga address:",
+  "report.copy": "Kopyaha ang address",
+  "report.copied": "Nakopya na ang address.",
+  "report.blocked": "Gibabagan sa imong browser ang pagkopya. Napili na ang address sa taas, busa ikaw na ang mokopya.",
+  "report.subject": (page: string) => `Problema sa Andam: ${page}`,
+  "report.subjectPlain": "Problema sa Andam",
+  "report.body": "Unsay nahitabo:",
+  "privacy.title": "Privacy",
+  "privacy.text": "Unsay gitipigan sa Andam, kinsay naggunit niini, ug unsaon pagpapapas. English ang page.",
+  "privacy.open": "Basaha ang privacy page",
+
   // New prompt
   "formats.editTitle": "Usba ang format",
   "formats.edit": "Usba kining format",
@@ -540,7 +557,7 @@ export const ceb: Strings = {
   "fill.aiSharedUsedUp":
     "Nahurot na karong adlawa ang AI help nga gipaambitan sa tanan. Kopyaha hinuon ang prompt, o sulayi usab ugma.",
   "fill.aiNote":
-    "Ang imong buluhaton ra ang ipadala sa Groq, usa ka libre nga AI. Ang imong mga file, litrato ug note magpabilin dinhi.",
+    "Ang imong buluhaton, ang format, ang ngalan sa subject ug ang pinulongan ang ipadala sa Groq, usa ka libre nga AI. Ang imong mga file, litrato ug note magpabilin dinhi.",
   "fill.aiNoResults": (parts: string) =>
     `Dili makita sa AI help ang imong mga file, busa blangko ang ${parts}. Gamita ang Send to AI o ang imong kaugalingong AI chat para niini.`,
   "fill.aiDone": "Human na. Ania sa ubos ang tubag. Susiha, dayon i-save.",

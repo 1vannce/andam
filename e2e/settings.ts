@@ -16,5 +16,7 @@ export const INVITED = Array.from({ length: 40 }, (_, i) => `invited${i + 1}@exa
 // A code with no course, one for the IT course, and a full one.
 export const INVITES = { any: "ANYAA-AAAAA", it: "ITAAA-AAAAA", full: "FULLA-AAAAA" };
 export const OUTSIDER = "outsider@example.com";
+// The address on the privacy page and in Report a problem.
+export const CONTACT = "help@example.com";
 export const FIRST_NAME = "Sample";
 export const WELCOME = "Welcome to your sample account.";

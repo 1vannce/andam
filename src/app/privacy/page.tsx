@@ -1,0 +1,195 @@
+import type { Metadata } from "next";
+import { Suspense, type ReactNode } from "react";
+import { BackLink } from "@/components/back-link";
+import { PageTitle } from "@/components/page-title";
+import { Bone, Skeleton } from "@/components/skeleton";
+import { buttonVariants, WRAPPING } from "@/components/ui/button";
+import { contactEmail } from "@/lib/contact";
+import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = { title: "Privacy" };
+
+// Change this with every change to the text below.
+const LAST_CHANGED = "December 22, 2026";
+
+// Public, so it reads no session and no user's rows. In plain English, like the sign-in
+// page. Every line says what the code does today: a change to what Andam keeps, sends or
+// deletes changes this page in the same PR.
+export default function PrivacyPage() {
+  return (
+    <main lang="en" className="mx-auto w-full max-w-xl flex-1 space-y-8 px-4 py-12">
+      <div className="space-y-2">
+        <BackLink href="/">Back to Andam</BackLink>
+        <PageTitle>Privacy</PageTitle>
+        <p className="text-muted-foreground">
+          What Andam keeps about you, who else handles it, and how to have it deleted. Last
+          changed on {LAST_CHANGED}.
+        </p>
+      </div>
+
+      <Part title="What Andam keeps">
+        <ul className={LIST}>
+          <li>
+            The basic profile Google sends when you sign in, such as your name, your email
+            address and a link to your profile picture.
+          </li>
+          <li>Sign-in records, such as when you last signed in.</li>
+          <li>Your course, your look and your language.</li>
+          <li>Your subjects, with their colors and class times, and your tasks.</li>
+          <li>Your formats, with the changes you make to them.</li>
+          <li>
+            Your saved work and the notes you write in Andam, with their titles, photo captions
+            and the saved details they were made with.
+          </li>
+          <li>
+            Your saved details, such as the name, section and school printed on your papers.
+          </li>
+          <li>The files and photos you upload to a subject.</li>
+          <li>When you used the built-in AI, to keep to the daily limits.</li>
+          <li>The invite code you joined with, if you used one.</li>
+          <li>
+            If the maker of Andam set up your account before you first signed in: the email
+            address, name, subjects, look and welcome message they typed for you.
+          </li>
+        </ul>
+        <p>
+          If you sign in with Google but do not have access to Andam, you are signed out again.
+          Your basic Google profile and sign-in record still stay, and you can ask to have them
+          deleted.
+        </p>
+      </Part>
+
+      <Part title="What Andam does not keep">
+        <p>
+          When you set up from a study load, or fill your details from a file, your own device
+          reads the file or photos. They are not uploaded. Only the rows you keep and the
+          details you tick are saved. The student ID and the fees on a study load are never
+          saved.
+        </p>
+      </Part>
+
+      <Part title="What stays on your device">
+        <ul className={LIST}>
+          <li>
+            The task you type into a format, an answer you have not saved yet, and a new note
+            you have not saved yet. Signing out removes them from the device.
+          </li>
+          <li>
+            Small things that make the app work: cookies for your sign-in, look and language, a
+            cookie that holds an invite code for up to 10 minutes, and notes of the page tours
+            you saw, the welcome message you closed and the paper size you picked. Some of these
+            stay after you sign out.
+          </li>
+        </ul>
+        <p>Andam has no ads and no tracking cookies.</p>
+      </Part>
+
+      <Part title="Who else handles it">
+        <ul className={LIST}>
+          <li>
+            <strong className="font-semibold">Supabase</strong> holds the database, the uploaded
+            files and the sign-in records. It sees your internet (IP) address when you sign in,
+            and when you upload or open a file.
+          </li>
+          <li>
+            <strong className="font-semibold">Vercel</strong> runs the site, so what you send to
+            Andam and what it shows you passes through it. Like any web host, it sees your
+            IP address. Files go straight between your device and Supabase.
+          </li>
+          <li>
+            <strong className="font-semibold">Google</strong> signs you in.
+          </li>
+          <li>
+            <strong className="font-semibold">Groq</strong> runs the built-in AI. It gets text
+            only when you use it.
+          </li>
+        </ul>
+      </Part>
+
+      <Part title="What the AI gets">
+        <ul className={LIST}>
+          <li>
+            When you tap &quot;Write it here&quot;, Groq gets the task you typed, the format with
+            its parts and rules, the subject&apos;s name and the language for the answer.
+          </li>
+          <li>
+            When you make flashcards or a quiz from saved work, Groq gets that work&apos;s title
+            and text, the Flashcards or Quiz format, the subject&apos;s name and the language.
+          </li>
+          <li>
+            Andam does not add your name, your email address or what is in your saved details,
+            and it never sends Groq your files or photos. If you typed a name into the task, the
+            format or the saved work, it goes along.
+          </li>
+          <li>
+            Andam&apos;s Groq account has Zero Data Retention turned on. That is Groq&apos;s
+            setting for not keeping the text it gets or the answers it gives.
+          </li>
+          <li>
+            Copy prompt and Send to AI do not use Groq. What you paste or send goes to the AI app
+            you pick, with any files and notes you tick, under that app&apos;s own rules.
+          </li>
+        </ul>
+      </Part>
+
+      <Part title="Who can see it">
+        <p>
+          Other people who use Andam cannot see your things. The maker of Andam runs the database
+          and the file storage, so they are able to open what is in them.
+        </p>
+      </Part>
+
+      <Part title="How long it stays">
+        <p>
+          Until it is deleted. You can delete your saved work, notes, files, tasks and the formats
+          you made yourself in the app. A subject can be archived, which hides it but keeps it.
+        </p>
+        <p>
+          To delete your whole account and everything in it, ask the maker of Andam. See Contact
+          below.
+        </p>
+        <p>
+          The maker may also hold backup copies of the database and of uploaded files, such as
+          ones made before an update. Something you deleted can still be in an older copy.
+        </p>
+      </Part>
+
+      <Part title="Contact">
+        <Suspense
+          fallback={
+            <Skeleton>
+              <Bone className="w-4/5" />
+            </Skeleton>
+          }
+        >
+          <Contact />
+        </Suspense>
+      </Part>
+    </main>
+  );
+}
+
+const LIST = "list-disc space-y-2 pl-6";
+
+const Part = ({ title, children }: { title: string; children: ReactNode }) => (
+  <section className="space-y-3">
+    <h2 className="text-2xl font-semibold">{title}</h2>
+    {children}
+  </section>
+);
+
+async function Contact() {
+  const email = await contactEmail();
+  return email ? (
+    <>
+      <p>For a question, or to have your account deleted, email the maker of Andam:</p>
+      <a href={`mailto:${email}`} className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}>
+        {email}
+      </a>
+    </>
+  ) : (
+    <p>
+      For a question, or to have your account deleted, ask the person who told you about Andam.
+    </p>
+  );
+}

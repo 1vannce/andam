@@ -27,10 +27,12 @@ What works now:
 - **Tasks.** Keep a simple list with due dates. Tick a task off when it is done.
 - **Language.** The app's text comes in English, Bisaya or Tagalog. "Mix in a second language" changes only how the AI explains, such as Taglish, and never the buttons or menus. "Bisaya touches", on by default, keeps a few friendly Bisaya lines, such as "Andam na ka?" on Home. Turn it off to see them plainly in the app's language.
 - **Full screen.** A button shows only the note while you write it, or only the text of any saved work while you read it. Back, Escape or the same button leaves it.
-- **AI help.** On a format's page, "Write it here" asks a free AI (Groq) for the answer and puts it in the answer box to check and save. Andam builds the same prompt as "Copy prompt" on the server and sends only the typed task, never files, photos or notes. Each user gets up to 20 answers a day by default, fewer when many people share the daily total of the app, and the page shows how many are left. With no `GROQ_API_KEY` it is off, and "Copy prompt" and "Send to AI" work as before.
+- **AI help.** On a format's page, "Write it here" asks a free AI (Groq) for the answer and puts it in the answer box to check and save. Andam builds the same prompt as "Copy prompt" on the server and sends it: the typed task, the format, the subject's name and the language, never files, photos or notes. Each user gets up to 20 answers a day by default, fewer when many people share the daily total of the app, and the page shows how many are left. With no `GROQ_API_KEY` it is off, and "Copy prompt" and "Send to AI" work as before.
 - **Andam na!** A finished Word or PDF download, or a Send to AI where every picked file went, gets a short stamp. With reduced motion on, the stamp just shows.
 - **Course.** Someone new picks their course at their first sign-in and gets its formats. If it is not listed, they type its name and get the formats that fit any course. Changing it in Settings adds formats and removes none.
 - **Settings.** Pick one of four color themes, then light, dark or the same as the device. Settings also holds the language, the course, your saved details, the short guide, install help and sign-out.
+- **Report a problem.** Settings, Help opens an email to the maker of Andam with the page's name filled in, and shows the address with a Copy button. Nothing is saved in Andam.
+- **Privacy.** `/privacy` says what Andam keeps, who else handles it and how to have it deleted. It opens without signing in.
 - **Edit a format.** "Edit this format" on a format's page changes its name, what each part asks the AI to write, and its rules. The parts, their order and what is left blank stay the same. An edited format says so, and "Reset to the original" puts back the starting format. One version of a format is used for every subject.
 - **Make your own format.** "Make your own format" on Formats starts from a blank page or a copy of one of your formats. Name it, list its parts in order, and say who fills each one: the AI, your own data copied exactly, or your photos. Your own formats come first on Formats, and "Edit this format" changes all of one or deletes it. Work saved with it stays.
 
@@ -44,6 +46,8 @@ npm run dev
 ```
 
 Copy `.env.example` to `.env.local` and fill it in, then open http://localhost:3000. Only emails in `ALLOWED_EMAILS`, and people who joined with an invite code, can sign in.
+
+Set `CONTACT_EMAIL` to the address people can write to. The privacy page shows it to everyone. With none set, the app still works, but Report a problem is hidden.
 
 In Supabase, go to Authentication > URL Configuration and add `http://localhost:3000/auth/callback` to the redirect URLs. Add the same path for each deployed address.
 
@@ -95,7 +99,12 @@ A file opens through a private link that works for 5 minutes.
 1. Take their email out of `ALLOWED_EMAILS`. If they joined with an invite code, close the code, then delete their row in `invite_uses`. The app stops letting them in.
 2. Delete their row in `profiles`. Until then they can still reach their own folder by calling Storage directly, past the app.
 
-To remove their data too, delete their files in Storage, then their user in Authentication. That also deletes all their rows.
+To remove their data too:
+
+1. Take them out of `seed/private.json`, if they are in it. Otherwise the next `npm run db:seed` puts their email, name and subjects back.
+2. Delete their files in Storage, then their user in Authentication. That deletes all their rows but one.
+3. Delete their row in `starter_data` by hand, if the seed had data for them.
+4. Delete older copies that hold their data: files in `andam-exports`, and any copy of the `uploads` bucket you downloaded.
 
 ## AI help
 
