@@ -40,6 +40,7 @@ export default function SpacesPage() {
             <Say k="spaces.fromLoad" />
           </Link>
         }
+        tour={<Tour page="subjects" />}
       />
       <Suspense
         fallback={
@@ -50,7 +51,6 @@ export default function SpacesPage() {
       >
         <SpaceList />
       </Suspense>
-      <Tour page="subjects" />
     </div>
   );
 }

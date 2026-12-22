@@ -33,6 +33,11 @@ test("a format belongs to one module at most", () => {
   expect(moduleOf("lab-worksheet")).toBeUndefined();
 });
 
+test("each module has its own color", () => {
+  const colors = MODULES.map(({ color }) => color);
+  expect(new Set(colors).size).toBe(colors.length);
+});
+
 test("study formats have their own way to use saved work", () => {
   expect(workViewFor("flashcards")).toBeDefined();
   expect(workViewFor("quiz")).toBeDefined();

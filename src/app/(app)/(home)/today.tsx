@@ -6,10 +6,11 @@ import { readSchedule } from "@/lib/study-load";
 import { today } from "@/lib/day";
 import { addDays } from "@/lib/tasks";
 import { DueView } from "./due-view";
+import { TodayCounts } from "./today-date";
 import { TodayView } from "./today-view";
 
-// Everything Due and Today could need. Which day it is, is known only in the browser, so the
-// browser picks today's classes and tasks from this. Read once for both places below.
+// Everything the greeting, Today and Due could need. Which day it is, is known only in the browser, so the
+// browser picks today's classes and tasks from this. Read once for all three below.
 const loadToday = cache(() =>
   queryAsUser(async (tx) => {
     const subjects = await tx.query.spaces.findMany({
@@ -44,7 +45,13 @@ export async function Due() {
   return <DueView tasks={tasks.filter(({ dueDate }) => dueDate <= last)} />;
 }
 
-// Today's classes.
+// How many classes and tasks today has, for the greeting.
+export async function TodayLine() {
+  const { subjects, tasks } = await loadToday();
+  return <TodayCounts subjects={subjects} dueDates={tasks.map(({ dueDate }) => dueDate)} />;
+}
+
+// This week's classes. Today is picked at first.
 export async function Today() {
   return <TodayView subjects={(await loadToday()).subjects} />;
 }

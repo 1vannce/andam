@@ -1,3 +1,4 @@
+import { CardsIcon } from "@phosphor-icons/react/ssr";
 import type { ModuleManifest, WorkViewProps } from "../types";
 import { readCards } from "./cards";
 import { Flashcards } from "./flashcards";
@@ -12,6 +13,8 @@ export const study: ModuleManifest = {
   id: "study",
   name: "module.study",
   about: "module.studyAbout",
+  color: "purple",
+  Icon: CardsIcon,
   formats: ["simple-notes", "reviewer", "quiz", "flashcards"],
   workViews: {
     flashcards: ({ text }) => {

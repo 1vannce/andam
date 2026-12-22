@@ -82,6 +82,11 @@ export const en = {
   "home.greeting": (name: string) =>
     name ? `Kumusta, ${name}!` : "Kumusta!",
   "home.question": "Andam na ka?",
+  // Under the greeting, for today only.
+  "home.today": (classes: number, tasks: number) =>
+    `${classes || "No"} ${classes === 1 ? "class" : "classes"} today, ${tasks || "no"} ${tasks === 1 ? "task" : "tasks"} due.`,
+  // The same with no class times known. Never with 0.
+  "home.todayTasks": (tasks: number) => `${tasks} ${tasks === 1 ? "task" : "tasks"} due today.`,
   "home.noTemplates": "No formats yet",
   "home.noTemplatesText":
     "A format keeps the layout of one kind of task, such as a report with 5 parts. Pick your course to get the ones that fit it.",
@@ -455,7 +460,12 @@ export const en = {
   // Today on Home and class times
   "today.title": "Today",
   "today.date": (date: string) => formatShortDay(date),
-  "today.classes": "Classes",
+  "week.label": "Days of this week",
+  // `day` is 0 for Sunday.
+  "week.short": (day: number) => WEEK[day] ?? "",
+  "week.day": (date: string, classes: number) =>
+    `${formatShortDay(date)}, ${classes || "no"} ${classes === 1 ? "class" : "classes"}`,
+  "week.noClasses": "No classes on this day.",
   "today.now": "Now",
   "today.over": "Ended",
   "today.noClasses": "No classes today.",

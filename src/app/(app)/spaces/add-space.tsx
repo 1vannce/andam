@@ -1,6 +1,7 @@
 "use client";
 
 import { PlusIcon } from "@phosphor-icons/react/ssr";
+import { useRouter } from "next/navigation";
 import { type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
@@ -10,13 +11,41 @@ import { useSave } from "@/lib/use-save";
 import { addSpace } from "./actions";
 
 // The top of Subjects: its title, the way to the study load, and the main button, which
-// opens the box for a new subject's name.
-export function AddSpace({ title, load }: { title: ReactNode; load: ReactNode }) {
+// opens the box for a new subject's name. `tour` is the page's tour.
+export function AddSpace({
+  title,
+  load,
+  tour,
+}: {
+  title: ReactNode;
+  load: ReactNode;
+  tour: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
+  // The box was opened by Home's link. The page tour waits until it closes, or it would
+  // take the focus out of the box and leave out the hidden button.
+  const [fromHome, setFromHome] = useState(false);
   const addButton = useRef<HTMLButtonElement>(null);
+  const router = useRouter();
 
-  // Next.js keeps a page in memory after leaving it. It opens again with the box closed.
-  useLayoutEffect(() => () => setOpen(false), []);
+  // Home's "Add a subject" leads to /spaces#add, with the box open. The mark is then taken
+  // off the address, so going back or a reload does not open the box again. Next.js keeps
+  // a page in memory after leaving it, so the box closes then.
+  useLayoutEffect(() => {
+    let frame = 0;
+    if (window.location.hash === "#add") {
+      frame = requestAnimationFrame(() => {
+        setOpen(true);
+        setFromHome(true);
+      });
+      router.replace("/spaces", { scroll: false });
+    }
+    return () => {
+      cancelAnimationFrame(frame);
+      setOpen(false);
+      setFromHome(false);
+    };
+  }, [router]);
 
   return (
     <div className="space-y-4">
@@ -44,11 +73,14 @@ export function AddSpace({ title, load }: { title: ReactNode; load: ReactNode })
         <NameBox
           onCancel={() => {
             setOpen(false);
+            setFromHome(false);
             // After the button shows again.
             requestAnimationFrame(() => addButton.current?.focus());
           }}
         />
       )}
+      {/* The invite is fixed on the screen, so the gaps of this list must not move it. */}
+      <div className="contents">{!fromHome && tour}</div>
     </div>
   );
 }

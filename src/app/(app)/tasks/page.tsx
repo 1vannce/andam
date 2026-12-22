@@ -38,7 +38,7 @@ async function Tasks() {
       columns: { id: true, title: true, spaceId: true, dueDate: true, status: true },
     }),
     allSpaces: await tx.query.spaces.findMany({
-      columns: { id: true, name: true, archivedAt: true },
+      columns: { id: true, name: true, archivedAt: true, color: true },
       orderBy: asc(spaces.name),
     }),
   }));
@@ -46,10 +46,11 @@ async function Tasks() {
     <TaskList
       beside
       tasks={tasks}
-      spaces={allSpaces.map(({ id, name, archivedAt }) => ({
+      spaces={allSpaces.map(({ id, name, archivedAt, color }) => ({
         id,
         name,
         archived: archivedAt !== null,
+        color,
       }))}
     />
   );

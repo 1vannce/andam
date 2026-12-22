@@ -192,6 +192,19 @@ test("in high contrast, the main button and subject cards have an edge", async (
   await page.emulateMedia({ forcedColors: "active", colorScheme: "dark" });
   for (const part of parts) await expect(part).toHaveCSS(border, "1px");
   await expect(parts[1].locator(".subject-chip > svg")).toHaveCSS("color", "rgb(255, 255, 255)");
+
+  // The character's card and its button have an edge. In the week strip, today's words are
+  // not covered by the box the system draws behind text.
+  await page.goto("/tasks");
+  await expect(page.locator(".buddy-card")).toHaveCSS(border, "1px");
+  await expect(page.locator(".buddy-card").getByRole("button")).toHaveCSS(border, "1px");
+  await page.goto("/");
+  await expect(page.locator('.week-day[aria-current="date"]')).toHaveCSS("forced-color-adjust", "none");
+  // Only today and the picked day have an edge that shows on the black page.
+  await expect(page.locator('.week-day:not([aria-current="date"])').first()).toHaveCSS(
+    "border-top-color",
+    "rgb(0, 0, 0)",
+  );
 });
 
 test("reduced motion stops every effect", async ({ page, nextStudent }) => {

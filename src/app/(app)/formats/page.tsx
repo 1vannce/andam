@@ -1,18 +1,21 @@
-import { CaretRightIcon, PlusIcon } from "@phosphor-icons/react/ssr";
+import type { Icon } from "@phosphor-icons/react";
+import { CardsIcon, FileTextIcon, NotePencilIcon, PlusIcon } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { PageTitle } from "@/components/page-title";
 import { Say } from "@/components/say";
-import { CardBones, Skeleton } from "@/components/skeleton";
+import { Bone, FormatBones, SectionBones, Skeleton } from "@/components/skeleton";
 import { buttonVariants, WRAPPING } from "@/components/ui/button";
 import { queryAsUser } from "@/db";
+import { paperCorner, paperIcon, type SubjectColor } from "@/lib/subject-colors";
 import { OWN_KIND } from "@/lib/template-sections";
 import type { PlainKey } from "@/lib/text";
 import { cn } from "@/lib/utils";
 import { MODULES, moduleOf } from "@/modules";
 import { Tour, TourHint } from "../tour";
+import { FormatGroups } from "./format-groups";
 import { listTemplates } from "./list-templates";
 
 export const metadata: Metadata = { title: "Formats" };
@@ -40,11 +43,15 @@ export default function FormatsPage() {
       <Suspense
         fallback={
           <Skeleton>
-            <div className={GRID}>
-              {[0, 1, 2].map((i) => (
-                <CardBones key={i} count={1} />
+            {/* One row for the buttons of the groups, then the first group. */}
+            <div className="flex gap-2 overflow-hidden">
+              {["w-14", "w-20", "w-24", "w-24"].map((width, i) => (
+                <Bone key={i} className={cn("h-12 shrink-0 rounded-lg", width)} />
               ))}
             </div>
+            <SectionBones>
+              <FormatBones className={GRID} />
+            </SectionBones>
           </Skeleton>
         }
       >
@@ -76,67 +83,95 @@ async function FormatList() {
       id: "own",
       title: "own.group" as const,
       about: undefined,
+      color: null,
+      Icon: NotePencilIcon,
       list: list.filter(({ kind }) => kind === OWN_KIND),
     },
-    ...MODULES.map((entry) => ({
-      id: entry.id,
-      title: entry.name,
-      about: entry.about as PlainKey | undefined,
-      list: list.filter(({ kind }) => entry.formats.includes(kind)),
+    ...MODULES.map(({ id, name, about, color, Icon, formats }) => ({
+      id,
+      title: name,
+      about: about as PlainKey | undefined,
+      color,
+      Icon,
+      list: list.filter(({ kind }) => formats.includes(kind)),
     })),
     {
       id: "more",
       title: "module.more" as const,
       about: undefined,
+      color: null,
+      Icon: FileTextIcon,
       list: list.filter(({ kind }) => kind !== OWN_KIND && !moduleOf(kind)),
     },
   ].filter((group) => group.list.length > 0);
 
   return (
-    <div data-tour="formats-list" className="space-y-8">
-      {groups.map((group) => (
-        <section key={group.id} className="space-y-3">
-          <div className="space-y-1">
-            <h2 className="text-xl font-semibold">
-              <Say k={group.title} />
-            </h2>
-            {group.about && (
-              <p className="text-muted-foreground">
-                <Say k={group.about} />
-              </p>
-            )}
-            {group.id === "study" && (
-              <Link
-                href="/study"
-                className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}
-              >
-                <Say k="study.open" />
-              </Link>
-            )}
-          </div>
-          <FormatCards list={group.list} />
-        </section>
-      ))}
-    </div>
+    <FormatGroups
+      groups={groups.map(({ id, title, about, color, Icon, list }) => ({
+        id,
+        title,
+        list: (
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+              <div className="min-w-0 space-y-1">
+                <h2 className="text-2xl font-semibold">
+                  <Say k={title} />
+                </h2>
+                {about && (
+                  <p className="text-muted-foreground">
+                    <Say k={about} />
+                  </p>
+                )}
+              </div>
+              {id === "study" && (
+                <Link
+                  href="/study"
+                  className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}
+                >
+                  <CardsIcon aria-hidden data-icon="inline-start" />
+                  <Say k="study.open" />
+                </Link>
+              )}
+            </div>
+            <FormatCards list={list} color={color} Icon={Icon} />
+          </section>
+        ),
+      }))}
+    />
   );
 }
 
-function FormatCards({ list }: { list: Awaited<ReturnType<typeof listTemplates>> }) {
+// A format is a paper, so its card has a folded corner. The color is only there and behind
+// the icon: a full colored card means a subject.
+function FormatCards({
+  list,
+  color,
+  Icon,
+}: {
+  list: Awaited<ReturnType<typeof listTemplates>>;
+  color: SubjectColor | null;
+  Icon: Icon;
+}) {
   return (
     <ul className={GRID}>
       {list.map((template) => (
         <li key={template.id} className="min-w-0">
           <Link
             href={`/fill/${template.id}`}
-            className="dog-ear flex h-full items-center justify-between gap-4 rounded-xl border border-border bg-card p-4 outline-none hover:border-input focus-visible:ring-3 focus-visible:ring-ring active:bg-muted"
+            className={cn(
+              paperCorner(color),
+              "flex h-full items-center gap-4 rounded-xl border border-border bg-card p-4 pr-8 outline-none hover:border-input focus-visible:ring-3 focus-visible:ring-ring active:bg-muted",
+            )}
           >
+            <span aria-hidden className={paperIcon(color)}>
+              <Icon weight="duotone" className="size-7" />
+            </span>
             <span className="min-w-0 space-y-1">
-              <span className="block text-xl font-semibold break-words">{template.name}</span>
-              <span className="line-clamp-3 text-muted-foreground">
+              <span className="block font-semibold break-words">{template.name}</span>
+              <span className="line-clamp-3 text-sm text-muted-foreground">
                 {template.sections.map((section) => section.title).join(", ")}
               </span>
             </span>
-            <CaretRightIcon aria-hidden className="size-6 shrink-0 text-muted-foreground" />
           </Link>
         </li>
       ))}

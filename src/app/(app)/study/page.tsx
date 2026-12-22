@@ -5,13 +5,14 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { PageTitle } from "@/components/page-title";
-import { SectionBones, Skeleton, TileBones, TILES } from "@/components/skeleton";
+import { SectionBones, Skeleton, TILES, WorkBones } from "@/components/skeleton";
 import { Say } from "@/components/say";
 import { buttonVariants } from "@/components/ui/button";
 import { queryAsUser } from "@/db";
 import type { Tx } from "@/db/as-user";
 import { items, spaces } from "@/db/schema";
 import { aiSettings } from "@/lib/ai";
+import { paperTop } from "@/lib/subject-colors";
 import { cn } from "@/lib/utils";
 import { readCards } from "@/modules/study/cards";
 import { readQuiz } from "@/modules/study/quiz";
@@ -36,6 +37,7 @@ const KINDS = [
 ] as const;
 
 // Every saved quiz and set of flashcards, newest first, to study from in one place.
+// The top has the color of its subject, and is gray with no subject or color.
 // Each opens on its own saved work page, so this list has no side pane.
 export default function StudyPage() {
   return (
@@ -52,7 +54,7 @@ export default function StudyPage() {
         fallback={
           <Skeleton>
             <SectionBones>
-              <TileBones />
+              <WorkBones className={TILES} />
             </SectionBones>
           </Skeleton>
         }
@@ -72,6 +74,7 @@ const listStudy = (tx: Tx) =>
       title: items.title,
       kind: templateKind,
       space: spaces.name,
+      color: spaces.color,
       text: sql<string | null>`${items.content}->>'text'`,
     })
     .from(items)
@@ -110,17 +113,17 @@ async function StudyList() {
               </span>
             </div>
             <ul className={TILES}>
-              {list.map(({ id, title, space, text }) => {
+              {list.map(({ id, title, space, color, text }) => {
                 // Zero when the text is not laid out as its format asks.
                 const count = read(text ?? "").length;
                 return (
                   <li key={id} className="min-w-0">
                     <Link
                       href={`/items/${id}`}
-                      className="flex h-full flex-col gap-2 rounded-xl border border-border bg-card p-3 outline-none hover:border-input focus-visible:ring-3 focus-visible:ring-ring active:bg-muted"
+                      className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card outline-none hover:border-input focus-visible:ring-3 focus-visible:ring-ring active:bg-muted"
                     >
                       {/* Read after the title, shown above it. */}
-                      <span className="space-y-1">
+                      <span className="space-y-1 px-4 pt-3 pb-4">
                         <span className="block font-semibold break-words">{title}</span>
                         {space && (
                           <span className="block text-sm break-words text-muted-foreground">
@@ -128,8 +131,8 @@ async function StudyList() {
                           </span>
                         )}
                       </span>
-                      <span className="order-first flex flex-wrap items-center justify-between gap-2">
-                        <Icon aria-hidden weight="duotone" className="size-8 shrink-0" />
+                      <span className={cn(paperTop(color), "order-first")}>
+                        <Icon aria-hidden weight="duotone" className="size-7 shrink-0" />
                         {count > 0 && (
                           <span className="text-sm font-semibold">
                             <Say k={countKey} args={[count]} />
