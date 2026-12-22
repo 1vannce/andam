@@ -536,6 +536,8 @@ export const ceb: Strings = {
   "fill.aiWriting": "Ginasulat pa...",
   "fill.aiLeft": (left: number, limit: number) =>
     `${left} sa ${limit} ka AI nga tubag ang nabilin karon.`,
+  "fill.aiSharedUsedUp":
+    "Nahurot na karong adlawa ang AI help nga gipaambitan sa tanan. Kopyaha ang prompt o ipadala sa AI app, o sulayi usab ugma.",
   "fill.aiNote":
     "Ang imong buluhaton ra ang ipadala sa Groq, usa ka libre nga AI. Ang imong mga file, litrato ug note magpabilin dinhi.",
   "fill.aiNoResults": (parts: string) =>
@@ -695,8 +697,6 @@ export const ceb: Strings = {
   "msg.usePhoto": "gamit og JPG, PNG o WebP nga litrato.",
   "msg.aiOff": "Sirado sa pagkakaron ang AI help. Kopyaha ang prompt ug i-paste sa imong AI chat.",
   "msg.aiUsedUp": "Nagamit na nimo tanan nga AI help karong adlawa. Kopyaha ang prompt ug i-paste sa imong AI chat.",
-  "msg.aiSharedUsedUp":
-    "Nahurot na karong adlawa ang AI help nga gipaambitan sa tanan. Kopyaha ang prompt o ipadala sa AI app, o sulayi usab ugma.",
   "msg.aiBusy": "Busy ang libre nga AI karon. Sulayi usab human sa usa ka minuto, o kopyaha ang prompt.",
   "msg.aiTooLong": "Taas kaayo kini nga buluhaton para sa AI help. Mubo-a, o kopyaha ang prompt.",
   "msg.aiFailed": "Wala molihok ang AI help karon. Sulayi usab, o kopyaha ang prompt.",

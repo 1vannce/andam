@@ -7,7 +7,6 @@ import { aiRequests, profiles, spaces, templates } from "@/db/schema";
 import { addUser, createTestDb } from "@/db/test-db";
 import { aiProvider, aiSettings, type AiAnswer } from "@/lib/ai";
 import { requireUser } from "@/lib/session";
-import { translateMessage } from "@/lib/text";
 import { writeWithAi } from "./actions";
 
 // The real action on a real (in-memory) database, with the session and the AI faked.
@@ -101,13 +100,11 @@ test("stops at the daily limit before it asks the AI", async () => {
   expect(answer).toHaveBeenCalledTimes(2);
 });
 
-test("stops at the app's total, and points to Copy prompt and Send to AI", async () => {
+test("stops at the app's total before it asks the AI", async () => {
   vi.mocked(aiSettings).mockReturnValue({ ...SETTINGS, total: 1 });
   await db.insert(aiRequests).values({ ownerId: ben.id });
-  const { error, share } = await ask();
-  expect(error).toMatch(/everyone shares is used up.*Copy prompt or Send to AI/);
-  expect(translateMessage("tl", error!)).not.toBe(error);
-  expect(share).toEqual({ left: 0, limit: 2, sharedUsedUp: true });
+  // The page shows what to do instead. See fill-form.test.tsx.
+  expect(await ask()).toEqual({ share: { left: 0, limit: 2, sharedUsedUp: true } });
   expect(answer).not.toHaveBeenCalled();
 });
 

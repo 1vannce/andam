@@ -38,7 +38,9 @@ test("shows what is left today", () => {
 
 test("says so when the app's total is used up, and Copy prompt still works", () => {
   const html = draw({ left: 0, limit: 3, sharedUsedUp: true });
-  expect(html).toContain("The AI help everyone shares is used up for today.");
+  expect(html).toContain(
+    "The AI help everyone shares is used up for today. Use Copy prompt or Send to AI instead",
+  );
   expect(html).not.toContain("AI answers left today");
   expect(button(html, "Write it here")).toContain("disabled=");
   expect(button(html, "Copy prompt")).not.toContain("disabled=");

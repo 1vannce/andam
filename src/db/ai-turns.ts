@@ -1,6 +1,6 @@
-import { and, eq, gte, sql } from "drizzle-orm";
+import { and, eq, exists, gte, or, sql } from "drizzle-orm";
 import type { Db, Tx } from "./as-user";
-import { aiRequests } from "./schema";
+import { aiRequests, profiles } from "./schema";
 
 // The daily AI limit, shared by everyone who uses the app. Users see only their own rows,
 // so counting everyone's runs as the database owner. App code reaches this through
@@ -42,13 +42,20 @@ export function shareOut(
 async function countUse(tx: Tx, ownerId: string, { limit, since }: AiRules): Promise<Use> {
   // Today and the 6 days before it.
   const weekStart = new Date(since.getTime() - 6 * DAY);
+  // Anyone with a Google account can add rows through the Data API, even one the app
+  // refused. Only the app adds a profile, when it lets someone in, so others do not count.
+  const isLetIn = exists(
+    tx.select({ ownerId: profiles.ownerId }).from(profiles).where(eq(profiles.ownerId, aiRequests.ownerId)),
+  );
   const person = tx
     .select({
       ownerId: aiRequests.ownerId,
       used: sql<number>`count(*) filter (where ${gte(aiRequests.createdAt, since)})`.as("used"),
     })
     .from(aiRequests)
-    .where(gte(aiRequests.createdAt, weekStart))
+    .where(
+      and(gte(aiRequests.createdAt, weekStart), or(eq(aiRequests.ownerId, ownerId), isLetIn)),
+    )
     .groupBy(aiRequests.ownerId)
     .as("person");
   const isAsking = eq(person.ownerId, ownerId);

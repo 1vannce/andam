@@ -43,6 +43,13 @@ export function AiHelp({
 }) {
   const [pending, startTransition] = useTransition();
   const [share, setShare] = useState(initialShare);
+  // Next.js keeps this page after leaving it, so a newer count from the server wins, such
+  // as when someone's turn was given back or a new day began.
+  const [given, setGiven] = useState(initialShare);
+  if (given !== initialShare) {
+    setGiven(initialShare);
+    setShare(initialShare);
+  }
   const [error, setError] = useState<string>();
   const [done, setDone] = useState<"done" | "cut">();
   const replaced = useStored(beforeKey);
@@ -112,13 +119,12 @@ export function AiHelp({
           </p>
         )}
       </div>
-      {/* The same line as the server's message, so it does not show twice. */}
-      {share.sharedUsedUp && !error && (
-        <p id={`${id}-left`}>
-          <Say k="msg.aiSharedUsedUp" />
-        </p>
-      )}
-      <div role="status" className="empty:hidden">
+      <div role="status" className="space-y-3 empty:hidden">
+        {share.sharedUsedUp && (
+          <p id={`${id}-left`}>
+            <Say k="fill.aiSharedUsedUp" />
+          </p>
+        )}
         {done === "done" && (
           <p className="font-semibold">
             <Say k="fill.aiDone" />

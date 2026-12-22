@@ -2,7 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { readShare, releaseTurn, shareOut, takeTurn, type AiRules } from "./ai-turns";
 import { asUser, type Db } from "./as-user";
-import { aiRequests } from "./schema";
+import { aiRequests, profiles } from "./schema";
 import { addUser, createTestDb } from "./test-db";
 
 let db: Db;
@@ -17,9 +17,16 @@ afterAll(() => close());
 beforeEach(async () => {
   // The total counts everyone, so each test starts with nobody's turns.
   await db.delete(aiRequests);
-  ana = await addUser(db, "ana@example.com");
-  ben = await addUser(db, "ben@example.com");
+  ana = await letIn("ana@example.com");
+  ben = await letIn("ben@example.com");
 });
+
+// A person the app let in, who has a profile.
+async function letIn(email: string) {
+  const user = await addUser(db, email);
+  await db.insert(profiles).values({ ownerId: user.id });
+  return user;
+}
 
 const failsWith = (code: string) =>
   expect.objectContaining({ cause: expect.objectContaining({ code }) });
@@ -36,7 +43,7 @@ const daysAgo = (days: number) => new Date(since.getTime() - days * 24 * HOUR);
 const addRows = (owner: { id: string }, count: number, createdAt = new Date()) =>
   db.insert(aiRequests).values(Array.from({ length: count }, () => ({ ownerId: owner.id, createdAt })));
 const addPeople = (count: number) =>
-  Promise.all(Array.from({ length: count }, (_, i) => addUser(db, `person${i}@example.com`)));
+  Promise.all(Array.from({ length: count }, (_, i) => letIn(`person${i}@example.com`)));
 
 describe("a person's share", () => {
   const use = { own: 0, everyone: 0 };
@@ -142,7 +149,7 @@ test("says which limit was reached: the user's own or the app's total", async ()
 // The lock was checked by hand on Postgres 16: 200 tries at once by 50 people gave exactly
 // 100 turns, and without the lock they passed the total.
 test("two people cannot both take the last turn", async () => {
-  await addRows(await addUser(db, "cara@example.com"), 4);
+  await addRows(await letIn("cara@example.com"), 4);
   const tries = await Promise.all([ana, ben].map(({ id }) => takeTurn(db, id, rules({ total: 5 }))));
   expect(tries.map(({ status }) => status).sort()).toEqual(["ok", "shared-used-up"]);
 });
@@ -162,6 +169,23 @@ test("rows a user adds past the app cannot use up everyone's total", async () =>
   // At most 20 of hers count, so 80 are left for the others.
   expect(await readShare(db, ben.id, rules({ limit: 20, total: 21 }))).toMatchObject({ left: 1 });
   expect(await takeTurn(db, ben.id, rules())).toMatchObject({ status: "ok" });
+});
+
+test("rows of accounts the app did not let in count for nobody", async () => {
+  for (const email of ["out1@example.com", "out2@example.com"]) {
+    const outsider = await addUser(db, email);
+    await asUser(db, outsider.id, async (tx) => {
+      for (let i = 0; i < 20; i++) {
+        await tx.execute(sql`insert into ai_requests (owner_id) values (${outsider.id})`);
+      }
+    });
+  }
+  // Neither the total nor the number of people changes.
+  expect(await readShare(db, ana.id, rules({ total: 30 }))).toEqual({
+    left: 20,
+    limit: 20,
+    sharedUsedUp: false,
+  });
 });
 
 test("a turn given back goes to the person and to the total", async () => {

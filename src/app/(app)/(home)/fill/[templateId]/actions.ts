@@ -28,7 +28,8 @@ const inputSchema = z.object({
 });
 
 // `answer` is the AI's text, for the user to check and save. `share` is what they have
-// left today. `error` is a sentence to show, written as a "msg." line.
+// left today. `error` is a sentence to show, written as a "msg." line. There is none when
+// the app's total is used up: the page then says so for as long as `share` does.
 export type AiHelpResult = {
   answer?: string;
   cut?: boolean;
@@ -39,8 +40,6 @@ export type AiHelpResult = {
 const MESSAGES = {
   off: "AI help is off for now. Copy the prompt and paste it in your AI chat.",
   usedUp: "You used all of today's AI help. Copy the prompt and paste it in your AI chat.",
-  sharedUsedUp:
-    "The AI help everyone shares is used up for today. Use Copy prompt or Send to AI instead, or try again tomorrow.",
   busy: "The free AI is busy right now. Try again in a minute, or copy the prompt.",
   tooLong: "This task is too long for AI help. Make it shorter, or copy the prompt.",
   failed: "AI help did not work this time. Try again, or copy the prompt.",
@@ -102,9 +101,9 @@ export async function writeWithAi(input: unknown): Promise<AiHelpResult> {
 
   const result = await askWithTurn({ settings, provider, prompt });
   if (result.status === "ok") return { answer: result.text, cut: result.cut, share: result.share };
+  if (result.status === "shared-used-up") return { share: result.share };
   const error = {
     "used-up": MESSAGES.usedUp,
-    "shared-used-up": MESSAGES.sharedUsedUp,
     busy: MESSAGES.busy,
     "too-long": MESSAGES.tooLong,
     failed: MESSAGES.failed,

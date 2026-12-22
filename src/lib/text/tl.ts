@@ -537,6 +537,8 @@ export const tl: Strings = {
   "fill.aiWriting": "Isinusulat pa...",
   "fill.aiLeft": (left: number, limit: number) =>
     `${left} sa ${limit} na sagot ng AI ang natitira ngayong araw.`,
+  "fill.aiSharedUsedUp":
+    "Ubos na ngayong araw ang AI help na pinaghahatian ng lahat. Kopyahin ang prompt o ipadala sa AI app, o subukan ulit bukas.",
   "fill.aiNote":
     "Ang iyong gawain lang ang ipinapadala sa Groq, isang libreng AI. Nandito lang ang iyong mga file, litrato at note.",
   "fill.aiNoResults": (parts: string) =>
@@ -697,8 +699,6 @@ export const tl: Strings = {
   "msg.usePhoto": "gumamit ng JPG, PNG o WebP na litrato.",
   "msg.aiOff": "Naka-off muna ang AI help. Kopyahin ang prompt at i-paste sa iyong AI chat.",
   "msg.aiUsedUp": "Nagamit mo na ang lahat ng AI help ngayong araw. Kopyahin ang prompt at i-paste sa iyong AI chat.",
-  "msg.aiSharedUsedUp":
-    "Ubos na ngayong araw ang AI help na pinaghahatian ng lahat. Kopyahin ang prompt o ipadala sa AI app, o subukan ulit bukas.",
   "msg.aiBusy": "Abala ang libreng AI ngayon. Subukan ulit pagkalipas ng isang minuto, o kopyahin ang prompt.",
   "msg.aiTooLong": "Masyadong mahaba ang gawaing ito para sa AI help. Paikliin ito, o kopyahin ang prompt.",
   "msg.aiFailed": "Hindi gumana ang AI help ngayon. Subukan ulit, o kopyahin ang prompt.",
