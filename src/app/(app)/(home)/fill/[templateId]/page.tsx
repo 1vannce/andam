@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import type { Metadata } from "next";
-import { notFound, unstable_rethrow } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { BackLink } from "@/components/back-link";
@@ -12,11 +12,10 @@ import {
   TitleBones,
 } from "@/components/skeleton";
 import { Say } from "@/components/say";
-import { aiShare, queryAsUser } from "@/db";
-import { describeError } from "@/db/describe-error";
+import { queryAsUser } from "@/db";
 import { items, spaces, templates } from "@/db/schema";
 import { aiSettings } from "@/lib/ai";
-import { todaysRules } from "@/lib/ai/usage";
+import { readAiShare } from "@/lib/ai/share";
 import { driveExtension, readDriveType } from "@/lib/drive-types";
 import { extensionOf } from "@/lib/files";
 import { mergeDetails, missingDetails, readDetails } from "@/lib/saved-details";
@@ -65,17 +64,6 @@ export default function FillPage({ params }: Props) {
       <Tour page="fill" />
     </div>
   );
-}
-
-// Null, which hides AI help, when the count fails: Copy prompt must work without it.
-async function readAiShare(ai: ReturnType<typeof aiSettings>) {
-  try {
-    return await aiShare(todaysRules(ai));
-  } catch (error) {
-    unstable_rethrow(error);
-    console.error("AI help could not count today's turns.", describeError(error));
-    return null;
-  }
 }
 
 async function Fill({ params }: Pick<Props, "params">) {

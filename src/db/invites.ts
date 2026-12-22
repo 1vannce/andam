@@ -15,11 +15,14 @@ export const normalizeCode = (typed: string) =>
 // Easier to read out and type: "ABCDE-FGHJK".
 export const showCode = (code: string) => code.replace(/(.{5})(?=.)/g, "$1-");
 
+export const makeCode = () =>
+  Array.from({ length: CODE_LENGTH }, () => LETTERS[randomInt(LETTERS.length)]).join("");
+
 export async function createInvite(
   db: Db,
   { seats, course }: { seats: number; course?: string },
 ): Promise<string> {
-  const code = Array.from({ length: CODE_LENGTH }, () => LETTERS[randomInt(LETTERS.length)]).join("");
+  const code = makeCode();
   await db.insert(inviteCodes).values({ code, seats, course });
   return code;
 }

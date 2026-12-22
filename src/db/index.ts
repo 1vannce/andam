@@ -2,6 +2,7 @@ import "server-only";
 import { requireUser } from "@/lib/session";
 import { readShare, releaseTurn, takeTurn, type AiRules } from "./ai-turns";
 import { asUser, type Tx } from "./as-user";
+import { countJoin, findClassPack } from "./class-packs";
 import { canDeleteAccounts, removeAccount } from "./delete-account";
 import { takeSeat } from "./invites";
 import { getDb } from "./owner";
@@ -54,4 +55,17 @@ export async function takeAiTurn(rules: AiRules) {
 export async function releaseAiTurn(turnId: string): Promise<void> {
   const user = await requireUser();
   await releaseTurn(getDb(), user.id, turnId);
+}
+
+// The formats behind a classmate's code, for the signed-in user. As the database owner, since
+// the row is not theirs: it needs the whole code, and gives no owner. See ./class-packs.ts.
+export async function readClassPack(code: string) {
+  await requireUser();
+  return findClassPack(getDb(), code);
+}
+
+// Counts the signed-in user as one more who joined. The one who shared sees only the number.
+export async function countClassPackJoin(code: string): Promise<void> {
+  await requireUser();
+  await countJoin(getDb(), code);
 }

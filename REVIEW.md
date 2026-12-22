@@ -67,6 +67,11 @@ Access and data:
   in `src/db/delete-account.test.ts`
 - `drizzle/meta/` is not edited by hand
 
+Class packs:
+
+- What is behind a code is only formats, and never says who shared it
+- Formats from a code are checked with `ownFormatSchema` and shown before they are added
+
 Files and saved work:
 
 - Nobody can read or change a storage limit but their own through `upload_limit`, and the

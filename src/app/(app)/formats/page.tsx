@@ -9,12 +9,15 @@ import { Say } from "@/components/say";
 import { Bone, FormatBones, SectionBones, Skeleton } from "@/components/skeleton";
 import { buttonVariants, WRAPPING } from "@/components/ui/button";
 import { queryAsUser } from "@/db";
+import { getProfile } from "@/lib/profile";
 import { paperCorner, paperIcon, type SubjectColor } from "@/lib/subject-colors";
 import { OWN_KIND } from "@/lib/template-sections";
 import type { PlainKey } from "@/lib/text";
 import { cn } from "@/lib/utils";
 import { MODULES, moduleOf } from "@/modules";
 import { Tour, TourHint } from "../tour";
+import { OTHER } from "../course/limits";
+import { RequestPack } from "../course/request-pack";
 import { FormatGroups } from "./format-groups";
 import { listTemplates } from "./list-templates";
 
@@ -39,6 +42,21 @@ export default function FormatsPage() {
           <Say k="own.make" />
         </Link>
       </div>
+      <ul className="flex flex-wrap gap-2">
+        {(
+          [
+            ["/formats/sample", "sample.title"],
+            ["/formats/join", "join.title"],
+            ["/formats/share", "share.title"],
+          ] as const
+        ).map(([href, k]) => (
+          <li key={href}>
+            <Link href={href} className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}>
+              <Say k={k} />
+            </Link>
+          </li>
+        ))}
+      </ul>
       <TourHint page="fill" />
       <Suspense
         fallback={
@@ -57,9 +75,19 @@ export default function FormatsPage() {
       >
         <FormatList />
       </Suspense>
+      <Suspense>
+        <AskForPack />
+      </Suspense>
       <Tour page="formats" />
     </div>
   );
+}
+
+// Only for someone whose course is not on the list.
+async function AskForPack() {
+  const profile = await getProfile();
+  if (profile?.course !== OTHER || !profile.courseName) return null;
+  return <RequestPack courseName={profile.courseName} asked={profile.packRequestedAt !== null} />;
 }
 
 async function FormatList() {

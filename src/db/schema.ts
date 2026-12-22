@@ -19,7 +19,7 @@ import {
 import { authUid, authUsers, authenticatedRole } from "drizzle-orm/supabase";
 import { SUBJECT_COLORS } from "../lib/subject-colors";
 import type { Meeting } from "../lib/study-load";
-import type { StoredSection } from "../lib/template-sections";
+import type { StoredSection, TemplateSection } from "../lib/template-sections";
 
 export const THEMES = ["pink", "black-and-white", "lavender", "green"] as const;
 
@@ -92,6 +92,8 @@ export const profiles = pgTable(
     // typed. Empty until they pick, and for accounts from before there was a picker.
     course: text("course"),
     courseName: text("course_name"),
+    // When they asked for a pack for the course they typed. Counted with `npm run courses`.
+    packRequestedAt: timestamp("pack_requested_at", { withTimezone: true }),
     // Used in every Space, unless the Space has its own.
     details: details(),
     ...timestamps,
@@ -317,3 +319,37 @@ export const uploadLimits = pgTable(
   },
   (t) => [check("upload_limits_max_bytes_allowed", sql`${t.maxBytes} >= 0`)],
 ).enableRLS();
+
+// Formats a user shares with classmates by a code, as they were when shared. Only what a
+// format is: never saved details, files, work, or who shared it. Others get them only
+// through ./class-packs.ts, by the whole code. A pack never changes, only its count of
+// people who joined, so there is no update policy.
+export const classPacks = pgTable(
+  "class_packs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: ownerId(),
+    // In the form that `normalizeCode` in ./invites.ts gives.
+    code: text("code").notNull().unique("class_packs_code_key"),
+    name: text("name").notNull(),
+    formats: jsonb("formats").$type<SharedFormat[]>().notNull(),
+    joined: integer("joined").notNull().default(0),
+    ...timestamps,
+  },
+  (t) => {
+    const owns = sql`${t.ownerId} = ${authUid}`;
+    const to = authenticatedRole;
+    return [
+      index("class_packs_owner_id_idx").on(t.ownerId),
+      check("class_packs_code_normalized", sql`${t.code} ~ '^[A-Z0-9]{10}$'`),
+      check(
+        "class_packs_formats_array",
+        sql`jsonb_typeof(${t.formats}) = 'array' and jsonb_array_length(${t.formats}) between 1 and 20`,
+      ),
+      pgPolicy("class_packs_select_own", { for: "select", to, using: owns }),
+      pgPolicy("class_packs_insert_own", { for: "insert", to, withCheck: owns }),
+      pgPolicy("class_packs_delete_own", { for: "delete", to, using: owns }),
+    ];
+  },
+);
+export type SharedFormat = { name: string; sections: TemplateSection[]; rules: string[] };

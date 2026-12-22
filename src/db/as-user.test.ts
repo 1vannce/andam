@@ -256,6 +256,8 @@ test("only signed-in users have grants, and only the ones needed", async () => {
   // A turn of the daily AI limit can be counted, never added past the app or taken back.
   const privileges: Record<string, string> = {
     ai_requests: "SELECT",
+    // Only the app counts who joined.
+    class_packs: "DELETE,INSERT,SELECT",
     profiles: "DELETE,SELECT,UPDATE",
   };
   // The list above leaves out grants on single columns.
@@ -265,7 +267,7 @@ test("only signed-in users have grants, and only the ones needed", async () => {
   `)) as unknown as { rows: unknown[] };
   expect(columns).toEqual([]);
   expect(rows).toEqual(
-    ["ai_requests", "items", "profiles", "spaces", "tasks", "templates"].map(
+    ["ai_requests", "class_packs", "items", "profiles", "spaces", "tasks", "templates"].map(
       (table_name) => ({
         grantee: "authenticated",
         table_name,

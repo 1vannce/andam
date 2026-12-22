@@ -52,6 +52,14 @@ npm run invite -- --close ABCDE-FGHJK      # nobody new can join with it
 
 The course IDs are in `seed/packs/`. Closing a code does not shut out people who already joined. The seed does not reach people who joined with a code: when a pack grows, they get its new formats by saving their course again in Settings.
 
+## Courses people ask for
+
+Someone whose course is not on the list types its name. To see which pack to make next:
+
+```bash
+npm run courses     # how many people typed each course, and how many asked for its formats
+```
+
 ## Uploaded files
 
 The migrations also make a private Storage bucket named `uploads`: 25 MB per file, and only images, PDF, Word and PowerPoint. Its rules are in `drizzle/0004_uploads.sql`. Each user reaches only the folder named with their own user ID, and only if the app made a profile for them.

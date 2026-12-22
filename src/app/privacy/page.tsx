@@ -50,6 +50,11 @@ export default function PrivacyPage() {
             For a file you add from Google Drive: a link to it, its name and its type. The file
             itself stays in your Drive.
           </li>
+          <li>
+            Formats you share by a code: a copy of the formats you pick, the name you give them
+            and how many people joined.
+          </li>
+          <li>When you asked for formats for a course that is not on the list.</li>
           <li>When you used the built-in AI, to keep to the daily limits.</li>
           <li>The invite code you joined with, if you used one.</li>
           <li>
@@ -125,9 +130,13 @@ export default function PrivacyPage() {
             and text, the Flashcards or Quiz format, the subject&apos;s name and the language.
           </li>
           <li>
+            When you make a format from a sample with &quot;List the parts&quot;, Groq gets the
+            text of the sample as you left it in the box, never the file.
+          </li>
+          <li>
             Andam does not add your name, your email address or what is in your saved details,
             and it never sends Groq your files or photos. If you typed a name into the task, the
-            format or the saved work, it goes along.
+            format, the sample or the saved work, it goes along.
           </li>
           <li>
             Andam&apos;s Groq account has Zero Data Retention turned on. That is Groq&apos;s
@@ -142,7 +151,9 @@ export default function PrivacyPage() {
 
       <Part title="Who can see it">
         <p>
-          Other people who use Andam cannot see your things. The maker of Andam runs the database
+          Other people who use Andam cannot see your things. The one exception is a format you
+          share by a code: anyone in Andam with the code sees its name, parts and rules, and the
+          name you gave the code, but not who shared it. The maker of Andam runs the database
           and the file storage, so they are able to open what is in them.
         </p>
       </Part>
