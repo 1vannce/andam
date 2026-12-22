@@ -94,7 +94,12 @@ const UNDER_MORE = {
 export async function openFromMenu(page: Page, name: keyof typeof UNDER_MORE) {
   if (isWide(page)) return menu(page, name).click();
   // Found by place and address, since their names change with the language.
-  await page.getByRole("navigation", { name: "Main" }).getByRole("button").click();
+  const more = page.getByRole("navigation", { name: "Main" }).getByRole("button");
+  // A tap before the page's script runs opens nothing, so it taps until the list is open.
+  await expect(async () => {
+    if ((await more.getAttribute("aria-expanded")) !== "true") await more.click();
+    await expect(more).toHaveAttribute("aria-expanded", "true", { timeout: 1000 });
+  }).toPass();
   await page.getByRole("dialog").locator(`a[href="${UNDER_MORE[name]}"]`).click();
 }
 
