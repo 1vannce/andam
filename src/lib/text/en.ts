@@ -1,4 +1,4 @@
-import { formatDay } from "@/lib/tasks";
+import { formatShortDay } from "@/lib/tasks";
 
 const WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -135,11 +135,11 @@ export const en = {
   "tasks.allDone": "Everything is done.",
   "tasks.doneCount": (count: number) => `Done (${count})`,
   "tasks.overdue": (date: string, today?: string) =>
-    `Overdue: ${formatDay(date, today)}`,
+    `Overdue: ${formatShortDay(date, today)}`,
   "tasks.today": (date: string, today?: string) =>
-    `Today: ${formatDay(date, today)}`,
+    `Today: ${formatShortDay(date, today)}`,
   "tasks.due": (date: string, today?: string) =>
-    `Due ${formatDay(date, today)}`,
+    `Due ${formatShortDay(date, today)}`,
   "tasks.statusOf": (title: string) => `Status of ${title}`,
   "tasks.edit": "Edit",
   "tasks.editNamed": (title: string) => `Edit ${title}`,
@@ -410,7 +410,7 @@ export const en = {
 
   // Today on Home and class times
   "today.title": "Today",
-  "today.date": (date: string) => formatDay(date),
+  "today.date": (date: string) => formatShortDay(date),
   "today.classes": "Classes",
   "today.now": "Now",
   "today.noClasses": "No classes today.",
@@ -615,6 +615,18 @@ export const en = {
   "msg.aiTooLong": "This task is too long for AI help. Make it shorter, or copy the prompt.",
   "msg.aiFailed": "AI help did not work this time. Try again, or copy the prompt.",
   "msg.aiTaskLength": "Use 12,000 characters or fewer for AI help.",
+
+  // S3
+  "nav.itemsShort": "Saved work",
+  "nav.tasksShort": "Tasks",
+  "popup.missing": "Fill in this field.",
+  "popup.date": "This date is not complete or not valid.",
+  "popup.box": "Tick this box to go on.",
+  "popup.file": "Pick a file.",
+  "popup.type": "Check what you typed. It is not in the right form.",
+  "popup.long": "This is too long. Make it shorter.",
+  "popup.pattern": "Use the form that is asked for.",
+  "popup.other": "Check this field.",
 };
 
 export type Strings = typeof en;

@@ -1,4 +1,4 @@
-import { type DayNames, formatDay } from "@/lib/tasks";
+import { type DayNames, formatShortDay } from "@/lib/tasks";
 import type { Strings } from "./en";
 
 // All app text in Bisaya (Cebuano).
@@ -142,11 +142,11 @@ export const ceb: Strings = {
   "tasks.allDone": "Human na tanan.",
   "tasks.doneCount": (count: number) => `Human na (${count})`,
   "tasks.overdue": (date: string, today?: string) =>
-    `Lapas na: ${formatDay(date, today, DAYS)}`,
+    `Lapas na: ${formatShortDay(date, today, DAYS)}`,
   "tasks.today": (date: string, today?: string) =>
-    `Karon: ${formatDay(date, today, DAYS)}`,
+    `Karon: ${formatShortDay(date, today, DAYS)}`,
   "tasks.due": (date: string, today?: string) =>
-    `Deadline ${formatDay(date, today, DAYS)}`,
+    `Deadline ${formatShortDay(date, today, DAYS)}`,
   "tasks.statusOf": (title: string) => `Status sa ${title}`,
   "tasks.edit": "Usba",
   "tasks.editNamed": (title: string) => `Usba ang ${title}`,
@@ -419,7 +419,7 @@ export const ceb: Strings = {
 
   // Today on Home and class times
   "today.title": "Karong adlawa",
-  "today.date": (date: string) => formatDay(date, undefined, DAYS),
+  "today.date": (date: string) => formatShortDay(date, undefined, DAYS),
   "today.classes": "Mga klase",
   "today.now": "Karon",
   "today.noClasses": "Walay klase karon.",
@@ -627,4 +627,16 @@ export const ceb: Strings = {
   "msg.aiTooLong": "Taas kaayo kini nga buluhaton para sa AI help. Mubo-a, o kopyaha ang prompt.",
   "msg.aiFailed": "Wala molihok ang AI help karon. Sulayi usab, o kopyaha ang prompt.",
   "msg.aiTaskLength": "Gamit og 12,000 ka letra o mubo pa para sa AI help.",
+
+  // S3
+  "nav.itemsShort": "Na-save",
+  "nav.tasksShort": "Buluhaton",
+  "popup.missing": "Sulati kini nga field.",
+  "popup.date": "Dili pa kompleto o dili sakto kini nga petsa.",
+  "popup.box": "I-check kini nga box aron makapadayon.",
+  "popup.file": "Pagpili og file.",
+  "popup.type": "Susiha ang imong gi-type. Dili pa sakto ang porma.",
+  "popup.long": "Taas ra kaayo kini. Pamub-i.",
+  "popup.pattern": "Sunda ang gipangayo nga porma.",
+  "popup.other": "Susiha kini nga field.",
 };

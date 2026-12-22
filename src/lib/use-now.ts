@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { localDate } from "./tasks";
+import { today } from "./day";
 
 // The day, weekday and minute on this device, as one text so it only changes once a
 // minute. Looked at again when the app comes back to the screen, since a phone can
@@ -18,7 +18,7 @@ export function useNow(): { date: string; day: number; minutes: number } | undef
     },
     () => {
       const at = new Date();
-      return `${localDate(at)} ${at.getDay()} ${at.getHours() * 60 + at.getMinutes()}`;
+      return `${today(at)} ${at.getDay()} ${at.getHours() * 60 + at.getMinutes()}`;
     },
     () => undefined,
   );

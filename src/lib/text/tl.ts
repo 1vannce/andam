@@ -1,4 +1,4 @@
-import { type DayNames, formatDay } from "@/lib/tasks";
+import { type DayNames, formatShortDay } from "@/lib/tasks";
 import type { Strings } from "./en";
 
 // All app text in Tagalog.
@@ -142,11 +142,11 @@ export const tl: Strings = {
   "tasks.allDone": "Tapos na lahat.",
   "tasks.doneCount": (count: number) => `Tapos na (${count})`,
   "tasks.overdue": (date: string, today?: string) =>
-    `Lampas na: ${formatDay(date, today, DAYS)}`,
+    `Lampas na: ${formatShortDay(date, today, DAYS)}`,
   "tasks.today": (date: string, today?: string) =>
-    `Ngayon: ${formatDay(date, today, DAYS)}`,
+    `Ngayon: ${formatShortDay(date, today, DAYS)}`,
   "tasks.due": (date: string, today?: string) =>
-    `Deadline ${formatDay(date, today, DAYS)}`,
+    `Deadline ${formatShortDay(date, today, DAYS)}`,
   "tasks.statusOf": (title: string) => `Status ng ${title}`,
   "tasks.edit": "Baguhin",
   "tasks.editNamed": (title: string) => `Baguhin ang ${title}`,
@@ -419,7 +419,7 @@ export const tl: Strings = {
 
   // Today on Home and class times
   "today.title": "Ngayong araw",
-  "today.date": (date: string) => formatDay(date, undefined, DAYS),
+  "today.date": (date: string) => formatShortDay(date, undefined, DAYS),
   "today.classes": "Mga klase",
   "today.now": "Ngayon",
   "today.noClasses": "Walang klase ngayon.",
@@ -628,6 +628,18 @@ export const tl: Strings = {
   "msg.aiTooLong": "Masyadong mahaba ang gawaing ito para sa AI help. Paikliin ito, o kopyahin ang prompt.",
   "msg.aiFailed": "Hindi gumana ang AI help ngayon. Subukan ulit, o kopyahin ang prompt.",
   "msg.aiTaskLength": "Gumamit ng 12,000 letra o mas maikli para sa AI help.",
+
+  // S3
+  "nav.itemsShort": "Naka-save",
+  "nav.tasksShort": "Mga gawain",
+  "popup.missing": "Punan ang field na ito.",
+  "popup.date": "Kulang o hindi tama ang petsang ito.",
+  "popup.box": "I-check ang box na ito para makapagpatuloy.",
+  "popup.file": "Pumili ng file.",
+  "popup.type": "Tingnan ang tinype mo. Hindi pa tama ang porma.",
+  "popup.long": "Masyadong mahaba ito. Paikliin.",
+  "popup.pattern": "Sundin ang hinihinging porma.",
+  "popup.other": "Tingnan ang field na ito.",
 };
 
 // The friendly Bisaya lines above, plain, for when "Bisaya touches" is off.
