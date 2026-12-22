@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
-import { RowBones, Skeleton } from "@/components/skeleton";
+import { ButtonBone, FieldBones, RowBones, SectionBones, Skeleton } from "@/components/skeleton";
 import { Say } from "@/components/say";
+import { buttonVariants } from "@/components/ui/button";
+import { contactEmail } from "@/lib/contact";
 import { requireUser } from "@/lib/session";
 import { TOUR_PAGES } from "@/lib/tour";
+import { ReportProblem } from "../report-problem";
 import { SettingsPage } from "../settings-page";
 import { TourReplay } from "../tour-replay";
 
@@ -31,6 +35,18 @@ export default function HelpPage() {
           <Tours />
         </Suspense>
       </section>
+      <Suspense
+        fallback={
+          <Skeleton>
+            <SectionBones>
+              <FieldBones />
+              <ButtonBone />
+            </SectionBones>
+          </Skeleton>
+        }
+      >
+        <Report />
+      </Suspense>
       {/* Already installed: nothing to explain. */}
       <section className="space-y-3 [@media(display-mode:standalone)]:hidden">
         <h2 className="text-2xl font-semibold">
@@ -48,6 +64,17 @@ export default function HelpPage() {
           <Say k="install.signIn" />
         </p>
       </section>
+      <section className="space-y-3">
+        <h2 className="text-2xl font-semibold">
+          <Say k="privacy.title" />
+        </h2>
+        <p className="text-muted-foreground">
+          <Say k="privacy.text" />
+        </p>
+        <Link href="/privacy" className={buttonVariants({ variant: "outline" })}>
+          <Say k="privacy.open" />
+        </Link>
+      </section>
     </SettingsPage>
   );
 }
@@ -55,4 +82,11 @@ export default function HelpPage() {
 async function Tours() {
   const user = await requireUser();
   return <TourReplay userId={user.id} />;
+}
+
+// With no address set, there is nobody to write to, so it is left out.
+async function Report() {
+  await requireUser();
+  const email = await contactEmail();
+  return email ? <ReportProblem email={email} /> : null;
 }

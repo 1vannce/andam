@@ -1,5 +1,5 @@
 import { expect, greeting, openFormat, openSettings, signIn, test } from "./fixtures";
-import { OUTSIDER, WELCOME } from "./settings";
+import { CONTACT, OUTSIDER, WELCOME } from "./settings";
 
 test("a signed-out visitor only sees the sign-in page", async ({ page }) => {
   for (const path of ["/", "/spaces", "/items", "/tasks", "/formats", "/settings", "/settings/details"]) {
@@ -7,6 +7,36 @@ test("a signed-out visitor only sees the sign-in page", async ({ page }) => {
     await expect(page).toHaveURL("/sign-in");
   }
   await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+});
+
+test("the privacy page opens without signing in, and nothing under it does", async ({ page }) => {
+  await page.goto("/sign-in");
+  await page.getByRole("link", { name: "Privacy: what Andam keeps" }).click();
+  await expect(page).toHaveURL("/privacy");
+  await expect(page.getByRole("heading", { level: 1, name: "Privacy" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: CONTACT })).toHaveAttribute(
+    "href",
+    `mailto:${CONTACT}`,
+  );
+  await page.getByRole("link", { name: "Back to Andam" }).click();
+  await expect(page).toHaveURL("/sign-in");
+  await page.goto("/privacy/x");
+  await expect(page).toHaveURL("/sign-in");
+});
+
+test("a problem report opens an email with only the page's name in it", async ({
+  home: page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/settings/help");
+  const write = page.getByRole("link", { name: "Write the email" });
+  await expect(write).toHaveAttribute("href", new RegExp(`^mailto:${CONTACT}\\?subject=Problem%20in%20Andam&`));
+  await page.getByLabel("Which page?").selectOption("Saved work");
+  await expect(write).toHaveAttribute("href", /subject=Problem%20in%20Andam%3A%20Saved%20work&/);
+  await page.getByRole("button", { name: "Copy the address" }).click();
+  await expect(page.getByText("Address copied.")).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(CONTACT);
 });
 
 test("an account off the list is signed out", async ({ page }) => {

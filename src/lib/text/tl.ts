@@ -356,6 +356,23 @@ export const tl: Strings = {
   "install.signIn":
     "Baka hilingin ng na-install na app na mag-sign in ka ulit.",
 
+  // Report a problem, and the link to the privacy page, in Settings, Help
+  "report.title": "Mag-report ng problema",
+  "report.text": "May mali ba o nakakalito? Bubuksan nito ang mail app mo na nakalagay na ang pangalan ng page. Isulat kung ano ang nangyari at ipadala sa gumawa ng Andam.",
+  "report.page": "Aling page?",
+  "report.anyPage": "Hindi sigurado, o higit sa isa",
+  "report.write": "Isulat ang email",
+  "report.noApp": "Walang mail app sa device na ito? Sumulat sa address na ito:",
+  "report.copy": "Kopyahin ang address",
+  "report.copied": "Nakopya na ang address.",
+  "report.blocked": "Hinarangan ng browser mo ang pagkopya. Napili na ang address sa itaas, kaya ikaw na ang kumopya.",
+  "report.subject": (page: string) => `Problema sa Andam: ${page}`,
+  "report.subjectPlain": "Problema sa Andam",
+  "report.body": "Ano ang nangyari:",
+  "privacy.title": "Privacy",
+  "privacy.text": "Ano ang itinatago ng Andam, sino ang humahawak nito, at paano ito ipapabura. Nasa English ang page.",
+  "privacy.open": "Basahin ang privacy page",
+
   // New prompt
   "formats.editTitle": "Baguhin ang format",
   "formats.edit": "Baguhin ang format na ito",

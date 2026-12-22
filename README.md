@@ -31,6 +31,8 @@ What works now:
 - **Andam na!** A finished Word or PDF download, or a Send to AI where every picked file went, gets a short stamp. With reduced motion on, the stamp just shows.
 - **Course.** Someone new picks their course at their first sign-in and gets its formats. If it is not listed, they type its name and get the formats that fit any course. Changing it in Settings adds formats and removes none.
 - **Settings.** Pick one of four color themes, then light, dark or the same as the device. Settings also holds the language, the course, your saved details, the short guide, install help and sign-out.
+- **Report a problem.** Settings, Help opens an email to the maker of Andam with the page's name filled in, and shows the address with a Copy button. Nothing is saved in Andam.
+- **Privacy.** `/privacy` says what Andam keeps, who else handles it and how to have it deleted. It opens without signing in.
 - **Edit a format.** "Edit this format" on a format's page changes its name, what each part asks the AI to write, and its rules. The parts, their order and what is left blank stay the same. An edited format says so, and "Reset to the original" puts back the starting format. One version of a format is used for every subject.
 - **Make your own format.** "Make your own format" on Formats starts from a blank page or a copy of one of your formats. Name it, list its parts in order, and say who fills each one: the AI, your own data copied exactly, or your photos. Your own formats come first on Formats, and "Edit this format" changes all of one or deletes it. Work saved with it stays.
 
@@ -44,6 +46,8 @@ npm run dev
 ```
 
 Copy `.env.example` to `.env.local` and fill it in, then open http://localhost:3000. Only emails in `ALLOWED_EMAILS`, and people who joined with an invite code, can sign in.
+
+Set `CONTACT_EMAIL` to the address people can write to. The privacy page shows it to everyone. With none set, the app still works, but Report a problem is hidden.
 
 In Supabase, go to Authentication > URL Configuration and add `http://localhost:3000/auth/callback` to the redirect URLs. Add the same path for each deployed address.
 
@@ -95,7 +99,7 @@ A file opens through a private link that works for 5 minutes.
 1. Take their email out of `ALLOWED_EMAILS`. If they joined with an invite code, close the code, then delete their row in `invite_uses`. The app stops letting them in.
 2. Delete their row in `profiles`. Until then they can still reach their own folder by calling Storage directly, past the app.
 
-To remove their data too, delete their files in Storage, then their user in Authentication. That also deletes all their rows.
+To remove their data too, delete their files in Storage, then their user in Authentication. That also deletes all their rows but one: if the seed had data for them, delete their row in `starter_data` by hand. Older files in `andam-exports` can still hold their data too.
 
 ## AI help
 

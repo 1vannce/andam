@@ -348,6 +348,23 @@ export const en = {
     "open Andam in Chrome, tap the three dots, then Install app or Add to Home screen.",
   "install.signIn": "The installed app may ask you to sign in once more.",
 
+  // Report a problem, and the link to the privacy page, in Settings, Help
+  "report.title": "Report a problem",
+  "report.text": "Is something wrong or confusing? This opens your mail app with the page name filled in. Write what happened and send it to the maker of Andam.",
+  "report.page": "Which page?",
+  "report.anyPage": "Not sure, or more than one",
+  "report.write": "Write the email",
+  "report.noApp": "No mail app on this device? Write to this address:",
+  "report.copy": "Copy the address",
+  "report.copied": "Address copied.",
+  "report.blocked": "Your browser blocked copying. The address is selected above, so copy it by hand.",
+  "report.subject": (page: string) => `Problem in Andam: ${page}`,
+  "report.subjectPlain": "Problem in Andam",
+  "report.body": "What happened:",
+  "privacy.title": "Privacy",
+  "privacy.text": "What Andam keeps, who handles it, and how to have it deleted.",
+  "privacy.open": "Read the privacy page",
+
   // New prompt
   "formats.editTitle": "Edit format",
   "formats.edit": "Edit this format",

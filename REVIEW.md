@@ -51,6 +51,8 @@ Access and data:
   `user.email`
 - A new public path in `src/proxy.ts` is an exact path, holds no user data, and the
   PR says why it must be public
+- A change to what is kept, sent to another service, kept on the device or deleted also
+  changes `src/app/privacy/page.tsx`, and every line there is still true
 - Input to actions and routes is checked with Zod on the server
 - A new table has an `owner_id`, `ownerPolicies`, a migration that revokes
   everything and then grants only what is needed, and a case in

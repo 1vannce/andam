@@ -1,8 +1,10 @@
 import { CaretDownIcon } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { signIn } from "@/app/auth/actions";
 import { Sheets } from "@/components/sheets";
+import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SignInButton } from "./sign-in-button";
 
@@ -58,6 +60,12 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
             </div>
           </details>
         </form>
+        <Link
+          href="/privacy"
+          className={buttonVariants({ variant: "gray" })}
+        >
+          Privacy: what Andam keeps
+        </Link>
       </div>
     </main>
   );

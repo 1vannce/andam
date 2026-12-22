@@ -355,6 +355,23 @@ export const ceb: Strings = {
   "install.signIn":
     "Basin mangayo ang na-install nga app nga mo-sign in ka pag-usab.",
 
+  // Report a problem, and the link to the privacy page, in Settings, Help
+  "report.title": "I-report ang problema",
+  "report.text": "Naa bay sayop o makalibog? Moabli ni sa imong mail app nga nabutang na ang ngalan sa page. Isulat unsay nahitabo ug ipadala sa naghimo sa Andam.",
+  "report.page": "Asa nga page?",
+  "report.anyPage": "Dili sigurado, o labaw sa usa",
+  "report.write": "Isulat ang email",
+  "report.noApp": "Walay mail app ani nga device? Sulat ani nga address:",
+  "report.copy": "Kopyaha ang address",
+  "report.copied": "Nakopya na ang address.",
+  "report.blocked": "Gibabagan sa imong browser ang pagkopya. Napili na ang address sa taas, busa ikaw na ang mokopya.",
+  "report.subject": (page: string) => `Problema sa Andam: ${page}`,
+  "report.subjectPlain": "Problema sa Andam",
+  "report.body": "Unsay nahitabo:",
+  "privacy.title": "Privacy",
+  "privacy.text": "Unsay gitipigan sa Andam, kinsay naggunit niini, ug unsaon pagpapapas. English ang page.",
+  "privacy.open": "Basaha ang privacy page",
+
   // New prompt
   "formats.editTitle": "Usba ang format",
   "formats.edit": "Usba kining format",

@@ -90,6 +90,7 @@ test("public pages load without asking the Auth server", async () => {
     "/sign-in?error=1",
     "/not-open",
     "/auth/callback?code=x",
+    "/privacy",
     "/manifest.webmanifest",
     "/apple-icon.png?hash",
     ...manifest().icons!.map((icon) => icon.src),
@@ -118,6 +119,7 @@ const OPEN = [
   "/sign-in",
   "/not-open",
   "/auth/callback",
+  "/privacy",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/icon-maskable-512.png",
@@ -146,6 +148,11 @@ test("paths that only look like the public files still need sign-in", async () =
     "/manifest.json",
     "/apple-icon",
     "/sw.js",
+    "/privacy/",
+    "/privacy/x",
+    "/Privacy",
+    "/privacy.txt",
+    "/settings/privacy",
   ]) {
     const { response } = await visit(path, null);
     expect(goesTo(response), path).toBe("http://localhost:3000/sign-in");
