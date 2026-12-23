@@ -87,7 +87,8 @@ export default function PrivacyPage() {
         <ul className={LIST}>
           <li>
             The task you type into a format, an answer you have not saved yet, a new note you
-            have not saved yet, a new format you have not saved yet, and changes to saved work or a
+            have not saved yet, a new format you have not saved yet, the teacher&apos;s instructions
+            and the AI&apos;s answer you are making a format from, and changes to saved work or a
             note that you have not saved yet. Signing out removes them from the device.
           </li>
           <li>
