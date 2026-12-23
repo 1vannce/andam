@@ -83,6 +83,7 @@ export function FillForm({
   const [promptOpen, setPromptOpen] = useState(false);
   const [error, setError] = useState<string>();
   const [cleared, setCleared] = useState<string>();
+  const [writing, setWriting] = useState(false);
   const detailsField = useRef<HTMLTextAreaElement>(null);
   const promptField = useRef<HTMLTextAreaElement>(null);
   const result = useRef<HTMLDivElement>(null);
@@ -343,6 +344,7 @@ export function FillForm({
           answerKey={answerKey}
           beforeKey={beforeKey}
           onAnswer={() => store(askedKey, "1")}
+          onWriting={setWriting}
         />
       )}
 
@@ -354,6 +356,7 @@ export function FillForm({
           templateId={template.id}
           results={results}
           spaceId={space?.id ?? null}
+          writing={writing}
           onSaved={() => {
             store(askedKey, null);
             store(beforeKey, null);

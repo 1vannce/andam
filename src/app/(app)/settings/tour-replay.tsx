@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { FoldCard } from "@/components/fold-card";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 import { read, store, tourKey, useStored } from "@/lib/device-store";
@@ -30,33 +31,6 @@ export function TourReplay({ userId }: { userId: string }) {
 
   return (
     <div className="space-y-4">
-      <ul className="border-t border-border">
-        {TOUR_PAGES.map((page) => (
-          <li
-            key={page}
-            className="flex items-center justify-between gap-3 border-b border-border py-2"
-          >
-            <span className="min-w-0">
-              <span className="block font-semibold">
-                <Say k={`tour.page.${page}`} />
-              </span>
-              {/* Known only in the browser. */}
-              {stored !== undefined && (
-                <span className="block text-sm text-muted-foreground">
-                  <Say k={`tour.status.${tourStatus(state, page)}`} />
-                </span>
-              )}
-            </span>
-            <Button
-              variant="outline"
-              aria-label={t("tour.againNamed", t(`tour.page.${page}`))}
-              onClick={() => again(page)}
-            >
-              <Say k="tour.again" />
-            </Button>
-          </li>
-        ))}
-      </ul>
       <Button
         variant="outline"
         onClick={() => {
@@ -66,6 +40,35 @@ export function TourReplay({ userId }: { userId: string }) {
       >
         <Say k="tour.allAgain" />
       </Button>
+      <FoldCard level="h3" title={<Say k="tour.pickPage" />}>
+        <ul>
+          {TOUR_PAGES.map((page) => (
+            <li
+              key={page}
+              className="flex items-center justify-between gap-3 border-b border-border py-2 last:border-0"
+            >
+              <span className="min-w-0">
+                <span className="block font-semibold">
+                  <Say k={`tour.page.${page}`} />
+                </span>
+                {/* Known only in the browser. */}
+                {stored !== undefined && (
+                  <span className="block text-sm text-muted-foreground">
+                    <Say k={`tour.status.${tourStatus(state, page)}`} />
+                  </span>
+                )}
+              </span>
+              <Button
+                variant="gray"
+                aria-label={t("tour.againNamed", t(`tour.page.${page}`))}
+                onClick={() => again(page)}
+              >
+                <Say k="tour.again" />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </FoldCard>
     </div>
   );
 }

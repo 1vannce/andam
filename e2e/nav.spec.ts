@@ -229,7 +229,7 @@ test.describe("on a phone", () => {
   test("a task form opened by the + is not covered by the page tour", async ({ home: page }) => {
     await openSettings(page);
     await page.getByRole("link", { name: /^Help/ }).click();
-    await page.getByRole("button", { name: "Show all again" }).click();
+    await page.getByRole("button", { name: "Show the tours again" }).click();
     const bubble = page.getByRole("dialog", { name: "Page tour" });
     await bubble.getByRole("button", { name: "Skip" }).click();
 

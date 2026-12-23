@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { clearDevice, clearDrafts, draftKey, store, welcomeKey } from "./device-store";
+import { clearDevice, clearDrafts, draftKey, draftsCleared, store, welcomeKey } from "./device-store";
 
 // A stand-in where, as in a browser, the stored keys are the object's own keys.
 function fakeStorage() {
@@ -53,4 +53,12 @@ test("blocked storage never breaks typing or clearing", () => {
   });
   expect(() => store(draftKey("ana", "lab", "details"), "x")).not.toThrow();
   expect(() => clearDrafts()).not.toThrow();
+});
+
+test("a late answer can tell that the drafts were removed while it was on its way", () => {
+  fakeStorage();
+  const signedOut = draftsCleared();
+  expect(signedOut()).toBe(false);
+  clearDrafts();
+  expect(signedOut()).toBe(true);
 });

@@ -28,7 +28,18 @@ export function NoteForm({
   const textKey = draftKey(userId, NOTE_KIND, "text");
   const title = useStored(titleKey) ?? "";
   const text = useStored(textKey) ?? "";
-  const [spaceId, setSpaceId] = useState(initialSpaceId);
+  const spaceKey = draftKey(userId, NOTE_KIND, "space");
+  const stored = useStored(spaceKey);
+  // A subject picked on this visit, "" for none.
+  const [picked, setPicked] = useState<string>();
+  // Else the one kept with the draft. A link from another subject's page wins over one
+  // kept with no text. One archived or deleted since is ignored.
+  const kept =
+    picked ?? (initialSpaceId === null || title || text ? (stored ?? null) : null);
+  const spaceId =
+    kept === ""
+      ? null
+      : (spaces.find(({ id }) => id === kept)?.id ?? initialSpaceId);
   const { pending, error, save } = useSave();
   const router = useRouter();
   const id = useId();
@@ -49,6 +60,10 @@ export function NoteForm({
       // Text typed since, in another tab, stays as the next new note.
       if (read(titleKey) === title) store(titleKey, null);
       if (read(textKey) === text) store(textKey, null);
+      if (!read(titleKey) && !read(textKey)) {
+        store(spaceKey, null);
+        setPicked(undefined);
+      }
     }
     return result;
   }
@@ -75,7 +90,10 @@ export function NoteForm({
           className="bg-card"
         />
       </div>
-      <SpaceSelect spaces={spaces} value={spaceId} onChange={setSpaceId} className="sm:w-72" />
+      <SpaceSelect spaces={spaces} value={spaceId} onChange={(value) => {
+          setPicked(value ?? "");
+          store(spaceKey, value ?? "");
+        }} className="sm:w-72" />
       <NoteEditor
         key={otherTab}
         label={<Say k="note.text" />}

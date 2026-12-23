@@ -80,7 +80,7 @@ export function FillFromFile({ place }: { place: DetailsPlace }) {
       <label id={`${id}-file-label`} htmlFor={`${id}-file`} className="block font-semibold">
         <Say k="read.file" />
       </label>
-      <p id={`${id}-note`} className="text-muted-foreground">
+      <p id={`${id}-note`} className="text-sm text-muted-foreground">
         <Say k="read.note" />
       </p>
       <FilePicker

@@ -43,16 +43,24 @@ export function EditFormatForm({
   // After a save or a reset the page brings what is saved now. The boxes show it.
   const saved = JSON.stringify(template);
   const [shown, setShown] = useState(saved);
+  // Typed while a save was on its way, so the boxes hold more than what was saved.
+  const [newer, setNewer] = useState(false);
   if (shown !== saved) {
     setShown(saved);
-    setName(template.name);
-    setInstructions(template.sections.map((s) => s.instructions));
-    setRules(template.rules.join("\n"));
+    setNewer(false);
+    if (!newer) {
+      setName(template.name);
+      setInstructions(template.sections.map((s) => s.instructions));
+      setRules(template.rules.join("\n"));
+    }
   }
 
   // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
   useLayoutEffect(() => () => setDone(undefined), []);
-  const typed = () => setDone(undefined);
+  const typed = () => {
+    setDone(undefined);
+    if (pending) setNewer(true);
+  };
 
   return (
     <div className="space-y-8">
@@ -77,6 +85,7 @@ export function EditFormatForm({
         onSubmit={(event) => {
           event.preventDefault();
           setDone(undefined);
+          setNewer(false);
           save(
             () =>
               editFormat({
@@ -198,14 +207,27 @@ export function EditFormatForm({
       </form>
 
       {canReset && edited && (
-        <ResetButton id={template.id} onReset={() => setDone("formats.resetDone")} />
+        <ResetButton
+          id={template.id}
+          // A reset replaces every box.
+          onStart={() => setNewer(false)}
+          onReset={() => setDone("formats.resetDone")}
+        />
       )}
     </div>
   );
 }
 
 // Asks once more, since the changes made here are lost.
-function ResetButton({ id, onReset }: { id: string; onReset: () => void }) {
+function ResetButton({
+  id,
+  onStart,
+  onReset,
+}: {
+  id: string;
+  onStart: () => void;
+  onReset: () => void;
+}) {
   const [asking, setAsking] = useState(false);
   // Leaving the page is a no.
   useLayoutEffect(() => () => setAsking(false), []);
@@ -220,9 +242,11 @@ function ResetButton({ id, onReset }: { id: string; onReset: () => void }) {
         <Button
           variant={asking ? "destructive" : "outline"}
           disabled={pending}
-          onClick={() =>
-            asking ? save(() => resetFormat({ id }), { onSaved: onReset }) : setAsking(true)
-          }
+          onClick={() => {
+            if (!asking) return setAsking(true);
+            onStart();
+            save(() => resetFormat({ id }), { onSaved: onReset });
+          }}
         >
           <Say k={key} />
         </Button>

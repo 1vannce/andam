@@ -105,14 +105,21 @@ export function OwnFormatForm({
   // part's instructions on one line. The boxes show it.
   const stored = JSON.stringify(format);
   const [shown, setShown] = useState(stored);
+  // Typed while a save was on its way, so the boxes hold more than what was saved.
+  const [newer, setNewer] = useState(false);
+  // The same, for the end of adding a new format.
+  const typedSince = useRef(false);
   if (id && shown !== stored) {
     setShown(stored);
-    setName(format.name);
-    setParts(toParts(format.sections));
-    setNextKey(format.sections.length);
-    // The keys start over, so this would point at another part.
-    setRemoving(undefined);
-    setRules(format.rules.join("\n"));
+    setNewer(false);
+    if (!newer) {
+      setName(format.name);
+      setParts(toParts(format.sections));
+      setNextKey(format.sections.length);
+      // The keys start over, so this would point at another part.
+      setRemoving(undefined);
+      setRules(format.rules.join("\n"));
+    }
   }
 
   // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
@@ -127,6 +134,9 @@ export function OwnFormatForm({
   const typed = () => {
     setDone(false);
     setRemoving(undefined);
+    if (!pending) return;
+    setNewer(true);
+    typedSince.current = true;
   };
   // A new format is saved and opened, so the next visit starts over.
   const startOver = () => {
@@ -209,6 +219,8 @@ export function OwnFormatForm({
         onSubmit={(event) => {
           event.preventDefault();
           setDone(false);
+          setNewer(false);
+          typedSince.current = false;
           const input = { name, sections: toSections(parts), rules: rules.split("\n") };
           if (id) {
             save(() => changeOwnFormat({ id, ...input }), { onSaved: () => setDone(true) });
@@ -224,7 +236,8 @@ export function OwnFormatForm({
             {
               onSaved: () => {
                 if (!added) return;
-                startOver();
+                // What was typed since stays on the kept page.
+                if (!typedSince.current) startOver();
                 router.push(`/fill/${added}`);
               },
             },

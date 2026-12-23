@@ -22,7 +22,7 @@ const POSES = {
   },
   // The "Andam na!" finish: happy eyes, arms up.
   cheer: {
-    sheets: ["fill-paper-pink", "fill-paper-teal"],
+    sheets: ["fill-paper-blue", "fill-paper-teal"],
     eyes: "M38 61q5-6 10 0M66 61q5-6 10 0",
     arms: ["M22 72q-11-4-13-16", "M92 72q11-4 13-16"],
   },

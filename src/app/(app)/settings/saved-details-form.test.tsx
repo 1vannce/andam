@@ -20,11 +20,12 @@ test("Settings explains each known field, and keeps a subject box that holds a v
   const [you, formats] = groupsOf(html);
   expect(you).toMatch(/^<details open=""/);
   expect(you).toContain("Your full name, as you write it on your work");
-  expect(you).toContain("Used in: Sample format, Other format");
+  // One line of help a field: where it is used only when there is nothing else to say.
+  expect(you).not.toContain("Used in:");
   // What changes per subject is one line with a link, outside the groups.
   expect(html).toContain("Teacher, course and group are filled on each subject&#x27;s page.");
   expect(html).toContain('href="/spaces"');
-  expect(html).toMatch(/<textarea[^>]*>Sample Teacher<\/textarea>/);
+  expect(fields(html)).toEqual(["", "Sample Teacher", ""]);
   expect(formats).toContain("Used in: Own format");
   expect(placeholders(html)).toEqual(["Example: Sample Student", "Example: Sample Teacher"]);
 });
@@ -34,7 +35,7 @@ test("Settings hides an empty subject box", () => {
     <SavedDetailsForm labels={labels} usedIn={usedIn} saved={{}} />,
   );
   expect(html).toContain("Teacher, course and group are filled on each subject&#x27;s page.");
-  expect(textareas(html)).toEqual(["", ""]);
+  expect(fields(html)).toEqual(["", ""]);
   expect(placeholders(html)).toEqual(["Example: Sample Student"]);
 });
 
@@ -50,9 +51,8 @@ test("a subject shows the value in Settings, and the example only without one", 
   );
   const [subject, you, formats] = groupsOf(html);
   expect(subject).toMatch(/^<details open=""/);
-  expect(you).toMatch(/^<details>/);
-  expect(you).toContain("Andam uses Settings for these, unless you fill one here.");
-  expect(formats).toMatch(/^<details>/);
+  expect(you).not.toMatch(/^<details open/);
+  expect(formats).not.toMatch(/^<details open/);
   expect(placeholders(html)).toEqual([
     "Example: Sample Teacher",
     "Settings: Sample Person",
@@ -61,8 +61,11 @@ test("a subject shows the value in Settings, and the example only without one", 
 });
 
 const pair = ["Teacher", "Name of Instructor"];
-const textareas = (html: string) =>
-  [...html.matchAll(/<textarea[^>]*>([^<]*)<\/textarea>/g)].map(([, text]) => text);
+// What each box holds, in order: one line, or a taller box for a longer detail.
+const fields = (html: string) =>
+  [...html.matchAll(/<textarea[^>]*>([^<]*)<\/textarea>|<input(?![^>]*type="file")[^>]*>/g)].map(
+    ([tag, long]) => long ?? tag.match(/ value="([^"]*)"/)![1],
+  );
 
 test("labels that ask for the same thing share one box", () => {
   const html = renderToStaticMarkup(
@@ -72,9 +75,15 @@ test("labels that ask for the same thing share one box", () => {
       saved={{ "Name of Instructor": "Sample Teacher" }}
     />,
   );
-  expect(textareas(html)).toEqual(["Sample Teacher"]);
+  expect(fields(html)).toEqual(["Sample Teacher"]);
   expect(html).toContain("Also fills: Name of Instructor");
-  expect(html).toContain("Used in: Plan, Both, Worksheet");
+});
+
+test("a value with line breaks keeps them", () => {
+  const html = renderToStaticMarkup(
+    <SavedDetailsForm labels={["Section"]} usedIn={{}} saved={{ Section: "One\nTwo" }} />,
+  );
+  expect(html).toMatch(/<textarea[^>]*>One\nTwo<\/textarea>/);
 });
 
 test("two different saved values keep a box each, and say how to join them", () => {
@@ -85,7 +94,7 @@ test("two different saved values keep a box each, and say how to join them", () 
       saved={{ Teacher: "Sample Teacher", "Name of Instructor": "Other Teacher" }}
     />,
   );
-  expect(textareas(html)).toEqual(["Sample Teacher", "Other Teacher"]);
+  expect(fields(html)).toEqual(["Sample Teacher", "Other Teacher"]);
   expect(html).toContain("You saved something else for Name of Instructor.");
   expect(html).toContain("You saved something else for Teacher.");
   expect(html).not.toContain("Also fills");

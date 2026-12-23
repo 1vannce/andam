@@ -13,6 +13,7 @@ const LONG_ROOM = "LaboratoryBuildingRoom301A";
 async function fillIn(page: Page): Promise<string> {
   await page.goto("/spaces");
   await page.getByRole("link", { name: "Sample Biology", exact: true }).click();
+  await page.locator("summary", { hasText: "Class times" }).click();
   await page.getByRole("textbox", { name: "Days" }).fill("Daily");
   await page.getByRole("textbox", { name: "Time" }).fill("7:30-9:00 AM");
   await page.getByRole("textbox", { name: "Room" }).fill(LONG_ROOM);
@@ -137,7 +138,7 @@ test("no screen scrolls sideways at any width", async ({ home: page, context }) 
     await expect(page.locator(".skeleton")).toHaveCount(0);
     // The saved details in closed groups are measured too.
     if (path === "/settings/details" || path === space) {
-      await page.locator("details:has(textarea) > summary").evaluateAll((summaries) => {
+      await page.locator("details:has(textarea, input) > summary").evaluateAll((summaries) => {
         for (const summary of summaries) summary.parentElement!.setAttribute("open", "");
       });
     }

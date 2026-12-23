@@ -12,7 +12,7 @@ import { itemsToLines } from "@/lib/page-lines";
 import { readFormatAnswer, samplePrompt, type ReadFormat } from "@/lib/sample-format";
 import { useCopy } from "@/lib/use-copy";
 import { useFileReader } from "@/lib/use-file-reader";
-import { useSave } from "@/lib/use-save";
+import { useSlowCall } from "@/lib/use-slow-call";
 import {
   MAX_FORMAT_NAME,
   MAX_PART_INSTRUCTIONS,
@@ -42,8 +42,16 @@ export function SampleForm({ initialShare }: { initialShare: AiShare | null }) {
   const [format, setFormat] = useState<ReadFormat>();
   const [notRead, setNotRead] = useState(false);
   const [share, setShare] = useState(initialShare);
+  // Next.js keeps this page after leaving it, so a newer count from the server wins, such
+  // as when someone's turn was given back or a new day began.
+  const [given, setGiven] = useState(initialShare);
+  if (given !== initialShare) {
+    setGiven(initialShare);
+    setShare(initialShare);
+  }
+  const [error, setError] = useState<string>();
   const { copied, copy } = useCopy();
-  const { pending, error, save } = useSave();
+  const { pending, call } = useSlowCall();
   const reader = useFileReader();
   const prompt = useRef<HTMLTextAreaElement>(null);
   const id = useId();
@@ -55,6 +63,7 @@ export function SampleForm({ initialShare }: { initialShare: AiShare | null }) {
       setAnswer("");
       setFormat(undefined);
       setNotRead(false);
+      setError(undefined);
     },
     [],
   );
@@ -75,23 +84,26 @@ export function SampleForm({ initialShare }: { initialShare: AiShare | null }) {
 
   function ask() {
     setNotRead(false);
-    let text: string | undefined;
-    save(
-      async () => {
+    setError(undefined);
+    call(async (left) => {
+      try {
         const result = await formatFromSample({ sample });
         if (result.share) setShare(result.share);
-        text = result.answer;
-        return { error: result.error };
-      },
-      {
-        onSaved: () => {
-          if (!text) return;
-          // Kept in the box, so an answer that is not a format can be seen.
-          setAnswer(text);
-          show(text);
-        },
-      },
-    );
+        // Leaving the page emptied it, so a late answer must not fill it again.
+        if (left()) return;
+        setError(result.error);
+        if (result.error || !result.answer) return;
+        // Kept in the box, so an answer that is not a format can be seen.
+        setAnswer(result.answer);
+        show(result.answer);
+      } catch {
+        if (!left()) {
+          setError(
+            "That did not work. Check your connection and try again. If it keeps happening, reload the page.",
+          );
+        }
+      }
+    });
   }
 
   if (format) {
