@@ -58,7 +58,7 @@ Off by default. `OPEN_PLACES=20` lets the next 20 people join with no invite cod
 
 Before you turn it on:
 
-- Decide on users under 18. The app does not ask for an age.
+- Decide on users under 18. Only the built-in AI asks: one tick for 18 or older, which nobody checks. The rest of the app does not ask for an age.
 - Check the storage. Each person may use 30 MB, and the free plan of Supabase has 1 GB for everyone, so about 30 people can fill it.
 - Know that the 30 MB can be passed on purpose. Storage checks the room when an upload starts, not when the file arrives, so someone who starts many uploads at once can send up to 25 MB in each. Look at the storage in Supabase now and then. Closing this needs a server that holds the secret key of Supabase, which Andam does not have.
 - Set `CONTACT_EMAIL`, since people you do not know need a way to reach you.

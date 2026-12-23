@@ -90,7 +90,7 @@ function signInAs(user: { id: string; email: string }) {
 const made = async (id: string) => (await db.query.items.findFirst({ where: eq(items.id, id) }))!;
 
 test("makes flashcards from the saved text and saves them in the same subject", async () => {
-  const result = await makeFromWork({ workId, kind: "flashcards", savedOn: DAY });
+  const result = await makeFromWork({ adult: true, workId, kind: "flashcards", savedOn: DAY });
   expect(result).toEqual({ id: expect.any(String), cut: false });
   // Every page kept in the browser shows the new set, not only this one.
   expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
@@ -115,15 +115,23 @@ test("makes flashcards from the saved text and saves them in the same subject", 
   expect(await db.$count(aiRequests, eq(aiRequests.ownerId, ana.id))).toBe(1);
 });
 
+test.each([undefined, false])("refuses without the yes to being 18 or older: %s", async (adult) => {
+  expect(await makeFromWork({ adult, workId, kind: "quiz", savedOn: DAY })).toEqual({
+    error: expect.stringContaining("18 or older"),
+  });
+  expect(takeAiTurn).not.toHaveBeenCalled();
+  expect(answer).not.toHaveBeenCalled();
+});
+
 test("makes a quiz with the user's quiz format", async () => {
-  const result = await makeFromWork({ workId, kind: "quiz", savedOn: DAY });
+  const result = await makeFromWork({ adult: true, workId, kind: "quiz", savedOn: DAY });
   expect(answer.mock.calls[0][0]).toContain("Make this for me: Quiz with answer key.");
   expect((await made(result.id!)).title).toBe("Quiz with answer key: Cell notes");
 });
 
 test("never reads another user's work", async () => {
   signInAs(ben);
-  expect(await makeFromWork({ workId, kind: "quiz", savedOn: DAY })).toEqual({
+  expect(await makeFromWork({ adult: true, workId, kind: "quiz", savedOn: DAY })).toEqual({
     error: expect.stringContaining("no longer here"),
   });
   expect(answer).not.toHaveBeenCalled();
@@ -134,7 +142,7 @@ test("refuses a work too long for the AI, before it takes a turn", async () => {
     .update(items)
     .set({ content: { text: "x".repeat(12_001), templateKind: "reviewer" } })
     .where(eq(items.id, workId));
-  expect(await makeFromWork({ workId, kind: "quiz", savedOn: DAY })).toEqual({
+  expect(await makeFromWork({ adult: true, workId, kind: "quiz", savedOn: DAY })).toEqual({
     error: expect.stringContaining("12,000 characters"),
   });
   expect(answer).not.toHaveBeenCalled();
@@ -143,14 +151,14 @@ test("refuses a work too long for the AI, before it takes a turn", async () => {
 
 test("says so when the user has no format of that kind", async () => {
   await db.delete(templates).where(and(eq(templates.ownerId, ana.id), eq(templates.kind, "quiz")));
-  expect(await makeFromWork({ workId, kind: "quiz", savedOn: DAY })).toEqual({
+  expect(await makeFromWork({ adult: true, workId, kind: "quiz", savedOn: DAY })).toEqual({
     error: "This format is not in your formats yet.",
   });
 });
 
 test("a failed answer saves nothing and gives the turn back", async () => {
   answer.mockResolvedValue({ status: "busy" });
-  expect(await makeFromWork({ workId, kind: "flashcards", savedOn: DAY })).toEqual({
+  expect(await makeFromWork({ adult: true, workId, kind: "flashcards", savedOn: DAY })).toEqual({
     share: { left: 2, limit: 2, sharedUsedUp: false },
     error: expect.stringContaining("busy right now"),
   });
@@ -160,7 +168,7 @@ test("a failed answer saves nothing and gives the turn back", async () => {
 
 test("the AI's own limit of a day says today, never a minute", async () => {
   answer.mockResolvedValue({ status: "day-used-up" });
-  expect(await makeFromWork({ workId, kind: "quiz", savedOn: DAY })).toEqual({
+  expect(await makeFromWork({ adult: true, workId, kind: "quiz", savedOn: DAY })).toEqual({
     share: { left: 0, limit: 2, sharedUsedUp: true },
     error: "The free AI is used up for today. Try again tomorrow.",
   });
@@ -172,7 +180,7 @@ test("makes a quiz from a note the user wrote", async () => {
     .update(items)
     .set({ content: { text: "Cells divide by mitosis.", templateKind: NOTE_KIND } })
     .where(eq(items.id, workId));
-  expect((await makeFromWork({ workId, kind: "quiz", savedOn: DAY })).id).toBeTruthy();
+  expect((await makeFromWork({ adult: true, workId, kind: "quiz", savedOn: DAY })).id).toBeTruthy();
   expect(answer.mock.calls[0][0]).toContain("Cells divide by mitosis.");
   // Study shows it to practice with, under the note's own subject.
   const groups = groupStudy(await asUser(db, ana.id, listStudy));
@@ -185,9 +193,9 @@ test("makes a quiz from a note the user wrote", async () => {
 });
 
 test("stops at the daily limit", async () => {
-  await makeFromWork({ workId, kind: "quiz", savedOn: DAY });
-  await makeFromWork({ workId, kind: "quiz", savedOn: DAY });
-  expect(await makeFromWork({ workId, kind: "quiz", savedOn: DAY })).toEqual({
+  await makeFromWork({ adult: true, workId, kind: "quiz", savedOn: DAY });
+  await makeFromWork({ adult: true, workId, kind: "quiz", savedOn: DAY });
+  expect(await makeFromWork({ adult: true, workId, kind: "quiz", savedOn: DAY })).toEqual({
     share: { left: 0, limit: 2, sharedUsedUp: false },
     error: expect.stringContaining("none left today"),
   });
@@ -197,7 +205,7 @@ test("stops at the daily limit", async () => {
 test("stops at the app's total, and names no button that Study does not have", async () => {
   vi.mocked(aiSettings).mockReturnValue({ ...SETTINGS, total: 1 });
   await db.insert(aiRequests).values({ ownerId: ben.id });
-  const { error } = await makeFromWork({ workId, kind: "quiz", savedOn: DAY });
+  const { error } = await makeFromWork({ adult: true, workId, kind: "quiz", savedOn: DAY });
   expect(error).toBe("The free AI is used up for today. Try again tomorrow.");
   expect(translateMessage("ceb", error!)).not.toBe(error);
   expect(answer).not.toHaveBeenCalled();
@@ -209,7 +217,7 @@ test("gives the turn back when the new work cannot be saved", async () => {
   vi.mocked(queryAsUser)
     .mockImplementationOnce((query) => asUser(db, ana.id, query))
     .mockRejectedValueOnce(new Error("offline"));
-  expect(await makeFromWork({ workId, kind: "quiz", savedOn: DAY })).toEqual({
+  expect(await makeFromWork({ adult: true, workId, kind: "quiz", savedOn: DAY })).toEqual({
     error: "Not saved. Please try again.",
   });
   expect(answer).toHaveBeenCalledTimes(1);
@@ -218,11 +226,11 @@ test("gives the turn back when the new work cannot be saved", async () => {
 });
 
 test("is off with no provider, and refuses an unknown kind", async () => {
-  expect(await makeFromWork({ workId, kind: "essay", savedOn: DAY })).toEqual({
+  expect(await makeFromWork({ adult: true, workId, kind: "essay", savedOn: DAY })).toEqual({
     error: expect.stringContaining("no longer here"),
   });
   vi.mocked(aiProvider).mockReturnValue(null);
-  expect(await makeFromWork({ workId, kind: "quiz", savedOn: DAY })).toEqual({
+  expect(await makeFromWork({ adult: true, workId, kind: "quiz", savedOn: DAY })).toEqual({
     error: "The built-in AI is off for now.",
   });
   expect(answer).not.toHaveBeenCalled();
@@ -233,7 +241,7 @@ test("makes only from notes or a reviewer, before it takes a turn", async () => 
     .update(items)
     .set({ content: { text: "Dear Ma'am,", templateKind: "letter" } })
     .where(eq(items.id, workId));
-  expect(await makeFromWork({ workId, kind: "quiz", savedOn: DAY })).toEqual({
+  expect(await makeFromWork({ adult: true, workId, kind: "quiz", savedOn: DAY })).toEqual({
     error: expect.stringContaining("no longer here"),
   });
   expect(answer).not.toHaveBeenCalled();
@@ -241,7 +249,7 @@ test("makes only from notes or a reviewer, before it takes a turn", async () => 
 
 test("a cut answer is still saved, and says so", async () => {
   answer.mockResolvedValue({ status: "ok", text: "1. Part of a quiz", cut: true });
-  expect(await makeFromWork({ workId, kind: "quiz", savedOn: DAY })).toEqual({
+  expect(await makeFromWork({ adult: true, workId, kind: "quiz", savedOn: DAY })).toEqual({
     id: expect.any(String),
     cut: true,
   });

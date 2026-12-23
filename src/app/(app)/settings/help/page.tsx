@@ -118,6 +118,9 @@ async function BuiltInAi() {
       <p>
         <Say k="help.aiNever" />
       </p>
+      <p>
+        <Say k="help.aiAge" />
+      </p>
     </section>
   );
 }

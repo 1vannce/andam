@@ -13,6 +13,9 @@ export const tourKey = (userId: string) => `andam:tour:${userId}`;
 // The formats opened last, for "Used lately" on Formats. Named as a draft, so sign-out
 // removes it.
 export const recentKey = (userId: string) => draftKey(userId, "formats", "recent");
+// "1" once the user ticked that they are 18 or older, for the built-in AI. Named as a draft,
+// so sign-out removes it and the next person on this device is asked.
+export const adultKey = (userId: string) => draftKey(userId, "ai", "adult");
 // The paper size picked last for a download.
 export const PAPER_KEY = "andam:paper";
 

@@ -2,6 +2,7 @@
 
 import { SparkleIcon } from "@phosphor-icons/react/ssr";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { AiAgeCheck, useAgeCheck } from "@/components/ai-age-check";
 import { ErrorText } from "@/components/error-text";
 import { FilePicker } from "@/components/file-picker";
 import { PageTitle } from "@/components/page-title";
@@ -14,6 +15,7 @@ import { itemsToLines } from "@/lib/page-lines";
 import { readFormatAnswer, samplePrompt, type ReadFormat } from "@/lib/sample-format";
 import { useCopy } from "@/lib/use-copy";
 import { useFileReader } from "@/lib/use-file-reader";
+import { useFreshCount } from "@/lib/ai/use-fresh-count";
 import { useSlowCall } from "@/lib/use-slow-call";
 import {
   MAX_FORMAT_NAME,
@@ -76,10 +78,13 @@ export function SampleForm({
     setGiven(initialShare);
     setShare(initialShare);
   }
+  const isUsedUp = share !== null && share.left <= 0;
+  useFreshCount(isUsedUp);
   const [error, setError] = useState<string>();
   const { copied, copy } = useCopy();
   const { pending, call } = useSlowCall();
   const reader = useFileReader();
+  const age = useAgeCheck(userId);
   const prompt = useRef<HTMLTextAreaElement>(null);
   const id = useId();
 
@@ -134,12 +139,13 @@ export function SampleForm({
   }
 
   function ask() {
+    if (!age.isAdult) return;
     forget();
     setError(undefined);
     call(async (left) => {
       const signedOut = draftsCleared();
       try {
-        const result = await formatFromSample({ sample });
+        const result = await formatFromSample({ adult: true, sample });
         if (result.share) setShare(result.share);
         // Signing out removed this device's drafts, so the answer is not put back.
         if (signedOut()) return;
@@ -203,7 +209,6 @@ export function SampleForm({
       {pending && <Say k="sample.wait" />}
     </p>
   );
-  const isUsedUp = share !== null && share.left <= 0;
   return (
     <div className="space-y-8">
       <div className="space-y-2">
@@ -270,11 +275,17 @@ export function SampleForm({
           <h2 className="text-xl font-semibold">
             <Say k="sample.ai" />
           </h2>
+          <AiAgeCheck age={age} />
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <Button
               className="w-full sm:w-auto"
-              disabled={empty || pending || isUsedUp}
-              aria-describedby={`${id}-ask-why ${id}-ask-shared ${id}-ask-error`}
+              disabled={empty || pending || isUsedUp || age.isMissing}
+              aria-describedby={[
+                age.describedBy,
+                `${id}-ask-why ${id}-ask-shared ${id}-ask-error`,
+              ]
+                .filter(Boolean)
+                .join(" ")}
               onClick={ask}
             >
               <SparkleIcon aria-hidden data-icon="inline-start" />

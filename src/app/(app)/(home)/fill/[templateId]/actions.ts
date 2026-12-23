@@ -8,6 +8,7 @@ import type { AiShare } from "@/db/ai-turns";
 import { describeError } from "@/db/describe-error";
 import { spaces, templates } from "@/db/schema";
 import { aiProvider, aiSettings } from "@/lib/ai";
+import { adultSchema } from "@/lib/ai/adult";
 import { whyNoDraft } from "@/lib/ai/draft";
 import { askWithTurn } from "@/lib/ai/turn";
 import { buildPrompt } from "@/lib/prompt";
@@ -19,6 +20,7 @@ import { readSections } from "@/lib/template-sections";
 const MAX_TASK = 12_000;
 
 const inputSchema = z.object({
+  adult: adultSchema,
   templateId: z.uuid("This is no longer here. Reload the page."),
   spaceId: z.uuid("This is no longer here. Reload the page.").nullable(),
   details: z

@@ -185,6 +185,11 @@ test("a late AI answer changes no parts that are open, and never wins over a pas
   await expect(name).toHaveValue("My own report");
   await page.getByRole("button", { name: "Back to the instructions" }).click();
 
+  // The AI is for people 18 and older, so its button waits for the tick.
+  await expect(find).toBeDisabled();
+  await expect(find).toHaveAccessibleDescription(/^The AI service, Groq, asks for this\./);
+  await page.getByRole("checkbox", { name: "I am 18 or older" }).check();
+
   // While the AI works, no way leads to the parts, and each button says why.
   await find.click();
   for (const button of [open, show, page.getByRole("button", { name: "Start over" })]) {

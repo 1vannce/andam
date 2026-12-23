@@ -2,11 +2,13 @@
 
 import { CaretDownIcon } from "@phosphor-icons/react/ssr";
 import { useId, useLayoutEffect, useState } from "react";
+import { AiAgeCheck, useAgeCheck } from "@/components/ai-age-check";
 import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
 import { Button, WRAPPING } from "@/components/ui/button";
 import type { AiShare } from "@/db/ai-turns";
 import { draftsCleared, read, store, useStored } from "@/lib/device-store";
+import { useFreshCount } from "@/lib/ai/use-fresh-count";
 import { useSlowCall } from "@/lib/use-slow-call";
 import { cn } from "@/lib/utils";
 import { writeWithAi } from "./actions";
@@ -18,6 +20,7 @@ const CONNECTION =
 // prompt from the typed task and asks a free AI, and the draft goes in the answer box to check
 // and save. The ticked files and notes are never sent.
 export function AiHelp({
+  userId,
   templateId,
   spaceId,
   details,
@@ -28,6 +31,7 @@ export function AiHelp({
   onAnswer,
   onWriting,
 }: {
+  userId: string;
   templateId: string;
   spaceId: string | null;
   details: string;
@@ -51,10 +55,12 @@ export function AiHelp({
     setGiven(initialShare);
     setShare(initialShare);
   }
+  useFreshCount(share.left <= 0);
   const [opened, setOpened] = useState<boolean>();
   const [error, setError] = useState<string>();
   const [done, setDone] = useState<"done" | "cut">();
   const replaced = useStored(beforeKey);
+  const age = useAgeCheck(userId);
   const id = useId();
 
   // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
@@ -67,14 +73,14 @@ export function AiHelp({
   );
 
   function write() {
-    if (!ready()) return;
+    if (!age.isAdult || !ready()) return;
     setError(undefined);
     setDone(undefined);
     onWriting(true);
     call(async (left) => {
       const signedOut = draftsCleared();
       try {
-        const result = await writeWithAi({ templateId, spaceId, details });
+        const result = await writeWithAi({ adult: true, templateId, spaceId, details });
         if (result.share) setShare(result.share);
         // Before the return below: with Save waiting on this, the page would be stuck.
         onWriting(false);
@@ -129,13 +135,14 @@ export function AiHelp({
         <p className="text-muted-foreground">
           <Say k="fill.aiNote" />
         </p>
+        <AiAgeCheck age={age} />
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <Button
             variant="outline"
             className="w-full sm:w-auto"
             onClick={write}
-            disabled={pending || share.left <= 0}
-            aria-describedby={`${id}-left`}
+            disabled={pending || share.left <= 0 || age.isMissing}
+            aria-describedby={[`${id}-left`, age.describedBy].filter(Boolean).join(" ")}
           >
             <Say k={pending ? "fill.aiWriting" : "fill.aiWrite"} />
           </Button>
@@ -157,22 +164,44 @@ export function AiHelp({
             </p>
           )}
         </div>
-        {replaced && (
-          <Button
-            variant="ghost"
-            className="-ml-3 px-3"
-            onClick={() => {
-              store(answerKey, replaced);
-              store(beforeKey, null);
-              setDone(undefined);
-              setOpened(true);
-            }}
-          >
-            <Say k="fill.aiUndo" />
-          </Button>
-        )}
+        <PutBack
+          answerKey={answerKey}
+          beforeKey={beforeKey}
+          onDone={() => {
+            setDone(undefined);
+            setOpened(true);
+          }}
+        />
         <ErrorText>{error}</ErrorText>
       </section>
     </div>
+  );
+}
+
+// Puts back the answer a draft took the place of, for as long as that one is kept. Also on its
+// own, on a format that gets no draft any more.
+export function PutBack({
+  answerKey,
+  beforeKey,
+  onDone,
+}: {
+  answerKey: string;
+  beforeKey: string;
+  onDone?: () => void;
+}) {
+  const replaced = useStored(beforeKey);
+  if (!replaced) return null;
+  return (
+    <Button
+      variant="ghost"
+      className={cn(WRAPPING, "-ml-3 px-3 text-left")}
+      onClick={() => {
+        store(answerKey, replaced);
+        store(beforeKey, null);
+        onDone?.();
+      }}
+    >
+      <Say k="fill.aiUndo" />
+    </Button>
   );
 }

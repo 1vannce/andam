@@ -378,6 +378,7 @@ export const tl: Strings = {
   "help.aiJobs": "May maliit na libreng AI ang Andam, ang Groq. Nakakatanggap lang ito ng text kapag tinap mo ang Hanapin ang mga bahagi, Kumuha ng draft, Gumawa ng flashcards o Gumawa ng quiz.",
   "help.aiSees": "Nakikita nito ang text para sa isang trabahong iyon: ang instructions na na-paste mo, ang gawaing na-type mo, o ang naka-save na work o note na binuksan mo, kasama ang pamagat nito. Maliban sa instructions, kasama ang format, ang pangalan ng subject at ang wika mo.",
   "help.aiNever": "Hindi nito kailanman nakikita ang mga file, litrato, saved details o listahan ng gawain mo, at hindi nakikita ng draft ang mga note na tsinekan mo. Huwag i-type ang pangalan o grado ng ibang tao. Puwede itong magkamali, kaya tingnan ang ginawa nito.",
+  "help.aiAge": "Para ito sa mga 18 taong gulang pataas, dahil hinihingi ito ng Groq. Isang beses nagtatanong ang Andam pagkatapos mong mag-sign in, at hindi nito ito tinitingnan. Nasa device na ito lang ang tick mo hanggang mag-sign out ka.",
 
   // Google Drive (src/lib/drive.ts)
   "drive.add": "Magdagdag mula sa Google Drive",
@@ -733,6 +734,9 @@ export const tl: Strings = {
   "fill.aiDone": "Tapos na. Nasa ibaba ang draft mo. Tingnan ito, saka i-save.",
   "fill.aiCut": "Huminto ang draft bago matapos. Tingnan kung ano ang kulang, o subukan ang mas maikling gawain.",
   "fill.aiUndo": "Ibalik ang dati mong sagot",
+  "age.tick": "18 taong gulang na ako o higit pa",
+  "age.why": "Hinihingi ito ng Groq, ang AI na ginagamit dito.",
+  "age.under": "Wala pang 18? Gumagana pa rin ang \"Tingnan at ipadala\" sa sarili mong AI chat.",
   "module.study": "Pag-aaral",
   "module.studyAbout": "Reviewer, quiz, simple notes at flashcards mula sa iyong mga module.",
   "module.writing": "Pagsulat",
@@ -955,6 +959,7 @@ export const tl: Strings = {
   "msg.codeNotFound": "Walang format na may ganitong code. Itanong sa nagbigay.",
   "msg.sampleEmpty": "Mag-paste muna ng text o pumili ng file.",
   "msg.sampleLength": "Gumamit ng 10,000 karakter o mas kaunti rito, o kopyahin ang prompt.",
+  "msg.aiAge": "I-tick muna ang kahon na nagsasabing 18 taong gulang ka na o higit pa.",
   "msg.aiOff": "Naka-off muna ang built-in na AI. Gamitin na lang ang sarili mong AI chat.",
   "msg.aiUsedUp": "Wala ka nang natitira ngayong araw. Gamitin na lang ang sarili mong AI chat, o subukan ulit bukas.",
   "msg.aiBusy": "Abala ang libreng AI ngayon. Subukan ulit pagkalipas ng isang minuto, o gamitin ang sarili mong AI chat.",

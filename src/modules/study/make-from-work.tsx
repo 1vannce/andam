@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useLayoutEffect, useState, type ReactNode } from "react";
+import { useId, useLayoutEffect, useState } from "react";
+import { AiAgeCheck, useAgeCheck } from "@/components/ai-age-check";
 import { ErrorText } from "@/components/error-text";
-import { today } from "@/lib/day";
+import { today as dayToday } from "@/lib/day";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 import type { AiShare } from "@/db/ai-turns";
+import { useFreshCount } from "@/lib/ai/use-fresh-count";
 import { useSlowCall } from "@/lib/use-slow-call";
 import { makeFromWork } from "./actions";
 import { MAX_SOURCE, type MakeKind } from "./make";
@@ -17,19 +19,29 @@ import { MAX_SOURCE, type MakeKind } from "./make";
 export function MakeFromWork({
   workId,
   text,
-  aiOn,
-  left: leftToday,
+  userId,
+  today,
 }: {
   workId: string;
   text: string;
-  aiOn: boolean;
-  // How many the user has left today.
-  left?: ReactNode;
+  // Not known yet while the count is on its way, so the buttons wait.
+  userId?: string;
+  // What the user has left today, or null when the count failed.
+  today?: AiShare | null;
 }) {
   const [making, setMaking] = useState<MakeKind>();
   const [error, setError] = useState<string>();
-  // What is left after a try with no answer. It is newer than `leftToday`.
+  // What is left after a try with no answer. It is newer than `today`.
   const [share, setShare] = useState<AiShare>();
+  // A count that came from the server since then is newer still.
+  const [given, setGiven] = useState(today);
+  if (given !== today) {
+    setGiven(today);
+    setShare(undefined);
+  }
+  const now = share ?? today;
+  const isUsedUp = Boolean(now && now.left <= 0);
+  useFreshCount(isUsedUp);
   // A new work whose answer stopped before the end, to check before using it.
   const [cutId, setCutId] = useState<string>();
   // A new work that was ready only after the user left the page.
@@ -39,6 +51,7 @@ export function MakeFromWork({
   const { pending, call } = useSlowCall();
   const router = useRouter();
   const id = useId();
+  const age = useAgeCheck(userId ?? "");
 
   // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
   useLayoutEffect(
@@ -51,12 +64,13 @@ export function MakeFromWork({
     },
     [],
   );
-  if (!aiOn) return null;
   const tooLong = text.trim().length > MAX_SOURCE;
   const busy = pending || opening;
-  const isUsedUp = share !== undefined && share.left <= 0;
+  const isOff = !userId || busy || isUsedUp || age.isMissing;
+  const why = [`${id}-note`, `${id}-left`, userId && age.describedBy].filter(Boolean).join(" ");
 
   const make = (kind: MakeKind) => {
+    if (!age.isAdult) return;
     setError(undefined);
     setShare(undefined);
     setCutId(undefined);
@@ -64,7 +78,7 @@ export function MakeFromWork({
     setMaking(kind);
     call(async (left) => {
       try {
-        const result = await makeFromWork({ workId, kind, savedOn: today() });
+        const result = await makeFromWork({ adult: true, workId, kind, savedOn: dayToday() });
         // After leaving the page, opening the new work would pull the user away from
         // where they are now. A link to it waits here for when they come back.
         if (left()) {
@@ -100,28 +114,33 @@ export function MakeFromWork({
       </p>
       {!tooLong && (
         <>
+          {userId && <AiAgeCheck age={age} />}
           <div className="flex flex-wrap gap-3">
             <Button
               variant="outline"
-              disabled={busy || isUsedUp}
-              aria-describedby={`${id}-note`}
+              disabled={isOff}
+              aria-describedby={why}
               onClick={() => make("flashcards")}
             >
               <Say k={busy && making === "flashcards" ? "make.making" : "make.flashcards"} />
             </Button>
             <Button
               variant="outline"
-              disabled={busy || isUsedUp}
-              aria-describedby={`${id}-note`}
+              disabled={isOff}
+              aria-describedby={why}
               onClick={() => make("quiz")}
             >
               <Say k={busy && making === "quiz" ? "make.making" : "make.quiz"} />
             </Button>
           </div>
-          <p className="text-sm text-muted-foreground empty:hidden">
-            {share
-              ? !share.sharedUsedUp && <Say k="fill.aiLeft" args={[share.left, share.limit]} />
-              : leftToday}
+          <p id={`${id}-left`} className="text-sm text-muted-foreground empty:hidden">
+            {/* After a try, its error says that the shared ones are used up. */}
+            {now &&
+              (now.sharedUsedUp ? (
+                !share && <Say k="msg.aiSharedUsedUpShort" />
+              ) : (
+                <Say k="fill.aiLeft" args={[now.left, now.limit]} />
+              ))}
           </p>
         </>
       )}

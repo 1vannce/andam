@@ -55,7 +55,7 @@ beforeEach(async () => {
 
 const share = (left: number) => ({ left, limit: 2, sharedUsedUp: false });
 const ask = (input: Record<string, unknown> = {}) =>
-  writeWithAi({ templateId, spaceId: null, details: "Photosynthesis, 10 items", ...input });
+  writeWithAi({ adult: true, templateId, spaceId: null, details: "Photosynthesis, 10 items", ...input });
 
 test("builds the prompt on the server and gives the answer, counting one turn", async () => {
   expect(await ask()).toEqual({ answer: "1. A question", cut: false, share: share(1) });
@@ -160,11 +160,14 @@ test("is off with no provider, before it reads anything", async () => {
 });
 
 test.each([
+  [{ adult: undefined }, "18 or older"],
+  [{ adult: false }, "18 or older"],
   [{ details: "   " }, "Type what the task is."],
   [{ details: "x".repeat(12_001) }, "12,000 characters"],
   [{ templateId: "not-an-id" }, "no longer here"],
 ])("refuses bad input: %o", async (input, message) => {
   expect(await ask(input)).toEqual({ error: expect.stringContaining(message) });
+  expect(takeAiTurn).not.toHaveBeenCalled();
   expect(answer).not.toHaveBeenCalled();
 });
 

@@ -15,6 +15,13 @@ test("no draft for a format that works only from an attached file", () => {
   expect(whyNoDraft({ sections: [], rules })).toBe(en["msg.noDraftFile"]);
 });
 
+test("a draft for a format that also takes pasted text", () => {
+  for (const words of ["attached or pasted", "attached or that she pastes"]) {
+    const rules = [`Work only from the module ${words}.`];
+    expect(whyNoDraft({ sections: [], rules })).toBeUndefined();
+  }
+});
+
 // A pasted module or a typed topic is enough for these, and photos are added later.
 test.each(["simple-notes", "reviewer", "quiz", "flashcards", "letter", "plates-list"])("a draft for %s", (kind) =>
   expect(why(kind)).toBeUndefined(),

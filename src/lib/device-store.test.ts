@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import {
+  adultKey,
   clearDevice,
   clearDrafts,
   draftKey,
@@ -38,6 +39,7 @@ test("clearing drafts keeps everything else on the device", () => {
   const storage = fakeStorage();
   store(draftKey("ana", "lab", "details"), "private");
   store(draftKey("ben", "lab", "space"), "private");
+  store(adultKey("ana"), "1");
   store(welcomeKey("ana"), "1");
   storage.other = "x";
   clearDrafts();
