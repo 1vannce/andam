@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { detailBoxes, detailId, groupDetails, joinPairs, keptInSettings } from "./detail-help";
+import { detailBoxes, detailId, groupDetails, joinPairs, keptInSettings, unsent } from "./detail-help";
 import { savedLabels } from "./saved-details";
 import { TEXT } from "./text";
 import { STARTING_FORMATS } from "./template-sections";
@@ -138,4 +138,13 @@ test("Settings keeps only the subject boxes that hold a value or are being typed
   // Emptied while typing: still there until saved.
   expect(keptInSettings(subject, { Subject: "Biology" }, { Subject: "" })).toEqual(["Subject"]);
   expect(keptInSettings(subject, {}, { Course: "BSED" })).toEqual(["Course"]);
+});
+
+test("only what was sent leaves the boxes after a save", () => {
+  const sent = { Teacher: "One", Name: "Sample" };
+  expect(unsent({ Teacher: "One two", Name: "Sample", Section: "A" }, sent)).toEqual({
+    Teacher: "One two",
+    Section: "A",
+  });
+  expect(unsent(sent, sent)).toEqual({});
 });

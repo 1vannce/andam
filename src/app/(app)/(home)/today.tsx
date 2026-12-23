@@ -17,6 +17,11 @@ const loadToday = cache(() =>
       columns: { id: true, name: true, color: true, schedule: true },
       where: and(isNull(spaces.archivedAt), isNotNull(spaces.schedule)),
     });
+    // Any subject at all, also one with no class times.
+    const first = await tx.query.spaces.findFirst({
+      columns: { id: true },
+      where: isNull(spaces.archivedAt),
+    });
     const dated = await tx
       .select({
         id: tasks.id,
@@ -28,6 +33,7 @@ const loadToday = cache(() =>
       .leftJoin(spaces, eq(spaces.id, tasks.spaceId))
       .where(and(ne(tasks.status, "done"), isNotNull(tasks.dueDate)));
     return {
+      hasSubjects: first !== undefined,
       subjects: subjects.map((subject) => ({
         ...subject,
         schedule: readSchedule(subject.schedule),
@@ -53,5 +59,6 @@ export async function TodayLine() {
 
 // This week's classes. Today is picked at first.
 export async function Today() {
-  return <TodayView subjects={(await loadToday()).subjects} />;
+  const { subjects, hasSubjects } = await loadToday();
+  return <TodayView subjects={subjects} hasSubjects={hasSubjects} />;
 }

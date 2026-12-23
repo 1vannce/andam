@@ -1,5 +1,5 @@
 import { dropDrivePass, drivePass, drivePrompt, keepDrivePass } from "./drive-pass";
-import { DRIVE_TYPES, isGoogleType, type DriveFile } from "./drive-types";
+import { DRIVE_TYPES, MAX_PICKED, isGoogleType, type DriveFile } from "./drive-types";
 
 // Google Drive, in the browser only. Loaded with import() when the user taps a Drive button
 // or sends a Drive file, so nobody else's browser talks to Google here. It asks only for
@@ -116,8 +116,6 @@ async function getToken(): Promise<string> {
       .requestAccessToken({ prompt: drivePrompt() });
   });
 }
-
-export const MAX_PICKED = 20;
 
 // The room above Google's window for Andam's own close button. As in src/app/globals.css.
 const CLOSE_ROOM = 56;

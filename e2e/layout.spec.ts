@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, openFormat, signIn, test } from "./fixtures";
+import { expect, openFormat, signIn, test, openRows } from "./fixtures";
 import { WELCOME } from "./settings";
 
 // Sets its own sizes, so it runs in one project only. See playwright.config.ts.
@@ -157,6 +157,7 @@ test("no screen scrolls sideways at any width", async ({ home: page, context }) 
     .getByRole("textbox", { name: /^One subject a line/ })
     .fill(`IT 316 Signal Routing 3 MW 7:30-9:00 AM ${LONG_ROOM}`);
   await page.getByRole("button", { name: "Read the list" }).click();
+  await openRows(page);
   await expect(page.getByRole("textbox", { name: "Subject name" })).toHaveValue(
     "Signal Routing",
   );

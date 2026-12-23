@@ -17,16 +17,13 @@ import {
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { authUid, authUsers, authenticatedRole } from "drizzle-orm/supabase";
+import { LANGUAGES, MODES, TASK_STATUSES, THEMES } from "../lib/choices";
 import { SUBJECT_COLORS } from "../lib/subject-colors";
 import type { Meeting } from "../lib/study-load";
 import type { StoredSection, TemplateSection } from "../lib/template-sections";
 
-export const THEMES = ["pink", "black-and-white", "lavender", "green"] as const;
-
-export const MODES = ["light", "dark", "system"] as const;
-// English, Bisaya (Cebuano) and Tagalog. See src/lib/language.ts.
-export const LANGUAGES = ["en", "ceb", "tl"] as const;
-export const TASK_STATUSES = ["todo", "doing", "done"] as const;
+// Client files import these from src/lib/choices.ts, without Drizzle.
+export { LANGUAGES, MODES, TASK_STATUSES, THEMES };
 // "work" is finished text the user saved. "file" is an upload in Storage, or a link to a
 // file in the user's own Google Drive.
 export const ITEM_KINDS = ["work", "file"] as const;

@@ -111,6 +111,9 @@ test("a note is written with the buttons, saved in a subject and used in a promp
     await expect(page.getByLabel("Cell notes")).toHaveCount(0);
     await page.getByLabel("Subject (optional)").selectOption("Sample Biology");
     await page.getByLabel("What is the task?").fill("Explain the cell");
+    // Folded until wanted.
+    await expect(page.getByLabel("Cell notes")).toBeHidden();
+    await page.locator("summary").filter({ hasText: "Your notes" }).click();
     await page.getByLabel("Cell notes").check();
     await page.getByRole("button", { name: "Copy prompt" }).click();
     await expect(page.getByLabel("Your prompt")).toHaveValue(/Start of note: Cell notes/);
@@ -190,6 +193,7 @@ test("a note needs no subject, and the buttons move to a phone's keyboard", asyn
   await expect(page.getByLabel("Title")).toHaveValue("");
   await expect(editor(page)).not.toContainText("Loud");
   await openFormat(page, /^Calculations/);
+  await page.locator("summary").filter({ hasText: "Your notes" }).click();
   await expect(page.getByLabel("Loose note")).toBeVisible();
 });
 

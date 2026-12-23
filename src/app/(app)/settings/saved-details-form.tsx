@@ -2,7 +2,7 @@
 
 import { CaretDownIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import { type ChangeEvent, type ReactNode, useId, useLayoutEffect, useState } from "react";
+import { type ChangeEvent, type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
 import { Button, buttonVariants, WRAPPING } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import {
   groupDetails,
   joinPairs,
   keptInSettings,
+  unsent,
   type DetailBox,
 } from "@/lib/detail-help";
 import { useSave } from "@/lib/use-save";
@@ -56,6 +57,11 @@ export function SavedDetailsForm({
   const { pending, error, save } = useSave();
   const id = useId();
   const t = useText();
+  // The boxes as they are now, for when a save ends: more may be typed by then.
+  const latest = useRef(typed);
+  useLayoutEffect(() => {
+    latest.current = typed;
+  });
 
   // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
   useLayoutEffect(() => () => setDone(false), []);
@@ -137,8 +143,10 @@ export function SavedDetailsForm({
                 : saveDetails({ details }),
             {
               onSaved: () => {
-                setTyped({});
-                setDone(true);
+                // Only what was sent leaves the boxes.
+                const rest = unsent(latest.current, details);
+                setTyped(rest);
+                setDone(Object.keys(rest).length === 0);
               },
             },
           );

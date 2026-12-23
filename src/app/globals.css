@@ -88,7 +88,7 @@
  * src/app/globals.test.ts checks that text is readable in all of them.
  *
  * To add a theme: its light and dark blocks here, with a `--paper-tint` in the light one,
- * its name in src/lib/look.ts and src/lib/text/, and THEMES in src/db/schema.ts with a
+ * its `theme.` name in src/lib/text/, and THEMES in src/lib/choices.ts with a
  * migration. The papers and the character's card follow the tint by themselves.
  */
 :root,

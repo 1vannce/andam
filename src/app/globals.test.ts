@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { THEME_NAMES } from "@/lib/look";
+import { THEMES } from "@/lib/choices";
 import { SUBJECT_COLORS } from "@/lib/subject-colors";
 
 const css = readFileSync("src/app/globals.css", "utf8").replaceAll("\r\n", "\n");
@@ -70,7 +70,7 @@ function contrast(one: Color, two: Color): number {
   return (high + 0.05) / (low + 0.05);
 }
 
-const looks = Object.keys(THEME_NAMES).flatMap((theme) => [
+const looks = THEMES.flatMap((theme) => [
   [theme, "light", `[data-theme="${theme}"]`] as const,
   [theme, "dark", `[data-theme="${theme}"]:is(.dark, .dark *)`] as const,
 ]);
@@ -250,7 +250,7 @@ describe.each(looks)("%s, %s", (_theme, mode, selector) => {
 
 // The papers of a theme: each is mixed with some of the theme's tint, and with none of it in
 // black and white, which has no color of its own.
-const themes = Object.keys(THEME_NAMES);
+const themes: readonly string[] = THEMES;
 const kept = [...css.matchAll(/--paper-keep: (\d+)%/g)].map(([, share]) => Number(share) / 100);
 const tintOf = (theme: string) => {
   const rule = theme === "black-and-white" ? ':root:not([data-theme]),\n[data-theme="black-and-white"]' : `[data-theme="${theme}"]`;

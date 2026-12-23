@@ -1,16 +1,16 @@
 import { z } from "zod";
 import { daySchema, readDetails } from "./saved-details";
 import { sectionSchema } from "./template-sections";
+import type { WorkPhoto } from "./work-limits";
 
-// A photo of the user's own, placed in a part of saved work that the AI left blank
-// for photos (a "file" part, see docs/formats.md). It is an uploaded file of the
-// work's Space, and the caption is the user's own.
-const photo = z.object({
+// Client files import these from ./work-limits, so the course packs stay on the server.
+export * from "./work-limits";
+
+const photo: z.ZodType<WorkPhoto> = z.object({
   part: z.string(),
   fileId: z.uuid(),
   caption: z.string(),
 });
-export type WorkPhoto = z.infer<typeof photo>;
 
 // What `items.content` holds for saved work.
 const content = z.object({
@@ -30,20 +30,3 @@ const content = z.object({
 });
 
 export const readWork = (value: unknown) => content.parse(value);
-
-// The `templateKind` of a note the user wrote in the app. It is saved work with no format,
-// so it opens, downloads and deletes the same way. No format may have this kind.
-export const NOTE_KIND = "my-note";
-
-// The most notes that can go in one prompt.
-export const MAX_NOTES = 100;
-
-// A server action takes 1 MB at most, and a letter can take 3 bytes.
-export const MAX_WORK_LENGTH = 200_000;
-
-export const MAX_PHOTOS = 40;
-export const MAX_CAPTION_LENGTH = 300;
-
-// Photo types the browser can turn into a picture in the Word and PDF files. HEIC opens
-// only in Safari, so it is left out.
-export const PHOTO_EXTENSIONS = ["jpg", "jpeg", "png", "webp"] as const;

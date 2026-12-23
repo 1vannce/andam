@@ -36,7 +36,7 @@ export default function DeleteAccountPage() {
         <p>
           <Say k="deleteAccount.download" />
         </p>
-        <Link href="/items" className={buttonVariants({ variant: "outline" })}>
+        <Link href="/items" className={buttonVariants({ variant: "gray" })}>
           <Say k="deleteAccount.seeWork" />
         </Link>
       </section>

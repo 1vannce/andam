@@ -7,7 +7,7 @@ import { z } from "zod";
 import { queryAsUser } from "@/db";
 import { describeError } from "@/db/describe-error";
 import { items } from "@/db/schema";
-import { DRIVE_TYPES, driveIdSchema, type DriveFile } from "@/lib/drive-types";
+import { DRIVE_TYPES, MAX_PICKED, driveIdSchema, type DriveFile } from "@/lib/drive-types";
 import { changeAsUser, showChange, type ChangeResult } from "@/lib/change-as-user";
 import { readUploadSpace, type UploadSpace } from "@/db/upload-limits";
 import { EXTENSIONS, MAX_BYTES, type Extension } from "@/lib/files";
@@ -131,7 +131,7 @@ export async function addDriveFiles(input: { spaceId: string; files: DriveFile[]
           }),
         )
         .min(1)
-        .max(20),
+        .max(MAX_PICKED),
     }),
     input,
     (tx, { spaceId, files }, ownerId) =>

@@ -30,7 +30,7 @@ const MIX_NAMES: Partial<Record<`${Language}+${Language}`, string>> = {
 
 // The prompt's own instructions stay in English, which every AI follows best. This
 // block asks for the answer in the user's language. Plain English needs no block.
-export function languageBlock({ language, languageMix }: LanguageChoice): string | null {
+function languageBlock({ language, languageMix }: LanguageChoice): string | null {
   if (language === "en" && !languageMix) return null;
   const main = AI_LANGUAGE_NAMES[language];
   const how = languageMix

@@ -10,7 +10,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { FILE_TYPES, extensionOf } from "@/lib/files";
 import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
-import { MAX_CAPTION_LENGTH, PHOTO_EXTENSIONS, type WorkPhoto } from "@/lib/work";
+import { MAX_CAPTION_LENGTH, PHOTO_EXTENSIONS, type WorkPhoto } from "@/lib/work-limits";
 import { uploadFile } from "../../files/upload-file";
 import { setWorkPhotos } from "../actions";
 
@@ -31,6 +31,8 @@ type Props = {
   spacePhotos: { id: string; title: string }[];
   // Every change, saved or not yet, so a download has the newest captions.
   onChange: (photos: WorkPhoto[]) => void;
+  // While photos are being sent. Leaving this part then would drop them from the work.
+  onSending: (sending: boolean) => void;
 };
 
 // The user's own photos in the parts the AI left for them. They go in as they are,
@@ -43,6 +45,7 @@ export function WorkPhotos({
   missing,
   spacePhotos,
   onChange,
+  onSending,
 }: Props) {
   const [list, setList] = useState(photos);
   // The newest list, also between renders, such as while photos upload.
@@ -83,6 +86,17 @@ export function WorkPhotos({
 
   async function upload(part: string, files: File[]) {
     if (!spaceId) return;
+    onSending(true);
+    try {
+      await send(spaceId, part, files);
+    } catch {
+      setError("Not added. Check your connection and try again.");
+    }
+    setSending(undefined);
+    onSending(false);
+  }
+
+  async function send(spaceId: string, part: string, files: File[]) {
     for (const file of files) {
       // A picker can still offer other files. Only these can go in the Word and PDF.
       if (!PHOTO_EXTENSIONS.some((extension) => extension === extensionOf(file.name))) {
@@ -104,7 +118,6 @@ export function WorkPhotos({
       }
       save([...latest.current, { part, fileId: result.id, caption: "" }]);
     }
-    setSending(undefined);
   }
 
   if (!spaceId) {
@@ -218,9 +231,10 @@ export function WorkPhotos({
                 )}
               >
                 <CameraIcon aria-hidden data-icon="inline-start" />
-                <Say k="photos.addTo" args={[part]} />
+                <Say k="photos.add" />
                 <input
                   type="file"
+                  aria-label={t("photos.addTo", part)}
                   multiple
                   accept={ACCEPT}
                   disabled={Boolean(sending)}

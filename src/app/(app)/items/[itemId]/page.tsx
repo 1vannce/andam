@@ -23,6 +23,7 @@ import {
   withSavedParts,
 } from "@/lib/saved-details";
 import { aiSettings } from "@/lib/ai";
+import { requireUser } from "@/lib/session";
 import { examsOf, leavesOf } from "@/lib/shelf";
 import { readSections } from "@/lib/template-sections";
 import { NOTE_KIND, PHOTO_EXTENSIONS, readWork } from "@/lib/work";
@@ -33,6 +34,9 @@ import { ShelfForm } from "./shelf-form";
 import { Work } from "./work";
 
 export const metadata: Metadata = { title: "Saved work" };
+// Making flashcards or a quiz asks the AI, which can take up to 55 seconds
+// (src/lib/ai/groq.ts).
+export const maxDuration = 60;
 // For the note editor, as in ../new/page.tsx.
 export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 
@@ -64,6 +68,7 @@ export default function ItemPage({ params }: Props) {
 async function Item({ params }: Pick<Props, "params">) {
   const id = z.uuid().safeParse((await params).itemId);
   if (!id.success) notFound();
+  const user = await requireUser();
 
   const found = await queryAsUser(async (tx) => {
     const item = await tx.query.items.findFirst({
@@ -102,6 +107,8 @@ async function Item({ params }: Pick<Props, "params">) {
           ? await tx.query.templates.findFirst({
               columns: { kind: true, sections: true },
               where: eq(templates.kind, work.templateKind),
+              // The same one as src/lib/work-pieces.ts reads, when she has several.
+              orderBy: asc(templates.createdAt),
             })
           : undefined,
       // Photos of its Space that can be placed in it.
@@ -148,6 +155,7 @@ async function Item({ params }: Pick<Props, "params">) {
   const blocks = withSavedParts(placePhotos(readDocument(text, textKind), parts, photos), saved);
   const formulas = drawFormulas(blocks);
   const isNote = templateKind === NOTE_KIND;
+  const view = workViewFor(templateKind)?.({ id: item.id, text, aiOn: aiSettings().enabled });
   return (
     <>
       <ItemTab tab={isNote ? "/notes" : "/items"} />
@@ -163,6 +171,7 @@ async function Item({ params }: Pick<Props, "params">) {
           archived: archivedAt !== null,
         }))}
         isNote={isNote}
+        userId={user.id}
         parts={parts}
         photos={work.photos}
         missing={work.photos.map(({ fileId }) => fileId).filter((fileId) => !present.has(fileId))}
@@ -174,9 +183,10 @@ async function Item({ params }: Pick<Props, "params">) {
         saved={saved}
         missingDetails={hasSaved ? missingDetails(sections, details) : null}
         formulas={formulas}
+        view={view}
+        // Only with cards or questions that could be read, or nothing here is the main button.
+        practice={Boolean(view) && (templateKind === "quiz" || templateKind === "flashcards")}
       >
-        {/* A module's way to use this work, such as flashcards to flip. */}
-        {workViewFor(templateKind)?.({ id: item.id, text, aiOn: aiSettings().enabled })}
         <FullScreenReader title={item.title}>
           <div data-tour="item-paper">
             <DocumentView blocks={blocks} formulas={formulas} />

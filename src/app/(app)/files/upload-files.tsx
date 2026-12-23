@@ -65,7 +65,15 @@ export function UploadFiles({ spaceId }: { spaceId: string }) {
       remove(id);
       setSpace(space);
       setAdded((count) => count + 1);
-    });
+    })
+    // A rejected queue would leave every later file waiting.
+    .catch(() =>
+      change(id, {
+        percent: undefined,
+        error: "Not added. Check your connection and try again.",
+        canRetry: true,
+      }),
+    );
   }
 
   function add(files: File[]) {
