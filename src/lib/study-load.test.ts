@@ -482,3 +482,21 @@ test("keeps a subject above the first section header, but not a date", () => {
   );
   expect(subjects.map(({ name }) => name)).toEqual(["Kite Making", "PAPER BOATS"]);
 });
+
+test("a code alone on its line is not joined to the subject above when its row goes on below", () => {
+  const { subjects, unread } = readStudyLoad(
+    [
+      "Math 1 Paper Boats 3.00 8:00-9:00 AM MWF R1",
+      "Kiting 1",
+      "Flying 3.00 9:00-10:00 AM MWF R2",
+    ].join("\n"),
+  );
+  expect(subjects.map(({ code, name }) => [code, name])).toEqual([
+    ["MATH 1", "Paper Boats"],
+    ["KITING 1", ""],
+  ]);
+  expect(unread).toHaveLength(1);
+  // A total below a wrapped name is not the rest of a row.
+  const wrapped = ["AB 101 Sample Kites and 3.00", "Design 1", "Total Units 8.00"].join("\n");
+  expect(parseStudyLoad(wrapped).map(({ name }) => name)).toEqual(["Sample Kites and Design 1"]);
+});

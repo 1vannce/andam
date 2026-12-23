@@ -232,6 +232,9 @@ export type StudyLoadReading = {
 // anything is saved.
 export const parseStudyLoad = (text: string): StudyLoadSubject[] => readStudyLoad(text).subjects;
 
+// Whether a line has units or a class time of its own.
+const isSchedule = (line: string) => OWN_UNITS.test(line) || line.search(TIMES) >= 0;
+
 export function readStudyLoad(text: string): StudyLoadReading {
   const rows: StudyLoadSubject[] = [];
   const unread: string[] = [];
@@ -241,8 +244,8 @@ export function readStudyLoad(text: string): StudyLoadReading {
   // From the header, or the first subject, to the total.
   let inList = false;
   let joined = 0;
-  for (const raw of text.split(/\r?\n/)) {
-    const line = raw.replace(/\s+/g, " ").trim();
+  const lines = text.split(/\r?\n/).map((raw) => raw.replace(/\s+/g, " ").trim());
+  for (const [n, line] of lines.entries()) {
     if (SECTION_HEADER.test(line) && pattern === CODE) {
       pattern = SECTION_CODE;
       // Only a code above the first header is a date or the like, such as "MAY 2031".
@@ -254,8 +257,15 @@ export function readStudyLoad(text: string): StudyLoadReading {
       last = undefined;
       continue;
     }
-    const hasOwn = OWN_UNITS.test(line) || line.search(TIMES) >= 0;
-    const isWrapped = !!last?.name && WRAPPED_NAME.test(line);
+    const hasOwn = isSchedule(line);
+    // Unless the rest of the row is on the next line, as in "Physics 1" above "Mechanics 3.00".
+    const next = lines.slice(n + 1).find(Boolean) ?? "";
+    const isOwnCode =
+      /^[A-Za-z]/.test(next) &&
+      isSchedule(next) &&
+      !NOT_A_NAME.test(next) &&
+      !readLine(next, pattern);
+    const isWrapped = !!last?.name && WRAPPED_NAME.test(line) && !isOwnCode;
     const row = isWrapped
       ? undefined
       : readLine(line, pattern) ?? (loose && hasOwn ? readLine(line, LOOSE_CODE) : undefined);
