@@ -255,6 +255,13 @@ test("on a page that gets shorter with the keyboard, scrolling does not move the
   await page.keyboard.type("Last line");
   const last = editor(page).getByText("Last line");
   await expect.poll(async () => (await last.boundingBox())!.y).toBeGreaterThan(0);
+  // The scroll to the last line can still be going. Measured once two readings are the same.
+  let seen = NaN;
+  await expect(async () => {
+    const before = seen;
+    seen = (await last.boundingBox())!.y;
+    expect(seen).toBe(before);
+  }).toPass({ intervals: [100] });
   const box = (await last.boundingBox())!;
   const top = await tools.evaluate((tools) => tools.getBoundingClientRect().top);
   expect(box.y + box.height).toBeLessThanOrEqual(top);
