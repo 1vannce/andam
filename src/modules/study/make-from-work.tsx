@@ -26,6 +26,8 @@ export function MakeFromWork({
   const [error, setError] = useState<string>();
   // A new work whose answer stopped before the end, to check before using it.
   const [cutId, setCutId] = useState<string>();
+  // A new work that was ready only after the user left the page.
+  const [readyId, setReadyId] = useState<string>();
   // The new work is on its way, so a second tap must not make another.
   const [opening, setOpening] = useState(false);
   const { pending, call } = useSlowCall();
@@ -37,6 +39,7 @@ export function MakeFromWork({
     () => () => {
       setError(undefined);
       setCutId(undefined);
+      setReadyId(undefined);
       setOpening(false);
     },
     [],
@@ -48,13 +51,17 @@ export function MakeFromWork({
   const make = (kind: MakeKind) => {
     setError(undefined);
     setCutId(undefined);
+    setReadyId(undefined);
     setMaking(kind);
     call(async (left) => {
       try {
         const result = await makeFromWork({ workId, kind, savedOn: today() });
         // After leaving the page, opening the new work would pull the user away from
-        // where they are now. It is in Saved work.
-        if (left()) return;
+        // where they are now. A link to it waits here for when they come back.
+        if (left()) {
+          if (result.id) (result.cut ? setCutId : setReadyId)(result.id);
+          return;
+        }
         if (result.id && result.cut) {
           setCutId(result.id);
         } else if (result.id) {
@@ -93,10 +100,10 @@ export function MakeFromWork({
       )}
       <ErrorText>{error}</ErrorText>
       <p role="status" className="empty:hidden">
-        {cutId && (
+        {(cutId ?? readyId) && (
           <>
-            <Say k="make.cut" />{" "}
-            <Link href={`/items/${cutId}`} className="font-semibold underline underline-offset-4">
+            <Say k={cutId ? "make.cut" : "make.ready"} />{" "}
+            <Link href={`/items/${cutId ?? readyId}`} className="font-semibold underline underline-offset-4">
               <Say k="make.openCut" />
             </Link>
           </>

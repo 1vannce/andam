@@ -10,7 +10,7 @@ export const teaching: ModuleManifest = {
   Icon: ChalkboardTeacherIcon,
   formats: [
     "teacher-test",
-    // For work after school. Added on the School to work page.
+    // For work after school. Added on the Exam review page.
     "parent-letter",
     "class-record",
   ],

@@ -198,7 +198,7 @@
 }
 
 [data-theme="green"] {
-  --paper-tint: oklch(0.88 0.1 160);
+  --paper-tint: oklch(0.885 0.078 160);
   --background: oklch(0.984 0.01 160);
   --foreground: oklch(0.24 0.035 165);
   --card: oklch(0.998 0.002 160);
@@ -250,7 +250,7 @@
  */
 :root,
 [data-theme] {
-  --paper-keep: 62%;
+  --paper-keep: 70%;
   --paper-red: color-mix(in oklab, oklch(0.847 0.084 26.2) var(--paper-keep), var(--paper-tint));
   --paper-orange: color-mix(in oklab, oklch(0.861 0.099 64.4) var(--paper-keep), var(--paper-tint));
   --paper-yellow: color-mix(in oklab, oklch(0.912 0.124 92.4) var(--paper-keep), var(--paper-tint));
@@ -724,6 +724,29 @@
 }
 [data-full-screen="around"] {
   display: contents !important;
+}
+
+/*
+ * Google's file picker (src/lib/drive.ts), pinned to the middle of the screen. Its script
+ * focuses the window before Google's own styles have loaded. Without this it is then at the
+ * end of the page, so the browser scrolls there and leaves the window far above the screen.
+ * It scrolls when it is taller than the screen, as on a phone turned on its side.
+ */
+.picker[role="dialog"] {
+  position: fixed !important;
+  inset: 0 !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  height: fit-content !important;
+  max-height: 100% !important;
+  margin: auto !important;
+  overflow: auto !important;
+}
+.picker-dialog-bg {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
 }
 
 /*

@@ -281,6 +281,8 @@ describe.each(themes)("the colored papers in %s", (theme) => {
 
   test("there is one for each subject color, and a gray one", () => {
     expect(papers.map(([name]) => name)).toEqual([...SUBJECT_COLORS, "gray"]);
+    // Without this line, `bg-paper-red` and the rest draw nothing.
+    for (const [name] of papers) expect(css).toContain(`--color-paper-${name}: var(--paper-${name});`);
   });
 
   // A tint that is too strong would make two subjects look the same.
@@ -329,6 +331,8 @@ describe("the character's card", () => {
   test.each(used)("in %s, its words, buttons and focus ring are clear", (file, place, plain) => {
     expect(readFileSync(`src/${file}`, "utf8")).toContain(`bg-buddy-${place}`);
     expect(css).toContain(`--buddy-${place}: var(--paper-${plain});`);
+    expect(css).toContain(`--buddy-${place}: var(--paper-tint);`);
+    expect(css).toContain(`--color-buddy-${place}: var(--buddy-${place});`);
     for (const theme of themes) {
       const surface =
         theme === "black-and-white"

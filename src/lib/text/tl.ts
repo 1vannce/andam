@@ -27,6 +27,7 @@ export const tl: Strings = {
   "common.stillLoading": "Sandali lang...",
   "delete.start": "Burahin",
   "delete.sure": "Oo, burahin",
+  "delete.keep": "Huwag burahin",
   "delete.busy": "Binubura...",
   "delete.named": (label: string, name: string) => `${label}: ${name}`,
   "signOut.start": "Mag-sign out",
@@ -69,7 +70,7 @@ export const tl: Strings = {
   "tour.tasks.tick": "I-tick kapag tapos na.",
   "tour.hint.fill": "Pumili ng format, at magsisimula ang tour ng fill page.",
   "tour.hint.item": "Buksan ang isang naka-save, at magsisimula ang tour nito.",
-  "tour.settingsText": "Bawat page ay may maikling tour sa unang beses na buksan mo ito. Ipakita ulit dito.",
+  "tour.settingsText": "Bawat page ay may maikling tour sa unang beses na buksan mo ito.",
   "tour.page.home": "Home",
   "tour.page.subjects": "Subjects",
   "tour.page.formats": "Mga format",
@@ -81,7 +82,8 @@ export const tl: Strings = {
   "tour.status.new": "Hindi pa nakikita",
   "tour.again": "Ipakita ulit",
   "tour.againNamed": (page: string) => `Ipakita ulit ang tour ng ${page}`,
-  "tour.allAgain": "Ipakita lahat ulit",
+  "tour.allAgain": "Ipakita ulit ang mga tour",
+  "tour.pickPage": "Pumili ng isang page",
 
   // Home
   "home.greeting": (name: string) =>
@@ -118,17 +120,16 @@ export const tl: Strings = {
   "spaces.rename": "Palitan ang pangalan",
   "spaces.renameNamed": (name: string) => `Palitan ang pangalan ng ${name}`,
   "spaces.archive": "I-archive",
+  "spaces.renameOrArchive": "Palitan ang pangalan o i-archive",
   "spaces.archiveNamed": (name: string) => `I-archive ang ${name}`,
   "spaces.restore": "Ibalik",
   "spaces.restoreNamed": (name: string) => `Ibalik ang ${name}`,
   "spaces.newNameFor": (name: string) => `Bagong pangalan ng ${name}`,
   "spaces.all": "Lahat ng subjects",
-  "spaces.noWork":
-    "Wala pa. Piliin ang subject na ito pag nagpuno ka ng format, saka i-save ang sagot.",
+  "spaces.noWork": "Wala pa. Magsulat ng note, o gumamit ng format at i-save ang sagot.",
   "spaces.formats": "Mga format para sa subject na ito",
   "spaces.files": "Mga file",
-  "spaces.detailsText":
-    "Para sa gawa sa subject na ito lang. Iwanang blangko para gamitin ang nasa Settings.",
+  "spaces.detailsText": "Guro, kurso at grupo, para sa subject na ito lang",
 
   // Tasks
   "tasks.task": "Gawain",
@@ -136,8 +137,7 @@ export const tl: Strings = {
   "tasks.add": "Magdagdag ng gawain",
   "tasks.empty": "Wala kang gawain ngayon",
   "tasks.emptyText": "Enjoy ang pahinga.",
-  "tasks.emptySubject": "Wala pang gawain sa subject na ito",
-  "tasks.emptySubjectText": "Lalabas sa page na ito ang idadagdag mo dito.",
+  "tasks.emptySubject": "Wala pang gawain sa subject na ito.",
   "tasks.show": "Ipakita",
   "tasks.filter.all": "Lahat",
   "tasks.filter.week": "Susunod na 7 araw",
@@ -192,6 +192,7 @@ export const tl: Strings = {
   "work.discard": "Oo, itapon ang mga binago ko",
   "work.keepEditing": "Ituloy ang pag-edit",
   "work.olderChanges": "May mga binago kang hindi na-save, ginawa bago ito na-save nang iba.",
+  "work.dropOlder": "Itapon ang mga ito",
   "work.putBack": "Ibalik ang mga binago ko",
   "work.marks":
     "Ang # ay gumagawa ng heading, ang **dalawang bituin** ay bold, at ang - ay listahan.",
@@ -268,7 +269,6 @@ export const tl: Strings = {
   "details.group.formats": "Mula sa iyong mga format",
   "details.subjectLine": "Ang teacher, course at grupo ay pinupunan sa page ng bawat subject.",
   "details.toSubjects": "Pumunta sa Subjects",
-  "details.settingsNote": "Gagamitin ng Andam ang nasa Settings, maliban kung punan mo rito.",
   "details.usedIn": (formats: string) => `Ginagamit sa: ${formats}`,
   "details.alsoFills": (label: string) => `Ito rin ang gagamitin sa: ${label}`,
   "details.differs": (label: string) =>
@@ -304,8 +304,7 @@ export const tl: Strings = {
   "details.example.course": "SAMPLE 101",
   "details.example.groupNumber": "3",
   "details.example.members": "Sample Member One, Sample Member Two",
-  "details.text":
-    "Inilalagay ito ng Andam sa iyong naka-save na gawa, gaya ng sa header, para hindi mo na i-type sa gawain. Puwedeng may sariling ganito ang isang subject. Kusang nilalagay ang petsa.",
+  "details.text": "Ipi-print ito ng Andam sa mga gawa mo, kaya isang beses mo lang ita-type. Puwedeng may sarili ang isang subject.",
 
   // Settings
   "course.title": "Kurso mo",
@@ -363,11 +362,11 @@ export const tl: Strings = {
 
   // Report a problem, and the link to the privacy page, in Settings, Help
   "report.title": "Mag-report ng problema",
-  "report.text": "May mali ba o nakakalito? Bubuksan nito ang mail app mo na nakalagay na ang pangalan ng page. Isulat kung ano ang nangyari at ipadala sa gumawa ng Andam.",
+  "report.text": "Sabihin sa gumawa ng Andam kung ano ang mali o nakakalito. Bubuksan nito ang mail app mo.",
   "report.page": "Aling page?",
   "report.anyPage": "Hindi sigurado, o higit sa isa",
   "report.write": "Isulat ang email",
-  "report.noApp": "Walang mail app sa device na ito? Sumulat sa address na ito:",
+  "report.noApp": "Walang mail app? Sumulat sa:",
   "report.copy": "Kopyahin ang address",
   "report.copied": "Nakopya na ang address.",
   "report.blocked": "Hinarangan ng browser mo ang pagkopya. Napili na ang address sa itaas, kaya ikaw na ang kumopya.",
@@ -381,8 +380,8 @@ export const tl: Strings = {
   // Google Drive (src/lib/drive.ts)
   "drive.add": "Magdagdag mula sa Google Drive",
   "drive.opening": "Binubuksan ang Google Drive...",
-  "drive.note": "Mananatili ang file sa Drive mo at hindi gagamit ng storage mo sa Andam. Ang mga file lang na pinili mo ang maaabot ng Andam.",
-  "drive.stays": "Nasa Google Drive mo. Kapag binura dito, ang link lang ang mawawala.",
+  "drive.note": "Mananatili sa Drive mo ang file mula sa Google Drive. Ang mga file lang na pinili mo ang maaabot ng Andam.",
+  "drive.stays": "Nasa Google Drive mo. Link lang ito.",
   "drive.closed": "Naisara ang Google Drive bago natapos. Walang nabago.",
   "drive.tapAgain": "Hindi nabuksan ang Google Drive. I-tap ulit ang button.",
   "drive.failed": "Hindi gumana ang Google Drive. Tingnan ang iyong connection at subukan ulit.",
@@ -515,15 +514,18 @@ export const tl: Strings = {
   "request.ask": "Hilingin para sa kurso ko",
   "request.done": "Nahiling na. Salamat.",
 
-  // School to work (src/app/(app)/shelf/)
-  "shelf.title": "Mula eskwela hanggang trabaho",
-  "shelf.text": "Mag-review para sa exam mula sa sarili mong gawa, itago ang pinakamaganda, at kumuha ng mga format para sa trabaho.",
-  "shelf.review": "Plano sa pag-review",
-  "shelf.reviewText": "Ang mga topic ng exam mo, kasama ang mga note at gawa mo sa bawat isa. Buksan ang isang na-save na gawa para idagdag ito sa topic.",
-  "shelf.checkTopics": "Ihambing ang mga topic sa sariling listahan ng board. Mula ito sa mga pampublikong source at maaaring luma na.",
+  // Exam review and portfolio (src/app/(app)/shelf/)
+  "shelf.title": "Review sa exam at portfolio",
+  "shelf.text": "Mga topic ng exam mo, pinakamaganda mong gawa sa isang file, at mga format para sa trabaho.",
+  "shelf.review": "Mag-review para sa exam mo",
+  "shelf.reviewText": "Tingnan kung aling mga topic sa exam ang nasa na-save mong gawa na.",
+  "shelf.step1": "Buksan ang isang na-save na gawa o note.",
+  "shelf.step2": "Sa Review sa exam at portfolio, i-tick ang mga topic na sakop nito.",
+  "shelf.step3": "Bumalik dito para makita kung ano pa ang natitira.",
+  "shelf.checkTopics": "Ihambing ang mga ito sa sariling listahan ng board. Mula ito sa mga pampublikong source at maaaring luma na.",
   "shelf.covered": (done: number, all: number) =>
     `${done} sa ${all} topic ang may gawa ka na`,
-  "shelf.nothing": "Wala pa",
+  "shelf.nothing": "Hindi pa sakop",
   "shelf.portfolio": "Portfolio",
   "shelf.portfolioText": (count: number) =>
     count === 0 ? "Buksan ang isang na-save na gawa at markahan bilang isa sa pinakamaganda mo. Pagkatapos ay i-download lahat sa isang file." : `${count} gawa ang minarkahan mong pinakamaganda.`,
@@ -533,7 +535,7 @@ export const tl: Strings = {
   "shelf.portfolioIntro": "I-tick ang pinakamaganda mong mga gawa sa gusto mong ayos, saka i-download sa isang file. Alisin muna ang pangalan ng ibang tao.",
   "shelf.noneBest": "Wala pang gawang minarkahan bilang pinakamaganda.",
   "shelf.formats": "Mga format para sa trabaho",
-  "shelf.formatsText": "Ang isinusulat sa trabaho ng mga tao sa larangan mo. Panimula lang ito, kaya sundin muna ang sa pinagtatrabahuhan mo.",
+  "shelf.formatsText": "Ang isinusulat sa trabaho ng mga tao sa larangan mo. Sundin muna ang sa pinagtatrabahuhan mo.",
   "shelf.noFormats": "Pumili ng kurso sa listahan para makita ang mga format para sa trabaho nito.",
   "shelf.addFormats": "Idagdag ang mga ito sa mga format ko",
   "shelf.best": "Isa sa pinakamaganda kong gawa, para sa portfolio ko",
@@ -553,7 +555,7 @@ export const tl: Strings = {
   "color.pink": "Rosas",
   "read.file": "Punan ito mula sa file",
   "read.pick": "Pumili ng PDF o litrato",
-  "read.note": "Piliin ang iyong study load, o isang lumang worksheet o lesson plan, bilang PDF o hanggang 3 litrato. Babasahin ito ng Andam sa iyong device, at susuriin mo ang bawat detalye bago ma-save. Hindi kailanman itatago ang mismong file. Sa na-scan na PDF, ang unang 3 page lang ang babasahin.",
+  "read.note": "Ang iyong study load, o isang lumang worksheet o lesson plan: isang PDF o hanggang 3 litrato. Babasahin ito sa iyong device at hindi kailanman itatago, at susuriin mo ang bawat detalye bago ma-save. Sa na-scan na PDF, ang unang 3 page lang ang babasahin.",
   "read.reading": "Binabasa ang file...",
   "read.readingPhotos": "Binabasa ang litrato sa iyong device. Maaaring abutin ng isang minuto, at sa unang beses ay magda-download din ng mga 5 MB.",
   "read.notReadable": "Pumili ng PDF o litrato.",
@@ -625,10 +627,11 @@ export const tl: Strings = {
   "today.late": (count: number) => `${count} na gawaing late na`,
   "today.seeTasks": "Tingnan ang iyong mga gawain",
   "schedule.title": "Oras ng klase",
-  "schedule.note": "Isulat ang mga araw tulad ng MWF, TTh o Sat, at ang oras tulad ng 7:30-9:00 AM. Ipapakita ng Home ang bawat klase sa mga araw nito.",
-  "schedule.none": "Wala pang oras ng klase.",
+  "schedule.note": "Araw tulad ng MWF, TTh o Sat. Oras tulad ng 7:30-9:00 AM.",
+  "schedule.none": "Wala pa. Idagdag ang mga ito para makita ang mga klase mo sa Home.",
   "schedule.reads": (days: string) =>
     `Nabasa bilang ${[...days].map((d) => DAYS.days[Number(d)]).filter(Boolean).join(", ")}`,
+  "schedule.unread": "May ilang hindi mabasa. Ayusin dito.",
   "schedule.unreadable": "Hindi pa mabasa ang mga araw na ito.",
   "schedule.timeUnreadable": "Hindi pa mabasa ang oras na ito.",
   "today.unread": "May mga oras ng klase na hindi mabasa, kaya hindi ipinapakita. Ayusin dito:",
@@ -729,13 +732,13 @@ export const tl: Strings = {
   "make.quiz": "Gumawa ng quiz",
   "make.making": "Ginagawa...",
   "study.pageTitle": "Pag-aaral",
-  "study.pageText": "Ang mga na-save mong quiz at flashcards, pinakabago muna.",
   "study.open": "Buksan ang Pag-aaral, ang mga quiz at flashcards mo",
   "study.quizzes": "Mga quiz",
   "study.flashcardSets": "Flashcards",
   "study.empty": "Wala pang quiz o flashcards",
   "study.emptyText": "Buksan ang na-save na notes o reviewer at i-tap ang Gumawa ng flashcards o Gumawa ng quiz. O mag-save mula sa Quiz o Flashcards na format.",
   "make.cut": "Naputol ang sagot bago matapos, kaya maaaring may kulang. Na-save ito bilang bagong work.",
+  "make.ready": "Handa na ang bago.",
   "make.openCut": "Buksan para tingnan",
   "study.emptyTextNoAi": "Mag-save ng isa mula sa Quiz o Flashcards na format, at lalabas ito rito.",
   "study.itemCount": (count: number) => `${count} item`,

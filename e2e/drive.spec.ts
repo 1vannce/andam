@@ -7,6 +7,8 @@ type Google = {
   consent: "yes" | "no" | "blocked";
   picks: { id: string; name: string; mimeType: string }[];
   asked: string[];
+  // Keeps the picker open, as a window that is put on the page the way Google does it.
+  stays?: boolean;
 };
 const SIGN_IN = `
   window.google = { ...window.google, accounts: { oauth2: { initTokenClient: (options) => ({
@@ -24,13 +26,30 @@ const PICKER = `
     class Builder {
       addView() { return this; } enableFeature() { return this; } setMaxItems() { return this; }
       setDeveloperKey() { return this; }
+      setSize(width, height) { this.size = [width, height]; return this; }
       setAppId(id) { this.app = id; return this; }
       setOAuthToken(token) { this.token = token; return this; }
       setCallback(callback) { this.callback = callback; return this; }
       build() { return { setVisible: () => {
         if (this.app !== "123" || this.token !== "pass") throw new Error("Wrong set-up");
-        const { picks } = window.google_test;
+        const { picks, stays } = window.google_test;
         this.callback({ action: "loaded" });
+        if (stays) {
+          const box = document.createElement("div");
+          box.className = "picker";
+          box.tabIndex = 0;
+          box.setAttribute("role", "dialog");
+          const [width, height] = [Math.min(this.size[0], 1051), Math.min(this.size[1], 650)];
+          box.innerHTML = '<button style="width:' + width + "px;height:" + height + 'px">Close</button>';
+          box.onclick = () => { box.remove(); this.callback({ action: "cancel" }); };
+          const top = scrollY + (innerHeight - height) / 2;
+          document.body.append(box);
+          // Focused first. Its place on the page comes later, with Google's styles.
+          box.focus();
+          box.classList.add("picker-dialog");
+          box.style.cssText = "position: absolute; left: 0; top: " + top + "px";
+          return;
+        }
         this.callback(picks.length ? { action: "picked", docs: picks } : { action: "cancel" });
       } }; }
     }
@@ -98,6 +117,32 @@ test("a Drive file is added as a link, takes no storage, and only the link is de
   await expect(page.getByRole("link", { name: /Group essay/ })).toBeVisible();
   await page.goto("/settings");
   await expect(page.getByText("0 of 30 MB used")).toBeVisible();
+});
+
+test("Google's file window opens on the screen, and the page does not jump", async ({
+  home: page,
+}) => {
+  await standInForGoogle(page);
+  await openSubject(page);
+  await set(page, { stays: true });
+  const button = page.getByRole("button", { name: "Add from Google Drive" });
+  await button.scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => scrollY);
+  await button.click();
+  const box = page.getByRole("dialog");
+  await expect(box).toBeInViewport({ ratio: 0.98 });
+  expect(await page.evaluate(() => scrollY)).toBe(before);
+  // Nearly the whole width of a phone.
+  const { width, height } = page.viewportSize()!;
+  const size = (await box.boundingBox())!;
+  expect(size.width).toBeGreaterThanOrEqual(Math.min(width, 1051) - 3);
+  expect(size.height).toBeGreaterThanOrEqual(Math.min(height, 650) - 3);
+  // A phone turned on its side: the window stays on the screen, and scrolls.
+  await page.setViewportSize({ width: 800, height: 360 });
+  await expect(box).toBeInViewport({ ratio: 0.98 });
+  expect(await box.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+  await box.getByRole("button", { name: "Close" }).click();
+  await expect(button).toBeEnabled();
 });
 
 test("closing Google's windows or a blocked one changes nothing", async ({ home: page }) => {

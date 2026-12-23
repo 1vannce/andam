@@ -25,6 +25,7 @@ test("a Space can be added, renamed, archived and restored", async ({ home: page
 
   // Renaming and archiving are on the subject's own page.
   await page.getByRole("link", { name: "Thesis group" }).click();
+  await page.locator("summary", { hasText: "Rename or archive" }).click();
   await page.getByRole("button", { name: "Rename Thesis group" }).click();
   await page.getByLabel("New name for Thesis group").fill("Research");
   await page.getByRole("button", { name: "Save", exact: true }).click();
@@ -38,7 +39,7 @@ test("a Space can be added, renamed, archived and restored", async ({ home: page
   await page.getByText("Archived (1)").click();
   await page.getByRole("link", { name: "Research" }).click();
   await page.getByRole("button", { name: "Restore Research" }).click();
-  await expect(page.getByRole("button", { name: "Archive Research" })).toBeVisible();
+  await expect(page.locator("summary", { hasText: "Rename or archive" })).toBeVisible();
 
   await page.goto("/spaces");
   await expect(page.getByRole("link", { name: "Research" })).toBeVisible();
@@ -139,6 +140,7 @@ test("class times typed on a subject show on Home with what is due today", async
   await expect(page).toHaveURL("/spaces");
   await page.getByRole("link", { name: "Sample Physics" }).click();
   // "Daily", so the class is on Home whatever day the test runs.
+  await page.locator("summary", { hasText: "Class times" }).click();
   await page.getByRole("textbox", { name: "Days" }).fill("Daily");
   await expect(page.getByText("Read as Sun, Mon, Tue, Wed, Thu, Fri, Sat")).toBeVisible();
   await page.getByRole("textbox", { name: "Time" }).fill("7:00-8:00 AM");
@@ -180,6 +182,7 @@ test("the week strip shows the classes of the day that is picked", async ({ home
   ]) {
     await page.goto("/spaces");
     await page.getByRole("link", { name: subject, exact: true }).click();
+    await page.locator("summary", { hasText: "Class times" }).click();
     await page.getByRole("textbox", { name: "Days" }).fill(days);
     await page.getByRole("textbox", { name: "Time" }).fill(time);
     await page.getByRole("button", { name: "Save class times" }).click();
@@ -237,6 +240,7 @@ test("with no subjects, Home's Add a subject opens the name box", async ({ home:
   for (const name of ["Sample Biology", "Sample Physics"]) {
     await page.goto("/spaces");
     await page.getByRole("link", { name, exact: true }).click();
+    await page.locator("summary", { hasText: "Rename or archive" }).click();
     await page.getByRole("button", { name: `Archive ${name}` }).click();
     await expect(page.getByRole("button", { name: `Restore ${name}` })).toBeVisible();
   }
@@ -487,10 +491,13 @@ test("a subject's color can be picked and is kept", async ({ home: page }) => {
   const saved = page.waitForResponse(
     (response) => response.request().method() === "POST" && response.ok(),
   );
-  await page.getByText("Teal", { exact: true }).click();
+  await page.locator("summary", { hasText: "Color" }).click();
+  await page.locator("label", { hasText: "Teal" }).click();
   await expect(page.getByLabel("Teal")).toBeChecked();
   await saved;
   await page.reload();
+  // The closed card says the color.
+  await page.locator("summary", { hasText: "Teal" }).click();
   await expect(page.getByLabel("Teal")).toBeChecked();
 });
 

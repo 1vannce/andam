@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { DeleteButton } from "@/components/delete-button";
 import { Download } from "@/components/download";
@@ -12,7 +13,7 @@ import { SpaceSelect, type SpaceChoice } from "@/components/space-select";
 import { Button, buttonVariants, WRAPPING } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { draftKey, store } from "@/lib/device-store";
+import { draftKey, read, store } from "@/lib/device-store";
 import { keepEdit, readEdit, sameText } from "@/lib/edit-draft";
 import type { PhotoPart } from "@/lib/photos";
 import type { Formulas } from "@/lib/formulas";
@@ -156,9 +157,21 @@ export function Work({
           <Say k="tasks.edit" />
         </Button>
         <DeleteButton
-          action={() => {
-            store(draftKey(userId, work.id, "edit"), null);
-            return deleteWork({ id: work.id });
+          action={async () => {
+            const key = draftKey(userId, work.id, "edit");
+            const kept = read(key);
+            store(key, null);
+            try {
+              const result = await deleteWork({ id: work.id });
+              // Not deleted, so its unsaved changes stay too.
+              if (result.error) store(key, kept);
+              return result;
+            } catch (error) {
+              // Deleted: the action leads to Saved work, which arrives here as an error.
+              unstable_rethrow(error);
+              store(key, kept);
+              throw error;
+            }
           }}
         />
       </div>
@@ -172,7 +185,8 @@ function WorkForm({ work, spaces, isNote, userId, onClose }: Props & { onClose: 
   const [left] = useState(() => readEdit(key, work));
   const [base, setBase] = useState({ title: work.title, text: work.text });
   const [{ title, text }, setValues] = useState(left && !left.stale ? left : base);
-  // Changes made before a newer save: put back only if the user says so.
+  // Changes made before a newer save: put back only if the user says so. Until then the
+  // boxes wait, since typing in them would write over what is kept.
   const [older, setOlder] = useState(left?.stale ? left : undefined);
   // The note editor reads its text when it opens, so putting old text back opens it again.
   const [putBack, setPutBack] = useState(0);
@@ -180,8 +194,7 @@ function WorkForm({ work, spaces, isNote, userId, onClose }: Props & { onClose: 
   const [asking, setAsking] = useState(false);
   // Leaving the page is a no.
   useLayoutEffect(() => () => setAsking(false), []);
-  const changed =
-    older !== undefined || spaceId !== work.spaceId || !sameText({ title, text }, base);
+  const changed = spaceId !== work.spaceId || !sameText({ title, text }, base);
   // The boxes as they are now, for when a save ends: more may be typed by then.
   const latest = useRef({ title, text, spaceId });
   useLayoutEffect(() => {
@@ -208,7 +221,6 @@ function WorkForm({ work, spaces, isNote, userId, onClose }: Props & { onClose: 
     save(() => editWork({ id: work.id, ...sent }), {
       onSaved: () => {
         const now = latest.current;
-        setOlder(undefined);
         if (sameText(now, sent) && now.spaceId === sent.spaceId) {
           store(key, null);
           onClose();
@@ -223,6 +235,8 @@ function WorkForm({ work, spaces, isNote, userId, onClose }: Props & { onClose: 
   }
 
   function cancel() {
+    // Nothing was picked yet, so the older changes stay for next time.
+    if (older) return onClose();
     if (changed && !asking) return setAsking(true);
     store(key, null);
     onClose();
@@ -245,16 +259,27 @@ function WorkForm({ work, spaces, isNote, userId, onClose }: Props & { onClose: 
           <p role="status">
             <Say k="work.olderChanges" />
           </p>
-          <Button
-            variant="outline"
-            onClick={() => {
-              edit({ title: older.title, text: older.text });
-              setOlder(undefined);
-              setPutBack((count) => count + 1);
-            }}
-          >
-            <Say k="work.putBack" />
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                edit({ title: older.title, text: older.text });
+                setOlder(undefined);
+                setPutBack((count) => count + 1);
+              }}
+            >
+              <Say k="work.putBack" />
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                store(key, null);
+                setOlder(undefined);
+              }}
+            >
+              <Say k="work.dropOlder" />
+            </Button>
+          </div>
         </div>
       )}
       <div className="space-y-2">
@@ -266,6 +291,7 @@ function WorkForm({ work, spaces, isNote, userId, onClose }: Props & { onClose: 
           value={title}
           onChange={(event) => edit({ title: event.target.value, text })}
           required
+          disabled={older !== undefined}
           maxLength={200}
           autoComplete="off"
           className="bg-card"
@@ -285,7 +311,7 @@ function WorkForm({ work, spaces, isNote, userId, onClose }: Props & { onClose: 
             label={<Say k="note.text" />}
             hintId={`${id}-marks`}
             value={text}
-            busy={pending}
+            busy={pending || older !== undefined}
             onChange={(value) => edit({ title, text: value })}
           />
           <p id={`${id}-marks`} className="text-sm text-muted-foreground">
@@ -302,6 +328,7 @@ function WorkForm({ work, spaces, isNote, userId, onClose }: Props & { onClose: 
             value={text}
             onChange={(event) => edit({ title, text: event.target.value })}
             required
+            disabled={older !== undefined}
             aria-describedby={`${id}-marks`}
             // On a phone, not a part of the screen's height, which changes with the keyboard.
             className="field-sizing-fixed h-100 lg:h-[60dvh] bg-card leading-relaxed"
@@ -313,7 +340,7 @@ function WorkForm({ work, spaces, isNote, userId, onClose }: Props & { onClose: 
       )}
       <ErrorText>{error}</ErrorText>
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending || older !== undefined}>
           <Say k={pending ? "common.saving" : "common.save"} />
         </Button>
         <Button variant="ghost" disabled={pending} onClick={cancel}>
