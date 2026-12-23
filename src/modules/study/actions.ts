@@ -5,6 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 import { queryAsUser, releaseAiTurn } from "@/db";
+import type { AiShare } from "@/db/ai-turns";
 import { describeError } from "@/db/describe-error";
 import { items, spaces, templates } from "@/db/schema";
 import { aiProvider, aiSettings } from "@/lib/ai";
@@ -18,15 +19,16 @@ import { readWork } from "@/lib/work";
 import { MAKE_FROM, MAKE_KINDS, MAX_SOURCE } from "./make";
 
 // `id` is the new saved work. `error` is a sentence to show, written as a "msg." line.
-export type MakeResult = { id?: string; cut?: boolean; error?: string };
+// `share` is what the user has left today, when a try gave no answer.
+export type MakeResult = { id?: string; cut?: boolean; error?: string; share?: AiShare };
 
 const MESSAGES = {
-  off: "AI help is off for now.",
-  usedUp: "You used all of today's AI help. Try again tomorrow.",
-  sharedUsedUp: "The AI help everyone shares is used up for today. Try again tomorrow.",
+  off: "The built-in AI is off for now.",
+  usedUp: "You have none left today. Try again tomorrow.",
+  sharedUsedUp: "The free AI is used up for today. Try again tomorrow.",
   busy: "The free AI is busy right now. Try again in a minute.",
-  tooLong: "This work is too long for AI help. Use one of 12,000 characters or fewer.",
-  failed: "AI help did not work this time. Try again.",
+  tooLong: "This work is too long for the free AI. Use one of 12,000 characters or fewer.",
+  failed: "The free AI did not answer this time. Try again.",
   gone: "This is no longer here. Reload the page.",
   noFormat: "This format is not in your formats yet.",
 };
@@ -84,7 +86,7 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
   if (!item) return { error: MESSAGES.gone };
   if (!template) return { error: MESSAGES.noFormat };
   const work = readWork(item.content);
-  // Only notes and a reviewer are made into flashcards or a quiz.
+  // Only notes, the user's own too, and a reviewer are made into flashcards or a quiz.
   if (!work.templateKind || !MAKE_FROM.includes(work.templateKind)) return { error: MESSAGES.gone };
   const source = work.text.trim();
   if (!source) return { error: MESSAGES.gone };
@@ -108,6 +110,7 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
   const result = await askWithTurn({ settings, provider, prompt });
   if (result.status !== "ok") {
     return {
+      ...(result.share && { share: result.share }),
       error: {
         "used-up": MESSAGES.usedUp,
         "shared-used-up": MESSAGES.sharedUsedUp,

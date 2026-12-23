@@ -58,18 +58,18 @@ async function open() {
   return { html: await new Response(prelude).text(), errors };
 }
 
-test("shows what is left of today's AI help", async () => {
+test("shows what is left of today's answers", async () => {
   const { html, errors } = await open();
   expect(errors).toEqual([]);
-  expect(html).toContain("7 of 10 AI answers left today.");
+  expect(html).toContain("7 of 10 left today (Groq)");
 });
 
-test("still opens with Check and send, and no AI help, when the count fails", async () => {
+test("still opens with Check and send, and no draft link, when the count fails", async () => {
   vi.mocked(aiShare).mockRejectedValue(new Error("count failed"));
   const { html, errors } = await open();
   expect(errors).toEqual([]);
   expect(html).toContain("Check and send");
-  expect(html).not.toContain("Write it here");
+  expect(html).not.toContain("Get a draft");
   expect(log).toHaveBeenCalledWith("AI help could not count today's turns.", expect.anything());
 });
 

@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
+import { groupStudy, listStudy } from "@/app/(app)/study/list-study";
 import { queryAsUser, releaseAiTurn, takeAiTurn } from "@/db";
 import { releaseTurn, takeTurn } from "@/db/ai-turns";
 import { asUser, type Db } from "@/db/as-user";
@@ -9,7 +10,7 @@ import { addUser, createTestDb } from "@/db/test-db";
 import { aiProvider, aiSettings, type AiAnswer } from "@/lib/ai";
 import { requireUser } from "@/lib/session";
 import { translateMessage } from "@/lib/text";
-import { readWork } from "@/lib/work";
+import { NOTE_KIND, readWork } from "@/lib/work";
 import { makeFromWork } from "./actions";
 
 // The real action on a real (in-memory) database, with the session and the AI faked.
@@ -128,7 +129,7 @@ test("never reads another user's work", async () => {
   expect(answer).not.toHaveBeenCalled();
 });
 
-test("refuses a work too long for AI help, before it takes a turn", async () => {
+test("refuses a work too long for the AI, before it takes a turn", async () => {
   await db
     .update(items)
     .set({ content: { text: "x".repeat(12_001), templateKind: "reviewer" } })
@@ -150,17 +151,45 @@ test("says so when the user has no format of that kind", async () => {
 test("a failed answer saves nothing and gives the turn back", async () => {
   answer.mockResolvedValue({ status: "busy" });
   expect(await makeFromWork({ workId, kind: "flashcards", savedOn: DAY })).toEqual({
+    share: { left: 2, limit: 2, sharedUsedUp: false },
     error: expect.stringContaining("busy right now"),
   });
   expect(await db.$count(items, eq(items.ownerId, ana.id))).toBe(1);
   expect(await db.$count(aiRequests, eq(aiRequests.ownerId, ana.id))).toBe(0);
 });
 
+test("the AI's own limit of a day says today, never a minute", async () => {
+  answer.mockResolvedValue({ status: "day-used-up" });
+  expect(await makeFromWork({ workId, kind: "quiz", savedOn: DAY })).toEqual({
+    share: { left: 0, limit: 2, sharedUsedUp: true },
+    error: "The free AI is used up for today. Try again tomorrow.",
+  });
+  expect(await db.$count(aiRequests)).toBe(0);
+});
+
+test("makes a quiz from a note the user wrote", async () => {
+  await db
+    .update(items)
+    .set({ content: { text: "Cells divide by mitosis.", templateKind: NOTE_KIND } })
+    .where(eq(items.id, workId));
+  expect((await makeFromWork({ workId, kind: "quiz", savedOn: DAY })).id).toBeTruthy();
+  expect(answer.mock.calls[0][0]).toContain("Cells divide by mitosis.");
+  // Study shows it to practice with, under the note's own subject.
+  const groups = groupStudy(await asUser(db, ana.id, listStudy));
+  expect(groups).toHaveLength(1);
+  expect(groups[0]).toMatchObject({
+    name: "Biology",
+    toRead: [{ title: "Cell notes" }],
+    toPractice: [{ title: "Quiz with answer key: Cell notes" }],
+  });
+});
+
 test("stops at the daily limit", async () => {
   await makeFromWork({ workId, kind: "quiz", savedOn: DAY });
   await makeFromWork({ workId, kind: "quiz", savedOn: DAY });
   expect(await makeFromWork({ workId, kind: "quiz", savedOn: DAY })).toEqual({
-    error: expect.stringContaining("today's AI help"),
+    share: { left: 0, limit: 2, sharedUsedUp: false },
+    error: expect.stringContaining("none left today"),
   });
   expect(answer).toHaveBeenCalledTimes(2);
 });
@@ -169,7 +198,7 @@ test("stops at the app's total, and names no button that Study does not have", a
   vi.mocked(aiSettings).mockReturnValue({ ...SETTINGS, total: 1 });
   await db.insert(aiRequests).values({ ownerId: ben.id });
   const { error } = await makeFromWork({ workId, kind: "quiz", savedOn: DAY });
-  expect(error).toBe("The AI help everyone shares is used up for today. Try again tomorrow.");
+  expect(error).toBe("The free AI is used up for today. Try again tomorrow.");
   expect(translateMessage("ceb", error!)).not.toBe(error);
   expect(answer).not.toHaveBeenCalled();
 });
@@ -194,7 +223,7 @@ test("is off with no provider, and refuses an unknown kind", async () => {
   });
   vi.mocked(aiProvider).mockReturnValue(null);
   expect(await makeFromWork({ workId, kind: "quiz", savedOn: DAY })).toEqual({
-    error: "AI help is off for now.",
+    error: "The built-in AI is off for now.",
   });
   expect(answer).not.toHaveBeenCalled();
 });

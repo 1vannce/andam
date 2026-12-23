@@ -41,10 +41,26 @@ export function groqProvider(
   };
 }
 
+// Which limit a 429 is about. https://console.groq.com/docs/rate-limits says that the
+// "requests" headers are always about a day and the "tokens" ones about a minute, and that
+// retry-after is in seconds. It has no header for the tokens of a day, and does not say what
+// the error text looks like. In practice the text names the limit, as in "tokens per day (TPD)",
+// so it is read too. The text holds the organization's ID: never log or show it.
+async function readLimit(response: Response): Promise<AiAnswer> {
+  const text = await response.text().catch(() => "");
+  const { headers } = response;
+  const isDay =
+    /\bper day\b|\b[RT]PD\b/i.test(text) ||
+    headers.get("x-ratelimit-remaining-requests")?.trim() === "0" ||
+    // A limit of a minute never asks for a longer wait than that.
+    (!/\bper minute\b|\b[RT]PM\b/i.test(text) && Number(headers.get("retry-after")) > 60);
+  return { status: isDay ? "day-used-up" : "busy" };
+}
+
 async function readResponse(response: Response): Promise<AiAnswer> {
   // 413 is Groq's answer to a request over the tokens a minute allows.
   if (response.status === 413) return { status: "too-long" };
-  if (response.status === 429) return { status: "busy" };
+  if (response.status === 429) return readLimit(response);
   if (!response.ok) {
     // A prompt longer than the model can read.
     if (response.status === 400 && /context|too long|too large/i.test(await response.text())) {

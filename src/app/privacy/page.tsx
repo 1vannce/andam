@@ -129,12 +129,14 @@ export default function PrivacyPage() {
       <Part title="What the AI gets">
         <ul className={LIST}>
           <li>
-            When you tap &quot;Write it here&quot;, Groq gets the task you typed, the format with
-            its parts and rules, the subject&apos;s name and the language for the answer.
+            When you tap &quot;Get a draft&quot;, Groq gets the task you typed, the format with
+            its parts and rules, the subject&apos;s name and the language for the answer. It does
+            not get the notes and files you ticked.
           </li>
           <li>
-            When you make flashcards or a quiz from saved work, Groq gets that work&apos;s title
-            and text, the Flashcards or Quiz format, the subject&apos;s name and the language.
+            When you tap &quot;Make flashcards&quot; or &quot;Make a quiz&quot; on saved work or on
+            a note you wrote, Groq gets its title and text, the Flashcards or Quiz format, the
+            subject&apos;s name and the language.
           </li>
           <li>
             When you make a format from your teacher&apos;s instructions with &quot;Find the
@@ -144,7 +146,7 @@ export default function PrivacyPage() {
           <li>
             Andam does not add your name, your email address or what is in your saved details,
             and it never sends Groq your files or photos. If you typed a name into the task, the
-            format, the instructions or the saved work, it goes along.
+            format, the instructions, the saved work or the note, it goes along.
           </li>
           <li>
             Andam&apos;s Groq account has Zero Data Retention turned on. That is Groq&apos;s

@@ -94,7 +94,7 @@ test("stops at the daily limit before it asks the AI", async () => {
   await ask();
   await ask();
   expect(await ask()).toEqual({
-    error: expect.stringContaining("You used all of today's AI help"),
+    error: expect.stringContaining("You have none left today"),
     share: share(0),
   });
   expect(answer).toHaveBeenCalledTimes(2);
@@ -117,19 +117,34 @@ test("a failed try gives the app's last turn back", async () => {
 test("a turn that cannot be taken asks no AI", async () => {
   const log = vi.spyOn(console, "error").mockImplementation(() => {});
   vi.mocked(takeAiTurn).mockRejectedValue(new Error("lock timeout"));
-  expect(await ask()).toEqual({ error: expect.stringContaining("did not work this time") });
+  expect(await ask()).toEqual({ error: expect.stringContaining("did not answer this time") });
   expect(answer).not.toHaveBeenCalled();
   log.mockRestore();
 });
 
 test.each([
   ["busy", "busy right now"],
-  ["too-long", "too long for AI help"],
-  ["failed", "did not work this time"],
+  ["too-long", "too long for a draft"],
+  ["failed", "did not answer this time"],
 ] as const)("a %s answer is a kind message and uses no turn", async (status, message) => {
   answer.mockResolvedValue({ status });
   expect(await ask()).toEqual({ error: expect.stringContaining(message), share: share(2) });
   expect(await db.$count(aiRequests, eq(aiRequests.ownerId, ana.id))).toBe(0);
+});
+
+test("the AI's own limit of a day says so on the page, and uses no turn", async () => {
+  answer.mockResolvedValue({ status: "day-used-up" });
+  expect(await ask()).toEqual({ share: { left: 0, limit: 2, sharedUsedUp: true } });
+  expect(await db.$count(aiRequests, eq(aiRequests.ownerId, ana.id))).toBe(0);
+});
+
+test.each([
+  [{ title: "Data", instructions: "Copy it.", blank: "result" as const }, "your own results"],
+  [{ title: "Notes", instructions: "Work only from the module the user attaches." }, "from your file"],
+])("refuses a draft the AI has no source for, before it takes a turn", async (section, message) => {
+  await db.update(templates).set({ sections: [section] }).where(eq(templates.id, templateId));
+  expect(await ask()).toEqual({ error: expect.stringContaining(message) });
+  expect(takeAiTurn).not.toHaveBeenCalled();
 });
 
 test("tries at the same moment get no more answers than the limit", async () => {
@@ -140,7 +155,7 @@ test("tries at the same moment get no more answers than the limit", async () => 
 
 test("is off with no provider, before it reads anything", async () => {
   vi.mocked(aiProvider).mockReturnValue(null);
-  expect(await ask()).toEqual({ error: expect.stringContaining("AI help is off") });
+  expect(await ask()).toEqual({ error: expect.stringContaining("built-in AI is off") });
   expect(queryAsUser).not.toHaveBeenCalled();
 });
 

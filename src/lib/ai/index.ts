@@ -6,11 +6,12 @@ export type { AiAnswer, AiProvider } from "./provider";
 
 const DEFAULT_MODEL = "openai/gpt-oss-120b";
 export const DEFAULT_DAILY_LIMIT = 20;
-// For the whole app. Groq's free plan allows about 100 answers a day.
-export const DEFAULT_DAILY_TOTAL = 100;
+// For the whole app. Groq's free plan allows about 200,000 tokens a day, and a full answer
+// takes about 3,500, so about 57 fit. Both are estimates.
+export const DEFAULT_DAILY_TOTAL = 50;
 const DEFAULT_TIME_ZONE = "Asia/Manila";
 
-// The one server switch for built-in AI help. With no GROQ_API_KEY, or with
+// The one server switch for the built-in AI. With no GROQ_API_KEY, or with
 // AI_DAILY_LIMIT=0 or AI_DAILY_TOTAL=0, it is off and the app works as before.
 export function aiSettings(env: NodeJS.ProcessEnv = process.env) {
   const key = env.GROQ_API_KEY?.trim() ?? "";

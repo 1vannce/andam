@@ -70,6 +70,8 @@ test("text typed before the editor loads is still there after it", async ({ home
   await expect(note).toBeFocused();
   await page.keyboard.type(" line");
   await expect(note).toHaveText("First line");
+  // Other scripts can still be on their way through holdScripts when the test ends.
+  await page.unrouteAll({ behavior: "ignoreErrors" });
 });
 
 // Taps the note's box in the very moment the editor is put on the page.

@@ -26,6 +26,7 @@ export const MODULES: ModuleManifest[] = [
 export const moduleOf = (kind: string) =>
   MODULES.find((entry) => entry.formats.includes(kind));
 
-// The view a module offers for saved work made with this format, if any.
+// The view a module offers for saved work of this kind, if any. A note the user wrote has a
+// kind but no format, so this does not go by the formats a module holds.
 export const workViewFor = (kind: string | undefined) =>
-  kind ? moduleOf(kind)?.workViews?.[kind] : undefined;
+  kind ? MODULES.find(({ workViews }) => workViews?.[kind])?.workViews?.[kind] : undefined;

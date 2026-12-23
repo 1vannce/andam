@@ -6,12 +6,13 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { PageTitle } from "@/components/page-title";
 import { BLANK_BOX, Paper } from "@/components/paper";
-import { Say } from "@/components/say";
+import { Say, SayMessage } from "@/components/say";
 import { Button, buttonVariants, WRAPPING } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { draftKey, store, useStored } from "@/lib/device-store";
 import type { AiShare } from "@/db/ai-turns";
+import { whyNoDraft } from "@/lib/ai/draft";
 import type { LanguageChoice } from "@/lib/language";
 import { promptPieces, type PromptInput } from "@/lib/prompt";
 import type { BlankKind } from "@/lib/template-sections";
@@ -40,7 +41,7 @@ type Props = {
   files: Record<string, SendFile[]>;
   // The user's own notes, newest first.
   notes: NoteChoice[];
-  // Built-in AI help and what the user has left today, or null when it is off.
+  // The built-in AI and what the user has left today, or null when it is off.
   ai: AiShare | null;
 };
 
@@ -68,7 +69,7 @@ export function FillForm({
   // Set when the prompt is copied or shared, so the place for the answer is still there after
   // a visit to the chat app.
   const askedKey = draftKey(userId, template.id, "asked");
-  // The answer box's text from before AI help wrote in it, to put back.
+  // The answer box's text from before a draft took its place, to put back.
   const beforeKey = draftKey(userId, template.id, "answer-before-ai");
   const details = useStored(detailsKey) ?? "";
   const storedSpaceId = useStored(spaceKey);
@@ -135,6 +136,7 @@ export function FillForm({
   const titles = (kind: BlankKind) =>
     template.sections.filter(({ blank }) => blank === kind).map(({ title }) => title);
   const results = titles("result");
+  const noDraft = whyNoDraft(template);
   const missing = missingDetails[space?.id ?? ""] ?? [];
 
   function change(key: string, value: string) {
@@ -274,10 +276,13 @@ export function FillForm({
             value={details}
             onChange={(event) => change(detailsKey, event.target.value)}
             placeholder={t("fill.taskExample")}
-            aria-describedby={`${id}-kept`}
+            aria-describedby={`${id}-names ${id}-kept`}
             aria-invalid={Boolean(error)}
             className="min-h-40 bg-card"
           />
+          <p id={`${id}-names`} className="text-sm text-muted-foreground">
+            <Say k="fill.noNames" />
+          </p>
           <p id={`${id}-kept`} className="text-sm text-muted-foreground">
             <Say k="fill.kept" />
           </p>
@@ -309,12 +314,16 @@ export function FillForm({
           <Say k="check.open" />
         </Button>
 
-        {ai && (
+        {ai && noDraft && (
+          <p className="text-muted-foreground">
+            <SayMessage message={noDraft} />
+          </p>
+        )}
+        {ai && !noDraft && (
           <AiHelp
             templateId={template.id}
             spaceId={space?.id ?? null}
             details={details}
-            results={results}
             initialShare={ai}
             ready={ready}
             answerKey={answerKey}

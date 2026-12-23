@@ -250,7 +250,7 @@ export function SampleForm({
           <Say k="sample.textLabel" />
         </label>
         <p id={`${id}-sample-note`} className="text-muted-foreground">
-          <Say k="sample.private" />
+          <Say k="sample.private" /> <Say k="fill.noNames" />
         </p>
         <Textarea
           id={`${id}-sample`}

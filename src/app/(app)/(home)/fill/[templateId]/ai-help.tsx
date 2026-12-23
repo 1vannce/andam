@@ -1,26 +1,26 @@
 "use client";
 
-import { SparkleIcon } from "@phosphor-icons/react/ssr";
+import { CaretDownIcon } from "@phosphor-icons/react/ssr";
 import { useId, useLayoutEffect, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
-import { Button } from "@/components/ui/button";
+import { Button, WRAPPING } from "@/components/ui/button";
 import type { AiShare } from "@/db/ai-turns";
 import { draftsCleared, read, store, useStored } from "@/lib/device-store";
 import { useSlowCall } from "@/lib/use-slow-call";
+import { cn } from "@/lib/utils";
 import { writeWithAi } from "./actions";
 
 const CONNECTION =
   "That did not work. Check your connection and try again. If it keeps happening, reload the page.";
 
-// Built-in AI help: the server builds the same prompt as "Copy prompt" and asks a
-// free AI for the answer, which goes in the answer box to check and save. It sends
-// the typed task only, never the subject's files.
+// A draft for someone with no AI app: one link, which opens a card. The server builds the
+// prompt from the typed task and asks a free AI, and the draft goes in the answer box to check
+// and save. The ticked files and notes are never sent.
 export function AiHelp({
   templateId,
   spaceId,
   details,
-  results,
   initialShare,
   ready,
   answerKey,
@@ -31,8 +31,6 @@ export function AiHelp({
   templateId: string;
   spaceId: string | null;
   details: string;
-  // Parts the AI copies from the user's own results, which it cannot see here.
-  results: string[];
   initialShare: AiShare;
   // Checks that a task is typed, and shows the message if not.
   ready: () => boolean;
@@ -53,6 +51,7 @@ export function AiHelp({
     setGiven(initialShare);
     setShare(initialShare);
   }
+  const [opened, setOpened] = useState<boolean>();
   const [error, setError] = useState<string>();
   const [done, setDone] = useState<"done" | "cut">();
   const replaced = useStored(beforeKey);
@@ -99,68 +98,81 @@ export function AiHelp({
     });
   }
 
+  // A put-back answer waits here too, so the card is open after a reload.
+  const isOpen = opened ?? Boolean(replaced);
+
   return (
-    <section data-tour="fill-ai" aria-labelledby={`${id}-title`} className="space-y-3">
-      <h2 id={`${id}-title`} className="text-xl font-semibold">
-        <Say k="fill.ai" />
-      </h2>
-      <p className="text-muted-foreground">
-        <Say k="fill.aiNote" />
-        {results.length > 0 && (
-          <>
-            {" "}
-            <Say k="fill.aiNoResults" args={[results.join(", ")]} />
-          </>
+    <div className="space-y-3">
+      <Button
+        data-tour="fill-ai"
+        variant="ghost"
+        className={cn(WRAPPING, "-ml-3 px-3 text-left")}
+        aria-expanded={isOpen}
+        aria-controls={`${id}-card`}
+        onClick={() => setOpened(!isOpen)}
+      >
+        <Say k="fill.aiOpen" />
+        <CaretDownIcon aria-hidden data-icon="inline-end" className={cn(isOpen && "rotate-180")} />
+      </Button>
+      <section
+        id={`${id}-card`}
+        hidden={!isOpen}
+        aria-labelledby={`${id}-title`}
+        className="space-y-3 rounded-xl border border-border bg-card p-4 sm:p-6"
+      >
+        <h2 id={`${id}-title`} className="text-xl font-semibold">
+          <Say k="fill.aiTitle" />
+        </h2>
+        <p>
+          <Say k="fill.aiReads" />
+        </p>
+        <p className="text-muted-foreground">
+          <Say k="fill.aiNote" />
+        </p>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <Button
+            variant="outline"
+            className="w-full sm:w-auto"
+            onClick={write}
+            disabled={pending || share.left <= 0}
+            aria-describedby={`${id}-left`}
+          >
+            <Say k={pending ? "fill.aiWriting" : "fill.aiWrite"} />
+          </Button>
+          {!share.sharedUsedUp && (
+            <p id={`${id}-left`} className="text-sm text-muted-foreground">
+              <Say k="fill.aiLeft" args={[share.left, share.limit]} />
+            </p>
+          )}
+        </div>
+        <div role="status" className="space-y-3 empty:hidden">
+          {share.sharedUsedUp && (
+            <p id={`${id}-left`}>
+              <Say k="fill.aiSharedUsedUp" />
+            </p>
+          )}
+          {done && (
+            <p className="font-semibold">
+              <Say k={done === "done" ? "fill.aiDone" : "fill.aiCut"} />
+            </p>
+          )}
+        </div>
+        {replaced && (
+          <Button
+            variant="ghost"
+            className="-ml-3 px-3"
+            onClick={() => {
+              store(answerKey, replaced);
+              store(beforeKey, null);
+              setDone(undefined);
+              setOpened(true);
+            }}
+          >
+            <Say k="fill.aiUndo" />
+          </Button>
         )}
-      </p>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <Button
-          variant="outline"
-          className="w-full sm:w-auto"
-          onClick={write}
-          disabled={pending || share.left <= 0}
-          aria-describedby={`${id}-left`}
-        >
-          <SparkleIcon aria-hidden data-icon="inline-start" />
-          <Say k={pending ? "fill.aiWriting" : "fill.aiWrite"} />
-        </Button>
-        {!share.sharedUsedUp && (
-          <p id={`${id}-left`} className="text-sm text-muted-foreground">
-            <Say k="fill.aiLeft" args={[share.left, share.limit]} />
-          </p>
-        )}
-      </div>
-      <div role="status" className="space-y-3 empty:hidden">
-        {share.sharedUsedUp && (
-          <p id={`${id}-left`}>
-            <Say k="fill.aiSharedUsedUp" />
-          </p>
-        )}
-        {done === "done" && (
-          <p className="font-semibold">
-            <Say k="fill.aiDone" />
-          </p>
-        )}
-        {done === "cut" && (
-          <p className="font-semibold">
-            <Say k="fill.aiCut" />
-          </p>
-        )}
-      </div>
-      {replaced && (
-        <Button
-          variant="ghost"
-          className="-ml-3 px-3"
-          onClick={() => {
-            store(answerKey, replaced);
-            store(beforeKey, null);
-            setDone(undefined);
-          }}
-        >
-          <Say k="fill.aiUndo" />
-        </Button>
-      )}
-      <ErrorText>{error}</ErrorText>
-    </section>
+        <ErrorText>{error}</ErrorText>
+      </section>
+    </div>
   );
 }

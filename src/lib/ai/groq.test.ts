@@ -52,6 +52,42 @@ test.each([
   expect(await groqProvider("k", "m", send).answer("p")).toEqual({ status });
 });
 
+const limited = (message: string, headers: Record<string, string> = {}) =>
+  new Response(JSON.stringify({ error: { message } }), { status: 429, headers });
+
+// The headers are in Groq's docs. The texts are not: they are how its API words them.
+test.each([
+  ["requests a minute", limited("Rate limit reached on requests per minute (RPM): Limit 10"), "busy"],
+  [
+    "tokens a minute",
+    limited("Rate limit reached on tokens per minute (TPM): Limit 8000", {
+      "retry-after": "12",
+      "x-ratelimit-remaining-requests": "40",
+      "x-ratelimit-remaining-tokens": "0",
+    }),
+    "busy",
+  ],
+  ["a short wait with no known text", limited("slow down", { "retry-after": "60" }), "busy"],
+  ["requests a day", limited("Rate limit reached on requests per day (RPD): Limit 100"), "day-used-up"],
+  [
+    "tokens a day, even with a short wait",
+    limited("Rate limit reached on tokens per day (TPD): Limit 200000", {
+      "retry-after": "20",
+      "x-ratelimit-remaining-requests": "40",
+    }),
+    "day-used-up",
+  ],
+  [
+    "no requests left today, from the headers alone",
+    limited("slow down", { "x-ratelimit-remaining-requests": "0" }),
+    "day-used-up",
+  ],
+  ["a wait longer than a minute", limited("slow down", { "retry-after": "840" }), "day-used-up"],
+])("tells which limit was reached: %s", async (_name, response, status) => {
+  const send = vi.fn().mockResolvedValue(response);
+  expect(await groqProvider("k", "m", send).answer("p")).toEqual({ status });
+});
+
 test("a lost connection is a failed try, never an error that reaches the page", async () => {
   const send = vi.fn().mockRejectedValue(new TypeError("fetch failed"));
   expect(await groqProvider("k", "m", send).answer("p")).toEqual({ status: "failed" });

@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { read, store, useStored } from "@/lib/device-store";
 import { today } from "@/lib/day";
+import { useCopy } from "@/lib/use-copy";
 import { useSave } from "@/lib/use-save";
 import { useText } from "@/lib/use-text";
 import { saveWork } from "../../../items/actions";
@@ -32,7 +33,7 @@ export function SaveAnswer({
   // Parts the AI copied from the user's own results. Saving needs a check first.
   results: string[];
   spaceId: string | null;
-  // AI help is writing in the answer box, so it is not ready to save.
+  // The built-in AI is writing in the answer box, so it is not ready to save.
   writing: boolean;
   // The saved answer has left the box.
   onSaved: () => void;
@@ -43,6 +44,7 @@ export function SaveAnswer({
   const router = useRouter();
   const id = useId();
   const t = useText();
+  const { copied, copy } = useCopy();
   // The check is for this answer only: a new answer, or leaving the page, clears it.
   const [checkedFor, setCheckedFor] = useState<string>();
   useLayoutEffect(() => () => setCheckedFor(undefined), []);
@@ -123,6 +125,24 @@ export function SaveAnswer({
             <Say k="answer.checked" args={[results.join(", ")]} />
           </span>
         </label>
+      )}
+      {answer.trim() && (
+        <div className="space-y-2">
+          <p>
+            <Say k="answer.sayAi" />
+          </p>
+          <p className="rounded-lg bg-muted px-4 py-3 wrap-anywhere select-all">
+            <Say k="answer.sayAiLine" />
+          </p>
+          <Button variant="outline" onClick={() => copy(t("answer.sayAiLine"))}>
+            <Say k="answer.sayAiCopy" />
+          </Button>
+          <p role="status" className="text-muted-foreground empty:hidden">
+            {copied && (
+              <Say k={copied === "copied" ? "answer.sayAiCopied" : "answer.sayAiBlocked"} />
+            )}
+          </p>
+        </div>
       )}
       <ErrorText>{error}</ErrorText>
       <Button type="submit" disabled={pending || writing}>

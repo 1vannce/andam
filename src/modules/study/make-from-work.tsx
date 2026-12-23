@@ -2,28 +2,34 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useLayoutEffect, useState } from "react";
+import { useId, useLayoutEffect, useState, type ReactNode } from "react";
 import { ErrorText } from "@/components/error-text";
 import { today } from "@/lib/day";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
+import type { AiShare } from "@/db/ai-turns";
 import { useSlowCall } from "@/lib/use-slow-call";
 import { makeFromWork } from "./actions";
 import { MAX_SOURCE, type MakeKind } from "./make";
 
-// Buttons on saved notes or a reviewer that make flashcards or a quiz from its text,
+// Buttons on notes, the user's own too, or a reviewer that make flashcards or a quiz from its text,
 // saved as a new work that opens next. Only the text goes to the AI.
 export function MakeFromWork({
   workId,
   text,
   aiOn,
+  left: leftToday,
 }: {
   workId: string;
   text: string;
   aiOn: boolean;
+  // How many the user has left today.
+  left?: ReactNode;
 }) {
   const [making, setMaking] = useState<MakeKind>();
   const [error, setError] = useState<string>();
+  // What is left after a try with no answer. It is newer than `leftToday`.
+  const [share, setShare] = useState<AiShare>();
   // A new work whose answer stopped before the end, to check before using it.
   const [cutId, setCutId] = useState<string>();
   // A new work that was ready only after the user left the page.
@@ -38,6 +44,7 @@ export function MakeFromWork({
   useLayoutEffect(
     () => () => {
       setError(undefined);
+      setShare(undefined);
       setCutId(undefined);
       setReadyId(undefined);
       setOpening(false);
@@ -47,9 +54,11 @@ export function MakeFromWork({
   if (!aiOn) return null;
   const tooLong = text.trim().length > MAX_SOURCE;
   const busy = pending || opening;
+  const isUsedUp = share !== undefined && share.left <= 0;
 
   const make = (kind: MakeKind) => {
     setError(undefined);
+    setShare(undefined);
     setCutId(undefined);
     setReadyId(undefined);
     setMaking(kind);
@@ -70,6 +79,7 @@ export function MakeFromWork({
           return;
         }
         setError(result.error);
+        setShare(result.share);
       } catch {
         if (!left()) {
           setError(
@@ -82,28 +92,39 @@ export function MakeFromWork({
 
   return (
     <section aria-labelledby={`${id}-title`} className="space-y-3">
-      <details>
-        <summary className="min-h-12 cursor-pointer rounded-lg py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring">
-          <h2 id={`${id}-title`} className="inline text-xl font-semibold">
-            <Say k="make.title" />
-          </h2>
-        </summary>
-        <div className="space-y-3">
-          <p className="text-muted-foreground">
-            <Say k={tooLong ? "make.tooLong" : "make.note"} />
+      <h2 id={`${id}-title`} className="text-xl font-semibold">
+        <Say k="make.title" />
+      </h2>
+      <p id={`${id}-note`} className="text-muted-foreground">
+        <Say k={tooLong ? "make.tooLong" : "make.note"} />
+      </p>
+      {!tooLong && (
+        <>
+          <div className="flex flex-wrap gap-3">
+            <Button
+              variant="outline"
+              disabled={busy || isUsedUp}
+              aria-describedby={`${id}-note`}
+              onClick={() => make("flashcards")}
+            >
+              <Say k={busy && making === "flashcards" ? "make.making" : "make.flashcards"} />
+            </Button>
+            <Button
+              variant="outline"
+              disabled={busy || isUsedUp}
+              aria-describedby={`${id}-note`}
+              onClick={() => make("quiz")}
+            >
+              <Say k={busy && making === "quiz" ? "make.making" : "make.quiz"} />
+            </Button>
+          </div>
+          <p className="text-sm text-muted-foreground empty:hidden">
+            {share
+              ? !share.sharedUsedUp && <Say k="fill.aiLeft" args={[share.left, share.limit]} />
+              : leftToday}
           </p>
-          {!tooLong && (
-            <div className="flex flex-wrap gap-3">
-              <Button variant="outline" disabled={busy} onClick={() => make("flashcards")}>
-                <Say k={busy && making === "flashcards" ? "make.making" : "make.flashcards"} />
-              </Button>
-              <Button variant="outline" disabled={busy} onClick={() => make("quiz")}>
-                <Say k={busy && making === "quiz" ? "make.making" : "make.quiz"} />
-              </Button>
-            </div>
-          )}
-        </div>
-      </details>
+        </>
+      )}
       <ErrorText>{error}</ErrorText>
       <p role="status" className="empty:hidden">
         {(cutId ?? readyId) && (
