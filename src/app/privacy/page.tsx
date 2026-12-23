@@ -97,7 +97,7 @@ export default function PrivacyPage() {
             The task you type into a format, an answer you have not saved yet, a new note you
             have not saved yet, a new format you have not saved yet, the teacher&apos;s instructions
             and the AI&apos;s answer you are making a format from, changes to saved work or a note
-            that you have not saved yet, the last three formats you opened, and your tick that says
+            that you have not saved yet, the last three formats you opened, where you stopped in a study set, and your tick that says
             you are 18 or older. Signing out removes them from the device.
           </li>
           <li>

@@ -147,7 +147,7 @@ test("Study groups notes, files and quizzes by subject, shows a few, and filters
   const heading = (name: string) => page.getByRole("heading", { level: 2, name, exact: true });
   const group = (name: string) => page.locator("main section").filter({ has: heading(name) });
   const biology = group("Sample Biology");
-  await expect(page.locator("main section h2")).toHaveText(["Sample Biology", "No subject"], {
+  await expect(page.locator("main section h2")).toHaveText(["Study sets", "Sample Biology", "No subject"], {
     useInnerText: true,
   });
   await expect(group("No subject").getByRole("link")).toHaveCount(1);
@@ -175,4 +175,60 @@ test("Study groups notes, files and quizzes by subject, shows a few, and filters
   await page.goBack();
   await expect(heading("Sample Biology")).toBeVisible();
   await expect(chips.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("a study set holds notes and practice, and is gone through one at a time", async ({
+  home: page,
+}) => {
+  await save(page, /^Reviewer/, "Cells reviewer", "## Terms\n\nThe cell wall protects a plant cell.");
+  await save(
+    page,
+    /^Quiz with answer key/,
+    "Cells quiz",
+    "## Test items\n1. What protects a plant cell?\n\n## Answer key\n1. The cell wall",
+  );
+
+  await page.goto("/study");
+  await page.getByRole("link", { name: "New study set" }).click();
+  await page.getByLabel("Name").fill("Biology midterm");
+  await page.getByLabel("Day of the exam (optional)").fill("2030-03-08");
+  await page.getByRole("button", { name: "Make the study set" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Biology midterm" })).toBeVisible();
+  await expect(page.getByText(/^Exam: /).filter({ visible: true })).toBeVisible();
+
+  // An empty set shows what can go in it.
+  await page.getByRole("checkbox", { name: /^Cells quiz/ }).check();
+  await page.getByRole("checkbox", { name: /^Cells reviewer/ }).check();
+  await page.getByRole("button", { name: "Add to the set (2)" }).click();
+  await expect(page.getByRole("heading", { name: "To practice" })).toBeVisible();
+  await page.getByRole("link", { name: "Start studying" }).click();
+
+  // What to read comes first, then the quiz.
+  await expect(page.getByRole("heading", { level: 1, name: "Cells reviewer" })).toBeVisible();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Cells quiz" })).toBeVisible();
+  await page.getByLabel("What protects a plant cell?").fill("The cell wall");
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.getByLabel("What protects a plant cell?")).toHaveValue("The cell wall");
+  // A visit later starts where the last one stopped.
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Cells quiz" })).toBeVisible();
+  await page.getByRole("link", { name: "Done" }).click();
+
+  // All of it in one prompt, on "What you will send".
+  await page.getByRole("link", { name: "Send all of this to my AI chat" }).click();
+  await expect(page.getByRole("heading", { name: "What you will send" })).toBeVisible();
+  await page.getByText("Cells reviewer").filter({ visible: true }).last().click();
+  await expect(page.getByText(/The cell wall protects a plant cell/).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText(/Help me study for Biology midterm/).filter({ visible: true }).first()).toBeVisible();
+
+  // Taken out and deleted, the things themselves stay.
+  await page.goto("/study");
+  await expect(page.getByRole("link", { name: /^Biology midterm/ })).toBeVisible();
+  await page.getByRole("link", { name: /^Biology midterm/ }).click();
+  await page.getByRole("button", { name: /Cells quiz/ }).click();
+  await expect(page.getByRole("heading", { name: "To practice" })).toHaveCount(0);
+  await page.goto("/study");
+  await expect(page.getByRole("link", { name: /^Cells quiz/ })).toBeVisible();
 });

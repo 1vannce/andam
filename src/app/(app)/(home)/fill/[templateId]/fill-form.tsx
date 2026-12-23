@@ -10,7 +10,7 @@ import { Say, SayMessage } from "@/components/say";
 import { Button, buttonVariants, WRAPPING } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
-import { draftKey, markUsed, noteOpened, store, useStored } from "@/lib/device-store";
+import { draftKey, hasStarted, markUsed, noteOpened, store, useStored } from "@/lib/device-store";
 import type { AiShare } from "@/db/ai-turns";
 import { whyNoDraft } from "@/lib/ai/draft";
 import type { NeededHeading } from "@/lib/check-answer";
@@ -114,12 +114,12 @@ export function FillForm({
   useEffect(() => noteOpened(userId, template.id), [userId, template.id]);
 
   // From a study set, "What you will send" opens by itself, once. The page needs a task, so
-  // one is typed when there is none. It is not the user's own, so signing out loses nothing.
+  // one is typed, unless one is not finished. It is not the user's own, so signing out loses nothing.
   const cameFromSet = useRef(false);
   const openForSet = useEffectEvent(() => {
     if (!set || cameFromSet.current || sending.on) return;
     cameFromSet.current = true;
-    if (!details.trim()) {
+    if (!hasStarted(userId, template.id)) {
       const task = t("sets.task", set.title);
       store(detailsKey, task);
       markUsed(userId, template.id, task);

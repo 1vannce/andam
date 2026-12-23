@@ -37,7 +37,7 @@ const TABS: NavLink[] = [
   { href: "/", label: "nav.home", icon: HouseIcon },
   { href: "/spaces", under: ["/spaces/"], label: "nav.spaces", icon: FoldersIcon },
   { href: "/formats", under: ["/formats/", "/fill/"], label: "nav.formats", icon: FilesIcon },
-  { href: "/study", under: ["/shelf", "/items/new"], label: "study.pageTitle", icon: CardsIcon },
+  { href: "/study", under: ["/study/", "/shelf", "/items/new"], label: "study.pageTitle", icon: CardsIcon },
 ];
 
 // Under More on a phone. The side menu shows them all, after a line.

@@ -5,7 +5,7 @@ import { groupStudy, listStudy } from "@/app/(app)/study/list-study";
 import { queryAsUser, releaseAiTurn, takeAiTurn } from "@/db";
 import { releaseTurn, takeTurn } from "@/db/ai-turns";
 import { asUser, type Db } from "@/db/as-user";
-import { aiRequests, items, profiles, spaces, templates } from "@/db/schema";
+import { aiRequests, items, profiles, spaces, studySetItems, studySets, templates } from "@/db/schema";
 import { addUser, createTestDb } from "@/db/test-db";
 import { aiProvider, aiSettings, type AiAnswer } from "@/lib/ai";
 import { requireUser } from "@/lib/session";
@@ -194,6 +194,38 @@ test("makes a quiz from a note the user wrote", async () => {
     toRead: [{ title: "Cell notes" }],
     toPractice: [{ title: "Quiz with answer key: Cell notes" }],
   });
+});
+
+test("makes one from several notes of a study set, and puts it in the set", async () => {
+  const [set] = await db
+    .insert(studySets)
+    .values({ ownerId: ana.id, title: "Midterm", spaceId })
+    .returning({ id: studySets.id });
+  const [other] = await db
+    .insert(items)
+    .values({
+      ownerId: ana.id,
+      kind: "work",
+      title: "My note",
+      content: { text: "Plants have a cell wall.", templateKind: NOTE_KIND },
+    })
+    .returning({ id: items.id });
+  const input = { adult: true as const, workIds: [workId, other.id], kind: "quiz" as const, savedOn: DAY };
+  const result = await makeFromWork({ ...input, setId: set.id });
+  expect(result).toEqual({ id: expect.any(String), cut: false });
+  const prompt = answer.mock.calls[0][0];
+  expect(prompt).toContain("The cell membrane controls");
+  expect(prompt).toContain("Plants have a cell wall.");
+  expect(await made(result.id!)).toMatchObject({ title: "Quiz with answer key: Midterm", spaceId });
+  expect(
+    await db.select({ id: studySetItems.itemId }).from(studySetItems).where(eq(studySetItems.setId, set.id)),
+  ).toEqual([{ id: result.id }]);
+
+  // A set that is gone stops it before the AI is asked.
+  await db.delete(studySets).where(eq(studySets.id, set.id));
+  answer.mockClear();
+  expect((await makeFromWork({ ...input, setId: set.id })).error).toBeTruthy();
+  expect(answer).not.toHaveBeenCalled();
 });
 
 test("stops at the daily limit", async () => {
