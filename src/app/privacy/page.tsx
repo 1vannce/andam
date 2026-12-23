@@ -56,7 +56,11 @@ export default function PrivacyPage() {
             and how many people joined.
           </li>
           <li>When you asked for formats for a course that is not on the list.</li>
-          <li>When you used the built-in AI, to keep to the daily limits.</li>
+          <li>
+            When you used the built-in AI, to keep to the daily limits, and what each time was
+            for: a draft, a format, flashcards or a quiz. The maker of Andam counts these, with no
+            names, to see what people use.
+          </li>
           <li>The invite code you joined with, if you used one.</li>
           <li>
             If you signed in with no invite code while Andam was open to new people: when you got in
@@ -184,8 +188,8 @@ export default function PrivacyPage() {
         <p>
           To delete your whole account, open Settings, then &quot;Delete my account&quot;. Your
           files, your work, your profile and your sign-in record are deleted right away. Two things
-          may stay. One is the times of your last AI answers, with nothing that says they were
-          yours, to keep the daily total right. The other is Supabase&apos;s own log of sign-ins,
+          may stay. One is the times of your last AI answers and what kind each was, with nothing
+          that says they were yours, to keep the daily total right. The other is Supabase&apos;s own log of sign-ins,
           which can hold your email address and IP address. If you cannot sign in, ask the maker of
           Andam. See Contact below.
         </p>

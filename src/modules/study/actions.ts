@@ -112,7 +112,7 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
     filesAttached: false,
   });
 
-  const result = await askWithTurn({ settings, provider, prompt });
+  const result = await askWithTurn({ action: kind, settings, provider, prompt });
   if (result.status !== "ok") {
     return {
       ...(result.share && { share: result.share }),

@@ -51,12 +51,12 @@ const SUPABASE_SETUP = `
   grant all on all tables in schema storage to anon, authenticated, service_role;
 `;
 
-// A throwaway in-memory database with the real migrations applied.
-export async function createTestDb() {
+// A throwaway in-memory database with the real migrations applied, or those of another folder.
+export async function createTestDb(migrationsFolder = "drizzle") {
   const client = new PGlite();
   await client.exec(SUPABASE_SETUP);
   const db = drizzle(client, { schema });
-  await migrate(db, { migrationsFolder: "drizzle" });
+  await migrate(db, { migrationsFolder });
   return { db: db as Db, client, close: () => client.close() };
 }
 

@@ -32,7 +32,7 @@ export const removeAccount = (db: Db, user: { id: string; email: string }): Prom
     const recent = sql`now() - interval '2 days'`;
     await tx.delete(aiPastRequests).where(lt(aiPastRequests.createdAt, recent));
     const answers = await tx
-      .select({ createdAt: aiRequests.createdAt })
+      .select({ action: aiRequests.action, createdAt: aiRequests.createdAt })
       .from(aiRequests)
       .where(and(eq(aiRequests.ownerId, user.id), gte(aiRequests.createdAt, recent)));
     if (answers.length > 0) await tx.insert(aiPastRequests).values(answers);

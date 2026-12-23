@@ -7,6 +7,7 @@ import { canDeleteAccounts, removeAccount } from "./delete-account";
 import { takeSeat } from "./invites";
 import { openPlacesFrom, takeOpenPlace } from "./open-places";
 import { getDb } from "./owner";
+import type { AiAction } from "./schema";
 import { setUpAccount } from "./starter-data";
 
 // The one way app code reads or changes a user's rows. The user comes from the
@@ -51,9 +52,9 @@ export async function aiShare(rules: AiRules) {
 }
 
 // Takes one of today's turns for the signed-in user, if they and the app have one left.
-export async function takeAiTurn(rules: AiRules) {
+export async function takeAiTurn(action: AiAction, rules: AiRules) {
   const user = await requireUser();
-  return takeTurn(getDb(), user.id, rules);
+  return takeTurn(getDb(), user.id, action, rules);
 }
 
 // Gives back the signed-in user's turn of the daily AI limit, for a try that got no

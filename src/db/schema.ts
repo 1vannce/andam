@@ -241,6 +241,12 @@ export const items = pgTable(
   ],
 );
 
+// What an answer of the built-in AI was for. Counted with `npm run ai-use`.
+export const AI_ACTIONS = ["draft", "format", "flashcards", "quiz"] as const;
+export type AiAction = (typeof AI_ACTIONS)[number];
+// Empty for answers from before it was kept.
+const aiAction = () => text("action", { enum: AI_ACTIONS });
+
 // One row for each answer the built-in AI gave, to keep to the daily limit in
 // ./ai-turns.ts. Users may only read their own rows. The app adds and gives back a turn as
 // the database owner, so nobody can add turns past it, or take back a used one.
@@ -249,12 +255,14 @@ export const aiRequests = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     ownerId: ownerId(),
+    action: aiAction(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
   },
   (t) => [
     index("ai_requests_owner_id_created_at_idx").on(t.ownerId, t.createdAt),
+    oneOf("ai_requests_action_allowed", t.action, AI_ACTIONS),
     pgPolicy("ai_requests_select_own", {
       for: "select",
       to: authenticatedRole,
@@ -263,13 +271,18 @@ export const aiRequests = pgTable(
   ],
 );
 
-// The times of answers given to accounts that are deleted now, with nothing about whose they
+// The times of answers given to accounts that are deleted now, and what each was for, with nothing about whose they
 // were, so deleting an account does not give the app's daily total back. No policies and no
 // grants.
-export const aiPastRequests = pgTable("ai_past_requests", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
-}).enableRLS();
+export const aiPastRequests = pgTable(
+  "ai_past_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    action: aiAction(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [oneOf("ai_past_requests_action_allowed", t.action, AI_ACTIONS)],
+).enableRLS();
 
 // Data waiting for someone who has not signed in yet, found by email.
 // No policies and no grants: only the server's own connection can reach it.

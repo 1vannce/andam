@@ -34,6 +34,7 @@ export async function formatFromSample(input: { adult: boolean; sample: string }
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   const result = await askWithTurn({
+    action: "format",
     settings,
     provider,
     prompt: samplePrompt(parsed.data.sample),

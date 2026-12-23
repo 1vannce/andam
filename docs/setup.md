@@ -81,6 +81,14 @@ Someone whose course is not on the list types its name. To see which pack to mak
 npm run courses     # how many people typed each course, and how many asked for its formats
 ```
 
+## What people use the built-in AI for
+
+```bash
+npm run ai-use      # answers for each action, in the last 7 days and since the start
+```
+
+It counts only, and shows nobody's name. Answers from before the action was kept are counted together. When an account is deleted, only its answers of the last two days stay in the count.
+
 ## Uploaded files
 
 The migrations also make a private Storage bucket named `uploads`: 25 MB per file, and only images, PDF, Word and PowerPoint. Its rules are in `drizzle/0004_uploads.sql`. Each user reaches only the folder named with their own user ID, and only if the app made a profile for them.

@@ -75,7 +75,9 @@ beforeEach(async () => {
     })
     .returning({ id: items.id });
   signInAs(ana);
-  vi.mocked(takeAiTurn).mockImplementation((rules) => takeTurn(db, ana.id, rules));
+  vi.mocked(takeAiTurn).mockImplementation((action, rules) =>
+    takeTurn(db, ana.id, action, rules),
+  );
   vi.mocked(releaseAiTurn).mockImplementation((id) => releaseTurn(db, ana.id, id));
   vi.mocked(aiSettings).mockReturnValue(SETTINGS);
   vi.mocked(aiProvider).mockReturnValue({ name: "Fake", answer });
@@ -112,7 +114,9 @@ test("makes flashcards from the saved text and saves them in the same subject", 
     text: "| Front | Back |",
     templateKind: "flashcards",
   });
-  expect(await db.$count(aiRequests, eq(aiRequests.ownerId, ana.id))).toBe(1);
+  expect(await db.query.aiRequests.findMany()).toMatchObject([
+    { ownerId: ana.id, action: "flashcards" },
+  ]);
 });
 
 test.each([undefined, false])("refuses without the yes to being 18 or older: %s", async (adult) => {

@@ -2,6 +2,7 @@ import "server-only";
 import { unstable_rethrow } from "next/navigation";
 import { releaseAiTurn, takeAiTurn } from "@/db";
 import type { AiShare, TakenTurn } from "@/db/ai-turns";
+import type { AiAction } from "@/db/schema";
 import { describeError } from "@/db/describe-error";
 import type { AiProvider } from "./provider";
 import { todaysRules } from "./usage";
@@ -20,17 +21,20 @@ export type TurnResult =
 // AI is asked, so tries at the same moment cannot pass a limit together. A try
 // that gets no answer gives it back.
 export async function askWithTurn({
+  action,
   settings,
   provider,
   prompt,
 }: {
+  // What the answer is for, kept with the turn to see which use of the AI people want.
+  action: AiAction;
   settings: { limit: number; total: number; timeZone: string };
   provider: AiProvider;
   prompt: string;
 }): Promise<TurnResult> {
   let turn: TakenTurn;
   try {
-    turn = await takeAiTurn(todaysRules(settings));
+    turn = await takeAiTurn(action, todaysRules(settings));
   } catch (error) {
     unstable_rethrow(error);
     console.error("AI help could not take a turn.", describeError(error));

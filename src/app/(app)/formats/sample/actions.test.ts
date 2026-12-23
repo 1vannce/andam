@@ -32,7 +32,9 @@ beforeEach(async () => {
   ana = await addUser(db, "ana@example.com");
   await db.insert(profiles).values({ ownerId: ana.id });
   vi.mocked(requireUser).mockResolvedValue(ana);
-  vi.mocked(takeAiTurn).mockImplementation((rules) => takeTurn(db, ana.id, rules));
+  vi.mocked(takeAiTurn).mockImplementation((action, rules) =>
+    takeTurn(db, ana.id, action, rules),
+  );
   vi.mocked(releaseAiTurn).mockImplementation((id) => releaseTurn(db, ana.id, id));
   vi.mocked(aiSettings).mockReturnValue(SETTINGS);
   vi.mocked(aiProvider).mockReturnValue({ name: "Fake", answer });
@@ -46,7 +48,7 @@ const turns = () => db.$count(aiRequests, eq(aiRequests.ownerId, ana.id));
 test("sends only the sample's text and gives the answer, counting one turn", async () => {
   expect(await ask("  Objectives  ")).toEqual({ answer: "NAME: Sample report", share: share(1) });
   expect(answer.mock.calls[0][0]).toContain("--- SAMPLE ---\nObjectives\n--- END OF SAMPLE ---");
-  expect(await turns()).toBe(1);
+  expect(await db.query.aiRequests.findMany()).toMatchObject([{ ownerId: ana.id, action: "format" }]);
   // Nothing of the user's is read or saved.
   expect(queryAsUser).not.toHaveBeenCalled();
 });

@@ -148,6 +148,20 @@
       "when": 1798001410749,
       "tag": "0020_writes_need_profile",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798042489363,
+      "tag": "0021_ai_actions",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798042489941,
+      "tag": "0022_old_rules",
+      "breakpoints": true
     }
   ]
 }
