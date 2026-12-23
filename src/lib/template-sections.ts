@@ -182,6 +182,28 @@ const sameSection = (a: TemplateSection, b: TemplateSection) =>
   JSON.stringify("fields" in a ? a.fields : null) ===
     JSON.stringify("fields" in b ? b.fields : null);
 
+// Whether a part of a format of this kind is one of the app's own. Any part of a starting
+// format is, since its parts stay when it is edited. A part of an own format is when it was
+// copied from one: it still holds those instructions, or its starting part names no heading, as
+// in a letter, and most parts of that format are here too.
+export const isStartingPart =
+  (kind: string | undefined) =>
+  (part: TemplateSection, all: TemplateSection[] = [part]) =>
+    STARTING_FORMATS.some(({ kind: starting, sections }) => {
+      const same = sections.find(
+        ({ title, blank }) => title === part.title && blank === part.blank,
+      );
+      // An edit can take out the words that ask for a heading. Its title is the heading then.
+      const names = /\bthe heading ["“]/i;
+      if (starting === kind) {
+        return !same || names.test(part.instructions) || !names.test(same.instructions);
+      }
+      if (!same) return false;
+      if (part.instructions.includes(same.instructions)) return true;
+      const copied = sections.filter(({ title }) => all.some((one) => one.title === title));
+      return !names.test(same.instructions) && copied.length * 2 > sections.length;
+    });
+
 // Saving an edit stores every part in today's shape, so an old part is only in a
 // row the user never edited. An old part of a starter kind is then an older copy of
 // the starter part with the same title, and reads as that part. Any other old part

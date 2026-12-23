@@ -826,6 +826,16 @@ export const tl: Strings = {
   "answer.titleExample": "Halimbawa: Activity 4",
   "answer.checked": (parts: string) =>
     `Tiningnan ko ang ${parts}: tugma ang bawat value sa sarili kong resulta, o blangko pa.`,
+  // Plain code that compares an answer with its format. Never says that all is good.
+  "checkAnswer.title": "Tingnan kung ano ang kulang",
+  "checkAnswer.count": (count: number) => `${count} bagay na dapat tingnan`,
+  "checkAnswer.missing": (headings: string) => `Walang nakitang heading para sa: ${headings}.`,
+  "checkAnswer.order": (headings: string) => `Iba ang ayos ng mga bahagi kaysa sa format. Ang sa iyo: ${headings}.`,
+  "checkAnswer.blanks": (count: number, what: string) =>
+    `${count} pang blank ang pupunan${what ? `, gaya ng: ${what}` : ""}.`,
+  "checkAnswer.canMiss": "Mga heading at blank lang ang tinitingnan nito, kaya may hindi ito nakikita. Basahin mo pa rin ang gawa mo.",
+  "checkAnswer.noNeeded": "Walang nakitang blank ang check na ito. Walang nakatakdang heading ang format na ito, kaya hindi na-check ang mga part. Basahin din ang gawa mo.",
+  "checkAnswer.none": "Walang nakitang kulang na heading o blank. May hindi ito nakikita, kaya basahin mo pa rin ang gawa mo.",
   "answer.sayAi": "Maaaring hilingin ng paaralan mo na sabihin mong gumamit ka ng AI. Puwede mong kopyahin ang linyang ito:",
   "answer.sayAiLine": "I used an AI tool to help make this work.",
   "answer.sayAiCopy": "Kopyahin ang linyang ito",

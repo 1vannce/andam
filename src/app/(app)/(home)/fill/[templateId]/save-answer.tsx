@@ -1,12 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useLayoutEffect, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useState } from "react";
+import { AnswerCheck } from "@/components/answer-check";
 import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import type { AnswerCheck as Found, NeededHeading } from "@/lib/check-answer";
 import { read, store, useStored } from "@/lib/device-store";
 import { today } from "@/lib/day";
 import { useCopy } from "@/lib/use-copy";
@@ -22,6 +24,7 @@ export function SaveAnswer({
   templateKind,
   templateId,
   results,
+  headings,
   spaceId,
   writing,
   onSaved,
@@ -32,6 +35,7 @@ export function SaveAnswer({
   templateId: string;
   // Parts the AI copied from the user's own results. Saving needs a check first.
   results: string[];
+  headings: NeededHeading[];
   spaceId: string | null;
   // The built-in AI is writing in the answer box, so it is not ready to save.
   writing: boolean;
@@ -48,6 +52,8 @@ export function SaveAnswer({
   // The check is for this answer only: a new answer, or leaving the page, clears it.
   const [checkedFor, setCheckedFor] = useState<string>();
   useLayoutEffect(() => () => setCheckedFor(undefined), []);
+
+  const found = useCheck(answer, headings, writing);
 
   async function saveAnswer() {
     const result = await saveWork({
@@ -112,6 +118,14 @@ export function SaveAnswer({
           className="field-sizing-fixed h-56"
         />
       </div>
+      {found && (
+        <section className="space-y-2 rounded-lg bg-muted px-4 py-3">
+          <h3 className="font-semibold">
+            <Say k="checkAnswer.title" />
+          </h3>
+          <AnswerCheck found={found} />
+        </section>
+      )}
       {results.length > 0 && (
         <label className="flex min-h-12 items-start gap-3">
           <input
@@ -150,4 +164,32 @@ export function SaveAnswer({
       </Button>
     </form>
   );
+}
+
+// How long the answer must stay the same before it is checked.
+const STILL = 400;
+
+// What the check found in the pasted answer, once it is still. It only informs: saving never
+// waits for it. The reader of Markdown loads with it, since most visits end before this.
+function useCheck(answer: string, headings: NeededHeading[], writing: boolean) {
+  const [checked, setChecked] = useState<{ answer: string; found: Found }>();
+  const has = answer.trim() !== "" && !writing;
+  useEffect(() => {
+    if (!has) return;
+    let left = false;
+    const timer = setTimeout(async () => {
+      try {
+        const { checkAnswer } = await import("@/lib/check-answer");
+        if (!left) setChecked({ answer, found: checkAnswer(answer, headings) });
+      } catch {
+        // Offline before the check has loaded. Saving works without it.
+      }
+    }, STILL);
+    return () => {
+      left = true;
+      clearTimeout(timer);
+    };
+  }, [answer, headings, has]);
+  // While typing, the last one stays, so the page does not jump.
+  return has ? checked?.found : undefined;
 }

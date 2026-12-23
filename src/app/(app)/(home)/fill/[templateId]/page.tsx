@@ -16,12 +16,13 @@ import { queryAsUser } from "@/db";
 import { items, spaces, templates } from "@/db/schema";
 import { aiSettings } from "@/lib/ai";
 import { readAiShare } from "@/lib/ai/share";
+import { neededHeadings } from "@/lib/check-answer";
 import { driveExtension, readDriveType } from "@/lib/drive-types";
 import { extensionOf } from "@/lib/files";
 import { mergeDetails, missingDetails, readDetails } from "@/lib/saved-details";
 import type { SendFile } from "@/lib/send-files";
 import { requireUser } from "@/lib/session";
-import { guideOf, isStarter, readSections } from "@/lib/template-sections";
+import { guideOf, isStarter, isStartingPart, readSections } from "@/lib/template-sections";
 import { NOTE_KIND } from "@/lib/work";
 import { FillForm } from "./fill-form";
 
@@ -157,6 +158,7 @@ async function Fill({ params }: Pick<Props, "params">) {
       template={{ ...template, sections }}
       starter={isStarter(template.kind)}
       guide={guideOf(template.kind)}
+      headings={neededHeadings(sections, isStartingPart(template.kind))}
       spaces={activeSpaces.map(({ id, name }) => ({ id, name }))}
       missingDetails={missing}
       notes={notes}

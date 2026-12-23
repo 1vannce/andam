@@ -24,6 +24,7 @@ const draw = (
       }}
       spaces={[]}
       missingDetails={{}}
+      headings={[]}
       files={{}}
       notes={[]}
       ai={ai}

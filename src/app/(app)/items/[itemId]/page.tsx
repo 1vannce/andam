@@ -3,13 +3,16 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
+import { AnswerCheck, countFound } from "@/components/answer-check";
 import { BackLink } from "@/components/back-link";
 import { DocumentView } from "@/components/document-view";
+import { FoldCard } from "@/components/fold-card";
 import { FullScreenReader } from "@/components/full-screen";
 import { Bone, ButtonBone, PaperBones, Skeleton, TitleBones } from "@/components/skeleton";
 import { Say } from "@/components/say";
 import { queryAsUser } from "@/db";
 import { items, spaces, templates } from "@/db/schema";
+import { checkAnswer, neededHeadings } from "@/lib/check-answer";
 import { readDocument } from "@/lib/document";
 import { drawFormulas } from "@/lib/draw-formulas";
 import { extensionOf } from "@/lib/files";
@@ -25,7 +28,7 @@ import {
 import { aiSettings } from "@/lib/ai";
 import { requireUser } from "@/lib/session";
 import { examsOf, leavesOf } from "@/lib/shelf";
-import { readSections } from "@/lib/template-sections";
+import { isStartingPart, OWN_KIND, readSections } from "@/lib/template-sections";
 import { NOTE_KIND, PHOTO_EXTENSIONS, readWork } from "@/lib/work";
 import { workViewFor } from "@/modules";
 import { ItemTab } from "../../item-tab";
@@ -155,6 +158,20 @@ async function Item({ params }: Pick<Props, "params">) {
   const blocks = withSavedParts(placePhotos(readDocument(text, textKind), parts, photos), saved);
   const formulas = drawFormulas(blocks);
   const isNote = templateKind === NOTE_KIND;
+  const checked =
+    // Own formats all have one kind, so the format found by kind may be another one.
+    sections.length > 0 && (work.parts || templateKind !== OWN_KIND)
+      ? checkAnswer(
+          text,
+          neededHeadings(sections, isStartingPart(templateKind)),
+          photos.flatMap(({ part }) =>
+            neededHeadings(
+              sections.filter(({ title }) => title === part),
+              isStartingPart(templateKind),
+            ).map(({ heading }) => heading),
+          ),
+        )
+      : undefined;
   const view = workViewFor(templateKind)?.({ id: item.id, text, aiOn: aiSettings().enabled });
   return (
     <>
@@ -187,6 +204,14 @@ async function Item({ params }: Pick<Props, "params">) {
         // Only with cards or questions that could be read, or nothing here is the main button.
         practice={Boolean(view) && (templateKind === "quiz" || templateKind === "flashcards")}
       >
+        {checked && countFound(checked) > 0 && (
+          <FoldCard
+            title={<Say k="checkAnswer.title" />}
+            value={<Say k="checkAnswer.count" args={[countFound(checked)]} />}
+          >
+            <AnswerCheck found={checked} />
+          </FoldCard>
+        )}
         <FullScreenReader title={item.title}>
           <div data-tour="item-paper">
             <DocumentView blocks={blocks} formulas={formulas} />
