@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { draftKey, read, store, useStored } from "@/lib/device-store";
 import { useSave } from "@/lib/use-save";
-import { NOTE_KIND } from "@/lib/work";
+import { NOTE_KIND } from "@/lib/work-limits";
 import { saveNote } from "../actions";
 
 // A new note. Until it is saved the text stays on this device, since a phone often

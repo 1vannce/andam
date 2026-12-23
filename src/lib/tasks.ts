@@ -1,4 +1,4 @@
-import type { TASK_STATUSES } from "@/db/schema";
+import type { TASK_STATUSES } from "./choices";
 
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 

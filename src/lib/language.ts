@@ -1,4 +1,4 @@
-import type { LANGUAGES } from "@/db/schema";
+import type { LANGUAGES } from "./choices";
 
 // App text shows in one language. The AI can also mix in a second one, such as
 // Tagalog with English (Taglish). Fixed app text cannot mix, so it uses the first.

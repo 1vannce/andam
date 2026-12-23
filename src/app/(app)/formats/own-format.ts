@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { TemplateSection } from "@/lib/template-sections";
+import { BLANK_KINDS, type TemplateSection } from "@/lib/template-sections";
 import {
   MAX_FORMAT_NAME,
   MAX_PART_INSTRUCTIONS,
@@ -45,7 +45,7 @@ const ownPart = z
   .strictObject({
     title,
     instructions: partInstructions,
-    blank: z.enum(["saved", "file", "result"]).optional(),
+    blank: z.enum(BLANK_KINDS).optional(),
     fields: z.array(z.string().trim().min(1).max(MAX_FORMAT_NAME)).min(1).max(10).optional(),
   })
   .refine(
@@ -74,5 +74,3 @@ export const ownFormatSchema = z.object({
     ),
   rules: formatRules,
 });
-
-export type OwnFormat = z.output<typeof ownFormatSchema>;

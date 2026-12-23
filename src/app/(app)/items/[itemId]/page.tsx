@@ -107,6 +107,8 @@ async function Item({ params }: Pick<Props, "params">) {
           ? await tx.query.templates.findFirst({
               columns: { kind: true, sections: true },
               where: eq(templates.kind, work.templateKind),
+              // The same one as src/lib/work-pieces.ts reads, when she has several.
+              orderBy: asc(templates.createdAt),
             })
           : undefined,
       // Photos of its Space that can be placed in it.

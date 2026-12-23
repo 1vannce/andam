@@ -59,7 +59,7 @@ export function toWord(
 // Word sizes a picture in pixels at 96 to an inch: 15 twips each.
 const PIXEL = 15;
 
-export function wordDocument(
+function wordDocument(
   blocks: Block[],
   paper: Paper,
   images: PhotoImages = new Map(),

@@ -1,7 +1,7 @@
 import { rmSync } from "node:fs";
 import type { Page } from "@playwright/test";
 import { LANGUAGE_NAMES } from "../src/lib/language";
-import { MODE_NAMES, THEME_NAMES } from "../src/lib/look";
+import { MODES as ALL_MODES, THEMES as ALL_THEMES } from "../src/lib/choices";
 import { expect, openFormat, test } from "./fixtures";
 
 // Saves a picture of each page in look/. See "Pictures of the screens" in e2e/README.md.
@@ -19,8 +19,8 @@ function choices(name: string, fallback: string, known?: string[]): string[] {
 // Names without a leading slash, since Git Bash would turn "/tasks" into a Windows path.
 const PAGES = choices("LOOK_PAGES", "home,spaces,subject,notes,items,items/new,tasks,formats,formats/share,formats/join,formats/sample,study,shelf,settings,settings/details,settings/look,settings/language,settings/help,settings/delete");
 const WIDTHS = choices("LOOK_WIDTHS", "375,768,1024,1440").map(Number);
-const THEMES = choices("LOOK_THEMES", "pink", Object.keys(THEME_NAMES));
-const MODES = choices("LOOK_MODES", "light", Object.keys(MODE_NAMES));
+const THEMES = choices("LOOK_THEMES", "pink", [...ALL_THEMES]);
+const MODES = choices("LOOK_MODES", "light", [...ALL_MODES]);
 const LANGUAGES = choices("LOOK_LANGUAGES", "en", Object.keys(LANGUAGE_NAMES));
 
 if (WIDTHS.some((width) => !Number.isInteger(width) || width < 200)) {
