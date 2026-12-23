@@ -21,7 +21,7 @@ import type { PlainKey } from "@/lib/text";
 import { useFullScreen } from "@/lib/use-full-screen";
 import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
-import { AiHelp } from "./ai-help";
+import { AiHelp, PutBack } from "./ai-help";
 import { PickFiles } from "./pick-files";
 import { PickNotes, usePickedNotes, type NoteChoice } from "./pick-notes";
 import { SaveAnswer } from "./save-answer";
@@ -322,8 +322,9 @@ export function FillForm({
             <SayMessage message={noDraft} />
           </p>
         )}
-        {ai && !noDraft && (
+        {ai && !noDraft ? (
           <AiHelp
+            userId={userId}
             templateId={template.id}
             spaceId={space?.id ?? null}
             details={details}
@@ -334,6 +335,8 @@ export function FillForm({
             onAnswer={() => store(askedKey, "1")}
             onWriting={setWriting}
           />
+        ) : (
+          <PutBack answerKey={answerKey} beforeKey={beforeKey} />
         )}
 
         {(asked || answer) && (

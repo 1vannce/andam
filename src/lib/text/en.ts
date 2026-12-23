@@ -370,6 +370,7 @@ export const en = {
   "help.aiJobs": "Andam has a small free AI, Groq. It gets text only when you tap Find the parts, Get a draft, Make flashcards or Make a quiz.",
   "help.aiSees": "It sees the text for that one job: the instructions you pasted, the task you typed, or the saved work or note you are on, with its title. Except for the instructions, the format, the subject's name and your language go with it.",
   "help.aiNever": "It never sees your files, photos, saved details or tasks list, and a draft does not see the notes you ticked. Do not type names or grades of other people. It can be wrong, so check what it makes.",
+  "help.aiAge": "It is for people 18 and older, since Groq asks for that. Andam asks once after you sign in, and does not check. Your tick is kept only on this device until you sign out.",
 
   // Google Drive (src/lib/drive.ts)
   "drive.add": "Add from Google Drive",
@@ -724,6 +725,9 @@ export const en = {
   "fill.aiDone": "Done. Your draft is below. Check it, then save it.",
   "fill.aiCut": "The draft stopped before the end. Check what is missing, or try a shorter task.",
   "fill.aiUndo": "Put back the answer you had",
+  "age.tick": "I am 18 or older",
+  "age.why": "The AI service, Groq, asks for this.",
+  "age.under": "Under 18? \"Check and send\" to your own AI chat still works.",
   "module.study": "Study",
   "module.studyAbout": "Reviewers, quizzes, simple notes and flashcards from your modules.",
   "module.writing": "Writing",
@@ -944,6 +948,7 @@ export const en = {
   "msg.codeNotFound": "No formats have this code. Check it with the person who gave it.",
   "msg.sampleEmpty": "Paste text or pick a file first.",
   "msg.sampleLength": "Use 10,000 characters or fewer here, or copy the prompt.",
+  "msg.aiAge": "Tick the box that says you are 18 or older first.",
   "msg.aiOff": "The built-in AI is off for now. Use your own AI chat instead.",
   "msg.aiUsedUp": "You have none left today. Use your own AI chat instead, or try again tomorrow.",
   "msg.aiBusy": "The free AI is busy right now. Try again in a minute, or use your own AI chat.",

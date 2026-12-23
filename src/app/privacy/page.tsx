@@ -89,8 +89,8 @@ export default function PrivacyPage() {
             The task you type into a format, an answer you have not saved yet, a new note you
             have not saved yet, a new format you have not saved yet, the teacher&apos;s instructions
             and the AI&apos;s answer you are making a format from, changes to saved work or a note
-            that you have not saved yet, and the last three formats you opened. Signing out
-            removes them from the device.
+            that you have not saved yet, the last three formats you opened, and your tick that says
+            you are 18 or older. Signing out removes them from the device.
           </li>
           <li>
             Small things that make the app work: cookies for your sign-in, look and language, a
@@ -129,6 +129,11 @@ export default function PrivacyPage() {
 
       <Part title="What the AI gets">
         <ul className={LIST}>
+          <li>
+            The built-in AI is for people 18 and older, since Groq asks for that. Andam asks you to
+            tick a box before the first use, and does not check it. The tick goes to Andam with
+            each use, but it is kept only on your device. The rest of Andam works without it.
+          </li>
           <li>
             When you tap &quot;Get a draft&quot;, Groq gets the task you typed, the format with
             its parts and rules, the subject&apos;s name and the language for the answer. It does

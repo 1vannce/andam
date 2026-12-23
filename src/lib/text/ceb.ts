@@ -377,6 +377,7 @@ export const ceb: Strings = {
   "help.aiJobs": "Naay gamay nga libre nga AI ang Andam, ang Groq. Makadawat ra kini og text kung i-tap nimo ang Pangitaa ang mga bahin, Pagkuha og draft, Himoa og flashcards o Himoa og quiz.",
   "help.aiSees": "Makita niini ang text para nianang usa ka trabaho: ang mga instruksyon nga imong gi-paste, ang buluhaton nga imong gi-type, o ang na-save nga work o note nga imong giablihan, uban ang titulo niini. Gawas sa mga instruksyon, maapil ang format, ang ngalan sa subject ug ang imong pinulongan.",
   "help.aiNever": "Dili gyud niini makita ang imong mga file, litrato, saved details o listahan sa buluhaton, ug dili makita sa draft ang mga note nga imong gi-tick. Ayaw i-type ang ngalan o grado sa ubang tawo. Mahimong masayop kini, busa susiha ang iyang gihimo.",
+  "help.aiAge": "Para kini sa mga 18 anyos pataas, kay mao kini ang gipangayo sa Groq. Mangutana ang Andam kausa human ka mo-sign in, ug dili kini mosusi. Ang imong tick naa ra niini nga device hangtod mo-sign out ka.",
 
   // Google Drive (src/lib/drive.ts)
   "drive.add": "Dugangi gikan sa Google Drive",
@@ -732,6 +733,9 @@ export const ceb: Strings = {
   "fill.aiDone": "Human na. Ania sa ubos ang imong draft. Susiha, dayon i-save.",
   "fill.aiCut": "Nahunong ang draft sa wala pa matapos. Susiha kung unsay kulang, o sulayi ang mas mubo nga buluhaton.",
   "fill.aiUndo": "Ibalik ang imong tubag kaniadto",
+  "age.tick": "18 anyos na ko o sobra pa",
+  "age.why": "Ang Groq, ang AI nga gigamit dinhi, ang nangayo ani.",
+  "age.under": "Ubos sa 18? Mogana gihapon ang \"Susiha ug ipadala\" sa imong kaugalingong AI chat.",
   "module.study": "Pagtuon",
   "module.studyAbout": "Reviewer, quiz, simple notes ug flashcards gikan sa imong mga module.",
   "module.writing": "Pagsulat",
@@ -952,6 +956,7 @@ export const ceb: Strings = {
   "msg.codeNotFound": "Walay format nga naay ingon niini nga code. Pangutan-a ang naghatag.",
   "msg.sampleEmpty": "I-paste una ang text o pagpili og file.",
   "msg.sampleLength": "Gamit og 10,000 ka karakter o mas gamay dinhi, o kopyaha ang prompt.",
+  "msg.aiAge": "I-tick una ang kahon nga nag-ingon nga 18 anyos ka na o sobra pa.",
   "msg.aiOff": "Sirado sa pagkakaron ang built-in nga AI. Gamita hinuon ang imong kaugalingong AI chat.",
   "msg.aiUsedUp": "Wala na kay nabilin karong adlawa. Gamita hinuon ang imong kaugalingong AI chat, o sulayi usab ugma.",
   "msg.aiBusy": "Busy ang libre nga AI karon. Sulayi usab human sa usa ka minuto, o gamita ang imong kaugalingong AI chat.",

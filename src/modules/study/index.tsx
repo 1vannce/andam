@@ -6,7 +6,7 @@ import { Flashcards } from "./flashcards";
 import { drawLines } from "./lines";
 import { MAKE_FROM, MAX_SOURCE } from "./make";
 import { MakeFromWork } from "./make-from-work";
-import { MakeLeft } from "./make-left";
+import { MakeToday } from "./make-today";
 import { readQuiz } from "./quiz";
 import { QuizView } from "./quiz-view";
 
@@ -52,22 +52,17 @@ export const study: ModuleManifest = {
     ...Object.fromEntries(
       MAKE_FROM.map((kind) => [
         kind,
-        (work: WorkViewProps) => (
-          <MakeFromWork
-            workId={work.id}
-            text={work.text}
-            aiOn={work.aiOn}
-            // Counted only where it shows.
-            left={
-              work.aiOn &&
-              work.text.trim().length <= MAX_SOURCE && (
-                <Suspense>
-                  <MakeLeft />
-                </Suspense>
-              )
-            }
-          />
-        ),
+        ({ id, text, aiOn }: WorkViewProps) => {
+          if (!aiOn) return null;
+          const buttons = <MakeFromWork workId={id} text={text} />;
+          // Counted only where it shows.
+          if (text.trim().length > MAX_SOURCE) return buttons;
+          return (
+            <Suspense fallback={buttons}>
+              <MakeToday workId={id} text={text} />
+            </Suspense>
+          );
+        },
       ]),
     ),
   },

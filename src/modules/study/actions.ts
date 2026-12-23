@@ -9,6 +9,7 @@ import type { AiShare } from "@/db/ai-turns";
 import { describeError } from "@/db/describe-error";
 import { items, spaces, templates } from "@/db/schema";
 import { aiProvider, aiSettings } from "@/lib/ai";
+import { adultSchema, NOT_ADULT } from "@/lib/ai/adult";
 import { askWithTurn } from "@/lib/ai/turn";
 import { showChange } from "@/lib/change-as-user";
 import { buildPrompt } from "@/lib/prompt";
@@ -34,6 +35,7 @@ const MESSAGES = {
 };
 
 const inputSchema = z.object({
+  adult: adultSchema,
   workId: z.uuid(MESSAGES.gone),
   kind: z.enum(MAKE_KINDS),
   // The day on the user's device, as saveWork keeps it.
@@ -50,7 +52,10 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
   if (!provider) return { error: MESSAGES.off };
 
   const parsed = inputSchema.safeParse(input);
-  if (!parsed.success) return { error: MESSAGES.gone };
+  if (!parsed.success) {
+    const isAge = parsed.error.issues.some(({ path }) => path[0] === "adult");
+    return { error: isAge ? NOT_ADULT : MESSAGES.gone };
+  }
   const { workId, kind, savedOn } = parsed.data;
 
   let loaded;

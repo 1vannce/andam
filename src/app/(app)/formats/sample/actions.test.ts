@@ -40,7 +40,7 @@ beforeEach(async () => {
 });
 
 const share = (left: number) => ({ left, limit: 2, sharedUsedUp: false });
-const ask = (sample = "Objectives\nProcedure") => formatFromSample({ sample });
+const ask = (sample = "Objectives\nProcedure") => formatFromSample({ adult: true, sample });
 const turns = () => db.$count(aiRequests, eq(aiRequests.ownerId, ana.id));
 
 test("sends only the sample's text and gives the answer, counting one turn", async () => {
@@ -89,6 +89,14 @@ test.each([
   ["x".repeat(MAX_SAMPLE + 1), "10,000 characters"],
 ])("refuses bad input before it takes a turn", async (sample, message) => {
   expect(await ask(sample)).toEqual({ error: expect.stringContaining(message) });
+  expect(answer).not.toHaveBeenCalled();
+  expect(takeAiTurn).not.toHaveBeenCalled();
+});
+
+test("refuses without the yes to being 18 or older, before it takes a turn", async () => {
+  expect(await formatFromSample({ adult: false, sample: "Objectives" })).toEqual({
+    error: expect.stringContaining("18 or older"),
+  });
   expect(answer).not.toHaveBeenCalled();
   expect(takeAiTurn).not.toHaveBeenCalled();
 });

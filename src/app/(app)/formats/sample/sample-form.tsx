@@ -2,6 +2,7 @@
 
 import { SparkleIcon } from "@phosphor-icons/react/ssr";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { AiAgeCheck, useAgeCheck } from "@/components/ai-age-check";
 import { ErrorText } from "@/components/error-text";
 import { FilePicker } from "@/components/file-picker";
 import { PageTitle } from "@/components/page-title";
@@ -80,6 +81,7 @@ export function SampleForm({
   const { copied, copy } = useCopy();
   const { pending, call } = useSlowCall();
   const reader = useFileReader();
+  const age = useAgeCheck(userId);
   const prompt = useRef<HTMLTextAreaElement>(null);
   const id = useId();
 
@@ -134,12 +136,13 @@ export function SampleForm({
   }
 
   function ask() {
+    if (!age.isAdult) return;
     forget();
     setError(undefined);
     call(async (left) => {
       const signedOut = draftsCleared();
       try {
-        const result = await formatFromSample({ sample });
+        const result = await formatFromSample({ adult: true, sample });
         if (result.share) setShare(result.share);
         // Signing out removed this device's drafts, so the answer is not put back.
         if (signedOut()) return;
@@ -270,11 +273,17 @@ export function SampleForm({
           <h2 className="text-xl font-semibold">
             <Say k="sample.ai" />
           </h2>
+          <AiAgeCheck age={age} />
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <Button
               className="w-full sm:w-auto"
-              disabled={empty || pending || isUsedUp}
-              aria-describedby={`${id}-ask-why ${id}-ask-shared ${id}-ask-error`}
+              disabled={empty || pending || isUsedUp || age.isMissing}
+              aria-describedby={[
+                age.describedBy,
+                `${id}-ask-why ${id}-ask-shared ${id}-ask-error`,
+              ]
+                .filter(Boolean)
+                .join(" ")}
               onClick={ask}
             >
               <SparkleIcon aria-hidden data-icon="inline-start" />

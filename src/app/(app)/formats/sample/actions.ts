@@ -3,6 +3,7 @@
 import { z } from "zod";
 import type { AiShare } from "@/db/ai-turns";
 import { aiProvider, aiSettings } from "@/lib/ai";
+import { adultSchema } from "@/lib/ai/adult";
 import { askWithTurn } from "@/lib/ai/turn";
 import { samplePrompt } from "@/lib/sample-format";
 import { requireUser } from "@/lib/session";
@@ -11,6 +12,7 @@ import { MAX_SAMPLE } from "../limits";
 export type SampleResult = { answer?: string; share?: AiShare; error?: string };
 
 const inputSchema = z.object({
+  adult: adultSchema,
   sample: z
     .string()
     .trim()
@@ -21,7 +23,7 @@ const inputSchema = z.object({
 // Asks the built-in AI for the format in a teacher's instructions or sample. Only the text
 // the user checked on the page is sent, never the file. Nothing is saved: the answer goes
 // back to the page.
-export async function formatFromSample(input: { sample: string }): Promise<SampleResult> {
+export async function formatFromSample(input: { adult: boolean; sample: string }): Promise<SampleResult> {
   await requireUser();
   const settings = aiSettings();
   const provider = aiProvider();
