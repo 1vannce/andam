@@ -103,7 +103,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 - Before handing off: `npm run lint && npm run test:run && npm run build`
 - After a change to a screen, sign-in or saving: `npm run test:e2e` too.
-- CI (`.github/workflows/ci.yml`) runs lint, tests and build on every PR push, and the browser tests too once the PR is not a draft. Pushes to `main` run all four. A new push to a PR cancels its older run. To save Actions minutes, open a PR as a draft while it still changes, and mark it ready for review when it is done, which starts the browser tests. A draft's skipped browser tests count as passed, so after marking a PR ready, wait until its `e2e` check has passed on the last commit (`gh pr checks <n> --required --watch`, and not skipped) before merging.
+- CI (`.github/workflows/ci.yml`) runs lint, tests, build and the browser tests on every PR push and on pushes to `main`. A new push to a PR cancels its older run.
 - Review rules (what to flag, how serious it is, what to skip): `REVIEW.md`
 
 ## References
