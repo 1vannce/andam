@@ -372,6 +372,7 @@ export const en = {
   "drive.opening": "Opening Google Drive...",
   "drive.note": "The file stays in your Drive and does not use your Andam storage. Andam reaches only the files you pick.",
   "drive.stays": "In your Google Drive. Deleting it here removes only the link.",
+  "drive.close": "Close Google Drive",
   "drive.closed": "Google Drive was closed before it was done. Nothing changed.",
   "drive.tapAgain": "Google Drive did not open. Tap the button once more.",
   "drive.failed": "Google Drive did not work. Check your connection and try again.",

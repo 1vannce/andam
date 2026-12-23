@@ -380,6 +380,7 @@ export const tl: Strings = {
   "drive.opening": "Binubuksan ang Google Drive...",
   "drive.note": "Mananatili ang file sa Drive mo at hindi gagamit ng storage mo sa Andam. Ang mga file lang na pinili mo ang maaabot ng Andam.",
   "drive.stays": "Nasa Google Drive mo. Kapag binura dito, ang link lang ang mawawala.",
+  "drive.close": "Isara ang Google Drive",
   "drive.closed": "Naisara ang Google Drive bago natapos. Walang nabago.",
   "drive.tapAgain": "Hindi nabuksan ang Google Drive. I-tap ulit ang button.",
   "drive.failed": "Hindi gumana ang Google Drive. Tingnan ang iyong connection at subukan ulit.",
