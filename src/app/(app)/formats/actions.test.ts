@@ -85,10 +85,10 @@ test("the parts themselves stay as they are", async () => {
 
 test("an edit with an empty part or too many rules is refused", async () => {
   const parts = starter.sections.map(({ title }) => ({ title, instructions: " " }));
-  expect(await edit({ parts })).toEqual({ error: "Type the instructions for each part." });
+  expect(await edit({ parts })).toEqual({ error: "Say what goes in each part." });
   expect(await edit({ name: " " })).toEqual({ error: "Type a name for the format." });
   expect(await edit({ rules: Array.from({ length: 21 }, (_, i) => `Rule ${i}`) })).toEqual({
-    error: "Use 20 rules or fewer.",
+    error: "Use 20 reminders or fewer.",
   });
   expect((await saved()).name).toBe(starter.name);
 });
@@ -190,7 +190,7 @@ test("an own format needs parts with their own titles", async () => {
   expect(await addOwnFormat({ ...own, sections: [] })).toEqual({ error: "Add at least one part." });
   expect(
     await addOwnFormat({ ...own, sections: [{ title: " ", instructions: "Write it." }] }),
-  ).toEqual({ error: "Type a title for each part." });
+  ).toEqual({ error: "Type a heading for each part." });
   expect(
     await addOwnFormat({
       ...own,
@@ -199,7 +199,7 @@ test("an own format needs parts with their own titles", async () => {
         { title: "body", instructions: "Again." },
       ],
     }),
-  ).toEqual({ error: "Give each part its own title." });
+  ).toEqual({ error: "Give each part its own heading." });
   expect(
     await addOwnFormat({
       ...own,

@@ -22,24 +22,25 @@ export const formatName = z
 export const partInstructions = z
   .string()
   .trim()
-  .min(1, "Type the instructions for each part.")
+  .min(1, "Say what goes in each part.")
   .max(MAX_PART_INSTRUCTIONS, "Use 2000 characters or fewer for each part.")
   .transform((text) => text.replace(/\s*\n\s*/g, " "));
 
 // One rule a line. Empty lines are left out.
 export const formatRules = z
-  .array(z.string().trim().max(MAX_RULE, "Use 500 characters or fewer for each rule."))
+  .array(z.string().trim().max(MAX_RULE, "Use 500 characters or fewer for each reminder."))
   .max(MAX_RULES * 5)
   .transform((list) => list.filter((rule) => rule.length > 0))
-  .pipe(z.array(z.string()).max(MAX_RULES, "Use 20 rules or fewer."));
+  .pipe(z.array(z.string()).max(MAX_RULES, "Use 20 reminders or fewer."));
 
-// A part of a format she makes herself. A part filled with saved details comes only
-// from a copy of another format, with its labels as they were.
+// A part of a format she makes herself. A part filled with saved details comes from a copy
+// of another format, with its labels as they were, or from the switch for her name and
+// class details (HEADER in ./new/format-draft.ts).
 const title = z
   .string()
   .trim()
-  .min(1, "Type a title for each part.")
-  .max(MAX_PART_TITLE, "Use 120 characters or fewer for each title.");
+  .min(1, "Type a heading for each part.")
+  .max(MAX_PART_TITLE, "Use 120 characters or fewer for each heading.");
 // One shape, not a union, so a missing title gives its own message.
 const ownPart = z
   .strictObject({
@@ -70,7 +71,7 @@ export const ownFormatSchema = z.object({
     // The checks before saving find each part by its title.
     .refine(
       (parts) => new Set(parts.map((part) => part.title.toLowerCase())).size === parts.length,
-      "Give each part its own title.",
+      "Give each part its own heading.",
     ),
   rules: formatRules,
 });
