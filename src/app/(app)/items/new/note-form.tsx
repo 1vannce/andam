@@ -9,6 +9,7 @@ import { SpaceSelect, type SpaceChoice } from "@/components/space-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { draftKey, read, store, useStored } from "@/lib/device-store";
+import { useReady } from "@/lib/use-ready";
 import { useSave } from "@/lib/use-save";
 import { NOTE_KIND } from "@/lib/work-limits";
 import { saveNote } from "../actions";
@@ -43,6 +44,8 @@ export function NoteForm({
   const { pending, error, save } = useSave();
   const router = useRouter();
   const id = useId();
+  // Nothing is typed, picked or saved before the page can keep it, as in the note's box.
+  const ready = useReady();
   // The editor reads its text when it opens. Typed in another tab, it opens again.
   const [otherTab, setOtherTab] = useState(0);
   useEffect(() => {
@@ -83,6 +86,7 @@ export function NoteForm({
         <Input
           id={`${id}-title`}
           value={title}
+          readOnly={!ready}
           onChange={(event) => store(titleKey, event.target.value || null)}
           required
           maxLength={200}
@@ -90,7 +94,7 @@ export function NoteForm({
           className="bg-card"
         />
       </div>
-      <SpaceSelect spaces={spaces} value={spaceId} onChange={(value) => {
+      <SpaceSelect spaces={spaces} value={spaceId} disabled={!ready} onChange={(value) => {
           setPicked(value ?? "");
           store(spaceKey, value ?? "");
         }} className="sm:w-72" />
@@ -106,7 +110,7 @@ export function NoteForm({
         <Say k="note.hint" /> <Say k="note.kept" />
       </p>
       <ErrorText>{error}</ErrorText>
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" disabled={pending || !ready}>
         <Say k={pending ? "common.saving" : "common.save"} />
       </Button>
     </form>
