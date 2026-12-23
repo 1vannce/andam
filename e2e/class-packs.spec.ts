@@ -54,8 +54,9 @@ test("a sample becomes a format with an AI chat, and the user checks it", async 
   );
   await page.getByRole("button", { name: "Make the format" }).click();
   await expect(page.getByText("Check each part against the sample.")).toBeVisible();
-  await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("Field report");
-  await expect(page.getByRole("combobox", { name: "Who fills it" }).first()).toHaveValue("result");
+  await expect(page.getByRole("textbox", { name: "Name of this format" })).toHaveValue("Field report");
+  await expect(page.getByRole("radio", { name: "My own results, copied exactly" }).first()).toBeChecked();
+  await page.getByRole("button", { name: "See how it will look" }).click();
   await page.getByRole("button", { name: "Save and use it" }).click();
   await expect(page).toHaveURL(/\/fill\//);
   await expect(page.getByRole("heading", { level: 1, name: "Field report" })).toBeVisible();

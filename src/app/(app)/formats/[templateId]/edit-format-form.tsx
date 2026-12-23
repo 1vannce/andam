@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId, useLayoutEffect, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { PageTitle } from "@/components/page-title";
+import { BLANK_NOTES } from "@/components/paper";
 import { Say } from "@/components/say";
 import { Button, buttonVariants, WRAPPING } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,12 +14,6 @@ import { useSave } from "@/lib/use-save";
 import { cn } from "@/lib/utils";
 import { editFormat, resetFormat } from "../actions";
 import { MAX_FORMAT_NAME, MAX_PART_INSTRUCTIONS, MAX_RULE, MAX_RULES } from "../limits";
-
-const BLANK_NOTES = {
-  saved: "fill.blankSaved",
-  file: "fill.blankFile",
-  result: "fill.blankResult",
-} as const;
 
 // A format's name, what each part asks the AI to write, and its rules. The parts
 // stay as they are: their titles, order and blanks are shown, not edited.
@@ -131,36 +126,41 @@ export function EditFormatForm({
           <ol className="space-y-4">
             {template.sections.map((section, i) => (
               <li key={i} className="space-y-2 rounded-xl border border-border bg-card p-4">
-                {section.blank === "saved" ? (
-                  // The prompt leaves this part out, so there is nothing to change.
-                  <p className="font-semibold">
-                    {i + 1}. {section.title}
-                  </p>
-                ) : (
-                  <label htmlFor={`${id}-part-${i}`} className="block font-semibold">
-                    {i + 1}. {section.title}
-                  </label>
-                )}
+                <h3 id={`${id}-title-${i}`} className="font-semibold">
+                  {i + 1}. {section.title}
+                </h3>
                 {section.blank && (
                   <p className="text-muted-foreground">
                     <Say k={BLANK_NOTES[section.blank]} />
                   </p>
                 )}
+                {/* The prompt leaves a saved part out, so there is nothing to change. */}
                 {section.blank !== "saved" && (
-                  <Textarea
-                    id={`${id}-part-${i}`}
-                    value={instructions[i]}
-                    onChange={(event) => {
-                      const next = [...instructions];
-                      next[i] = event.target.value;
-                      setInstructions(next);
-                      typed();
-                    }}
-                    maxLength={MAX_PART_INSTRUCTIONS}
-                    required
-                    rows={3}
-                    className="bg-background"
-                  />
+                  <>
+                    <label
+                      id={`${id}-told-${i}`}
+                      htmlFor={`${id}-part-${i}`}
+                      className="block text-sm font-semibold"
+                    >
+                      <Say k="own.told" />
+                    </label>
+                    <Textarea
+                      id={`${id}-part-${i}`}
+                      // Each box has the same label, so its part's heading goes first.
+                      aria-labelledby={`${id}-title-${i} ${id}-told-${i}`}
+                      value={instructions[i]}
+                      onChange={(event) => {
+                        const next = [...instructions];
+                        next[i] = event.target.value;
+                        setInstructions(next);
+                        typed();
+                      }}
+                      maxLength={MAX_PART_INSTRUCTIONS}
+                      required
+                      rows={3}
+                      className="bg-background"
+                    />
+                  </>
                 )}
               </li>
             ))}
@@ -169,7 +169,7 @@ export function EditFormatForm({
 
         <div className="space-y-2">
           <label htmlFor={`${id}-rules`} className="block font-semibold">
-            <Say k="formats.rules" />
+            <Say k="own.rules" />
           </label>
           <p id={`${id}-rules-note`} className="text-muted-foreground">
             <Say k="formats.rulesNote" />

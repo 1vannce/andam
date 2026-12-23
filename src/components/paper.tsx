@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { BlankKind } from "@/lib/template-sections";
+import type { PlainKey } from "@/lib/text";
 import { cn } from "@/lib/utils";
 
 // A format or saved work, drawn as a white sheet with a folded corner on a tinted desk.
@@ -33,3 +34,43 @@ export const BLANK_BOX: Record<BlankKind, string> = {
   file: "border-blank-file-line bg-blank-file",
   result: "border-blank-result-line bg-blank-result",
 };
+
+// What each part the AI leaves blank means for the user.
+export const BLANK_NOTES: Record<BlankKind, PlainKey> = {
+  saved: "fill.blankSaved",
+  file: "fill.blankFile",
+  result: "fill.blankResult",
+};
+
+// One part of a format, on a `Paper` that is a list. A part the AI leaves blank is a box.
+// `action` is a button beside the heading.
+export function PaperPart({
+  number,
+  title,
+  blank,
+  action,
+  children,
+}: {
+  number: number;
+  title: string;
+  blank?: BlankKind;
+  action?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <li
+      className={cn(
+        "flex items-start justify-between gap-3 px-4 py-3",
+        blank && `rounded-md border-2 border-dashed ${BLANK_BOX[blank]}`,
+      )}
+    >
+      <div className="min-w-0 wrap-anywhere">
+        <span className="font-semibold">
+          {number}. {title}
+        </span>
+        <span className="block text-muted-foreground">{children}</span>
+      </div>
+      {action}
+    </li>
+  );
+}

@@ -396,44 +396,111 @@ test("a format can be edited, and reset to the starting format", async ({ home: 
   await expect(page.getByText("Not the same as the starting format.")).toBeHidden();
 });
 
-test("she can make her own format, change it and delete it", async ({ home: page }) => {
+test("she can make a format from the empty start, change it and delete it", async ({ home: page }) => {
   await page.goto("/formats");
   await page.getByRole("link", { name: "Make your own format" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Make your own format" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "New format" })).toBeVisible();
+  const name = page.getByRole("textbox", { name: "Name of this format" });
+  const heading = page.getByRole("textbox", { name: "Heading on your paper" });
 
   // A copy starts with the other format's parts and a name that says it is a copy.
   await page.getByRole("combobox", { name: "Start from" }).selectOption({ label: "A copy of Simple notes" });
   await page.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue(/\(my copy\)$/);
+  await expect(name).toHaveValue(/\(my copy\)$/);
   await page.getByRole("combobox", { name: "Start from" }).selectOption({ label: "A blank page" });
   await page.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("");
+  await expect(name).toHaveValue("");
 
-  await page.getByRole("textbox", { name: "Name", exact: true }).fill("Book report");
-  await page.getByRole("textbox", { name: "Title" }).fill("Summary");
-  await page.getByRole("textbox", { name: "What goes in this part" }).fill("Retell the story.");
-  await page.getByRole("button", { name: "Add a part" }).click();
-  await page.getByRole("textbox", { name: "Title" }).nth(1).fill("Cover photo");
-  await page.getByRole("combobox", { name: "Who fills it" }).nth(1).selectOption({ label: "My photos or scans" });
-  await page.getByRole("textbox", { name: "What goes in this part" }).nth(1).fill("A photo of the book.");
+  await name.fill("Book report");
+  await heading.fill("Summary");
+  await page.getByRole("textbox", { name: "What should the AI write here?" }).fill("Retell the story.");
+  await page.getByRole("button", { name: "Add an empty part" }).click();
+  await heading.nth(1).fill("Summary");
+  await page.getByRole("radio", { name: "I add my own photos later" }).nth(1).check();
+  // The big box asks for something else once she fills the part.
+  await page.getByRole("textbox", { name: "What goes here?" }).fill("A photo of the book.");
   await page.getByRole("button", { name: "Move up: part 2" }).click();
-  await expect(page.getByRole("textbox", { name: "Title" }).first()).toHaveValue("Cover photo");
+
+  // Two parts cannot have one heading. It says so at the part, before the check.
+  await page.getByRole("button", { name: "See how it will look" }).click();
+  await expect(page.getByText("Give each part its own heading.")).toBeVisible();
+  await expect(heading.nth(1)).toBeFocused();
+  await heading.first().fill("Cover photo");
+
+  // A ready part comes whole, and each one can be added once.
+  await page.getByRole("button", { name: "Conclusion" }).click();
+  await expect(heading.nth(2)).toHaveValue("Conclusion");
+  await expect(page.getByRole("button", { name: "Conclusion" })).toHaveCount(0);
+  const details = page.getByRole("checkbox", { name: "Put my name and class details on top" });
+  await details.check();
+  await expect(page.getByText("Filled from your saved details: Name of Student,")).toBeVisible();
+  const reminder = page.getByRole("button", { name: "Use simple English" });
+  await reminder.click();
+  await expect(reminder).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("textbox", { name: "Extra reminders for the AI" })).toHaveValue("Use simple English");
+
+  // The check shows the paper. Change leads back to the part, with everything still there.
+  await page.getByRole("button", { name: "See how it will look" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Check your format" })).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: /^1\. Header/ })).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: /^2\. Cover photo/ })).toContainText("Your own photos go here.");
+  await expect(page.getByRole("heading", { name: "Extra reminders: 1" })).toBeVisible();
+  await page.getByRole("button", { name: "Change: Conclusion" }).click();
+  await expect(page.getByRole("heading", { name: "Part 4" })).toBeFocused();
+  await heading.nth(2).fill("My verdict");
+  await page.getByRole("button", { name: "See how it will look" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: /^4\. My verdict/ })).toBeVisible();
   await page.getByRole("button", { name: "Save and use it" }).click();
 
   await expect(page).toHaveURL(/\/fill\//);
   await expect(page.getByRole("heading", { level: 1, name: "Book report" })).toBeVisible();
   await page.getByRole("link", { name: "Edit this format" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Edit your format" })).toBeVisible();
-  await expect(page.getByRole("textbox", { name: "Title" }).first()).toHaveValue("Cover photo");
-  await page.getByRole("textbox", { name: "Name", exact: true }).fill("Book review");
+  await expect(heading.first()).toHaveValue("Cover photo");
+  await expect(details).toBeChecked();
+  await details.uncheck();
+  await name.fill("Book review");
   await page.getByRole("button", { name: "Save format" }).click();
   await expect(page.getByText("Saved. Prompts use it from now on.")).toBeVisible();
+  await expect(details).not.toBeChecked();
 
   await page.getByRole("button", { name: "Delete" }).click();
   await page.getByRole("button", { name: "Yes, delete it" }).click();
   await expect(page).toHaveURL("/formats");
   await expect(page.getByRole("heading", { level: 2, name: "Your own formats" })).toBeHidden();
   await expect(page.getByRole("link", { name: /^Book review/ })).toBeHidden();
+
+  // The saved draft is gone, so the next new format starts empty.
+  await page.goto("/formats/new");
+  await expect(name).toHaveValue("");
+});
+
+test("a new format stays on the device until it is saved, or she signs out", async ({ home: page }) => {
+  const name = page.getByRole("textbox", { name: "Name of this format" });
+  const heading = page.getByRole("textbox", { name: "Heading on your paper" });
+  await page.goto("/formats/new");
+  await name.fill("My private format");
+  await page.getByRole("button", { name: "Steps" }).click();
+  await page.reload();
+  await expect(name).toHaveValue("My private format");
+  await expect(heading).toHaveValue("Steps");
+
+  // The check is not lost work either: a reload there opens the form with the draft.
+  await page.getByRole("button", { name: "See how it will look" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Check your format" })).toBeVisible();
+  await page.reload();
+  await expect(name).toHaveValue("My private format");
+
+  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("button", { name: "Yes, start over" }).click();
+  await expect(name).toHaveValue("");
+  await expect(heading).toHaveValue("");
+
+  await name.fill("My private format");
+  await openSettings(page);
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL("/sign-in");
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain("My private format");
 });
 
 test("research and field study formats are grouped on Formats", async ({ home: page }) => {

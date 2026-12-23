@@ -7,11 +7,12 @@ import { Say } from "@/components/say";
 import { FieldBones, SectionBones, Skeleton, TitleBones } from "@/components/skeleton";
 import { queryAsUser } from "@/db";
 import { templates } from "@/db/schema";
+import { requireUser } from "@/lib/session";
 import { readSections } from "@/lib/template-sections";
 import { listTemplates } from "../list-templates";
 import { OwnFormatForm } from "../own-format-form";
 
-export const metadata: Metadata = { title: "Make your own format" };
+export const metadata: Metadata = { title: "New format" };
 
 type Props = PageProps<"/formats/new">;
 
@@ -46,6 +47,7 @@ async function NewFormat({ searchParams }: Pick<Props, "searchParams">) {
   const picked = z.uuid().safeParse((await searchParams).from);
   const from = picked.success ? picked.data : undefined;
 
+  const user = await requireUser();
   const { list, source } = await queryAsUser(async (tx) => ({
     list: await listTemplates(tx),
     source: from
@@ -59,6 +61,7 @@ async function NewFormat({ searchParams }: Pick<Props, "searchParams">) {
   return (
     <OwnFormatForm
       key={source ? from : "blank"}
+      userId={user.id}
       format={
         source
           ? {
