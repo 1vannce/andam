@@ -9,8 +9,8 @@ import { readNotes } from "../../../items/actions";
 export type NoteChoice = { id: string; title: string; spaceId: string | null };
 
 // Which of these notes are ticked, and their text, which loads once a note is ticked.
-export function usePickedNotes(notes: NoteChoice[]) {
-  const [ids, setIds] = useState<string[]>([]);
+export function usePickedNotes(notes: NoteChoice[], first: string[] = []) {
+  const [ids, setIds] = useState(first);
   const [texts, setTexts] = useState<Record<string, string>>({});
   const [failed, setFailed] = useState(false);
 

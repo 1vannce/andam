@@ -48,6 +48,10 @@ export default function PrivacyPage() {
           </li>
           <li>The files and photos you upload to a subject.</li>
           <li>
+            The study sets you make: the name, the subject, the day of the exam and which of your
+            notes, files, flashcards and quizzes are in each.
+          </li>
+          <li>
             For a file you add from Google Drive: a link to it, its name and its type. The file
             itself stays in your Drive.
           </li>

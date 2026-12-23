@@ -5,6 +5,12 @@
 // so it opens, downloads and deletes the same way. No format may have this kind.
 export const NOTE_KIND = "my-note";
 
+// Saved work to read when studying: the user's own notes, and what these formats make.
+export const READ_KINDS = [NOTE_KIND, "simple-notes", "reviewer"] as const;
+
+// The most things in one study set. A page lays them all out.
+export const MAX_IN_SET = 40;
+
 // The most notes that can go in one prompt.
 export const MAX_NOTES = 100;
 

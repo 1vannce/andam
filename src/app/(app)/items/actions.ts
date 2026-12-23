@@ -19,6 +19,7 @@ import {
   MAX_PHOTOS,
   MAX_WORK_LENGTH,
   NOTE_KIND,
+  READ_KINDS,
   PHOTO_EXTENSIONS,
   readWork,
   type WorkPhoto,
@@ -123,7 +124,7 @@ export async function saveNote(input: WorkFields): Promise<ChangeResult & { id?:
   return result.error ? result : { id };
 }
 
-// The text of the user's own notes, to put in a prompt. A deleted one is left out, and
+// The text of the user's notes, reviewers too, to put in a prompt. A deleted one is left out, and
 // null means they did not load.
 export async function readNotes(ids: string[]): Promise<{ id: string; text: string }[] | null> {
   await requireUser();
@@ -138,7 +139,7 @@ export async function readNotes(ids: string[]): Promise<{ id: string; text: stri
           and(
             inArray(items.id, parsed.data),
             eq(items.kind, "work"),
-            sql`${items.content}->>'templateKind' = ${NOTE_KIND}`,
+            inArray(sql`${items.content}->>'templateKind'`, [...READ_KINDS]),
           ),
         ),
     );

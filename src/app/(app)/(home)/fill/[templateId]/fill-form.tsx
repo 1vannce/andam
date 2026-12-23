@@ -2,7 +2,7 @@
 
 import { PaperPlaneTiltIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { PageTitle } from "@/components/page-title";
 import { BLANK_BOX, Paper } from "@/components/paper";
@@ -48,6 +48,8 @@ type Props = {
   files: Record<string, SendFile[]>;
   // The user's own notes, newest first.
   notes: NoteChoice[];
+  // A study set the user came from, whose notes and files start ticked.
+  set?: { title: string; spaceId: string | null; notes: NoteChoice[]; files: SendFile[] };
   // The built-in AI and what the user has left today, or null when it is off.
   ai: AiShare | null;
 };
@@ -70,6 +72,7 @@ export function FillForm({
   missingDetails,
   files,
   notes,
+  set,
   ai,
 }: Props) {
   const detailsKey = draftKey(userId, template.id, "details");
@@ -87,7 +90,7 @@ export function FillForm({
   const asked = useStored(askedKey);
   const answer = useStored(answerKey);
 
-  const [fileIds, setFileIds] = useState<string[]>([]);
+  const [fileIds, setFileIds] = useState(() => set?.files.map(({ id }) => id) ?? []);
   // What changing the subject unticked, by name.
   const [unticked, setUnticked] = useState<string[]>([]);
   const [error, setError] = useState<string>();
@@ -110,6 +113,26 @@ export function FillForm({
   // For "Used lately" on Formats. Runs again when a page kept in memory is opened again.
   useEffect(() => noteOpened(userId, template.id), [userId, template.id]);
 
+  // From a study set, "What you will send" opens by itself, once. The page needs a task, so
+  // one is typed when there is none. It is not the user's own, so signing out loses nothing.
+  const cameFromSet = useRef(false);
+  const openForSet = useEffectEvent(() => {
+    if (!set || cameFromSet.current || sending.on) return;
+    cameFromSet.current = true;
+    if (!details.trim()) {
+      const task = t("sets.task", set.title);
+      store(detailsKey, task);
+      markUsed(userId, template.id, task);
+    }
+    if (spaces.some(({ id }) => id === set.spaceId)) store(spaceKey, set.spaceId);
+    sending.toggle();
+  });
+  // Once the browser has this page's address.
+  useEffect(() => {
+    const timer = setTimeout(openForSet);
+    return () => clearTimeout(timer);
+  }, []);
+
   // The focus goes back to the button that opened it.
   useEffect(() => {
     if (wasSending.current && !sending.on && !goingTo.current) {
@@ -129,12 +152,22 @@ export function FillForm({
     [],
   );
 
-  // Notes of the chosen subject, then those with none.
-  const picked = usePickedNotes([
-    ...notes.filter(({ spaceId }) => space && spaceId === space.id),
-    ...notes.filter(({ spaceId }) => spaceId === null),
-  ]);
-  const spaceFiles = (space && files[space.id]) ?? [];
+  // The set's own, then notes of the chosen subject, then those with none.
+  const ofSet = (id: string) =>
+    Boolean(set && [...set.notes, ...set.files].some((one) => one.id === id));
+  const others = notes.filter(({ id }) => !ofSet(id));
+  const picked = usePickedNotes(
+    [
+      ...(set?.notes ?? []),
+      ...others.filter(({ spaceId }) => space && spaceId === space.id),
+      ...others.filter(({ spaceId }) => spaceId === null),
+    ],
+    set?.notes.map(({ id }) => id),
+  );
+  const spaceFiles = [
+    ...(set?.files ?? []),
+    ...((space && files[space.id]) ?? []).filter(({ id }) => !ofSet(id)),
+  ];
   const chosenFiles = spaceFiles.filter(({ id }) => fileIds.includes(id));
   const fileNames = chosenFiles.map(({ title }) => title);
   const pieces = promptPieces({
@@ -169,11 +202,12 @@ export function FillForm({
   // Notes with no subject stay.
   function changeSpace(next: string) {
     const gone = picked.notes.filter(
-      ({ id, spaceId }) => picked.ids.includes(id) && spaceId !== null && spaceId !== next,
+      ({ id, spaceId }) => picked.ids.includes(id) && !ofSet(id) && spaceId !== null && spaceId !== next,
     );
     change(spaceKey, next);
-    setUnticked([...fileNames, ...gone.map(({ title }) => title)]);
-    setFileIds([]);
+    const files = chosenFiles.filter(({ id }) => !ofSet(id));
+    setUnticked([...files, ...gone].map(({ title }) => title));
+    setFileIds(fileIds.filter(ofSet));
     picked.drop(gone.map(({ id }) => id));
   }
 

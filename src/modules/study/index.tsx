@@ -54,12 +54,13 @@ export const study: ModuleManifest = {
         kind,
         ({ id, text, aiOn }: WorkViewProps) => {
           if (!aiOn) return null;
-          const buttons = <MakeFromWork workId={id} text={text} />;
+          const length = text.trim().length;
+          const buttons = <MakeFromWork workIds={[id]} length={length} />;
           // Counted only where it shows.
-          if (text.trim().length > MAX_SOURCE) return buttons;
+          if (length > MAX_SOURCE) return buttons;
           return (
             <Suspense fallback={buttons}>
-              <MakeToday workId={id} text={text} />
+              <MakeToday workIds={[id]} length={length} />
             </Suspense>
           );
         },

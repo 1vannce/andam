@@ -5,6 +5,7 @@ import {
   GraduationCapIcon,
   ListChecksIcon,
   NotePencilIcon,
+  StackIcon,
 } from "@phosphor-icons/react/ssr";
 import { asc, inArray } from "drizzle-orm";
 import type { Metadata } from "next";
@@ -20,10 +21,12 @@ import { queryAsUser } from "@/db";
 import { templates } from "@/db/schema";
 import { paperIcon, paperTop, TOP_CORNER, type SubjectColor } from "@/lib/subject-colors";
 import { cn } from "@/lib/utils";
-import { NOTE_KIND } from "@/lib/work-limits";
 import { readCards } from "@/modules/study/cards";
 import { readQuiz } from "@/modules/study/quiz";
 import { FileKindIcon } from "../files/file-rows";
+import { ExamDay } from "./sets/exam-day";
+import { KindName } from "./sets/kind-name";
+import { listSets } from "./sets/read-sets";
 import { groupStudy, listStudy, type StudyItem } from "./list-study";
 import { StudyGroups } from "./study-groups";
 
@@ -126,7 +129,68 @@ async function MakeFromFormats() {
 }
 
 async function StudyList() {
-  const groups = groupStudy(await queryAsUser(listStudy));
+  const { rows, sets } = await queryAsUser(async (tx) => ({
+    rows: await listStudy(tx),
+    sets: await listSets(tx),
+  }));
+  const groups = groupStudy(rows);
+  return (
+    <>
+      {(sets.length > 0 || groups.length > 0) && <Sets sets={sets} />}
+      <Subjects groups={groups} />
+    </>
+  );
+}
+
+// The user's study sets, above the subjects.
+const Sets = ({ sets }: { sets: Awaited<ReturnType<typeof listSets>> }) => (
+  <section className="space-y-4">
+    <div className="space-y-1">
+      <h2 className="text-2xl font-semibold">
+        <Say k="sets.title" />
+      </h2>
+      {sets.length === 0 && (
+        <p className="text-muted-foreground">
+          <Say k="sets.about" />
+        </p>
+      )}
+    </div>
+    {sets.length > 0 && (
+      <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {sets.map(({ id, title, examDate, space, color, count }) => (
+          <li key={id} className="min-w-0">
+            <Link
+              href={`/study/sets/${id}`}
+              className="flex h-full items-center gap-4 rounded-xl border border-border bg-card p-4 outline-none hover:border-input focus-visible:ring-3 focus-visible:ring-ring active:bg-muted"
+            >
+              <span aria-hidden className={paperIcon(color)}>
+                <StackIcon weight="duotone" className="size-7" />
+              </span>
+              <span className="min-w-0 wrap-anywhere">
+                <span className="block font-semibold">{title}</span>
+                <span className="block text-sm text-muted-foreground">
+                  {space && `${space} · `}
+                  <Say k="sets.count" args={[count]} />
+                </span>
+                {examDate && (
+                  <span className="block text-sm font-semibold">
+                    <ExamDay date={examDate} />
+                  </span>
+                )}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    )}
+    <Link href="/study/sets/new" className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}>
+      <StackIcon aria-hidden data-icon="inline-start" />
+      <Say k="sets.new" />
+    </Link>
+  </section>
+);
+
+function Subjects({ groups }: { groups: ReturnType<typeof groupStudy> }) {
   if (groups.length === 0) {
     // The ways to make the first one are the buttons right above.
     return <EmptyState title={<Say k="study.empty" />} example={<Say k="study.emptyText" />} />;
@@ -167,9 +231,8 @@ async function StudyList() {
 }
 
 const PRACTICE = {
-  quiz: { name: "study.quiz", count: "study.itemCount", Icon: ListChecksIcon, read: readQuiz },
+  quiz: { count: "study.itemCount", Icon: ListChecksIcon, read: readQuiz },
   flashcards: {
-    name: "study.flashcardSets",
     count: "study.cardCount",
     Icon: CardsIcon,
     read: readCards,
@@ -179,7 +242,7 @@ const PRACTICE = {
 // The top has the color of the subject, and is gray with no subject or color, as on Saved
 // work. What is to read is a paper, so its card has a dog-ear.
 function StudyCard({ item, color }: { item: StudyItem; color: SubjectColor | null }) {
-  const { id, title, isFile, driveId, kind, format, text } = item;
+  const { id, title, isFile, driveId, kind, text } = item;
   const practice = kind === "quiz" || kind === "flashcards" ? PRACTICE[kind] : undefined;
   // Zero when the text is not laid out as its format asks.
   const count = practice ? practice.read(text ?? "").length : 0;
@@ -207,15 +270,7 @@ function StudyCard({ item, color }: { item: StudyItem; color: SubjectColor | nul
           <Icon aria-hidden weight="duotone" className="size-7 shrink-0" />
         )}
         <span className="min-w-0 text-sm font-semibold wrap-anywhere">
-          {isFile ? (
-            <Say k={driveId ? "study.driveFile" : "study.file"} />
-          ) : practice ? (
-            <Say k={practice.name} />
-          ) : kind === NOTE_KIND ? (
-            <Say k="note.text" />
-          ) : (
-            format
-          )}
+          <KindName {...item} />
         </span>
       </span>
     </>

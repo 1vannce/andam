@@ -13,7 +13,7 @@ import {
 } from "@/components/skeleton";
 import { Say } from "@/components/say";
 import { queryAsUser } from "@/db";
-import { items, spaces, templates } from "@/db/schema";
+import { items, spaces, studySetItems, studySets, templates } from "@/db/schema";
 import { aiSettings } from "@/lib/ai";
 import { readAiShare } from "@/lib/ai/share";
 import { neededHeadings } from "@/lib/check-answer";
@@ -23,7 +23,7 @@ import { mergeDetails, missingDetails, readDetails } from "@/lib/saved-details";
 import type { SendFile } from "@/lib/send-files";
 import { requireUser } from "@/lib/session";
 import { guideOf, isStarter, isStartingPart, readSections } from "@/lib/template-sections";
-import { NOTE_KIND } from "@/lib/work";
+import { NOTE_KIND, READ_KINDS } from "@/lib/work";
 import { FillForm } from "./fill-form";
 
 export const metadata: Metadata = { title: "New prompt" };
@@ -33,7 +33,7 @@ export const maxDuration = 60;
 
 type Props = PageProps<"/fill/[templateId]">;
 
-export default function FillPage({ params }: Props) {
+export default function FillPage({ params, searchParams }: Props) {
   return (
     <div className="max-w-4xl space-y-4">
       <BackLink href="/formats">
@@ -59,15 +59,18 @@ export default function FillPage({ params }: Props) {
           </Skeleton>
         }
       >
-        <Fill params={params} />
+        <Fill params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
-async function Fill({ params }: Pick<Props, "params">) {
+async function Fill({ params, searchParams }: Props) {
   const id = z.uuid().safeParse((await params).templateId);
   if (!id.success) notFound();
+
+  // A study set links here with its ID, to have its notes and files ticked.
+  const setId = z.uuid().safeParse((await searchParams).set).data;
 
   const user = await requireUser();
   const ai = aiSettings();
@@ -128,9 +131,40 @@ async function Fill({ params }: Pick<Props, "params">) {
           ),
         )
         .orderBy(desc(items.updatedAt)),
+      set: setId
+        ? await tx.query.studySets.findFirst({
+            columns: { id: true, title: true, spaceId: true },
+            where: eq(studySets.id, setId),
+          })
+        : undefined,
+      // What is in the set and to be read, from any subject.
+      inSet: setId
+        ? await tx
+            .select({
+              id: items.id,
+              title: items.title,
+              spaceId: items.spaceId,
+              filePath: items.filePath,
+              driveId: items.driveId,
+              content: items.content,
+              isFile: sql<boolean>`${items.kind} = 'file'`,
+            })
+            .from(studySetItems)
+            .innerJoin(items, eq(items.id, studySetItems.itemId))
+            .where(
+              and(
+                eq(studySetItems.setId, setId),
+                or(
+                  eq(items.kind, "file"),
+                  inArray(sql`${items.content}->>'templateKind'`, [...READ_KINDS]),
+                ),
+              ),
+            )
+            .orderBy(asc(studySetItems.position), asc(studySetItems.createdAt))
+        : [],
     };
   });
-  const [{ template, activeSpaces, profile, uploads, notes }, share] = await Promise.all([
+  const [{ template, activeSpaces, profile, uploads, notes, set, inSet }, share] = await Promise.all([
     rows,
     ai.enabled ? readAiShare(ai) : null,
   ]);
@@ -149,7 +183,15 @@ async function Fill({ params }: Pick<Props, "params">) {
 
   return (
     <FillForm
-      key={template.id}
+      key={`${template.id} ${set?.id}`}
+      set={
+        set && {
+          title: set.title,
+          spaceId: set.spaceId,
+          notes: inSet.filter(({ isFile }) => !isFile).map(({ id, title, spaceId }) => ({ id, title, spaceId })),
+          files: inSet.filter(({ isFile }) => isFile).map(toSendFile),
+        }
+      }
       userId={user.id}
       language={{
         language: profile?.language ?? "en",
@@ -168,13 +210,21 @@ async function Fill({ params }: Pick<Props, "params">) {
           id,
           uploads
             .filter(({ spaceId }) => spaceId === id)
-            .map(({ id, title, filePath, driveId, content }): SendFile => {
-              if (!driveId) return { id, title, extension: extensionOf(filePath ?? "") ?? null };
-              const type = readDriveType(content);
-              return { id, title, extension: driveExtension(type), drive: { id: driveId, type } };
-            }),
+            .map(toSendFile),
         ]),
       )}
     />
   );
+}
+
+function toSendFile({
+  id,
+  title,
+  filePath,
+  driveId,
+  content,
+}: Pick<typeof items.$inferSelect, "id" | "title" | "filePath" | "driveId" | "content">): SendFile {
+  if (!driveId) return { id, title, extension: extensionOf(filePath ?? "") ?? null };
+  const type = readDriveType(content);
+  return { id, title, extension: driveExtension(type), drive: { id: driveId, type } };
 }

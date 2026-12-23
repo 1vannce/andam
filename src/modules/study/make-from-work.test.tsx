@@ -17,7 +17,7 @@ beforeEach(() => tick("1"));
 const share = (left: number, sharedUsedUp = false) => ({ left, limit: 5, sharedUsedUp });
 const draw = (props: Partial<Parameters<typeof MakeFromWork>[0]> = {}) =>
   renderToStaticMarkup(
-    <MakeFromWork workId="w" text="Notes" userId="ana" today={share(3)} {...props} />,
+    <MakeFromWork workIds={["w"]} length={5} userId="ana" today={share(3)} {...props} />,
   );
 const off = (html: string) => html.match(/<button[^>]* disabled=""/g)?.length ?? 0;
 
@@ -33,7 +33,7 @@ test("shows its buttons openly, with what goes to the AI above them", () => {
 });
 
 test("says a work is too long instead of offering the buttons", () => {
-  const html = draw({ text: "x".repeat(12_001) });
+  const html = draw({ length: 12_001 });
   expect(html).toContain("too long for the free AI");
   expect(html).not.toContain("Make a quiz");
 });

@@ -1,12 +1,14 @@
 import { and, asc, desc, eq, inArray, or, sql } from "drizzle-orm";
 import type { Tx } from "@/db/as-user";
 import { items, spaces } from "@/db/schema";
-import { NOTE_KIND } from "@/lib/work-limits";
+import { READ_KINDS } from "@/lib/work-limits";
 import { formatName } from "../items/work-cards";
 
 // What the Study page shows, by the `templateKind` of saved work. Files are to read too.
-const TO_READ: string[] = [NOTE_KIND, "simple-notes", "reviewer"];
+const TO_READ: readonly string[] = READ_KINDS;
 const TO_PRACTICE: string[] = ["quiz", "flashcards"];
+
+export const isToPractice = (kind: string | null) => TO_PRACTICE.includes(kind ?? "");
 
 const templateKind = sql<string | null>`${items.content}->>'templateKind'`;
 
@@ -56,7 +58,7 @@ export function groupStudy(rows: StudyItem[]) {
     name: list[0].space,
     color: list[0].color,
     archived: list[0].archivedAt !== null,
-    toRead: list.filter(({ kind }) => !TO_PRACTICE.includes(kind ?? "")),
-    toPractice: list.filter(({ kind }) => TO_PRACTICE.includes(kind ?? "")),
+    toRead: list.filter(({ kind }) => !isToPractice(kind)),
+    toPractice: list.filter(({ kind }) => isToPractice(kind)),
   }));
 }
