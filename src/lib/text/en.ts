@@ -186,6 +186,10 @@ export const en = {
   "work.editTitle": "Edit saved work",
   "work.title": "Title",
   "work.text": "Text",
+  "work.discard": "Yes, discard my changes",
+  "work.keepEditing": "Keep editing",
+  "work.olderChanges": "You have changes you did not save, made before this was saved differently.",
+  "work.putBack": "Put my changes back",
   "work.marks":
     "# makes a heading, **two stars** make bold text, and - makes a list.",
   "work.addedToSpace": (file: string) =>

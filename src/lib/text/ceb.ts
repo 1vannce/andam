@@ -190,6 +190,10 @@ export const ceb: Strings = {
   "work.editTitle": "Usba ang na-save nga trabaho",
   "work.title": "Titulo",
   "work.text": "Sulod",
+  "work.discard": "Oo, ilabay ang akong giusab",
+  "work.keepEditing": "Padayon og edit",
+  "work.olderChanges": "Naa kay giusab nga wala ma-save, gihimo sa wala pa kini ma-save og lain.",
+  "work.putBack": "Ibalik ang akong giusab",
   "work.marks":
     "Ang # himoon nga heading, ang **duha ka bituon** himoon nga bold, ug ang - himoon nga lista.",
   "work.addedToSpace": (file: string) =>

@@ -23,6 +23,7 @@ import {
   withSavedParts,
 } from "@/lib/saved-details";
 import { aiSettings } from "@/lib/ai";
+import { requireUser } from "@/lib/session";
 import { examsOf, leavesOf } from "@/lib/shelf";
 import { readSections } from "@/lib/template-sections";
 import { NOTE_KIND, PHOTO_EXTENSIONS, readWork } from "@/lib/work";
@@ -33,6 +34,9 @@ import { ShelfForm } from "./shelf-form";
 import { Work } from "./work";
 
 export const metadata: Metadata = { title: "Saved work" };
+// Making flashcards or a quiz asks the AI, which can take up to 55 seconds
+// (src/lib/ai/groq.ts).
+export const maxDuration = 60;
 // For the note editor, as in ../new/page.tsx.
 export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 
@@ -64,6 +68,7 @@ export default function ItemPage({ params }: Props) {
 async function Item({ params }: Pick<Props, "params">) {
   const id = z.uuid().safeParse((await params).itemId);
   if (!id.success) notFound();
+  const user = await requireUser();
 
   const found = await queryAsUser(async (tx) => {
     const item = await tx.query.items.findFirst({
@@ -163,6 +168,7 @@ async function Item({ params }: Pick<Props, "params">) {
           archived: archivedAt !== null,
         }))}
         isNote={isNote}
+        userId={user.id}
         parts={parts}
         photos={work.photos}
         missing={work.photos.map(({ fileId }) => fileId).filter((fileId) => !present.has(fileId))}

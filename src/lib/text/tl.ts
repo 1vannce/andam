@@ -190,6 +190,10 @@ export const tl: Strings = {
   "work.editTitle": "Baguhin ang naka-save na gawa",
   "work.title": "Pamagat",
   "work.text": "Laman",
+  "work.discard": "Oo, itapon ang mga binago ko",
+  "work.keepEditing": "Ituloy ang pag-edit",
+  "work.olderChanges": "May mga binago kang hindi na-save, ginawa bago ito na-save nang iba.",
+  "work.putBack": "Ibalik ang mga binago ko",
   "work.marks":
     "Ang # ay gumagawa ng heading, ang **dalawang bituin** ay bold, at ang - ay listahan.",
   "work.addedToSpace": (file: string) =>
