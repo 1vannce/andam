@@ -44,8 +44,7 @@ test("the finish line starts with Andam na!, or Ready! in plain words", () => {
     expect(line).toMatch(/^Andam na! /);
     expect(line).toContain("Lab 7");
     expect(line).toContain("PDF");
-    expect(text["finish.sent"]).toMatch(/^Andam na! /);
   }
-  expect(PLAIN.en["finish.sent"]).toMatch(/^Ready! /);
-  expect(PLAIN.tl["finish.sent"]).toMatch(/^Handa na! /);
+  expect(PLAIN.en["finish.download"]!("Lab 7", "PDF")).toMatch(/^Ready! /);
+  expect(PLAIN.tl["finish.download"]!("Lab 7", "PDF")).toMatch(/^Handa na! /);
 });

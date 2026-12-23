@@ -107,16 +107,22 @@ test("a note is written with the buttons, saved in a subject and used in a promp
   await test.step("ticked on a format's page, its text goes in the prompt", async () => {
     await openFormat(page, /^Calculations/);
     // Only for its own subject.
-    await expect(page.getByLabel("What is the task?")).toBeVisible();
+    await expect(page.getByLabel("What do you need made?")).toBeVisible();
     await expect(page.getByLabel("Cell notes")).toHaveCount(0);
     await page.getByLabel("Subject (optional)").selectOption("Sample Biology");
-    await page.getByLabel("What is the task?").fill("Explain the cell");
+    await page.getByLabel("What do you need made?").fill("Explain the cell");
     // Folded until wanted.
     await expect(page.getByLabel("Cell notes")).toBeHidden();
     await page.locator("summary").filter({ hasText: "Your notes" }).click();
     await page.getByLabel("Cell notes").check();
-    await page.getByRole("button", { name: "Copy prompt" }).click();
-    await expect(page.getByLabel("Your prompt")).toHaveValue(/Start of note: Cell notes/);
+    await page.getByRole("button", { name: "Check and send" }).click();
+    await expect(page.getByRole("textbox", { name: "The full text" })).toBeHidden();
+    await page.locator("summary", { hasText: "The full text" }).click();
+    await expect(page.getByRole("textbox", { name: "The full text" })).toContainText(
+      "Start of note: Cell notes",
+    );
+    await page.getByRole("button", { name: "Copy text only" }).click();
+    await expect(page.getByText("Andam na! Copied.")).toBeVisible();
     const prompt = (await page.evaluate(() => navigator.clipboard.readText())).replaceAll(
       "\r\n",
       "\n",
@@ -125,18 +131,23 @@ test("a note is written with the buttons, saved in a subject and used in a promp
     expect(prompt).toContain("Added later.\n--- End of note: Cell notes ---");
   });
 
-  await test.step("Send to AI app takes it with no files", async () => {
-    await page.getByRole("button", { name: "Send to AI app" }).click();
-    await expect(page.getByText(/^Sent\./)).toBeVisible();
+  await test.step("Share to AI app takes it with no files", async () => {
+    await page.getByRole("button", { name: "Share to AI app" }).click();
+    await expect(page.getByText("Is the text in the chat?", { exact: true })).toBeVisible();
     const shared = await page.evaluate(() => (window as unknown as { shared: ShareData }).shared);
     expect(shared.text).toContain(text);
     expect(shared.files).toBeUndefined();
   });
 
   await test.step("unticked, it is out of the prompt", async () => {
+    await page.getByRole("button", { name: "Change Your notes, sent as text" }).click();
+    await expect(page.getByLabel("Cell notes")).toBeFocused();
     await page.getByLabel("Cell notes").uncheck();
-    await expect(page.getByLabel("Your prompt")).not.toHaveValue(/Cell notes/);
-    await expect(page.getByRole("button", { name: "Send to AI app" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Check and send" }).click();
+    await page.locator("summary", { hasText: "The full text" }).click();
+    const text = page.getByRole("textbox", { name: "The full text" });
+    await expect(text).toContainText("Explain the cell");
+    await expect(text).not.toContainText("Cell notes");
   });
 });
 

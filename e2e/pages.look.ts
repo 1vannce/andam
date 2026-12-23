@@ -2,7 +2,7 @@ import { rmSync } from "node:fs";
 import type { Page } from "@playwright/test";
 import { LANGUAGE_NAMES } from "../src/lib/language";
 import { MODES as ALL_MODES, THEMES as ALL_THEMES } from "../src/lib/choices";
-import { expect, openFormat, test } from "./fixtures";
+import { copyPrompt, expect, openFormat, test } from "./fixtures";
 
 // Saves a picture of each page in look/. See "Pictures of the screens" in e2e/README.md.
 
@@ -51,8 +51,8 @@ async function addSample(page: Page): Promise<string> {
   for (const [format, title] of [[/^Flashcards/, "Cell parts"], [/^Simple notes/, "Cells and energy"]] as const) {
     await openFormat(page, format);
     await page.getByLabel("Subject (optional)").selectOption("Sample Biology");
-    await page.getByLabel("What is the task?").fill(title);
-    await page.getByRole("button", { name: "Copy prompt" }).click();
+    await page.getByLabel("What do you need made?").fill(title);
+    await copyPrompt(page);
     await page.getByLabel("Title").fill(title);
     await page.getByLabel("The answer").fill(`# ${title}\n\nPlants store energy as sugar.`);
     await page.getByRole("button", { name: "Save", exact: true }).click();
