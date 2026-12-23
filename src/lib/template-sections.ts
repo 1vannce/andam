@@ -190,10 +190,14 @@ export const isStartingPart =
   (kind: string | undefined) =>
   (part: TemplateSection, all: TemplateSection[] = [part]) =>
     STARTING_FORMATS.some(({ kind: starting, sections }) => {
-      if (starting === kind) return true;
       const same = sections.find(
         ({ title, blank }) => title === part.title && blank === part.blank,
       );
+      // An edit can take out the words that ask for a heading. Its title is the heading then.
+      const names = /\bthe heading ["“]/i;
+      if (starting === kind) {
+        return !same || names.test(part.instructions) || !names.test(same.instructions);
+      }
       if (!same) return false;
       if (part.instructions.includes(same.instructions)) return true;
       const copied = sections.filter(({ title }) => all.some((one) => one.title === title));

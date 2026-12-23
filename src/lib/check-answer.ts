@@ -24,7 +24,7 @@ export type AnswerCheck = {
 const NAMED_HEADING = /(?:^|[.!?]\s+)Use the heading ["“]([^"“”]+)["”]/i;
 
 const MAY_SKIP = /\b(?:write|include|add) (?:it|them|this) (?:only )?if\b|\bskip this\b/i;
-const MAY_SKIP_THIS = /\b(?:write|include|add|skip) this part\b[^.]*\bif\b/i;
+const MAY_SKIP_THIS = /(?<!not |n['’]t )\b(?:write|include|add|skip) this part (?:only )?if\b/i;
 
 // `isKnown` says that a part came with the app as it is. Those say which heading to use, or
 // have none, as in a letter. For a part the user wrote, its title is the heading.
@@ -37,8 +37,7 @@ export function neededHeadings(
     if (section.blank === "saved") return [];
     const { title, instructions } = section;
     const known = isKnown(section, sections);
-    // What a user writes may speak of something inside the part, as "no heading numbers".
-    if ((known ? /\bno heading\b/i : /\bno heading(?=[.,;]|\s*$)/i).test(instructions)) return [];
+    if (/\bno heading\b(?! (?:numbers?|levels?|styles?|colou?rs?)\b)/i.test(instructions)) return [];
     const named = NAMED_HEADING.exec(instructions)?.[1];
     const heading = named ?? title;
     if ((known ? MAY_SKIP : MAY_SKIP_THIS).test(instructions)) {
@@ -51,21 +50,25 @@ export function neededHeadings(
 // How much of what a blank asks for is shown.
 const MAX_BLANK = 80;
 
-// `hasPhotos`: the headings of the parts that have a photo. The app adds their heading, and
-// nothing under it is a blank any more.
+// `hasPhotos`: the heading of the part of each photo. The app adds that heading, and each photo
+// fills one blank under it.
 export function checkAnswer(
   text: string,
   needed: NeededHeading[],
   hasPhotos: string[] = [],
 ): AnswerCheck {
-  const marks = readDocument(text).flatMap((block) => marksOf(block));
+  // Some AI chats put the whole answer in one code block.
+  const [, fenced] = /^\s*```(?:markdown|md)\s*\n([\s\S]*?)\n```\s*$/i.exec(text) ?? [];
+  const marks = readDocument(fenced ?? text).flatMap((block) => marksOf(block));
   const names = needed.map(({ heading }) => readName(heading));
-  // Plain items of a numbered list are the parts only when nothing else is. A list of one
-  // item, as "6. Documentation:", is a line of its own.
+  // Plain items of a numbered list are the parts only when that finds more of them. A list of
+  // one item, as "6. Documentation:", is a line of its own.
   const outside = findPlaces(marks.map((mark) => (mark.inList ? undefined : mark.reads)), names);
-  const places = outside.some((at) => at.length > 0)
-    ? outside
-    : findPlaces(marks.map(({ reads }) => reads), names);
+  const withLists = findPlaces(marks.map(({ reads }) => reads), names);
+  const inPlainList = names.filter((_, i) => outside[i].length === 0 && withLists[i].length > 0);
+  // One item more may only be a word in a list, unless no part is found without it.
+  const isList = inPlainList.length > 1 || outside.every((at) => at.length === 0);
+  const places = isList ? withLists : outside;
 
   const found = needed.map(({ heading, optional }, i) => ({ heading, optional, at: places[i] }));
   const present = found.filter(({ at }) => at.length > 0);
@@ -80,6 +83,12 @@ export function checkAnswer(
       if (level) highest = Math.min(highest, level);
     }
   };
+  const photosLeft = [...hasPhotos];
+  const isFilled = (at: number) => {
+    const photo = photosLeft.indexOf(partAt(at) ?? "");
+    if (photo >= 0) photosLeft.splice(photo, 1);
+    return photo >= 0;
+  };
   return {
     ...(needed.every(({ optional }) => optional) && { noNeeded: true as const }),
     missing: found
@@ -89,7 +98,7 @@ export function checkAnswer(
       ? []
       : [...present].sort((a, b) => a.at[0] - b.at[0]).map(({ heading }) => heading),
     blanks: marks.flatMap(({ blank }, at) =>
-      blank === undefined || hasPhotos.includes(partAt(at) ?? "") ? [] : [blank],
+      blank === undefined || isFilled(at) ? [] : [blank],
     ),
   };
 }
@@ -108,15 +117,18 @@ function findPlaces(lines: (Reading[] | undefined)[], names: Name[]): number[][]
   });
   const isFor = (name: Name, at: number) =>
     best[at] === name || (isShared(name) && best[at]?.rest === name.rest);
-  const places = names.map((name) =>
-    lines.flatMap((reads, at) =>
+  const places = names.map((name, i) => {
+    const twins = names.filter(({ rest, number }) => rest === name.rest && number === name.number);
+    // Two parts with the very same heading take turns.
+    const turn = names.slice(0, i).filter((one) => twins.includes(one)).length;
+    return lines.flatMap((reads, at) =>
       isFor(name, at) &&
       (!isShared(name) ||
         reads?.some((read) => read.names.some(({ number }) => number === name.number)))
         ? [at]
         : [],
-    ),
-  );
+    ).filter((_, nth) => nth % twins.length === turn);
+  });
   // "A. Activity" and "B. Activity", both written as "Activity", or as "1. Activity" and
   // "2. Activity": the lines that no part has yet go to the parts with none, one each.
   names.forEach((name, i) => {

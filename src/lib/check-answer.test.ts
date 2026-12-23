@@ -123,11 +123,42 @@ test("bold bullets and a numbered line are parts, and a sentence that starts in 
 
 test("a blank after a part with a photo still counts under the next heading", () => {
   const text = "## Documentation\n\n[BLANK: photo]\n\n### Setup\n\n[BLANK: photo]\n\n## References\n\n[BLANK: author]";
-  expect(checkAnswer(text, [{ heading: "Documentation" }], ["Documentation"]).blanks).toEqual(["author"]);
+  expect(checkAnswer(text, [{ heading: "Documentation" }], ["Documentation", "Documentation"]).blanks).toEqual(["author"]);
 });
 
 test("a format with no fixed headings says so", () => {
   expect(checkAnswer("x", headings(starting("module"))).noNeeded).toBe(true);
+});
+
+test("a plain numbered list after a bold line is the parts", () => {
+  const text = "**Topic:** Cells\n\n1. Key ideas\n2. Examples\n3. Quick check";
+  expect(missing(text, "Topic", "Key ideas", "Examples", "Quick check")).toEqual([]);
+});
+
+test("two parts with the same heading need two", () => {
+  expect(checkAnswer("## Results\n\nx", [{ heading: "Results" }, { heading: "Results:" }])).toEqual({ missing: ["Results:"], order: [], blanks: [] });
+  expect(missing("## Results\n\nx\n\n## Results\n\ny", "Results", "Results")).toEqual([]);
+});
+
+test("each photo fills one blank", () => {
+  const text = "## Photos\n\n[BLANK: photo of a]\n\n[BLANK: photo of b]";
+  expect(checkAnswer(text, [{ heading: "Photos" }], ["Photos"]).blanks).toEqual(["photo of b"]);
+});
+
+test("an answer in one code block is read", () => {
+  const text = "```markdown\n## Key ideas\n\nx\n\n## Examples\n\n[BLANK: y]\n```";
+  expect(checkAnswer(text, [{ heading: "Key ideas" }, { heading: "Examples" }])).toEqual({ missing: [], order: [], blanks: ["y"] });
+});
+
+test("what a user writes about a part decides whether it is needed", () => {
+  const of = (instructions: string) => headings([{ title: "Intro", instructions }]);
+  expect(of("Use no heading for this.")).toEqual([]);
+  expect(of("Include this part only if I ask.")).toEqual([{ heading: "Intro", optional: true }]);
+  for (const text of ["Include this part even if it is short.", "Do not skip this part if you can."]) {
+    expect(of(text)).toEqual([{ heading: "Intro" }]);
+  }
+  const edited = [{ title: "Key ideas", instructions: "Give five short bullets." }];
+  expect(neededHeadings(edited, isStartingPart("simple-notes"))).toEqual([{ heading: "Key ideas" }]);
 });
 
 test("one heading counts for one part", () => {

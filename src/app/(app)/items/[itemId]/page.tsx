@@ -164,10 +164,12 @@ async function Item({ params }: Pick<Props, "params">) {
       ? checkAnswer(
           text,
           neededHeadings(sections, isStartingPart(templateKind)),
-          neededHeadings(
-            sections.filter(({ title }) => photos.some(({ part }) => part === title)),
-            isStartingPart(templateKind),
-          ).map(({ heading }) => heading),
+          photos.flatMap(({ part }) =>
+            neededHeadings(
+              sections.filter(({ title }) => title === part),
+              isStartingPart(templateKind),
+            ).map(({ heading }) => heading),
+          ),
         )
       : undefined;
   const view = workViewFor(templateKind)?.({ id: item.id, text, aiOn: aiSettings().enabled });
