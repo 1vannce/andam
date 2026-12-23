@@ -701,6 +701,11 @@ export const ceb: Strings = {
   "fill.task": "Unsa ang ipabuhat nimo?",
   "fill.clear": "Limpyohi",
   "fill.undoClear": "Ibalik",
+  // The guide and its example are in English, as the formats are.
+  "fill.ready": (what: string) => `Andama: ${what}`,
+  "fill.readyResults": (parts: string) => `Andama: litrato o file sa imong kaugalingong resulta, para sa ${parts}.`,
+  "fill.readyFiles": (parts: string) => `Andama: imong kaugalingong mga litrato o file, para sa ${parts}.`,
+  "fill.example": (task: string) => `Pananglitan: ${task}`,
   "fill.taskExample":
     "Pananglitan: Himoa ang Activity 4 gikan sa litrato nga akong i-attach. Tubaga ang matag pangutana sa simple nga Bisaya.",
   "fill.kept":

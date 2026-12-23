@@ -702,6 +702,11 @@
     {
       "name": "Engineering problem solution",
       "kind": "engineering-problem-solution",
+      "guide": {
+        "about": "Engineering problems solved in labeled steps, with units.",
+        "ready": "The problems, any table or code value they need, and your figures.",
+        "example": "Solve numbers 1 to 3 in the photo I attach."
+      },
       "starter": true,
       "sections": [
         {
@@ -758,6 +763,11 @@
     {
       "name": "Engineering laboratory report",
       "kind": "engineering-lab-report",
+      "guide": {
+        "about": "A full laboratory report, from the objectives to the conclusion.",
+        "ready": "The lab sheet, your own readings, and photos of the setup.",
+        "example": "Write the report for the experiment in the lab sheet I attach. My readings are in the photo."
+      },
       "starter": true,
       "sections": [
         {
@@ -826,6 +836,11 @@
     {
       "name": "Engineering design report",
       "kind": "design-report",
+      "guide": {
+        "about": "A report on something you designed, with the choice explained.",
+        "ready": "The requirements, your calculations and drawings, prices and test results.",
+        "example": "Write the report for our footbridge model. The requirements and test results are in the files I attach."
+      },
       "starter": true,
       "sections": [
         {
@@ -897,6 +912,11 @@
     {
       "name": "Plates list",
       "kind": "plates-list",
+      "guide": {
+        "about": "A list of your plates and their title blocks, with what to fix.",
+        "ready": "The number, title and scale of each plate, and scans or photos of them.",
+        "example": "List my 5 plates from the photos I attach. Plate 3 is not to scale."
+      },
       "starter": true,
       "sections": [
         {
@@ -938,6 +958,11 @@
     {
       "name": "Computation sheet",
       "kind": "computation-sheet",
+      "guide": {
+        "about": "A sheet of design computations, for a licensed engineer to check.",
+        "ready": "The design data, the code and factors to use, and a sketch.",
+        "example": "Make the sheet for the beam in the sketch I attach. The loads and factors are in the notes."
+      },
       "starter": true,
       "work": true,
       "sections": [
@@ -981,6 +1006,11 @@
     {
       "name": "Daily site report",
       "kind": "site-report",
+      "guide": {
+        "about": "A report on one day at a site.",
+        "ready": "The weather, the people, equipment and materials, what was done, and photos.",
+        "example": "Write today's report from the notes and photos I attach."
+      },
       "starter": true,
       "work": true,
       "sections": [

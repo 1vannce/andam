@@ -1,8 +1,10 @@
 import { expect, test } from "vitest";
 import {
   formatsOfPacks,
+  guideOf,
   isEdited,
   isStarter,
+  OWN_KIND,
   PACKS,
   readSections,
   sectionSchema,
@@ -121,4 +123,19 @@ test("the courses with an exam ahead have its topics, each with an ID of its own
       for (const sub of subtopics) expect(sub.id.startsWith(`${id}-`), sub.id).toBe(true);
     }
   }
+});
+
+test("each starting format has a short guide, which is not in what an account gets", () => {
+  for (const { formats } of PACKS) {
+    for (const { kind, guide } of formats) {
+      expect(guideOf(kind)).toEqual(guide);
+      // Short enough for a card and for one look on a phone.
+      expect(guide.about.length, kind).toBeLessThanOrEqual(80);
+      expect(guide.ready.length, kind).toBeLessThanOrEqual(110);
+      expect(guide.example.length, kind).toBeLessThanOrEqual(130);
+      for (const line of Object.values(guide)) expect(line, kind).toMatch(/[.)]$/);
+    }
+  }
+  expect(guideOf(OWN_KIND)).toBeUndefined();
+  for (const format of STARTING_FORMATS) expect(format).not.toHaveProperty("guide");
 });

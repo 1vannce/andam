@@ -72,6 +72,9 @@ const packSchema = z.strictObject({
     z.strictObject({
       name: text,
       kind: text,
+      // Short texts for the user, never for the AI: what it is for, what to have ready
+      // before starting, and a task to go by.
+      guide: z.strictObject({ about: text, ready: text, example: text }),
       // Made from public sources, with no real student's sheet yet. Its pages say so.
       starter: z.literal(true).optional(),
       // For the job after school. Nobody gets it until they add it (src/lib/shelf.ts).
@@ -92,7 +95,8 @@ export const PACKS = z.array(packSchema).parse([
   businessPack,
 ]);
 
-// The formats as an account keeps them. Whether one is a starter stays in its pack.
+// The formats as an account keeps them. Whether one is a starter, and its guide, stay in
+// its pack.
 const formatsIn = (packs: typeof PACKS) =>
   packs.flatMap(({ formats }) =>
     formats.map(({ name, kind, sections, rules }) => ({ name, kind, sections, rules })),
@@ -133,6 +137,12 @@ const STARTER_KINDS = new Set(
 // Whether a format still needs a check against an instructor's own. It goes by the kind,
 // so a user's edits do not change it.
 export const isStarter = (kind: string) => STARTER_KINDS.has(kind);
+
+const GUIDES = new Map(PACKS.flatMap(({ formats }) => formats.map(({ kind, guide }) => [kind, guide])));
+
+// The guide of a starting format, found by kind as `isStarter` does, so accounts keep no copy.
+// A format of the user's own has none.
+export const guideOf = (kind: string) => GUIDES.get(kind);
 
 // The kind of every format a user makes herself. It has no starting format, so it is
 // never reset, never seeded and never part of a module.

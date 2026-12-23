@@ -702,6 +702,11 @@ export const tl: Strings = {
   "fill.task": "Ano ang ipapagawa mo?",
   "fill.clear": "Burahin",
   "fill.undoClear": "Ibalik",
+  // The guide and its example are in English, as the formats are.
+  "fill.ready": (what: string) => `Ihanda: ${what}`,
+  "fill.readyResults": (parts: string) => `Ihanda: litrato o file ng sarili mong resulta, para sa ${parts}.`,
+  "fill.readyFiles": (parts: string) => `Ihanda: sarili mong mga litrato o file, para sa ${parts}.`,
+  "fill.example": (task: string) => `Halimbawa: ${task}`,
   "fill.taskExample":
     "Halimbawa: Gawin ang Activity 4 mula sa litratong i-a-attach ko. Sagutin ang bawat tanong sa simpleng Tagalog.",
   "fill.kept":

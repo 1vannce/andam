@@ -741,3 +741,26 @@ test("signing out asks once when a draft is not saved", async ({ home: page }) =
   await page.getByRole("button", { name: "Yes, sign out" }).click();
   await expect(page).toHaveURL("/sign-in");
 });
+
+test("a format says what it is for, what to have ready and an example task", async ({
+  home: page,
+}) => {
+  await page.goto("/formats");
+  await expect(formatCard(page, /^Lab worksheet/)).toContainText("A lab activity, answered part by part");
+  await formatCard(page, /^Lab worksheet/).click();
+  await expect(page.getByText("Have ready: A photo of the worksheet and of your results")).toBeVisible();
+  const task = page.getByLabel("What do you need made?");
+  await expect(task).toHaveAttribute("placeholder", /^Example: Answer Activity 4/);
+  // The example is only shown. Nothing is typed for the user.
+  await expect(task).toHaveValue("");
+
+  // A copy is the user's own format, so what to have ready comes from its parts.
+  await page.goto("/formats/new/copy");
+  await page.getByRole("link", { name: /^Lab worksheet/ }).click();
+  await expect(page.getByRole("textbox", { name: "Name of this format" })).toHaveValue(/copy/);
+  await page.getByRole("button", { name: "See how it will look" }).click();
+  await page.getByRole("button", { name: "Save and use it" }).click();
+  await expect(page.getByText("Have ready: a photo or file with your own results, for Data tables.")).toBeVisible();
+  await expect(page.getByText("Have ready: your own pictures or files, for Figures, Documentation.")).toBeVisible();
+  await expect(page.getByLabel("What do you need made?")).toHaveAttribute("placeholder", /^Example: Make Activity 4/);
+});

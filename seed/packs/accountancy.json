@@ -358,6 +358,11 @@
     {
       "name": "Journal entry solutions",
       "kind": "journal-entries",
+      "guide": {
+        "about": "Journal entries for a problem, with the computations and a check of totals.",
+        "ready": "The problem and its chart of accounts, if it has one.",
+        "example": "Make the journal entries for the problem in the photo I attach. Use the perpetual system."
+      },
       "starter": true,
       "sections": [
         {
@@ -399,6 +404,11 @@
     {
       "name": "Worksheet and T-accounts",
       "kind": "accounting-worksheet",
+      "guide": {
+        "about": "T-accounts, adjustments and a worksheet, with a check of totals.",
+        "ready": "The trial balance and the adjustments in the problem.",
+        "example": "Make the worksheet from the trial balance and adjustments in the photo I attach."
+      },
       "starter": true,
       "sections": [
         {
@@ -439,6 +449,11 @@
     {
       "name": "Financial statements",
       "kind": "financial-statements",
+      "guide": {
+        "about": "The financial statements of a problem, with notes and a check.",
+        "ready": "The adjusted trial balance or the balances, and the period.",
+        "example": "Make the financial statements for the year from the trial balance I attach."
+      },
       "starter": true,
       "sections": [
         {
@@ -489,6 +504,11 @@
     {
       "name": "Accounting case analysis",
       "kind": "accounting-case-analysis",
+      "guide": {
+        "about": "An accounting case, from the facts to a recommendation.",
+        "ready": "The case, and the standards your class uses.",
+        "example": "Analyze the case I attach. The issue is when to record the revenue."
+      },
       "starter": true,
       "sections": [
         {
@@ -542,6 +562,11 @@
     {
       "name": "Income tax computation",
       "kind": "income-tax-computation",
+      "guide": {
+        "about": "The income tax of a school problem, step by step.",
+        "ready": "The problem, and the tax table and limits your class uses.",
+        "example": "Compute the tax due for the problem I attach. Use the tax table in the second photo."
+      },
       "starter": true,
       "sections": [
         {
@@ -595,6 +620,11 @@
     {
       "name": "Bank reconciliation",
       "kind": "bank-reconciliation",
+      "guide": {
+        "about": "A bank reconciliation, with the adjusting entries.",
+        "ready": "The bank statement and the cash records for the same month. Hide the account number.",
+        "example": "Reconcile the bank statement and the cash book in the photos I attach."
+      },
       "starter": true,
       "work": true,
       "sections": [
@@ -633,6 +663,11 @@
     {
       "name": "Audit memo",
       "kind": "audit-memo",
+      "guide": {
+        "about": "A memo on audit work that was done, and what it found.",
+        "ready": "Your notes on what was done, the amounts, and what you found.",
+        "example": "Write a memo on the cash count, from the notes I attach."
+      },
       "starter": true,
       "work": true,
       "sections": [

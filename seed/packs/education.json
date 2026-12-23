@@ -171,6 +171,11 @@
     {
       "name": "Lab worksheet",
       "kind": "lab-worksheet",
+      "guide": {
+        "about": "A lab activity, answered part by part, with your own data.",
+        "ready": "A photo of the worksheet and of your results, and photos for the documentation.",
+        "example": "Answer Activity 4 from the photo I attach. My results are in the second photo."
+      },
       "sections": [
         {
           "title": "Header",
@@ -230,6 +235,11 @@
     {
       "name": "Calculations",
       "kind": "calculations",
+      "guide": {
+        "about": "Problems with numbers, solved step by step with units.",
+        "ready": "The problems, typed or in a photo.",
+        "example": "Solve numbers 1 to 5 in the photo I attach. Skip the derivation."
+      },
       "sections": [
         {
           "title": "Given",
@@ -268,6 +278,11 @@
     {
       "name": "Semi-detailed lesson plan",
       "kind": "lesson-plan",
+      "guide": {
+        "about": "A semi-detailed lesson plan, with a short quiz and an assignment.",
+        "ready": "The topic, the grade level and the materials you have.",
+        "example": "Make a lesson plan on the parts of a plant for Grade 3."
+      },
       "sections": [
         {
           "title": "Letterhead and footer",
@@ -318,6 +333,11 @@
     {
       "name": "Module",
       "kind": "module",
+      "guide": {
+        "about": "A learning module, with a pre-test, a post-test and answer keys.",
+        "ready": "The unit and lesson titles, the grade level and your references.",
+        "example": "Make a module for one lesson on the water cycle for Grade 4."
+      },
       "sections": [
         {
           "title": "Unit title",
@@ -358,6 +378,11 @@
     {
       "name": "Daily lesson plan (5E)",
       "kind": "dlp-5e",
+      "guide": {
+        "about": "A daily lesson plan in the five phases of the 5E model.",
+        "ready": "The topic, the grade level and the competency.",
+        "example": "Make a 5E lesson plan on simple machines for Grade 6."
+      },
       "sections": [
         {
           "title": "Header",
@@ -401,6 +426,11 @@
     {
       "name": "Lesson plan (ILAW)",
       "kind": "lesson-plan-ilaw",
+      "guide": {
+        "about": "A lesson plan in the four parts of ILAW.",
+        "ready": "The topic, the grade level and the competency.",
+        "example": "Make an ILAW lesson plan on adding fractions for Grade 5."
+      },
       "sections": [
         {
           "title": "Header",
@@ -440,6 +470,11 @@
     {
       "name": "Teacher-made test",
       "kind": "teacher-test",
+      "guide": {
+        "about": "A test for your own class, with a key and a table of specifications.",
+        "ready": "The competencies, the grade level and how many items.",
+        "example": "Make a 20-item test on the solar system for Grade 6. Use the competencies I attach."
+      },
       "sections": [
         {
           "title": "Learner lines",
@@ -472,6 +507,11 @@
     {
       "name": "Observation log",
       "kind": "observation-log",
+      "guide": {
+        "about": "A log of a class you observed, with your notes copied as they are.",
+        "ready": "Your own notes from the observation.",
+        "example": "Make the log from my notes in the photo I attach. The focus is how the teacher asks questions."
+      },
       "sections": [
         {
           "title": "Observation details",
@@ -503,6 +543,11 @@
     {
       "name": "Reflection journal",
       "kind": "reflection-journal",
+      "guide": {
+        "about": "A one-page journal on one day or activity.",
+        "ready": "What happened, and what you learned from it.",
+        "example": "I taught a short review today and ran out of time. Write my reflection from these notes: (paste your notes here)"
+      },
       "sections": [
         {
           "title": "Date and activity",
@@ -535,6 +580,11 @@
     {
       "name": "Field study log",
       "kind": "field-study-log",
+      "guide": {
+        "about": "A log of your field study visits and hours.",
+        "ready": "The date, the time and what you did in each visit.",
+        "example": "Make my log from the visits in the photo I attach."
+      },
       "sections": [
         {
           "title": "Log details",
@@ -565,6 +615,11 @@
     {
       "name": "Practice teaching log",
       "kind": "practice-teaching-log",
+      "guide": {
+        "about": "A log of one lesson you taught, with the feedback you got.",
+        "ready": "Your notes on the lesson, and your cooperating teacher's comments.",
+        "example": "Make my log for today's lesson on fractions, from the notes I attach."
+      },
       "sections": [
         {
           "title": "Teaching details",
@@ -603,6 +658,11 @@
     {
       "name": "Letter to parents",
       "kind": "parent-letter",
+      "guide": {
+        "about": "A short letter to parents in simple words, with a reply slip.",
+        "ready": "The reason, the date and place, and what parents need to do.",
+        "example": "Write a letter to parents about our field trip to the museum next Friday."
+      },
       "starter": true,
       "work": true,
       "sections": [
@@ -640,6 +700,11 @@
     {
       "name": "Class record summary",
       "kind": "class-record",
+      "guide": {
+        "about": "A summary of class scores and what they show.",
+        "ready": "A photo or file of the scores, with numbers in place of names, and the weights.",
+        "example": "Summarize the quiz scores in the file I attach. Quizzes are 40% and the exam is 60%."
+      },
       "starter": true,
       "work": true,
       "sections": [

@@ -51,6 +51,11 @@
     {
       "name": "Business case analysis",
       "kind": "business-case-analysis",
+      "guide": {
+        "about": "A business case, with a SWOT analysis and a recommendation.",
+        "ready": "The case, and the questions your instructor asks about it.",
+        "example": "Analyze the case I attach, and answer the 3 questions at the end of it."
+      },
       "starter": true,
       "sections": [
         {
@@ -106,6 +111,11 @@
     {
       "name": "Marketing plan",
       "kind": "marketing-plan",
+      "guide": {
+        "about": "A marketing plan for a product or a small business.",
+        "ready": "Your survey or interview results, the prices and the budget.",
+        "example": "Make a marketing plan for a snack stall near our school. Our survey results are in the file I attach."
+      },
       "starter": true,
       "sections": [
         {
@@ -176,6 +186,11 @@
     {
       "name": "Business or feasibility plan",
       "kind": "feasibility-plan",
+      "guide": {
+        "about": "A plan that shows if a business can work, with the numbers.",
+        "ready": "Your survey results, costs and prices, and the floor plan and permits you have.",
+        "example": "Make the plan for a small printing shop. Our survey and costs are in the files I attach."
+      },
       "starter": true,
       "sections": [
         {
@@ -249,6 +264,11 @@
     {
       "name": "Practicum report",
       "kind": "practicum-report",
+      "guide": {
+        "about": "A report on your practicum or OJT, with your weekly journal.",
+        "ready": "Your weekly notes, facts about the company, your photos and your time record.",
+        "example": "Write my practicum report from the weekly notes I attach. I worked in the records office."
+      },
       "starter": true,
       "sections": [
         {
@@ -312,6 +332,11 @@
     {
       "name": "Work report",
       "kind": "work-report",
+      "guide": {
+        "about": "A short report at work, with findings from your own data.",
+        "ready": "The figures or notes the report is about, and who will read it.",
+        "example": "Report on last month's sales from the table I attach. It is for the store manager."
+      },
       "starter": true,
       "work": true,
       "sections": [
@@ -349,6 +374,11 @@
     {
       "name": "Business proposal",
       "kind": "business-proposal",
+      "guide": {
+        "about": "A proposal to a client, with the schedule and the price.",
+        "ready": "What the client needs, what you offer, your price and your dates.",
+        "example": "Write a proposal to paint a small office. The price and the schedule are in my notes."
+      },
       "starter": true,
       "work": true,
       "sections": [
@@ -390,6 +420,11 @@
     {
       "name": "Meeting minutes",
       "kind": "meeting-minutes",
+      "guide": {
+        "about": "The minutes of a meeting, with decisions and who does what.",
+        "ready": "Your own notes of the meeting.",
+        "example": "Write the minutes from the notes in the photo I attach."
+      },
       "starter": true,
       "work": true,
       "sections": [
@@ -423,6 +458,11 @@
     {
       "name": "Client email",
       "kind": "client-email",
+      "guide": {
+        "about": "A short, polite email to a client.",
+        "ready": "The reason for the email, and what you need from them.",
+        "example": "Tell a client that the delivery moves to Monday, and ask if that works for them."
+      },
       "starter": true,
       "work": true,
       "sections": [

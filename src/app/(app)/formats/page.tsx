@@ -22,7 +22,7 @@ import { spaces } from "@/db/schema";
 import { getProfile } from "@/lib/profile";
 import { requireUser } from "@/lib/session";
 import { paperCorner, paperIcon, type SubjectColor } from "@/lib/subject-colors";
-import { isStarter, OWN_KIND, PACKS } from "@/lib/template-sections";
+import { guideOf, isStarter, OWN_KIND, PACKS } from "@/lib/template-sections";
 import type { PlainKey } from "@/lib/text";
 import { cn } from "@/lib/utils";
 import { MODULES, moduleOf } from "@/modules";
@@ -289,7 +289,9 @@ function FormatCard({
       <span className="min-w-0 space-y-1">
         <span className="block font-semibold break-words">{template.name}</span>
         <span className="line-clamp-3 text-sm text-muted-foreground">
-          {template.sections.map((section) => section.title).join(", ")}
+          {/* One of the user's own has no guide, so it shows its parts. */}
+          {guideOf(template.kind)?.about ??
+            template.sections.map((section) => section.title).join(", ")}
         </span>
         {isStarter(template.kind) && (
           <span className="inline-block rounded-sm border border-border px-2 py-1 text-xs">
