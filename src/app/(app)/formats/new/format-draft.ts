@@ -1,4 +1,6 @@
 import type { TemplateSection } from "@/lib/template-sections";
+import type { PlainKey } from "@/lib/text";
+import { MAX_PARTS, MAX_RULE, MAX_RULES } from "../limits";
 
 // A format while it is made or changed, as its form holds it. No zod and no course packs
 // here: the form runs in the browser. What may be saved is checked on the server, by
@@ -11,8 +13,9 @@ type SavedPart = { key: number; title: string; instructions: string; blank: "sav
 export type Part =
   | { key: number; title: string; instructions: string; blank: FilledBy }
   | SavedPart;
-// `rules` is the text of the box, one a line.
-export type FormatDraft = { name: string; parts: Part[]; rules: string };
+// `rules` is the text of the box, one a line. `header` is her details that the switch took
+// out, to put back as they were.
+export type FormatDraft = { name: string; parts: Part[]; rules: string; header?: SavedPart };
 
 type Format = { name: string; sections: TemplateSection[]; rules: string[] };
 
@@ -85,6 +88,25 @@ export function repeated(parts: Part[]): number | undefined {
   }
 }
 
+// What the server would refuse in a format (../own-format.ts), and the box to fix it in. The
+// boxes themselves stop at their longest text, and ask for one, but take only spaces.
+export type Problem = { message: PlainKey } & (
+  | { box: "name" | "rules" }
+  | { box: "title" | "what"; key: number }
+);
+export function problemOf({ name, parts, rules }: FormatDraft): Problem | undefined {
+  if (!name.trim()) return { box: "name", message: "msg.formatName" };
+  for (const { key, title, instructions } of parts) {
+    if (!title.trim()) return { box: "title", key, message: "msg.partTitle" };
+    if (!instructions.trim()) return { box: "what", key, message: "msg.partInstructions" };
+  }
+  const twice = repeated(parts);
+  if (twice !== undefined) return { box: "title", key: twice, message: "msg.partTitlesSame" };
+  const reminders = linesOf(rules);
+  if (reminders.some((line) => line.length > MAX_RULE)) return { box: "rules", message: "msg.ruleLength" };
+  if (reminders.length > MAX_RULES) return { box: "rules", message: "msg.tooManyRules" };
+}
+
 // Her name and class details, as most starting formats have them. The labels are the ones
 // of Settings and of a subject's page, and the paper prints them, so they stay in English.
 const HEADER: Omit<SavedPart, "key"> = {
@@ -114,11 +136,18 @@ export function takeHeader(parts: Part[]): Part[] {
   return rest.length > 0 ? rest : [emptyPart(newKey(parts))];
 }
 
+const lowerHeader = (parts: Part[], header: { title: string }) =>
+  parts.find((part) => part.blank === "saved" && heading(part) === heading(header));
+
+// A full format has no room for her details, unless they are there already, lower down.
+export const canPutHeader = (parts: Part[], before?: SavedPart) =>
+  parts.length < MAX_PARTS || lowerHeader(parts, before ?? HEADER) !== undefined;
+
 // Puts her details on top, under a letterhead. `before` is the part that was taken out, so a
 // copy gets its own labels back. One she moved down goes up again.
 export function putHeader(parts: Part[], before?: SavedPart): Part[] {
   const header = before ?? HEADER;
-  const lower = parts.find((part) => part.blank === "saved" && heading(part) === heading(header));
+  const lower = lowerHeader(parts, header);
   const rest = parts.filter((part) => part !== lower);
   const written = rest.findIndex(({ blank }) => blank !== "saved");
   const at = written < 0 ? rest.length : written;
@@ -137,7 +166,8 @@ const isPart = (value: unknown): value is Part => {
     : blank === "ai" || blank === "result" || blank === "file";
 };
 
-// The draft kept on this device, or nothing when there is none that can be read.
+// The draft kept on this device, or nothing when there is none that can be read. One with no
+// header that can be read is still what she typed.
 export function readDraft(kept: string | null | undefined): FormatDraft | undefined {
   let draft: Record<string, unknown> | null;
   try {
@@ -145,8 +175,13 @@ export function readDraft(kept: string | null | undefined): FormatDraft | undefi
   } catch {
     return undefined;
   }
-  const { name, parts, rules } = draft ?? {};
+  const { name, parts, rules, header } = draft ?? {};
   if (!isText(name) || !isText(rules)) return undefined;
   if (!Array.isArray(parts) || parts.length === 0 || !parts.every(isPart)) return undefined;
-  return { name, parts, rules };
+  return {
+    name,
+    parts,
+    rules,
+    ...(isPart(header) && header.blank === "saved" ? { header } : {}),
+  };
 }

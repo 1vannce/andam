@@ -503,6 +503,42 @@ test("a new format stays on the device until it is saved, or she signs out", asy
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain("My private format");
 });
 
+test("a copy keeps its own header after a reload, and starts over with nothing half removed", async ({
+  home: page,
+}) => {
+  await page.goto("/formats/new");
+  await page.getByRole("combobox", { name: "Start from" }).selectOption({ label: "A copy of Lab worksheet" });
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(page.getByRole("textbox", { name: "Name of this format" })).toHaveValue(/\(my copy\)$/);
+  const details = page.getByRole("checkbox", { name: "Put my name and class details on top" });
+  const filled = page.getByText(/^Filled from your saved details:/);
+  const labels = await filled.first().innerText();
+  await details.uncheck();
+  await expect(filled.filter({ hasText: labels })).toHaveCount(0);
+  await page.reload();
+  await expect(details).not.toBeChecked();
+  await details.check();
+  await expect(filled.first()).toHaveText(labels);
+
+  // One tap on Remove only asks. After "Start over" it must ask again.
+  await page.getByRole("button", { name: "Remove part 2", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Yes, remove part 2" })).toBeVisible();
+  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("button", { name: "Yes, start over" }).click();
+  await expect(page.getByRole("button", { name: "Yes, start over" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Remove part 2", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Yes, remove part/ })).toHaveCount(0);
+
+  // Only spaces is no heading. It says so at the part, before the check.
+  const heading = page.getByRole("textbox", { name: "Heading on your paper" }).first();
+  await heading.fill("  ");
+  await page.getByRole("button", { name: "See how it will look" }).click();
+  await expect(page.getByText("Type a heading for each part.")).toBeVisible();
+  await expect(heading).toBeFocused();
+  await heading.fill("Body");
+  await expect(page.getByText("Type a heading for each part.")).toHaveCount(0);
+});
+
 test("research and field study formats are grouped on Formats", async ({ home: page }) => {
   await openFromMenu(page, "Formats");
   await expect(page.getByRole("heading", { level: 2, name: "Research and field study" })).toBeVisible();

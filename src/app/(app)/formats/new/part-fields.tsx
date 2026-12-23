@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { PlainKey } from "@/lib/text";
 import { MAX_PART_INSTRUCTIONS, MAX_PART_TITLE } from "../limits";
-import type { FilledBy, Part } from "./format-draft";
+import type { FilledBy, Part, Problem } from "./format-draft";
 
 // What each choice is called, what it is like, and an example for the big box.
 const CHOICES: Record<FilledBy, { name: PlainKey; note: PlainKey; what: PlainKey; example: PlainKey }> = {
@@ -34,12 +34,12 @@ const FILLED_BY = Object.keys(CHOICES) as FilledBy[];
 export function PartFields({
   id,
   part,
-  isRepeated,
+  problem,
   onChange,
 }: {
   id: string;
   part: Extract<Part, { blank: FilledBy }>;
-  isRepeated: boolean;
+  problem?: Problem;
   onChange: (next: Partial<Pick<typeof part, "title" | "instructions" | "blank">>) => void;
 }) {
   const { what, example } = CHOICES[part.blank];
@@ -55,7 +55,7 @@ export function PartFields({
         <Input
           id={`${id}-title`}
           aria-describedby={`${id}-title-note ${id}-title-error`}
-          aria-invalid={isRepeated}
+          aria-invalid={problem?.box === "title"}
           value={part.title}
           onChange={(event) => onChange({ title: event.target.value })}
           maxLength={MAX_PART_TITLE}
@@ -64,7 +64,7 @@ export function PartFields({
           className="bg-background"
         />
         <div id={`${id}-title-error`}>
-          <ErrorText>{isRepeated && <Say k="msg.partTitlesSame" />}</ErrorText>
+          <ErrorText>{problem?.box === "title" && <Say k={problem.message} />}</ErrorText>
         </div>
       </div>
       <fieldset className="min-w-0 space-y-2">
@@ -107,7 +107,8 @@ export function PartFields({
         </p>
         <Textarea
           id={`${id}-what`}
-          aria-describedby={`${id}-what-note`}
+          aria-describedby={`${id}-what-note ${id}-what-error`}
+          aria-invalid={problem?.box === "what"}
           value={part.instructions}
           onChange={(event) => onChange({ instructions: event.target.value })}
           maxLength={MAX_PART_INSTRUCTIONS}
@@ -115,6 +116,9 @@ export function PartFields({
           rows={3}
           className="bg-background"
         />
+        <div id={`${id}-what-error`}>
+          <ErrorText>{problem?.box === "what" && <Say k={problem.message} />}</ErrorText>
+        </div>
       </div>
     </>
   );

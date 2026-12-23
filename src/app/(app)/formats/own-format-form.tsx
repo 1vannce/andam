@@ -23,18 +23,20 @@ import { FormatCheck, type ChangeWhat } from "./new/format-check";
 import {
   addEmpty,
   addReady,
+  canPutHeader,
   hasHeading,
   headerLabels,
   headerOf,
   linesOf,
+  problemOf,
   putHeader,
-  repeated,
   takeHeader,
   toDraft,
   toggleLine,
   toSections,
   type FormatDraft,
   type Part,
+  type Problem,
 } from "./new/format-draft";
 import { PartFields } from "./new/part-fields";
 import { useFormatDraft } from "./new/use-format-draft";
@@ -80,9 +82,11 @@ export function OwnFormatForm({
     userId && !id ? draftKey(userId, "own", from ?? "new") : undefined,
     { ...toDraft(format), ...(copyOf ? { name: copyName(copyOf) } : {}) },
   );
-  const { name, parts, rules } = draft;
+  const { name, parts, rules, header } = draft;
   const [done, setDone] = useState(false);
   const { pending, error, save } = useSave();
+  // Something was changed after the last save, so its error can be about what is fixed now.
+  const [isOldError, setIsOldError] = useState(false);
   // The format whose paper is shown in place of the boxes. A copy, so what is saved from
   // there is what was shown, and the paper stays while the saved format opens.
   const [checking, setChecking] = useState<FormatDraft>();
@@ -92,10 +96,8 @@ export function OwnFormatForm({
   // of a kept draft.
   const [removing, setRemoving] = useState<number>();
   const [startingOver, setStartingOver] = useState(false);
-  // The part whose heading another one has too, found on the way to the check or a save.
-  const [twice, setTwice] = useState<number>();
-  // Her details that were on top, to put back as they were.
-  const [header, setHeader] = useState<ReturnType<typeof headerOf>>();
+  // What the server would refuse, found on the way to the check or a save.
+  const [problem, setProblem] = useState<Problem>();
   const headerNow = headerOf(parts);
 
   const [start, setStart] = useState(from ?? "");
@@ -122,10 +124,10 @@ export function OwnFormatForm({
     setShown(stored);
     setNewer(false);
     if (!newer) {
-      change(toDraft(format));
+      change({ ...toDraft(format), header });
       // The keys start over, so these would point at another part.
       setRemoving(undefined);
-      setTwice(undefined);
+      setProblem(undefined);
     }
   }
 
@@ -135,19 +137,24 @@ export function OwnFormatForm({
       setDone(false);
       setRemoving(undefined);
       setStartingOver(false);
-      setTwice(undefined);
+      setProblem(undefined);
       setChecking(undefined);
       setOpening(false);
     },
     [],
   );
-  // Any change is a no to removing.
-  const edit = (next: Partial<typeof draft>) => {
-    change({ ...draft, ...next });
+  // What was said or asked about the boxes as they were. Any change is a no to removing.
+  const forget = () => {
     setDone(false);
     setRemoving(undefined);
     setStartingOver(false);
-    setTwice(undefined);
+    setProblem(undefined);
+    // The error of a save that is still on its way is not here yet, and must show.
+    if (!pending) setIsOldError(true);
+  };
+  const edit = (next: Partial<typeof draft>) => {
+    change({ ...draft, ...next });
+    forget();
     if (pending) setNewer(true);
   };
   const changePart = (key: number, next: Partial<Part>) =>
@@ -175,16 +182,17 @@ export function OwnFormatForm({
     }
   };
 
-  // Two parts with one heading are refused by the server. This says it at the part itself.
-  const headingsDiffer = () => {
-    const key = repeated(parts);
-    if (key === undefined) return true;
-    setTwice(key);
-    focusNext.current = { id: `${fieldId}-${key}-title`, far: true };
+  // Says what the server would refuse at the box itself.
+  const isReady = () => {
+    const found = problemOf(draft);
+    setProblem(found);
+    if (!found) return true;
+    const at = "key" in found ? `${found.key}-${found.box}` : found.box;
+    focusNext.current = { id: `${fieldId}-${at}`, far: true };
     return false;
   };
   const check = () => {
-    if (!headingsDiffer()) return;
+    if (!isReady()) return;
     setDone(false);
     setChecking(draft);
   };
@@ -197,10 +205,11 @@ export function OwnFormatForm({
   };
 
   const send = () => {
-    // The check opens only once the headings differ.
-    if (!checking && !headingsDiffer()) return;
+    // The check opens only for a format that is ready.
+    if (!checking && !isReady()) return;
     const sent = checking ?? draft;
     setDone(false);
+    setIsOldError(false);
     setNewer(false);
     const input = {
       name: sent.name,
@@ -230,10 +239,7 @@ export function OwnFormatForm({
     );
   };
 
-  const readyParts = READY_PARTS.map(({ title, text }) => ({
-    title: t(title),
-    instructions: t(text),
-  })).filter(({ title }) => !hasHeading(parts, title));
+  const readyParts = READY_PARTS.filter(({ title }) => !hasHeading(parts, t(title)));
 
   return (
     <div className="space-y-8">
@@ -302,7 +308,8 @@ export function OwnFormatForm({
               </p>
               <Input
                 id={`${fieldId}-name`}
-                aria-describedby={`${fieldId}-name-note`}
+                aria-describedby={`${fieldId}-name-note ${fieldId}-name-error`}
+                aria-invalid={problem?.box === "name"}
                 value={name}
                 onChange={(event) => edit({ name: event.target.value })}
                 maxLength={MAX_FORMAT_NAME}
@@ -310,6 +317,9 @@ export function OwnFormatForm({
                 autoComplete="off"
                 className="bg-card sm:max-w-md"
               />
+              <div id={`${fieldId}-name-error`}>
+                <ErrorText>{problem?.box === "name" && <Say k={problem.message} />}</ErrorText>
+              </div>
             </div>
 
             <section className="space-y-4" aria-labelledby={`${fieldId}-parts`}>
@@ -322,15 +332,15 @@ export function OwnFormatForm({
                 </p>
               </div>
               <div>
-                <label className="flex min-h-12 items-center gap-3 font-semibold">
+                <label className="flex min-h-12 items-center gap-3 font-semibold has-disabled:opacity-50">
                   <input
                     type="checkbox"
                     checked={headerNow !== undefined}
+                    disabled={!headerNow && !canPutHeader(parts, header)}
                     aria-describedby={`${fieldId}-header-note`}
                     onChange={(event) => {
                       if (event.target.checked) return edit({ parts: putHeader(parts, header) });
-                      setHeader(headerNow);
-                      edit({ parts: takeHeader(parts) });
+                      edit({ parts: takeHeader(parts), header: headerNow });
                     }}
                     className="size-5 shrink-0 accent-primary"
                   />
@@ -362,7 +372,7 @@ export function OwnFormatForm({
                         <PartFields
                           id={at}
                           part={part}
-                          isRepeated={twice === part.key}
+                          problem={problem && "key" in problem && problem.key === part.key ? problem : undefined}
                           onChange={(next) => changePart(part.key, next)}
                         />
                       )}
@@ -413,18 +423,18 @@ export function OwnFormatForm({
                         <Say k="own.ready" />
                       </p>
                       <div className="flex flex-wrap gap-2">
-                        {readyParts.map((ready) => (
+                        {readyParts.map(({ title, text }) => (
                           <Button
-                            key={ready.title}
+                            key={title}
                             variant="outline"
                             onClick={() => {
-                              const added = addReady(parts, ready);
+                              const added = addReady(parts, { title: t(title), instructions: t(text) });
                               edit({ parts: added.parts });
                               focusNext.current = headingOf(added.key);
                             }}
                           >
                             <PlusIcon aria-hidden data-icon="inline-start" />
-                            {ready.title}
+                            <Say k={title} />
                           </Button>
                         ))}
                       </div>
@@ -471,18 +481,22 @@ export function OwnFormatForm({
               </div>
               <Textarea
                 id={`${fieldId}-rules`}
-                aria-describedby={`${fieldId}-rules-note`}
+                aria-describedby={`${fieldId}-rules-note ${fieldId}-rules-error`}
+                aria-invalid={problem?.box === "rules"}
                 value={rules}
                 onChange={(event) => edit({ rules: event.target.value })}
                 maxLength={(MAX_RULE + 1) * MAX_RULES}
                 rows={6}
                 className="bg-card"
               />
+              <div id={`${fieldId}-rules-error`}>
+                <ErrorText>{problem?.box === "rules" && <Say k={problem.message} />}</ErrorText>
+              </div>
             </div>
           </>
         )}
 
-        <ErrorText>{error}</ErrorText>
+        <ErrorText>{!isOldError && error}</ErrorText>
         <div className="flex flex-wrap items-center gap-4">
           {/* Each has its own key, so a second tap cannot land on a button that changed. */}
           {id || checking ? (
@@ -535,8 +549,7 @@ export function OwnFormatForm({
             onClick={() => {
               if (!startingOver) return setStartingOver(true);
               clear();
-              setStartingOver(false);
-              setHeader(undefined);
+              forget();
               focusNext.current = { id: `${fieldId}-name`, far: true };
             }}
           >
