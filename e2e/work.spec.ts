@@ -327,7 +327,7 @@ test("a saved quiz can be answered on the page and checked", async ({ home: page
 
 test("the Study page lists saved quizzes and flashcards", async ({ home: page }) => {
   await page.goto("/study");
-  await expect(page.getByText("No quizzes or flashcards yet")).toBeVisible();
+  await expect(page.getByText("Nothing to study yet")).toBeVisible();
 
   await openFormat(page, /^Quiz with answer key/);
   await page.getByLabel("What do you need made?").fill("Cells");
@@ -340,7 +340,8 @@ test("the Study page lists saved quizzes and flashcards", async ({ home: page })
   // A fresh load, since pages visited before stay in the page, hidden.
   await page.goto("/formats");
   await page.getByRole("link", { name: /^Open Study/ }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "Quizzes" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "No subject" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 3, name: "To practice" })).toBeVisible();
   await expect(page.getByRole("link", { name: /^Cells quiz/ })).toContainText("1 item");
   await page.getByRole("link", { name: /^Cells quiz/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Cells quiz" })).toBeVisible();

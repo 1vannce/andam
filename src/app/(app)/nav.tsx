@@ -11,13 +11,12 @@ import {
   FoldersIcon,
   GearSixIcon,
   HouseIcon,
-  NotebookIcon,
   NotePencilIcon,
   PlusIcon,
 } from "@phosphor-icons/react/ssr";
 import { Say } from "@/components/say";
 import { buttonVariants } from "@/components/ui/button";
-import { ADD_TASK, ADD_TASK_HASH } from "@/lib/tasks";
+import { ADD_TASK_HASH } from "@/lib/tasks";
 import type { PlainKey } from "@/lib/text";
 import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
@@ -25,7 +24,7 @@ import { BarMenu } from "./bar-menu";
 import { useItemTab } from "./item-tab";
 
 // `under` are the starts of the other addresses that belong to the link. A saved work's
-// own page is in Notes or in Saved work, and says which (./item-tab.tsx).
+// own page is in Study or in Saved work, and says which (./item-tab.tsx).
 type NavLink = {
   href: string;
   under?: string[];
@@ -37,27 +36,25 @@ type NavLink = {
 const TABS: NavLink[] = [
   { href: "/", label: "nav.home", icon: HouseIcon },
   { href: "/spaces", under: ["/spaces/"], label: "nav.spaces", icon: FoldersIcon },
-  { href: "/notes", under: ["/items/new"], label: "nav.notes", icon: NotebookIcon },
-  { href: "/study", under: ["/shelf"], label: "study.pageTitle", icon: CardsIcon },
+  { href: "/formats", under: ["/formats/", "/fill/"], label: "nav.formats", icon: FilesIcon },
+  { href: "/study", under: ["/shelf", "/items/new"], label: "study.pageTitle", icon: CardsIcon },
 ];
 
 // Under More on a phone. The side menu shows them all, after a line.
 const MORE: NavLink[] = [
   { href: "/tasks", label: "nav.tasksShort", icon: CheckSquareIcon },
-  { href: "/formats", under: ["/formats/", "/fill/"], label: "nav.formats", icon: FilesIcon },
   { href: "/items", label: "nav.itemsShort", icon: FileTextIcon },
-  {
-    href: "/settings",
-    under: ["/settings/", "/course"],
-    label: "nav.settings",
-    icon: GearSixIcon,
-  },
 ];
 
-const LINKS = [...TABS, ...MORE];
+// Only in the side menu. A phone has the gear beside the logo (./layout.tsx).
+const SETTINGS: NavLink = {
+  href: "/settings",
+  under: ["/settings/", "/course"],
+  label: "nav.settings",
+  icon: GearSixIcon,
+};
 
-// Pages with the round + on a phone. No page where something is written, read or answered.
-const WITH_ADD = ["/", "/spaces", "/notes", "/study", "/tasks"];
+const LINKS = [...TABS, ...MORE, SETTINGS];
 
 const TAB =
   "flex min-h-15 w-full flex-col items-center justify-center gap-1 text-center text-xs font-semibold text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset md:rounded-lg md:hover:bg-muted md:hover:text-foreground xl:min-h-11 xl:flex-row xl:justify-start xl:gap-3 xl:px-3 xl:text-base";
@@ -105,7 +102,7 @@ export function NavLinks({ pathname, itemTab }: { pathname?: string; itemTab?: s
             key={link.href}
             className={cn(
               "min-w-0 flex-1",
-              MORE.includes(link) && "max-md:hidden",
+              !TABS.includes(link) && "max-md:hidden",
               link === MORE[0] && "md:mt-4 md:border-t md:border-border md:pt-4",
             )}
           >
@@ -135,11 +132,11 @@ export function NavLinks({ pathname, itemTab }: { pathname?: string; itemTab?: s
   );
 }
 
-// The round + above a phone's bottom bar: quick ways to start something. `pb-32` in
-// ./layout.tsx is as tall as both, so the end of a page is never under them.
+// The round + above a phone's bottom bar, on Home only: quick ways to start something. `pb-32`
+// in ./layout.tsx is as tall as both, so the end of a page is never under them.
 export function QuickAdd({ pathname }: { pathname?: string }) {
   const t = useText();
-  if (!pathname || !WITH_ADD.includes(pathname)) return null;
+  if (pathname !== "/") return null;
   return (
     <BarMenu
       pathname={pathname}
@@ -148,18 +145,7 @@ export function QuickAdd({ pathname }: { pathname?: string }) {
       links={[
         { href: "/items/new", label: "note.start", icon: NotePencilIcon },
         { href: "/formats", label: "quick.format", icon: FilesIcon },
-        {
-          href: `/tasks${ADD_TASK_HASH}`,
-          label: "quick.task",
-          icon: CheckSquareIcon,
-          onClick(event) {
-            // Already on Tasks, the list opens its form itself (./tasks/task-list.tsx) and
-            // says so by preventing the event. While it still loads, the link does it.
-            if (!window.dispatchEvent(new Event(ADD_TASK, { cancelable: true }))) {
-              event.preventDefault();
-            }
-          },
-        },
+        { href: `/tasks${ADD_TASK_HASH}`, label: "quick.task", icon: CheckSquareIcon },
       ]}
       className={cn(
         buttonVariants(),

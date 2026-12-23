@@ -29,7 +29,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <Sheets className="size-7 text-primary" />
           Andam
         </Link>
-        {/* Only on a phone, where the menu has Settings under More. */}
+        {/* On a phone, the only way to Settings. The side menu has its own. */}
         <Link
           href="/settings"
           className={cn(buttonVariants({ variant: "gray" }), "size-12 p-0 md:hidden")}

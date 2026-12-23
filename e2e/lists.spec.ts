@@ -337,21 +337,20 @@ test("the Bisaya touches can be turned off, on the account", async ({ home: page
 });
 
 test("the tabs lead to Formats, and a format opens from there", async ({ home: page }) => {
-  const tabs = ["Home", "Subjects", "Notes", "Study"];
-  // The side menu from 768 px also has what a phone keeps under More.
-  const more = ["Tasks", "Formats", "Saved work", "Settings"];
+  const tabs = ["Home", "Subjects", "Formats", "Study"];
+  // The side menu from 768 px also has what a phone keeps under More, and Settings.
+  const more = ["Tasks", "Saved work", "Settings"];
   const nav = page.getByRole("navigation", { name: "Main" });
   await expect(nav.getByRole("link")).toHaveText(isWide(page) ? [...tabs, ...more] : tabs, {
     useInnerText: true,
   });
 
-  await openFromMenu(page, "Formats");
+  await menu(page, "Formats").click();
   await expect(page.getByRole("heading", { level: 1, name: "Formats" })).toBeVisible();
   await page.getByRole("link", { name: /^Lab worksheet/ }).click();
   await expect(page).toHaveURL(/\/fill\//);
   await expect(page.getByLabel("What do you need made?")).toBeVisible();
-  const current = isWide(page) ? menu(page, "Formats") : nav.getByRole("button", { name: "More" });
-  await expect(current).toHaveAttribute("aria-current", "true");
+  await expect(menu(page, "Formats")).toHaveAttribute("aria-current", "true");
 });
 
 test("empty screens lead to the formats that fill them", async ({ home: page }) => {
@@ -555,7 +554,7 @@ test("a copy keeps its own header after a reload, and starts over with nothing h
 });
 
 test("research and field study formats are grouped on Formats", async ({ home: page }) => {
-  await openFromMenu(page, "Formats");
+  await menu(page, "Formats").click();
   await expect(page.getByRole("heading", { level: 2, name: "Research and field study" })).toBeVisible();
   const names = ["Research outline", "Consent and permission letter", "Observation log", "Reflection journal"];
   for (const name of names) {
@@ -593,7 +592,7 @@ test("Formats can show one group, picked by keyboard", async ({ home: page }) =>
   await expect(headings).toHaveCount(1);
   await openFromMenu(page, "Tasks");
   await expect(page).toHaveURL("/tasks");
-  await openFromMenu(page, "Formats");
+  await menu(page, "Formats").click();
   await expect(all).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("link", { name: /^Reviewer/ })).toBeVisible();
 });

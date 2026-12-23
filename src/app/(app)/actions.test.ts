@@ -566,7 +566,7 @@ describe("saved work", () => {
     const note = { title: "Cells", text: "My own words.", spaceId: null };
     const written = await saveNote(note);
     await expect(deleteWork({ id: written.id! })).rejects.toMatchObject({
-      digest: expect.stringContaining(";/notes;"),
+      digest: expect.stringContaining(";/study;"),
     });
     const saved = await saveWork(answer);
     await expect(deleteWork({ id: saved.id! })).rejects.toMatchObject({

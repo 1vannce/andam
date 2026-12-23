@@ -14,7 +14,7 @@ const kind = sql<string | null>`${items.content}->>'templateKind'`;
 // The name of the format a work was made with: the one kept when it was saved, else the
 // user's format of the same kind. Their own formats all share a kind, so work saved
 // before the name was kept has none.
-const format = sql<string | null>`coalesce(${items.content}->>'formatName', (
+export const formatName = sql<string | null>`coalesce(${items.content}->>'formatName', (
   select f.name from ${templates} f
   where f.kind = ${items.content}->>'templateKind' and f.kind <> ${OWN_KIND}
   limit 1))`;
@@ -26,7 +26,7 @@ export const listWork = (tx: Tx) =>
       id: items.id,
       title: items.title,
       kind,
-      format,
+      format: formatName,
       space: spaces.name,
       color: spaces.color,
     })

@@ -98,3 +98,81 @@ test("a saved quiz has the color of its subject, and gray without one", async ({
   await page.goto("/study");
   await expect(card("Cells quiz")).toHaveClass(/bg-paper-gray/);
 });
+
+test("Study with nothing saved still opens the quiz and flashcard formats", async ({
+  home: page,
+}) => {
+  await page.goto("/study");
+  await expect(page.getByText("Nothing to study yet")).toBeVisible();
+  for (const [name, format] of [
+    ["Make a quiz", "Quiz with answer key"],
+    ["Make flashcards", "Flashcards"],
+  ]) {
+    await expect(page.getByRole("link", { name })).toHaveAttribute("href", /^\/fill\//);
+    await page.getByRole("link", { name }).click();
+    await expect(page.getByRole("heading", { level: 1, name: format })).toBeVisible();
+    await page.goto("/study");
+  }
+});
+
+test("Study groups notes, files and quizzes by subject, shows a few, and filters", async ({
+  home: page,
+}) => {
+  const addNote = async (title: string, subject = "") => {
+    await page.goto("/items/new");
+    await expect(page.getByRole("button", { name: "Bold" })).toBeEnabled();
+    await page.getByLabel("Title").fill(title);
+    await page.getByLabel("Subject (optional)").selectOption(subject);
+    await page.getByRole("textbox", { name: "Note", exact: true }).click();
+    await page.keyboard.type("Plants make sugar.");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+  };
+  await addNote("Cell note", "Sample Biology");
+  await addNote("Loose note");
+  const quiz = "## Test items\n1. What is 2 + 2?\n\n## Answer key\n1. 4";
+  await save(page, /^Quiz with answer key/, "Cells quiz", quiz, "Sample Biology");
+  await page.goto("/spaces");
+  await page.getByRole("link", { name: "Sample Biology", exact: true }).click();
+  await page.getByLabel("Add files").setInputFiles(
+    [1, 2, 3, 4].map((i) => ({
+      name: `Module ${i}.pdf`,
+      mimeType: "application/pdf",
+      buffer: Buffer.alloc(1000, "x"),
+    })),
+  );
+  await expect(page.getByText("4 files added.")).toBeVisible();
+
+  await page.goto("/study");
+  const heading = (name: string) => page.getByRole("heading", { level: 2, name, exact: true });
+  const group = (name: string) => page.locator("main section").filter({ has: heading(name) });
+  const biology = group("Sample Biology");
+  await expect(page.locator("main section h2")).toHaveText(["Sample Biology", "No subject"], {
+    useInnerText: true,
+  });
+  await expect(group("No subject").getByRole("link")).toHaveCount(1);
+  await expect(group("No subject").getByRole("link", { name: /^Loose note/ })).toBeVisible();
+  await expect(biology.getByRole("link", { name: /^Cells quiz/ })).toContainText("1 item");
+  const file = biology.getByRole("link", { name: /^Module 1\.pdf/ });
+  await expect(file).toHaveAttribute("href", /^\/files\//);
+  await expect(file).toHaveAttribute("target", "_blank");
+
+  // Four of the five to read, the newest first, then the last one.
+  await expect(biology.getByRole("link")).toHaveCount(5);
+  await expect(biology.getByRole("link", { name: /^Cell note/ })).toHaveCount(0);
+  await biology.getByRole("button", { name: "See all 5: To read, Sample Biology" }).click();
+  await expect(biology.getByRole("link", { name: /^Cell note/ })).toBeFocused();
+  await expect(biology.getByRole("link")).toHaveCount(6);
+  await expect(biology.getByRole("button")).toHaveCount(0);
+
+  const chips = page.getByRole("group", { name: "Show" });
+  await chips.getByRole("button", { name: "No subject" }).click();
+  await expect(heading("Sample Biology")).toHaveCount(0);
+  await expect(heading("No subject")).toBeVisible();
+  // Coming back shows every subject again.
+  await page.getByRole("link", { name: /^Loose note/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Loose note" })).toBeVisible();
+  await page.goBack();
+  await expect(heading("Sample Biology")).toBeVisible();
+  await expect(chips.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
+});

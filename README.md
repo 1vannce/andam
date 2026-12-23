@@ -24,7 +24,7 @@ School tasks such as lab worksheets and lesson plans have strict format rules. A
 - **Formats.** 40 starting formats, such as a lab worksheet, a lesson plan and a quiz, plus 13 for the job after school, and you can make your own.
 - **One prompt.** Copy it into any AI chat, share it with your files, or use the built-in AI help.
 - **Saved work.** Paste the answer back, then download it as Word or PDF, with formulas drawn as real math.
-- **Study.** Flip through saved flashcards and answer saved quizzes in the app.
+- **Study.** Your notes, files, flashcards and quizzes by subject. Flip through the cards and answer the quizzes in the app.
 - **Study load reader.** Reads a class schedule from a PDF or photos on your device and makes your subjects.
 
 ## Tech stack

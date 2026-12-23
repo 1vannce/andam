@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { copyPrompt, expect, greeting, isWide, menu, openFromMenu, openSettings, test } from "./fixtures";
+import { copyPrompt, expect, gear, greeting, isWide, menu, openFromMenu, openSettings, test } from "./fixtures";
 
 const more = (page: Page) =>
   page.getByRole("navigation", { name: "Main" }).getByRole("button", { name: "More" });
@@ -11,6 +11,14 @@ const pick = async (page: Page, name: string) => {
 };
 const title = (page: Page, name: string) =>
   expect(page.getByRole("heading", { level: 1, name, exact: true })).toBeVisible();
+// The way back to Study at the top of a note, not the link in the menu.
+const back = (page: Page) =>
+  page.getByRole("main").getByRole("link", { name: "Study", exact: true }).filter({ visible: true });
+// The + is only on Home.
+const addFromHome = async (page: Page) => {
+  await menu(page, "Home").click();
+  await pick(page, "Add a task");
+};
 const taskField = (page: Page) => page.getByRole("textbox", { name: "Task", exact: true });
 
 test("a laptop's side menu has every page, with no More and no round +", async ({
@@ -19,8 +27,8 @@ test("a laptop's side menu has every page, with no More and no round +", async (
   test.skip(!isWide(page), "only for a side menu");
   await expect(more(page)).toBeHidden();
   await expect(plus(page)).toBeHidden();
-  await menu(page, "Notes").click();
-  await title(page, "Notes");
+  await menu(page, "Study").click();
+  await title(page, "Study");
   await openFromMenu(page, "Saved work");
   await title(page, "Saved work");
 });
@@ -32,27 +40,26 @@ test("Home's card has today's date, and on a phone a gear at the top opens Setti
   // The other languages are in the page too, hidden.
   const date = card.getByText(/^[A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}$/);
   await expect(date.filter({ visible: true })).toHaveCount(1);
-  const gear = page.getByRole("banner").locator(":scope > a[href='/settings']");
-  if (isWide(page)) return expect(gear).toBeHidden();
-  await expect(gear).toHaveAccessibleName("Settings");
-  const box = (await gear.boundingBox())!;
+  if (isWide(page)) return expect(gear(page)).toBeHidden();
+  await expect(gear(page)).toHaveAccessibleName("Settings");
+  const box = (await gear(page).boundingBox())!;
   expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(48);
   // At the right edge, in the row of the logo.
   expect(Math.round(box.x + box.width)).toBe(page.viewportSize()!.width - 16);
   const logo = (await page.getByRole("banner").getByRole("link", { name: "Andam" }).boundingBox())!;
   expect(Math.round(box.y + box.height / 2)).toBe(Math.round(logo.y + logo.height / 2));
-  await gear.click();
+  await gear(page).click();
   await title(page, "Settings");
 });
 
-test("a note written from Notes stays with Notes", async ({ home: page }) => {
-  await menu(page, "Notes").click();
-  await title(page, "Notes");
-  await expect(page.getByText("No notes yet").filter({ visible: true })).toBeVisible();
+test("a note written from Study stays with Study", async ({ home: page }) => {
+  await menu(page, "Study").click();
+  await title(page, "Study");
+  await expect(page.getByText("Nothing to study yet").filter({ visible: true })).toBeVisible();
   await page.getByRole("link", { name: "Write a note" }).click();
   await title(page, "New note");
-  await expect(menu(page, "Notes")).toHaveAttribute("aria-current", "true");
-  await expect(page.getByRole("link", { name: "All notes" })).toBeVisible();
+  await expect(menu(page, "Study")).toHaveAttribute("aria-current", "true");
+  await expect(back(page)).toBeVisible();
 
   await expect(page.getByRole("button", { name: "Bold" })).toBeEnabled();
   await page.getByLabel("Title").fill("Cell notes");
@@ -60,22 +67,22 @@ test("a note written from Notes stays with Notes", async ({ home: page }) => {
   await page.keyboard.type("Plants make sugar.");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await title(page, "Cell notes");
-  await expect(menu(page, "Notes")).toHaveAttribute("aria-current", "true");
+  await expect(menu(page, "Study")).toHaveAttribute("aria-current", "true");
   await page.getByRole("button", { name: "Edit" }).click();
   await title(page, "Edit note");
-  await expect(menu(page, "Notes")).toHaveAttribute("aria-current", "true");
+  await expect(menu(page, "Study")).toHaveAttribute("aria-current", "true");
   await page.getByRole("button", { name: "Cancel" }).click();
 
-  // In Notes and, as before, in Saved work.
-  await page.getByRole("link", { name: "All notes" }).filter({ visible: true }).click();
-  await expect(page).toHaveURL("/notes");
+  // On Study and, as before, in Saved work.
+  await back(page).click();
+  await expect(page).toHaveURL("/study");
   await expect(page.getByRole("link", { name: "Cell notes" })).toBeVisible();
   // Back on the note, a page kept from before, it is marked again.
   await page.goBack();
   await title(page, "Cell notes");
-  await expect(menu(page, "Notes")).toHaveAttribute("aria-current", "true");
+  await expect(menu(page, "Study")).toHaveAttribute("aria-current", "true");
   await page.goForward();
-  await title(page, "Notes");
+  await title(page, "Study");
   await openFromMenu(page, "Saved work");
   await title(page, "Saved work");
   await page.getByRole("link", { name: "Cell notes" }).click();
@@ -83,11 +90,17 @@ test("a note written from Notes stays with Notes", async ({ home: page }) => {
 
   await page.getByRole("button", { name: "Delete" }).click();
   await page.getByRole("button", { name: "Yes, delete it" }).click();
-  await expect(page).toHaveURL("/notes");
-  await expect(page.getByText("No notes yet").filter({ visible: true })).toBeVisible();
+  await expect(page).toHaveURL("/study");
+  await expect(page.getByText("Nothing to study yet").filter({ visible: true })).toBeVisible();
 });
 
-test("work that is not a note is not in Notes", async ({ home: page, context }) => {
+test("an old link to Notes leads to Study", async ({ home: page }) => {
+  await page.goto("/notes");
+  await expect(page).toHaveURL("/study");
+  await title(page, "Study");
+});
+
+test("work that is not a note stays with Saved work", async ({ home: page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/formats");
   await page.getByRole("link", { name: /^Simple notes/ }).click();
@@ -98,11 +111,12 @@ test("work that is not a note is not in Notes", async ({ home: page, context }) 
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await title(page, "From the AI");
   await expect(page.getByRole("link", { name: "All saved work" })).toBeVisible();
-  await expect(menu(page, "Notes")).not.toHaveAttribute("aria-current");
+  await expect(menu(page, "Study")).not.toHaveAttribute("aria-current");
   const current = isWide(page) ? menu(page, "Saved work") : more(page);
   await expect(current).toHaveAttribute("aria-current", "true");
-  await page.goto("/notes");
-  await expect(page.getByText("No notes yet").filter({ visible: true })).toBeVisible();
+  // Study shows it too, to read.
+  await page.goto("/study");
+  await expect(page.getByRole("link", { name: /^From the AI/ })).toBeVisible();
 });
 
 test.describe("on a phone", () => {
@@ -115,7 +129,7 @@ test.describe("on a phone", () => {
     await more(page).click();
     await expect(more(page)).toHaveAttribute("aria-expanded", "true");
     await expect(opened.getByRole("link")).toHaveText(
-      ["Tasks", "Formats", "Saved work", "Settings"],
+      ["Tasks", "Saved work"],
       { useInnerText: true },
     );
     // A tap elsewhere closes it.
@@ -126,7 +140,7 @@ test.describe("on a phone", () => {
     await page.keyboard.press("Enter");
     await expect(opened.getByRole("link", { name: "Tasks" })).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(opened.getByRole("link", { name: "Formats" })).toBeFocused();
+    await expect(opened.getByRole("link", { name: "Saved work" })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(opened).toBeHidden();
     await expect(more(page)).toBeFocused();
@@ -152,28 +166,34 @@ test.describe("on a phone", () => {
     await expect(opened).toBeHidden();
   });
 
-  test("the round + starts a note, a format or a task", async ({ home: page }) => {
+  test("the round + on Home starts a note, a format or a task", async ({ home: page }) => {
     await pick(page, "Write a note");
     await title(page, "New note");
     await expect(plus(page)).toHaveCount(0);
 
     await menu(page, "Study").click();
     await title(page, "Study");
+    await expect(plus(page)).toHaveCount(0);
+
+    await menu(page, "Home").click();
     await pick(page, "Use a format");
     await title(page, "Formats");
     await expect(plus(page)).toHaveCount(0);
 
     await menu(page, "Subjects").click();
     await title(page, "Subjects");
-    await pick(page, "Add a task");
+    await expect(plus(page)).toHaveCount(0);
+
+    await addFromHome(page);
     await title(page, "Tasks");
     await expect(taskField(page)).toBeFocused();
     // The mark is off the address, so a reload starts with the form closed.
     await expect(page).toHaveURL("/tasks");
 
-    // Already on Tasks with a form open, what was typed stays.
+    // Back from Home with the form still open, what was typed stays.
+    await expect(plus(page)).toHaveCount(0);
     await taskField(page).fill("Finish the worksheet");
-    await pick(page, "Add a task");
+    await addFromHome(page);
     await expect(taskField(page)).toBeFocused();
     await expect(taskField(page)).toHaveValue("Finish the worksheet");
     await page.locator("form").getByRole("button", { name: "Add task" }).click();
@@ -182,11 +202,11 @@ test.describe("on a phone", () => {
     // The same for a task that is being changed.
     await page.getByRole("button", { name: "Edit Finish the worksheet" }).click();
     await taskField(page).fill("Finish the lab worksheet");
-    await pick(page, "Add a task");
+    await addFromHome(page);
     await expect(taskField(page)).toBeFocused();
     await expect(taskField(page)).toHaveValue("Finish the lab worksheet");
     await page.getByRole("button", { name: "Cancel" }).click();
-    await pick(page, "Add a task");
+    await addFromHome(page);
     await expect(taskField(page)).toHaveValue("");
 
     await page.reload();
@@ -199,7 +219,7 @@ test.describe("on a phone", () => {
     home: page,
   }) => {
     const add = async (title: string) => {
-      await pick(page, "Add a task");
+      await addFromHome(page);
       await taskField(page).fill(title);
       await page.locator("form").getByRole("button", { name: "Add task" }).click();
       await expect(taskField(page)).toHaveCount(0);
@@ -209,7 +229,7 @@ test.describe("on a phone", () => {
     await page.getByRole("button", { name: "Delete" }).click();
     await page.getByRole("button", { name: "Yes, delete it" }).click();
     await expect(taskField(page)).toHaveCount(0);
-    await pick(page, "Add a task");
+    await addFromHome(page);
     await expect(taskField(page)).toBeFocused();
     await expect(taskField(page)).toHaveValue("");
     await page.getByRole("button", { name: "Cancel" }).click();
@@ -221,7 +241,7 @@ test.describe("on a phone", () => {
     await page.getByRole("button", { name: "Edit Done task" }).click();
     await done.click();
     await expect(taskField(page)).toBeHidden();
-    await pick(page, "Add a task");
+    await addFromHome(page);
     await expect(taskField(page)).toBeFocused();
     await expect(taskField(page)).toHaveValue("Done task");
   });
