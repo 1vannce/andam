@@ -25,7 +25,6 @@ export const tl: Strings = {
   // Shared
   "common.loading": "Naglo-load...",
   "common.stillLoading": "Sandali lang...",
-  "common.back": "Bumalik",
   "delete.start": "Burahin",
   "delete.sure": "Oo, burahin",
   "delete.busy": "Binubura...",
