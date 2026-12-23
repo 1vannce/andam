@@ -66,11 +66,10 @@ export function MakeFromWork({
   return (
     <section aria-labelledby={`${id}-title`} className="space-y-3">
       <details>
-        <summary
-          id={`${id}-title`}
-          className="min-h-12 cursor-pointer rounded-lg py-3 text-xl font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring"
-        >
-          <Say k="make.title" />
+        <summary className="min-h-12 cursor-pointer rounded-lg py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring">
+          <h2 id={`${id}-title`} className="inline text-xl font-semibold">
+            <Say k="make.title" />
+          </h2>
         </summary>
         <div className="space-y-3">
           <p className="text-muted-foreground">

@@ -58,7 +58,6 @@ export function QuizView({ items, drawn }: { items: QuizItem[]; drawn: DrawnItem
       </div>
       {checked ? (
         <Button
-          variant="outline"
           onClick={() => {
             setGiven([]);
             setChecked(false);

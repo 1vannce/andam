@@ -444,8 +444,6 @@ export const tl: Strings = {
   "own.byFile": "Aking mga larawan o scan",
   "own.instructions": "Ano ang laman ng bahaging ito",
   "own.savedNote": (labels: string) => `Pupunan mula sa iyong naka-save na detalye: ${labels}.`,
-  "own.moveUp": "Iakyat",
-  "own.moveDown": "Ibaba",
   "own.remove": "Alisin",
   "own.removeSure": "Oo, alisin",
   "own.moveUpNamed": (n: number) => `Iakyat: bahagi ${n}`,

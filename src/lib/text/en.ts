@@ -436,8 +436,6 @@ export const en = {
   "own.byFile": "My photos or scans",
   "own.instructions": "What goes in this part",
   "own.savedNote": (labels: string) => `Filled from your saved details: ${labels}.`,
-  "own.moveUp": "Move up",
-  "own.moveDown": "Move down",
   "own.remove": "Remove",
   "own.removeSure": "Yes, remove it",
   "own.moveUpNamed": (n: number) => `Move up: part ${n}`,

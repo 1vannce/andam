@@ -110,6 +110,8 @@ export function OwnFormatForm({
     setName(format.name);
     setParts(toParts(format.sections));
     setNextKey(format.sections.length);
+    // The keys start over, so this would point at another part.
+    setRemoving(undefined);
     setRules(format.rules.join("\n"));
   }
 
