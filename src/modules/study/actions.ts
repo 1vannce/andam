@@ -17,7 +17,7 @@ import { daySchema, mergeDetails, readDetails } from "@/lib/saved-details";
 import { requireUser } from "@/lib/session";
 import { readSections } from "@/lib/template-sections";
 import { MAX_IN_SET, readWork } from "@/lib/work";
-import { MAKE_FROM, MAKE_KINDS, MAX_SOURCE } from "./make";
+import { MAKE_FROM, MAKE_KINDS, MAX_SOURCE, sourceLength } from "./make";
 
 // `id` is the new saved work. `error` is a sentence to show, written as a "msg." line.
 // `share` is what the user has left today, when a try gave no answer.
@@ -119,8 +119,8 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
     .map(({ title, text }) => ({ title, text: text.trim() }))
     .filter(({ text }) => text);
   if (sources.length === 0) return { error: MESSAGES.gone };
-  const length = sources.reduce((sum, { text }) => sum + text.length, 0);
-  if (length > MAX_SOURCE) return { error: MESSAGES.tooLong };
+  const lengths = sources.map(({ title, text }) => ({ title, length: text.length }));
+  if (sourceLength(lengths) > MAX_SOURCE) return { error: MESSAGES.tooLong };
   const [only] = sources;
   const details =
     sources.length === 1

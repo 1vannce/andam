@@ -122,12 +122,15 @@ export function FillForm({
     goingTo.current = false;
   }, [sending.on]);
 
+  // A tap on a study set's link that waits for the notes to load.
+  const [isForSet, setIsForSet] = useState(false);
   // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
   useLayoutEffect(
     () => () => {
       setError(undefined);
       setCleared(undefined);
       setUnticked([]);
+      setIsForSet(false);
     },
     [],
   );
@@ -149,7 +152,6 @@ export function FillForm({
     ...((space && files[space.id]) ?? []).filter(({ id }) => !ofSet(id)),
   ];
 
-  const [isForSet, setIsForSet] = useState(false);
   // After a tap on a study set's link (src/components/send-set-link.tsx), "What you will send"
   // opens by itself, once. The page needs a task, so one is typed, unless one is not finished.
   // It is not the user's own, so signing out loses nothing.

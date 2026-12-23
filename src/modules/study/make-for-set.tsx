@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { Say } from "@/components/say";
 import { SendSetLink } from "@/components/send-set-link";
 import type { AiShare } from "@/db/ai-turns";
-import { MAX_SOURCE } from "./make";
+import { MAX_SOURCE, sourceLength } from "./make";
 import { MakeFromWork } from "./make-from-work";
 
 // Makes flashcards or a quiz from the ticked notes of a study set, and puts them in the set.
@@ -25,7 +25,7 @@ export function MakeForSet({
 }) {
   const [off, setOff] = useState<string[]>([]);
   const ticked = works.filter(({ id }) => !off.includes(id));
-  const length = ticked.reduce((sum, work) => sum + work.length, 0);
+  const length = sourceLength(ticked);
   const id = useId();
   return (
     <MakeFromWork

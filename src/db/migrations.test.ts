@@ -44,6 +44,12 @@ test("migrations 0021 and 0022 keep the rows that are there, and take out only t
       );
     }
 
+    // A copy in a format of the user's own is theirs.
+    await db.execute(
+      sql`insert into templates (owner_id, name, kind, sections, rules, updated_at)
+          values (${ana.id}, 'own', 'own', '[]', ${JSON.stringify([word])}::jsonb, ${old})`,
+    );
+
     await migrate(db as unknown as PgliteDatabase, { migrationsFolder: "drizzle" });
 
     const after = await db.query.templates.findMany();
@@ -53,6 +59,7 @@ test("migrations 0021 and 0022 keep the rows that are there, and take out only t
       changed: rules.changed,
       "only old": [],
       none: [],
+      own: [word],
     });
     // A format does not look as if the user just changed it.
     expect(new Set(after.map(({ updatedAt }) => updatedAt.toISOString()))).toEqual(new Set([old]));

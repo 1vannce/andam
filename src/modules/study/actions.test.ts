@@ -12,6 +12,7 @@ import { requireUser } from "@/lib/session";
 import { translateMessage } from "@/lib/text";
 import { NOTE_KIND, readWork } from "@/lib/work";
 import { makeFromWork } from "./actions";
+import { MAX_SOURCE, sourceLength } from "./make";
 
 // The real action on a real (in-memory) database, with the session and the AI faked.
 vi.mock("@/db");
@@ -233,6 +234,12 @@ test("makes one from several notes of a study set, and puts it in the set", asyn
   answer.mockClear();
   expect((await makeFromWork({ ...input, setId: set.id })).error).toBeTruthy();
   expect(answer).not.toHaveBeenCalled();
+});
+
+test("the titles of several notes count too", () => {
+  const work = { title: "x".repeat(200), length: 300 };
+  expect(sourceLength([work])).toBe(300);
+  expect(sourceLength(Array(30).fill(work))).toBeGreaterThan(MAX_SOURCE);
 });
 
 test("stops at the daily limit", async () => {

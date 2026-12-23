@@ -183,8 +183,7 @@ async function Fill({ params, searchParams }: Props) {
 
   return (
     <FillForm
-      // New ticks when the set has other things in it.
-      key={[template.id, set?.id, ...inSet.map(({ id }) => id)].join(" ")}
+      key={`${template.id} ${set?.id}`}
       set={
         set && {
           id: set.id,
