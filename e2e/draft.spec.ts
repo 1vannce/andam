@@ -70,6 +70,11 @@ test("a day that is used up says so, and turns the button off", async ({ home: p
   await page.getByRole("button", { name: "Get a draft", exact: true }).click();
   await expect(page.getByText("The free AI is used up for today.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Get a draft", exact: true })).toBeDisabled();
+
+  // Coming back to the page, such as on the next day, gets a new count.
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(page.getByText("5 of 20 left today (Groq)")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Get a draft", exact: true })).toBeEnabled();
 });
 
 test("a format that needs the student's own results has no draft, and says why", async ({

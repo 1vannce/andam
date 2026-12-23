@@ -8,6 +8,7 @@ import { Say } from "@/components/say";
 import { Button, WRAPPING } from "@/components/ui/button";
 import type { AiShare } from "@/db/ai-turns";
 import { draftsCleared, read, store, useStored } from "@/lib/device-store";
+import { useFreshCount } from "@/lib/ai/use-fresh-count";
 import { useSlowCall } from "@/lib/use-slow-call";
 import { cn } from "@/lib/utils";
 import { writeWithAi } from "./actions";
@@ -54,6 +55,7 @@ export function AiHelp({
     setGiven(initialShare);
     setShare(initialShare);
   }
+  useFreshCount(share.left <= 0);
   const [opened, setOpened] = useState<boolean>();
   const [error, setError] = useState<string>();
   const [done, setDone] = useState<"done" | "cut">();

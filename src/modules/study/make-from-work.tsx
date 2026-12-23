@@ -9,6 +9,7 @@ import { today as dayToday } from "@/lib/day";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 import type { AiShare } from "@/db/ai-turns";
+import { useFreshCount } from "@/lib/ai/use-fresh-count";
 import { useSlowCall } from "@/lib/use-slow-call";
 import { makeFromWork } from "./actions";
 import { MAX_SOURCE, type MakeKind } from "./make";
@@ -32,6 +33,15 @@ export function MakeFromWork({
   const [error, setError] = useState<string>();
   // What is left after a try with no answer. It is newer than `today`.
   const [share, setShare] = useState<AiShare>();
+  // A count that came from the server since then is newer still.
+  const [given, setGiven] = useState(today);
+  if (given !== today) {
+    setGiven(today);
+    setShare(undefined);
+  }
+  const now = share ?? today;
+  const isUsedUp = Boolean(now && now.left <= 0);
+  useFreshCount(isUsedUp);
   // A new work whose answer stopped before the end, to check before using it.
   const [cutId, setCutId] = useState<string>();
   // A new work that was ready only after the user left the page.
@@ -56,8 +66,6 @@ export function MakeFromWork({
   );
   const tooLong = text.trim().length > MAX_SOURCE;
   const busy = pending || opening;
-  const now = share ?? today;
-  const isUsedUp = Boolean(now && now.left <= 0);
   const isOff = !userId || busy || isUsedUp || age.isMissing;
   const why = [`${id}-note`, `${id}-left`, userId && age.describedBy].filter(Boolean).join(" ");
 

@@ -15,6 +15,7 @@ import { itemsToLines } from "@/lib/page-lines";
 import { readFormatAnswer, samplePrompt, type ReadFormat } from "@/lib/sample-format";
 import { useCopy } from "@/lib/use-copy";
 import { useFileReader } from "@/lib/use-file-reader";
+import { useFreshCount } from "@/lib/ai/use-fresh-count";
 import { useSlowCall } from "@/lib/use-slow-call";
 import {
   MAX_FORMAT_NAME,
@@ -77,6 +78,8 @@ export function SampleForm({
     setGiven(initialShare);
     setShare(initialShare);
   }
+  const isUsedUp = share !== null && share.left <= 0;
+  useFreshCount(isUsedUp);
   const [error, setError] = useState<string>();
   const { copied, copy } = useCopy();
   const { pending, call } = useSlowCall();
@@ -206,7 +209,6 @@ export function SampleForm({
       {pending && <Say k="sample.wait" />}
     </p>
   );
-  const isUsedUp = share !== null && share.left <= 0;
   return (
     <div className="space-y-8">
       <div className="space-y-2">
