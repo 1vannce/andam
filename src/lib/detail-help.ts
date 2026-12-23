@@ -119,3 +119,10 @@ export function keptInSettings(
 ): string[] {
   return labels.filter((label) => label in typing || Boolean(saved[label]?.trim()));
 }
+
+// The boxes still to save after a save: those changed since `sent` went.
+export const unsent = (
+  typed: Record<string, string>,
+  sent: Record<string, string>,
+): Record<string, string> =>
+  Object.fromEntries(Object.entries(typed).filter(([label, value]) => sent[label] !== value));
