@@ -685,6 +685,25 @@
 }
 
 /*
+ * Google's file picker (src/lib/drive.ts), pinned to the middle of the screen. Its script
+ * focuses the window before Google's own styles have loaded. Without this it is then at the
+ * end of the page, so the browser scrolls there and leaves the window far above the screen.
+ */
+.picker[role="dialog"] {
+  position: fixed !important;
+  inset: 0 !important;
+  width: fit-content !important;
+  height: fit-content !important;
+  margin: auto !important;
+}
+.picker-dialog-bg {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/*
  * App text comes in every language (src/components/say.tsx). src/lib/language.ts
  * sets `data-language` on <html>, and only that language shows. English when unset.
  * A line marked "-on" or "-plain" shows only with `data-touches` on or off.
