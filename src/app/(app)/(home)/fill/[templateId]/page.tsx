@@ -23,7 +23,6 @@ import type { SendFile } from "@/lib/send-files";
 import { requireUser } from "@/lib/session";
 import { isStarter, readSections } from "@/lib/template-sections";
 import { NOTE_KIND } from "@/lib/work";
-import { Tour } from "../../../tour";
 import { FillForm } from "./fill-form";
 
 export const metadata: Metadata = { title: "New prompt" };
@@ -61,7 +60,6 @@ export default function FillPage({ params }: Props) {
       >
         <Fill params={params} />
       </Suspense>
-      <Tour page="fill" />
     </div>
   );
 }

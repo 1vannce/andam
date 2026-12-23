@@ -27,6 +27,10 @@ function change(userId: string, next: (state: TourState) => TourState) {
   store(tourKey(userId), writeTour(next(readTour(read(tourKey(userId))))));
 }
 
+// A box to type or pick in. A tick box is not one: it is a part a bubble can point at.
+const BOX =
+  "input:not([type=checkbox], [type=radio]), select, textarea, [contenteditable='true']";
+
 // Shown and not inside a page that Next.js keeps hidden.
 const visible = (element: Element) =>
   typeof element.checkVisibility === "function"
@@ -52,9 +56,6 @@ export function PageTour({
 }) {
   const stored = useStored(tourKey(userId));
   const welcomed = useStored(welcomeKey(userId));
-  // The welcome is open on this page now. Once it closes, the invite takes the focus.
-  const [afterWelcome, setAfterWelcome] = useState(false);
-  if (waitForWelcome && welcomed === null && !afterWelcome) setAfterWelcome(true);
   // `undefined` means not known yet, as in ./(home)/welcome.tsx.
   if (stored === undefined || welcomed === undefined) return null;
   if (waitForWelcome && welcomed === null) return null;
@@ -62,7 +63,6 @@ export function PageTour({
   if (!state.invite && state.pages[page] !== "again") {
     return (
       <Invite
-        takeFocus={afterWelcome}
         onAnswer={(yes) => change(userId, (now) => answerInvite(now, yes))}
       />
     );
@@ -76,46 +76,30 @@ export function PageTour({
   );
 }
 
-// A line on Formats or Saved work after "Show again" for a page that needs a pick first.
-export function PageTourHint({ userId, page }: { userId: string; page: "fill" | "item" }) {
+// A line on Saved work after "Show again", since its tour needs a pick first.
+export function PageTourHint({ userId }: { userId: string }) {
   const stored = useStored(tourKey(userId));
-  if (readTour(stored).pages[page] !== "again") return null;
+  if (readTour(stored).pages.item !== "again") return null;
   return (
     <p className="rounded-xl bg-accent p-4 font-semibold text-accent-foreground">
-      <Say k={page === "fill" ? "tour.hint.fill" : "tour.hint.item"} />
+      <Say k="tour.hint.item" />
     </p>
   );
 }
 
 function Invite({
-  takeFocus,
   onAnswer,
 }: {
-  takeFocus: boolean;
   onAnswer: (yes: boolean) => void;
 }) {
   // Next.js keeps visited pages, each with its own invite until it is answered.
   const id = useId();
-  const box = useRef<HTMLElement>(null);
-  // Once only: Next.js keeps the page, and coming back to it runs this again.
-  const tookFocus = useRef(false);
-  // The welcome closed and left nothing focused. The invite takes the focus, so a
-  // keyboard reaches it without going through the whole page. Typing is never moved.
-  useEffect(() => {
-    if (!takeFocus || tookFocus.current || document.activeElement !== document.body) return;
-    if (box.current && visible(box.current)) {
-      tookFocus.current = true;
-      box.current.focus();
-    }
-  }, [takeFocus]);
   return (
     // Above the phone's bottom bar, over the round +. Not modal: the page stays usable.
     <section
-      ref={box}
       role="dialog"
       aria-labelledby={id}
-      tabIndex={-1}
-      className="tour-rise fixed outline-none focus-visible:ring-3 focus-visible:ring-ring inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] z-20 space-y-2 rounded-xl border-2 border-foreground bg-card p-4 text-card-foreground shadow-lg md:inset-x-auto md:right-8 md:bottom-8 md:w-96"
+      className="tour-rise fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] z-20 space-y-2 rounded-xl border-2 border-foreground bg-card p-4 text-card-foreground shadow-lg md:inset-x-auto md:right-8 md:bottom-8 md:w-96"
     >
       <Sheets className="size-8 text-foreground [--sheets-check:var(--card)]" />
       <h2 id={id} className="text-xl font-semibold">
@@ -174,7 +158,7 @@ function Bubbles({
       }
       clearInterval(timer);
       // The tour would take the focus out of a field in use. It waits for the next visit.
-      if (document.activeElement?.matches("input, select, textarea")) return;
+      if (document.activeElement?.matches("input, select, textarea, [contenteditable='true']")) return;
       const found = steps.filter(({ target }) => findTarget(target));
       // Started counts as seen, so leaving the page halfway does not show it again.
       start.current();
@@ -186,6 +170,18 @@ function Bubbles({
 
   // Leaving the page ends its tour. Next.js keeps the page, hidden, and this runs then.
   useEffect(() => () => setRun(null), []);
+
+  // A box in use needs the room, and on a phone the keyboard takes half of the screen. So
+  // the tour ends there.
+  const running = run !== null;
+  useEffect(() => {
+    if (!running) return;
+    const end = (event: FocusEvent) => {
+      if ((event.target as Element).matches?.(BOX)) setRun(null);
+    };
+    document.addEventListener("focusin", end);
+    return () => document.removeEventListener("focusin", end);
+  }, [running]);
 
   // Moves on from step `from` only, so a tap that is also a focus moves on once. A part
   // gone since the tour started, such as from a list that changed, is passed over.
@@ -233,7 +229,7 @@ function Bubbles({
       // A new bubble for each step, so it is placed and read out afresh.
       key={run.at}
       anchor={run.target}
-      text={run.steps[run.at].text}
+      step={run.steps[run.at]}
       at={run.at}
       total={run.steps.length}
       takeFocus={!run.byTarget}
@@ -245,7 +241,7 @@ function Bubbles({
 
 function Bubble({
   anchor,
-  text,
+  step: { text, above },
   at,
   total,
   takeFocus,
@@ -253,7 +249,7 @@ function Bubble({
   onSkip,
 }: {
   anchor: Element;
-  text: TourStep["text"];
+  step: TourStep;
   at: number;
   total: number;
   takeFocus: boolean;
@@ -278,7 +274,7 @@ function Bubble({
       <Popover.Portal>
         <Popover.Positioner
           anchor={anchor}
-          side="bottom"
+          side={above ? "top" : "bottom"}
           sideOffset={14}
           collisionPadding={{ top: 16, left: 16, right: 16, bottom: wide ? 16 : 96 }}
           className="z-20"

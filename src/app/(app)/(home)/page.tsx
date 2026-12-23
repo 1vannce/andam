@@ -19,7 +19,7 @@ import type { PlainKey } from "@/lib/text";
 import { cn } from "@/lib/utils";
 import { WorkCards, listWork } from "../items/work-cards";
 import { listSubjects } from "../spaces/list-subjects";
-import { Tour } from "../tour";
+import { ThreeSteps } from "../three-steps";
 import { Due, Today, TodayLine } from "./today";
 import { TodayDate } from "./today-date";
 import { TodayBones } from "./today-view";
@@ -59,12 +59,15 @@ export default function HomePage() {
         </section>
         {/* Under the card on a phone, where a thumb reaches it. */}
         <Start className="flex-col md:hidden" />
+        <Suspense>
+          <Steps />
+        </Suspense>
       </div>
       {/* On a laptop, today's classes are on the right. The page scrolls as one. */}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-12">
         <div className="min-w-0 lg:col-start-2">
           <Suspense fallback={<TodayBones />}>
-            <div data-tour="home-today" className="space-y-8">
+            <div className="space-y-8">
               <Today />
               <Due />
             </div>
@@ -89,7 +92,6 @@ export default function HomePage() {
       <Suspense>
         <FirstVisit />
       </Suspense>
-      <Tour page="home" />
     </div>
   );
 }
@@ -97,7 +99,7 @@ export default function HomePage() {
 // The main button, and the way to a new note. On the page twice, with one shown.
 const Start = ({ className }: { className: string }) => (
   <div className={cn("flex gap-2", className)}>
-    <Link href="/formats" data-tour="home-start" className={buttonVariants()}>
+    <Link href="/formats" className={buttonVariants()}>
       <PencilSimpleIcon aria-hidden data-icon="inline-start" />
       <Say k="home.start" />
     </Link>
@@ -144,7 +146,7 @@ async function Subjects() {
     );
   }
   return (
-    <section data-tour="home-subjects" className="space-y-3">
+    <section className="space-y-3">
       <SeeAll title="home.subjects" href="/spaces" />
       <SubjectTiles subjects={active.slice(0, MAX_SUBJECTS)} className={SUBJECT_COLUMNS} />
     </section>
@@ -160,6 +162,10 @@ async function RecentWork() {
       <WorkCards rows={rows} />
     </section>
   );
+}
+
+async function Steps() {
+  return <ThreeSteps userId={(await requireUser()).id} />;
 }
 
 // The welcome message, once. The page tour's invite waits for it (../tour.tsx).

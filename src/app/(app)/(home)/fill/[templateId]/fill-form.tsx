@@ -22,6 +22,7 @@ import { useDetailName } from "@/lib/use-detail-name";
 import { useFullScreen } from "@/lib/use-full-screen";
 import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
+import { ThreeSteps } from "../../../three-steps";
 import { AiHelp, PutBack } from "./ai-help";
 import { PickFiles } from "./pick-files";
 import { PickNotes, usePickedNotes, type NoteChoice } from "./pick-notes";
@@ -224,8 +225,10 @@ export function FillForm({
           )}
         </div>
 
+        <ThreeSteps userId={userId} />
+
         {spaces.length > 0 && (
-          <div data-tour="fill-subject" data-part="subject" className="scroll-mt-4 space-y-2">
+          <div data-part="subject" className="scroll-mt-4 space-y-2">
             <label htmlFor={`${id}-space`} className="block font-semibold">
               <Say k="space.optional" />
             </label>
@@ -248,7 +251,7 @@ export function FillForm({
           </div>
         )}
 
-        <div data-tour="fill-task" data-part="task" className="scroll-mt-4 space-y-2">
+        <div data-part="task" className="scroll-mt-4 space-y-2">
           <div className="flex min-h-12 items-center justify-between gap-4">
             <label htmlFor={`${id}-details`} className="font-semibold">
               <Say k="fill.task" />
@@ -313,7 +316,6 @@ export function FillForm({
           className="w-full sm:w-auto"
           onClick={() => ready() && sending.toggle()}
           disabled={picked.loading}
-          data-tour="fill-copy"
         >
           <PaperPlaneTiltIcon aria-hidden data-icon="inline-start" />
           <Say k="check.open" />

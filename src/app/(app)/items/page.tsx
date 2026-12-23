@@ -22,7 +22,7 @@ export default function ItemsPage() {
       <PageTitle>
         <Say k="nav.items" />
       </PageTitle>
-      <TourHint page="item" />
+      <TourHint />
       <Suspense
         fallback={
           <Skeleton>

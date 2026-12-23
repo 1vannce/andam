@@ -6,7 +6,7 @@ test("work tagged with an exam topic shows in the plan, and the best goes in a p
   await page.goto("/course");
   await page.getByRole("radio", { name: "Accountancy" }).check();
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page).toHaveURL("/formats");
+  await expect(page).toHaveURL("/formats?try=1");
   // Not given with the course.
   await expect(page.getByRole("link", { name: /^Audit memo/ })).toHaveCount(0);
 

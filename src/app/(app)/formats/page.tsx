@@ -22,11 +22,11 @@ import { spaces } from "@/db/schema";
 import { getProfile } from "@/lib/profile";
 import { requireUser } from "@/lib/session";
 import { paperCorner, paperIcon, type SubjectColor } from "@/lib/subject-colors";
-import { isStarter, OWN_KIND } from "@/lib/template-sections";
+import { isStarter, OWN_KIND, PACKS } from "@/lib/template-sections";
 import type { PlainKey } from "@/lib/text";
 import { cn } from "@/lib/utils";
 import { MODULES, moduleOf } from "@/modules";
-import { Tour, TourHint } from "../tour";
+import { Tour } from "../tour";
 import { OTHER } from "../course/limits";
 import { RequestPack } from "../course/request-pack";
 import { PickSubject } from "../spaces/[spaceId]/pick-subject";
@@ -48,7 +48,7 @@ export default function FormatsPage({ searchParams }: PageProps<"/formats">) {
         <Link
           href="/formats/new"
           data-tour="formats-own"
-          className={cn(buttonVariants({ variant: "outline" }))}
+          className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}
         >
           <PlusIcon aria-hidden data-icon="inline-start" />
           <Say k="own.make" />
@@ -85,7 +85,6 @@ export default function FormatsPage({ searchParams }: PageProps<"/formats">) {
           ))}
         </ul>
       </details>
-      <TourHint page="fill" />
       <Suspense
         fallback={
           <Skeleton>
@@ -107,9 +106,16 @@ export default function FormatsPage({ searchParams }: PageProps<"/formats">) {
       <Suspense>
         <AskForPack />
       </Suspense>
-      <Tour page="formats" />
+      <Suspense>
+        <LaterTour searchParams={searchParams} />
+      </Suspense>
     </div>
   );
+}
+
+// Not over the formats to try right after a program was picked, but on the next visit.
+async function LaterTour({ searchParams }: Pick<PageProps<"/formats">, "searchParams">) {
+  return (await searchParams).try === "1" ? null : <Tour page="formats" />;
 }
 
 // Only for someone whose course is not on the list.
@@ -120,10 +126,13 @@ async function AskForPack() {
 }
 
 async function FormatList({ searchParams }: Pick<PageProps<"/formats">, "searchParams">) {
+  const asked = await searchParams;
   // "Use a format" on a subject's page leads here with that subject picked.
-  const picked = z.uuid().safeParse((await searchParams).space);
-  const [user, { list, space }] = await Promise.all([
+  const picked = z.uuid().safeParse(asked.space);
+  const [user, profile, { list, space }] = await Promise.all([
     requireUser(),
+    // A program was just picked (../course/actions.ts).
+    asked.try === "1" ? getProfile() : undefined,
     queryAsUser(async (tx) => ({
       list: await listTemplates(tx),
       space: picked.success
@@ -212,6 +221,29 @@ async function FormatList({ searchParams }: Pick<PageProps<"/formats">, "searchP
       }))}
     />
   );
+  const toTry = profile?.course ? firstOf(profile.course, list) : [];
+  if (toTry.length > 0) {
+    return (
+      <div className="space-y-8">
+        <section aria-labelledby="try-one" className="space-y-4">
+          <h2 id="try-one" className="text-2xl font-semibold">
+            <Say k="formats.tryOne" />
+          </h2>
+          <ul className={GRID}>
+            {toTry.map((template) => {
+              const { color = null, Icon = FileTextIcon } = moduleOf(template.kind) ?? {};
+              return (
+                <li key={template.id} className="min-w-0">
+                  <FormatCard template={template} color={color} Icon={Icon} />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+        {formats}
+      </div>
+    );
+  }
   if (!space) return formats;
   return (
     <PickSubject userId={user.id} spaceId={space.id}>
@@ -221,6 +253,15 @@ async function FormatList({ searchParams }: Pick<PageProps<"/formats">, "searchP
       {formats}
     </PickSubject>
   );
+}
+
+// Up to three of a program's formats, in the order of its pack. A program that is not listed
+// gets the ones that fit any.
+function firstOf<T extends { kind: string }>(course: string, list: T[]): T[] {
+  const pack = PACKS.find(({ id }) => id === (course === OTHER ? "core" : course));
+  return (pack?.formats ?? [])
+    .flatMap(({ kind }) => list.find((template) => template.kind === kind) ?? [])
+    .slice(0, 3);
 }
 
 // A format is a paper, so its card has a folded corner. The color is only there and behind

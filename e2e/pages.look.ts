@@ -34,7 +34,7 @@ async function addSample(page: Page): Promise<string> {
   await page.goto("/course");
   await page.getByRole("radio", { name: "Accountancy" }).check();
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page).toHaveURL("/formats");
+  await expect(page).toHaveURL("/formats?try=1");
 
   await page.goto("/spaces");
   await page.getByRole("link", { name: "Sample Biology", exact: true }).click();
