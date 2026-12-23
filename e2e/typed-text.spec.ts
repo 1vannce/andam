@@ -31,18 +31,31 @@ async function holdScripts(page: Page, match: (code: string) => boolean = () => 
 }
 
 test("a new note takes no text before the page can keep it", async ({ home: page }) => {
+  // A subject's own link to a new note, which a reload by the form itself would lose.
+  await page.goto("/spaces");
+  await page.getByRole("link", { name: "Sample Biology", exact: true }).click();
+  const link = page.getByRole("link", { name: "Write a note" });
+  const address = (await link.getAttribute("href"))!;
   const release = await holdScripts(page);
-  await page.goto("/items/new", { waitUntil: "commit" });
+  await page.goto(address, { waitUntil: "commit" });
   const title = page.getByLabel("Title");
   const note = page.getByRole("textbox", { name: "Note", exact: true });
-  // Shown by the server, with no script yet to hear what is typed.
+  const subject = page.getByLabel("Subject (optional)");
+  const save = page.getByRole("button", { name: "Save", exact: true });
+  // Shown by the server, with no script yet to hear what is typed or picked.
   await expect(title).not.toBeEditable();
   await expect(note).not.toBeEditable();
+  await expect(subject).toBeDisabled();
+  await expect(save).toBeDisabled();
   release();
   await title.fill("Early note");
   await note.fill("First line");
-  await page.getByRole("button", { name: "Save", exact: true }).click();
+  // The one from the address.
+  await expect(subject.locator("option:checked")).toHaveText("Sample Biology");
+  await subject.selectOption("Sample Physics");
+  await save.click();
   await expect(page.getByRole("heading", { level: 1, name: "Early note" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sample Physics" })).toBeVisible();
   await expect(page.getByText("First line")).toBeVisible();
 });
 

@@ -44,7 +44,7 @@ export function NoteForm({
   const { pending, error, save } = useSave();
   const router = useRouter();
   const id = useId();
-  // The title takes no text before the page can keep it, as the note's box.
+  // Nothing is typed, picked or saved before the page can keep it, as in the note's box.
   const ready = useReady();
   // The editor reads its text when it opens. Typed in another tab, it opens again.
   const [otherTab, setOtherTab] = useState(0);
@@ -94,7 +94,7 @@ export function NoteForm({
           className="bg-card"
         />
       </div>
-      <SpaceSelect spaces={spaces} value={spaceId} onChange={(value) => {
+      <SpaceSelect spaces={spaces} value={spaceId} disabled={!ready} onChange={(value) => {
           setPicked(value ?? "");
           store(spaceKey, value ?? "");
         }} className="sm:w-72" />
@@ -110,7 +110,7 @@ export function NoteForm({
         <Say k="note.hint" /> <Say k="note.kept" />
       </p>
       <ErrorText>{error}</ErrorText>
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" disabled={pending || !ready}>
         <Say k={pending ? "common.saving" : "common.save"} />
       </Button>
     </form>

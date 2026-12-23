@@ -16,12 +16,14 @@ export function SpaceSelect({
   keep,
   onChange,
   className,
+  disabled,
 }: {
   spaces: SpaceChoice[];
   value: string | null;
   keep?: string | null;
   onChange: (id: string | null) => void;
   className?: string;
+  disabled?: boolean;
 }) {
   const id = useId();
   const t = useText();
@@ -36,6 +38,7 @@ export function SpaceSelect({
         id={id}
         className={cn("w-full rounded-lg bg-card", className)}
         value={value ?? ""}
+        disabled={disabled}
         onChange={(event) => onChange(event.target.value || null)}
       >
         <NativeSelectOption value="">{t("space.none")}</NativeSelectOption>
