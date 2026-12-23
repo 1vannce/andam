@@ -805,6 +805,8 @@ export const ceb: Strings = {
   "check.attach": "Ikaw ang mo-attach niini",
   "check.attachSome": "Dili kini ma-share sa imong browser.",
   "check.attachAll": "Dili maka-share og file ang imong browser, busa i-attach kini sa chat.",
+  "check.attachOver": (most: number) =>
+    `${most} ra ka file ang ma-share sa imong browser matag higayon. Himoa og usa ka PDF, o i-attach kini sa chat.`,
   "check.noFiles": "Walay file. I-attach sa chat ang papel nga gihatag sa imong professor.",
   "check.noFilesTitle": "Mga file",
   "check.fullText": "Ang tibuok teksto",
@@ -831,6 +833,8 @@ export const ceb: Strings = {
   "send.attachYourself": (names: string) =>
     `Ikaw na ang mo-attach niini sa chat: ${names}.`,
   "send.tapAgain": "Andam na ang imong mga file. I-tap pag-usab ang I-share sa AI app.",
+  "send.tooBig":
+    "Dako ra kaayo kini nga mga file aron dungan i-share. Himoa og usa ka PDF, o kopyaha ang teksto ug i-attach ang imong mga file sa chat.",
   "send.failed":
     "Wala molampos ang pag-share. Kopyaha ang teksto ug i-attach ang imong mga file sa chat.",
   "send.pdfSaved": "Na-save na. I-attach ang PDF sa imong AI chat.",

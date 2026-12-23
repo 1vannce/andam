@@ -34,7 +34,7 @@ import { useSave } from "@/lib/use-save";
 import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
 import { deleteFile } from "../../../files/actions";
-import { canShareFile, canShareFiles } from "./can-share";
+import { canShareFiles, MOST_FILES, sortForShare, tooBigToShare } from "./can-share";
 
 // The parts of the form that a Change button goes to, and the place for the answer.
 export type FormPart = "subject" | "task" | "notes" | "files" | "parts" | "answer";
@@ -89,7 +89,7 @@ export function SendScreen({
   chosen: SendFile[];
   // Where files are picked: their list, or the subject they come from. None without subjects.
   filesFrom?: FormPart;
-  // The format works from the user's own files or results.
+  // The format works from the user's own files or results, and no note stands in for them.
   usesFiles: boolean;
   // The prompt is not ready yet, since a ticked note is still loading.
   waiting: boolean;
@@ -146,8 +146,8 @@ export function SendScreen({
     if (copy?.ok || shared || pdfNote) result.current?.scrollIntoView({ block: "nearest" });
   }, [copy, shared, pdfNote]);
 
-  const going = chosen.filter(canShareFile);
-  const attach = chosen.filter((file) => !going.includes(file));
+  const { going, over, refused } = sortForShare(chosen);
+  const attach = [...refused, ...over];
   const notInPdf = chosen.filter(({ extension }) => !fitsInPdf(extension));
   const inPdf = chosen.length - notInPdf.length;
   const names = (files: SendFile[]) => files.map((file) => file.title).join(", ");
@@ -235,11 +235,12 @@ export function SendScreen({
     }
     // Back on the form, so a share sheet would come out of nowhere.
     if (closed.current) return;
+    if (tooBigToShare(files)) return setError(t("send.tooBig"));
     sharing.current = true;
     try {
       await navigator.share(files.length > 0 ? { text: prompt, files } : { text: prompt });
       const left = attach.map((file) => file.title);
-      setShared({ copied: false, files: chosen.length > 0, left });
+      setShared({ copied: false, files: files.length > 0, left });
       copying.then((copied) => setShared((now) => now && { ...now, copied }));
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
@@ -262,10 +263,12 @@ export function SendScreen({
     try {
       const { makeOnePdf } = await import("@/lib/send-files");
       const pdf = await makeOnePdf(chosen, paper);
+      const copied = await copying;
+      // Back on the form, where nothing would say which files the PDF lacks. So no PDF.
+      if (closed.current) return;
       if (pdf.pages > 0) {
         saveToDevice(new Blob([pdf.bytes], { type: "application/pdf" }), fileName(title, "pdf"));
       }
-      const copied = await copying;
       setGone(pdf.gone);
       setPdfNote(
         [
@@ -383,10 +386,22 @@ export function SendScreen({
           )}
           {attach.length > 0 && (
             <Block name="check.attach" onChange={change("files")}>
-              <FileNames files={attach} />
-              <p className="text-muted-foreground">
-                <Say k={shareable ? "check.attachSome" : "check.attachAll"} />
-              </p>
+              {refused.length > 0 && (
+                <>
+                  <FileNames files={refused} />
+                  <p className="text-muted-foreground">
+                    <Say k={shareable ? "check.attachSome" : "check.attachAll"} />
+                  </p>
+                </>
+              )}
+              {over.length > 0 && (
+                <>
+                  <FileNames files={over} />
+                  <p className="text-muted-foreground">
+                    <Say k="check.attachOver" args={[MOST_FILES]} />
+                  </p>
+                </>
+              )}
             </Block>
           )}
           {chosen.length === 0 && usesFiles && (

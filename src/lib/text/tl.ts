@@ -806,6 +806,8 @@ export const tl: Strings = {
   "check.attachSome": "Hindi ito kayang i-share ng iyong browser.",
   "check.attachAll":
     "Hindi kayang mag-share ng file ng iyong browser, kaya i-attach ang mga ito sa chat.",
+  "check.attachOver": (most: number) =>
+    `${most} file lang ang kayang i-share ng iyong browser sa isang beses. Gumawa ng isang PDF, o i-attach ang mga ito sa chat.`,
   "check.noFiles": "Walang file. I-attach sa chat ang papel na bigay ng iyong professor.",
   "check.noFilesTitle": "Mga file",
   "check.fullText": "Ang buong teksto",
@@ -833,6 +835,8 @@ export const tl: Strings = {
   "send.attachYourself": (names: string) =>
     `Ikaw na ang mag-attach nito sa chat: ${names}.`,
   "send.tapAgain": "Handa na ang iyong mga file. I-tap ulit ang I-share sa AI app.",
+  "send.tooBig":
+    "Masyadong malaki ang mga file na ito para sabay i-share. Gumawa ng isang PDF, o kopyahin ang teksto at i-attach ang iyong mga file sa chat.",
   "send.failed":
     "Hindi natuloy ang pag-share. Kopyahin ang teksto at i-attach ang iyong mga file sa chat.",
   "send.pdfSaved": "Na-save na. I-attach ang PDF sa iyong AI chat.",

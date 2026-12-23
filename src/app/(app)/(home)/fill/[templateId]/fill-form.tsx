@@ -403,7 +403,7 @@ export function FillForm({
           filesFrom={
             spaceFiles.length > 0 ? "files" : spaces.length > 0 ? "subject" : undefined
           }
-          usesFiles={usesFiles(template)}
+          usesFiles={usesFiles(template, picked.loaded.length > 0)}
           waiting={picked.loading}
           title={t("fill.filesTitle", template.name)}
           onUse={onUse}
@@ -415,12 +415,14 @@ export function FillForm({
 }
 
 // Whether the format works from what the user attaches: it has parts for the user's own
-// photos or results, or its words say to use what is attached.
-const usesFiles = ({ sections, rules }: PromptInput["template"]) =>
+// photos or results, or its words say to use what is attached. A ticked note can be the
+// source for those words, but not for the user's own photos or results.
+const usesFiles = ({ sections, rules }: PromptInput["template"], hasNote: boolean) =>
   sections.some(({ blank }) => blank === "file" || blank === "result") ||
-  [...sections.map(({ instructions }) => instructions), ...rules].some((line) =>
-    /\battach/i.test(line),
-  );
+  (!hasNote &&
+    [...sections.map(({ instructions }) => instructions), ...rules].some((line) =>
+      /\battach/i.test(line),
+    ));
 
 const fields = (section: PromptInput["template"]["sections"][number]) =>
   section.blank === "saved" ? section.fields : [];

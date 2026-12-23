@@ -106,6 +106,8 @@ test("the one PDF copies the prompt, and Copy text only names the files it leave
     await other.goto(page.url());
     await task(other).fill("");
     await other.close();
+    // The browser tells this tab about it a moment later.
+    await expect(screen(page)).not.toContainText("Summarize the module in five lines");
     await button(page, "Make one PDF").click();
     await expect(screen(page)).toHaveCount(0);
     await expect(task(page)).toBeFocused();
@@ -255,6 +257,19 @@ test("the text on the screen is the text that is copied and shared", async ({
     await expect(page.getByText("Is the text in the chat?", { exact: true })).toBeVisible();
   });
 
+  await test.step("with only a file the browser cannot share", async () => {
+    await openFormat(page, /^Letter/);
+    await pickSubject(page);
+    await page.getByRole("checkbox", { name: /Sheet/ }).check();
+    await button(page, "Check and send").click();
+    await expect(screen(page)).toContainText("No files go with it");
+    await same();
+    expect((await shared(page)).files).toBeUndefined();
+    // No file was handed over, so it asks about the text only.
+    await expect(page.getByText("Is the text in the chat?", { exact: true })).toBeVisible();
+    await expect(page.getByText("Attach these in the chat yourself: Sheet.docx.")).toBeVisible();
+  });
+
   await test.step("with results and no files", async () => {
     await openFormat(page, /^Lab worksheet/);
     await task(page).fill("Activity 4");
@@ -318,6 +333,120 @@ test("the text on the screen is the text that is copied and shared", async ({
     await expect(page.getByText(/^Is the text in the chat\?/)).toBeVisible();
     await expect(leftBehind(page)).toHaveCount(0);
   });
+});
+
+test("a PDF is not saved once its screen is left, since a file may be missing from it", async ({
+  home: page,
+}) => {
+  await addFiles(page, [
+    file("Module 1.pdf", await onePage()),
+    file("Broken.pdf", Buffer.from("not a PDF")),
+  ]);
+  await openFormat(page, /^Simple notes/);
+  await pickSubject(page);
+  await task(page).fill("Summarize the module");
+  await tick(page).check();
+  await page.getByRole("checkbox", { name: /Broken/ }).check();
+  const downloads: string[] = [];
+  page.on("download", (download) => downloads.push(download.suggestedFilename()));
+
+  await test.step("Back while it works: no PDF", async () => {
+    let letGo = () => {};
+    const held = new Promise<void>((resolve) => (letGo = resolve));
+    let asked = 0;
+    await page.route(/\/files\/[^/]+$/, async (route) => {
+      asked += 1;
+      await held;
+      await route.continue();
+    });
+    await button(page, "Check and send").click();
+    await button(page, "Make one PDF").click();
+    await expect.poll(() => asked).toBe(1);
+    await page.goBack();
+    await expect(screen(page)).toHaveCount(0);
+    letGo();
+    // The other file is asked for next, so the work goes on, and then has time to end.
+    await expect.poll(() => asked).toBe(2);
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(1000);
+    expect(downloads).toEqual([]);
+    await page.unrouteAll();
+  });
+
+  await test.step("on the screen: a PDF, and what is not in it", async () => {
+    await button(page, "Check and send").click();
+    await button(page, "Make one PDF").click();
+    await expect(
+      page.getByText("1 file did not load or could not be read, so it is not in it."),
+    ).toBeVisible();
+    await expect.poll(() => downloads.length).toBe(1);
+  });
+});
+
+test("more files than one share takes are named before the tap", async ({ home: page }) => {
+  await standInForShare(page);
+  const pdf = await onePage();
+  await addFiles(
+    page,
+    Array.from({ length: 11 }, (_, n) => file(`Module ${n + 1}.pdf`, pdf)),
+  );
+  await openFormat(page, /^Simple notes/);
+  await pickSubject(page);
+  await task(page).fill("Summarize the modules");
+  for (const box of await page.getByRole("checkbox", { name: /Module/ }).all()) await box.check();
+  await button(page, "Check and send").click();
+
+  await expect(screen(page)).toContainText("10 files go with it");
+  const attach = screen(page)
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name: "Attach these yourself" }) });
+  await expect(attach.getByRole("listitem")).toHaveCount(1);
+  await expect(attach).toContainText(
+    "Your browser shares 10 files at a time. Make one PDF, or attach these in the chat.",
+  );
+  const left = (await attach.getByRole("listitem").textContent())!;
+
+  await test.step("too big together, told once they are loaded", async () => {
+    await page.evaluate(() => {
+      Object.defineProperty(File.prototype, "size", { configurable: true, get: () => 6e6 });
+    });
+    await button(page, "Share to AI app").click();
+    await expect(page.getByText("These files are too big to share together.")).toBeVisible();
+    await expect(page.getByText("Your files are ready.")).toHaveCount(0);
+    expect(await shared(page)).toBeUndefined();
+    await page.evaluate(() => void delete (File.prototype as { size?: number }).size);
+  });
+
+  await test.step("ten go, and the other one is named again", async () => {
+    await button(page, "Share to AI app").click();
+    await expect(page.getByText("Is the text in the chat? Are your files there?")).toBeVisible();
+    const { files } = await shared(page);
+    expect(files).toHaveLength(10);
+    expect(files).not.toContain(left);
+    await expect(page.getByText(`Attach these in the chat yourself: ${left}.`)).toBeVisible();
+  });
+});
+
+test("a ticked note can be the source, so no sheet is asked for", async ({ home: page }) => {
+  await addNote(page, "Cell notes", "The nucleus is in control.");
+  const noFiles = page.getByText("No files. Attach your professor's sheet in the chat.");
+  const check = async (format: RegExp) => {
+    await openFormat(page, format);
+    await pickSubject(page);
+    await task(page).fill("Cells");
+    await button(page, "Check and send").click();
+    await expect(noFiles).toBeVisible();
+    await button(page, "Back").click();
+    await page.locator("summary", { hasText: "Your notes" }).click();
+    await page.getByLabel("Cell notes").check();
+    await button(page, "Check and send").click();
+    await expect(screen(page)).toContainText("Cell notes");
+  };
+  await check(/^Simple notes/);
+  await expect(noFiles).toHaveCount(0);
+  // Its data tables are the user's own results, which a note does not replace.
+  await check(/^Lab worksheet/);
+  await expect(noFiles).toBeVisible();
 });
 
 test("a share the browser refuses says so, and a late one asks for one more tap", async ({

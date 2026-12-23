@@ -799,6 +799,8 @@ export const en = {
   "check.attach": "Attach these yourself",
   "check.attachSome": "Your browser cannot share these.",
   "check.attachAll": "Your browser cannot share files, so attach them in the chat.",
+  "check.attachOver": (most: number) =>
+    `Your browser shares ${most} files at a time. Make one PDF, or attach these in the chat.`,
   "check.noFiles": "No files. Attach your professor's sheet in the chat.",
   "check.noFilesTitle": "Files",
   "check.fullText": "The full text",
@@ -825,6 +827,8 @@ export const en = {
   "send.attachYourself": (names: string) =>
     `Attach these in the chat yourself: ${names}.`,
   "send.tapAgain": "Your files are ready. Tap Share to AI app once more.",
+  "send.tooBig":
+    "These files are too big to share together. Make one PDF, or copy the text and attach your files in the chat.",
   "send.failed": "Sharing did not work. Copy the text and attach your files in the chat.",
   "send.pdfSaved": "Saved. Attach the PDF in your AI chat.",
   "send.pdfSavedCopied":
