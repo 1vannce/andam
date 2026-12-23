@@ -128,6 +128,7 @@ test("Skip turns tours off, and Settings shows one or all again", async ({
     "Turned off",
     { useInnerText: true },
   );
+  await page.locator("summary", { hasText: "Pick one page" }).click();
   await page.getByRole("button", { name: "Show the Subjects tour again" }).click();
   await expect(page).toHaveURL("/spaces");
   await expect(bubble(page)).toContainText("Set up all subjects from your study load PDF.");
@@ -141,7 +142,7 @@ test("Skip turns tours off, and Settings shows one or all again", async ({
 
   await openSettings(page);
   await page.getByRole("link", { name: /^Help/ }).click();
-  await page.getByRole("button", { name: "Show all again" }).click();
+  await page.getByRole("button", { name: "Show the tours again" }).click();
   await expect(greeting(page)).toBeVisible();
   await expect(bubble(page)).toContainText("Step 1 of 3");
   await bubble(page).getByRole("button", { name: "Skip" }).click();
@@ -163,6 +164,7 @@ test("Settings lists what changes per subject in one line", async ({ home: page 
 test("the Subjects tour points at both header buttons, then a subject", async ({ home: page }) => {
   await openSettings(page);
   await page.getByRole("link", { name: /^Help/ }).click();
+  await page.locator("summary", { hasText: "Pick one page" }).click();
   await page.getByRole("button", { name: "Show the Subjects tour again" }).click();
   await expect(page).toHaveURL("/spaces");
   await expect(bubble(page)).toContainText("Step 1 of 3");
@@ -187,6 +189,7 @@ test("a slow press on Add a subject still opens the box during the tour", async 
   await page.setViewportSize({ width: 375, height: 500 });
   await openSettings(page);
   await page.getByRole("link", { name: /^Help/ }).click();
+  await page.locator("summary", { hasText: "Pick one page" }).click();
   await page.getByRole("button", { name: "Show the Subjects tour again" }).click();
   await bubble(page).getByRole("button", { name: "Next" }).click();
   await expect(bubble(page)).toContainText("Or add one by name.");
@@ -205,12 +208,13 @@ test("Home's Add a subject keeps the focus in the name box, and the tour waits",
   for (const name of ["Sample Biology", "Sample Physics"]) {
     await page.goto("/spaces");
     await page.getByRole("link", { name, exact: true }).click();
+    await page.locator("summary", { hasText: "Rename or archive" }).click();
     await page.getByRole("button", { name: `Archive ${name}` }).click();
     await expect(page.getByRole("button", { name: `Restore ${name}` })).toBeVisible();
   }
   await openSettings(page);
   await page.getByRole("link", { name: /^Help/ }).click();
-  await page.getByRole("button", { name: "Show all again" }).click();
+  await page.getByRole("button", { name: "Show the tours again" }).click();
   await expect(bubble(page)).toContainText("Step 1 of 2");
   await bubble(page).getByRole("button", { name: "Skip" }).click();
 

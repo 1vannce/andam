@@ -1,5 +1,6 @@
 "use client";
 
+import { CopyIcon, EnvelopeSimpleIcon } from "@phosphor-icons/react/ssr";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { Say } from "@/components/say";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -58,44 +59,54 @@ export function ReportProblem({ email }: { email: string }) {
           <Say k="report.text" />
         </p>
       </div>
-      <div className="space-y-2">
-        <label htmlFor={`${id}-page`} className="block font-semibold">
-          <Say k="report.page" />
-        </label>
-        <NativeSelect
-          id={`${id}-page`}
-          className="w-full bg-card sm:w-72"
-          value={page ?? ""}
-          onChange={(event) => setPage(PAGES.find((key) => key === event.target.value))}
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="space-y-2 max-sm:w-full">
+          <label htmlFor={`${id}-page`} className="block font-semibold">
+            <Say k="report.page" />
+          </label>
+          <NativeSelect
+            id={`${id}-page`}
+            className="w-full bg-card sm:w-72"
+            value={page ?? ""}
+            onChange={(event) => setPage(PAGES.find((key) => key === event.target.value))}
+          >
+            <NativeSelectOption value="">{t("report.anyPage")}</NativeSelectOption>
+            {PAGES.map((key) => (
+              <NativeSelectOption key={key} value={key}>
+                {t(key)}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </div>
+        <a
+          href={reportLink(
+            email,
+            page ? t("report.subject", t(page)) : t("report.subjectPlain"),
+            t("report.body"),
+          )}
+          className={cn(buttonVariants({ variant: "outline" }))}
         >
-          <NativeSelectOption value="">{t("report.anyPage")}</NativeSelectOption>
-          {PAGES.map((key) => (
-            <NativeSelectOption key={key} value={key}>
-              {t(key)}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
+          <EnvelopeSimpleIcon aria-hidden data-icon="inline-start" />
+          <Say k="report.write" />
+        </a>
       </div>
-      <a
-        href={reportLink(
-          email,
-          page ? t("report.subject", t(page)) : t("report.subjectPlain"),
-          t("report.body"),
-        )}
-        className={cn(buttonVariants({ variant: "outline" }))}
-      >
-        <Say k="report.write" />
-      </a>
-      <div className="space-y-2">
-        <p className="text-muted-foreground">
+      <div>
+        <p className="text-sm text-muted-foreground">
           <Say k="report.noApp" />
         </p>
-        <p ref={address} className="font-semibold wrap-anywhere">
-          {email}
-        </p>
-        <Button variant="outline" onClick={copyAddress}>
-          <Say k="report.copy" />
-        </Button>
+        <div className="flex items-center gap-1">
+          <p ref={address} className="font-semibold wrap-anywhere">
+            {email}
+          </p>
+          <Button
+            variant="ghost"
+            className="size-12 p-0 text-muted-foreground"
+            aria-label={t("report.copy")}
+            onClick={copyAddress}
+          >
+            <CopyIcon aria-hidden />
+          </Button>
+        </div>
         <p role="status" className="font-semibold empty:hidden">
           {copy && <Say k={`report.${copy}`} />}
         </p>

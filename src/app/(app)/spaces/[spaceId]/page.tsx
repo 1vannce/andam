@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { z } from "zod";
 import { BackLink } from "@/components/back-link";
+import { FoldCard } from "@/components/fold-card";
 import { PageTitle } from "@/components/page-title";
 import {
   ButtonBone,
@@ -133,11 +134,11 @@ async function Space({ params }: Pick<Props, "params">) {
             )}
           </div>
         </div>
-        <SpaceActions id={spaceId} name={space.name} archived={space.archivedAt !== null} />
+        {space.archivedAt && <SpaceActions id={spaceId} name={space.name} archived />}
       </div>
-      {/* On a laptop, class times and color are on the right, and the rest on the left.
-          The page scrolls as one. */}
-      <div className="grid gap-8 lg:grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-12">
+      {/* What the user works with first. How the subject is set up is in closed cards: on the
+          right on a laptop, and under the rest on a phone. The page scrolls as one. */}
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-12">
         <div className="min-w-0 space-y-8">
           <Section title="nav.items">
             {work.length > 0 ? (
@@ -189,22 +190,25 @@ async function Space({ params }: Pick<Props, "params">) {
             />
           </Section>
         </div>
-        {!space.archivedAt && (
-          <div className="min-w-0 space-y-8 lg:row-span-2">
-            <Section title="schedule.title">
-              <ScheduleForm key={spaceId} spaceId={spaceId} schedule={schedule} />
-            </Section>
-            <Section title="color.title">
-              <ColorPicker spaceId={spaceId} color={space.color} />
-            </Section>
-          </div>
-        )}
-        {labels.length > 0 && (
-          <div className="min-w-0 lg:col-start-1">
-            <Section title="details.title">
-              <p className="text-muted-foreground">
-                <Say k="spaces.detailsText" />
-              </p>
+        <div className="min-w-0 space-y-3">
+          {!space.archivedAt && (
+            <>
+              <FoldCard
+                title={<Say k="schedule.title" />}
+                value={schedule.length === 0 && <Say k="schedule.none" />}
+              >
+                <ScheduleForm key={spaceId} spaceId={spaceId} schedule={schedule} />
+              </FoldCard>
+              <FoldCard
+                title={<Say k="color.title" />}
+                value={<Say k={space.color ? `color.${space.color}` : "color.none"} />}
+              >
+                <ColorPicker spaceId={spaceId} color={space.color} />
+              </FoldCard>
+            </>
+          )}
+          {labels.length > 0 && (
+            <FoldCard title={<Say k="details.title" />} value={<Say k="spaces.detailsText" />}>
               <SavedDetailsForm
                 labels={labels}
                 usedIn={usedIn}
@@ -212,9 +216,14 @@ async function Space({ params }: Pick<Props, "params">) {
                 spaceId={spaceId}
                 fromSettings={readDetails(profile?.details)}
               />
-            </Section>
-          </div>
-        )}
+            </FoldCard>
+          )}
+          {!space.archivedAt && (
+            <FoldCard title={<Say k="spaces.renameOrArchive" />}>
+              <SpaceActions id={spaceId} name={space.name} archived={false} />
+            </FoldCard>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -28,6 +28,7 @@ export const ceb: Strings = {
   "common.back": "Balik",
   "delete.start": "Papasa",
   "delete.sure": "Oo, papasa",
+  "delete.keep": "Ayaw papasa",
   "delete.busy": "Gipapas...",
   "delete.named": (label: string, name: string) => `${label}: ${name}`,
   "signOut.start": "Mo-sign out",
@@ -70,7 +71,7 @@ export const ceb: Strings = {
   "tour.tasks.tick": "I-tick kung human na.",
   "tour.hint.fill": "Pili og format, ug magsugod ang tour sa fill page.",
   "tour.hint.item": "Ablihi ang usa ka na-save, ug magsugod ang tour niini.",
-  "tour.settingsText": "Ang matag page magpakita og mubo nga tour sa unang higayon nga ablihan nimo kini. Ipakita pag-usab dinhi.",
+  "tour.settingsText": "Ang matag page magpakita og mubo nga tour sa unang higayon nga ablihan nimo kini.",
   "tour.page.home": "Home",
   "tour.page.subjects": "Subjects",
   "tour.page.formats": "Mga format",
@@ -82,7 +83,8 @@ export const ceb: Strings = {
   "tour.status.new": "Wala pa makita",
   "tour.again": "Ipakita pag-usab",
   "tour.againNamed": (page: string) => `Ipakita pag-usab ang tour sa ${page}`,
-  "tour.allAgain": "Ipakita tanan pag-usab",
+  "tour.allAgain": "Ipakita pag-usab ang mga tour",
+  "tour.pickPage": "Pagpili og usa ka page",
 
   // Home
   "home.greeting": (name: string) =>
@@ -119,17 +121,16 @@ export const ceb: Strings = {
   "spaces.rename": "Ilisi ang ngalan",
   "spaces.renameNamed": (name: string) => `Ilisi ang ngalan sa ${name}`,
   "spaces.archive": "I-archive",
+  "spaces.renameOrArchive": "Ilisi ang ngalan o i-archive",
   "spaces.archiveNamed": (name: string) => `I-archive ang ${name}`,
   "spaces.restore": "Ibalik",
   "spaces.restoreNamed": (name: string) => `Ibalik ang ${name}`,
   "spaces.newNameFor": (name: string) => `Bag-ong ngalan sa ${name}`,
   "spaces.all": "Tanang subjects",
-  "spaces.noWork":
-    "Wala pa. Pilia kini nga subject inig puno nimo og format, dayon i-save ang tubag.",
+  "spaces.noWork": "Wala pa. Pagsulat og note, o gamit og format ug i-save ang tubag.",
   "spaces.formats": "Mga format para ani nga subject",
   "spaces.files": "Mga file",
-  "spaces.detailsText":
-    "Para sa trabaho niini nga subject lang. Biyai nga blangko aron gamiton ang naa sa Settings.",
+  "spaces.detailsText": "Magtutudlo, kurso ug grupo, para niini nga subject ra",
 
   // Tasks
   "tasks.task": "Buluhaton",
@@ -137,8 +138,7 @@ export const ceb: Strings = {
   "tasks.add": "Dugangi og buluhaton",
   "tasks.empty": "Wala kay buluhaton karon",
   "tasks.emptyText": "Enjoy sa pahulay.",
-  "tasks.emptySubject": "Wala pay buluhaton niini nga subject",
-  "tasks.emptySubjectText": "Ang idugang nimo dinhi makita niini nga page.",
+  "tasks.emptySubject": "Wala pay buluhaton niini nga subject.",
   "tasks.show": "Ipakita",
   "tasks.filter.all": "Tanan",
   "tasks.filter.week": "Sunod 7 ka adlaw",
@@ -265,7 +265,6 @@ export const ceb: Strings = {
   "details.group.formats": "Gikan sa imong mga format",
   "details.subjectLine": "Ang teacher, course ug grupo gisulat sa page sa matag subject.",
   "details.toSubjects": "Adto sa Subjects",
-  "details.settingsNote": "Gamiton sa Andam ang naa sa Settings, gawas kung sulatan nimo dinhi.",
   "details.usedIn": (formats: string) => `Gigamit sa: ${formats}`,
   "details.alsoFills": (label: string) => `Mao sab ang gamiton sa: ${label}`,
   "details.differs": (label: string) =>
@@ -301,8 +300,7 @@ export const ceb: Strings = {
   "details.example.course": "SAMPLE 101",
   "details.example.groupNumber": "3",
   "details.example.members": "Sample Member One, Sample Member Two",
-  "details.text":
-    "Ibutang kini sa Andam sa imong na-save nga trabaho, sama sa header, aron dili na nimo i-type sa buluhaton. Ang subject pwede adunay iyaha. Ang petsa automatic na.",
+  "details.text": "I-print kini sa Andam sa imong mga buhat, busa kausa ra nimo i-type. Ang usa ka subject mahimong adunay kaugalingon.",
 
   // Settings
   "course.title": "Imong kurso",
@@ -359,11 +357,11 @@ export const ceb: Strings = {
 
   // Report a problem, and the link to the privacy page, in Settings, Help
   "report.title": "I-report ang problema",
-  "report.text": "Naa bay sayop o makalibog? Moabli ni sa imong mail app nga nabutang na ang ngalan sa page. Isulat unsay nahitabo ug ipadala sa naghimo sa Andam.",
+  "report.text": "Sultihi ang naghimo sa Andam kung unsay sayop o makalibog. Moabli kini sa imong mail app.",
   "report.page": "Asa nga page?",
   "report.anyPage": "Dili sigurado, o labaw sa usa",
   "report.write": "Isulat ang email",
-  "report.noApp": "Walay mail app ani nga device? Sulat ani nga address:",
+  "report.noApp": "Walay mail app? Sulat sa:",
   "report.copy": "Kopyaha ang address",
   "report.copied": "Nakopya na ang address.",
   "report.blocked": "Gibabagan sa imong browser ang pagkopya. Napili na ang address sa taas, busa ikaw na ang mokopya.",
@@ -377,8 +375,8 @@ export const ceb: Strings = {
   // Google Drive (src/lib/drive.ts)
   "drive.add": "Dugangi gikan sa Google Drive",
   "drive.opening": "Giablihan ang Google Drive...",
-  "drive.note": "Magpabilin ang file sa imong Drive ug dili mogamit sa imong storage sa Andam. Ang mga file ra nga imong gipili ang maabot sa Andam.",
-  "drive.stays": "Naa sa imong Google Drive. Kung papason dinhi, ang link ra ang mawala.",
+  "drive.note": "Ang file sa Google Drive magpabilin sa imong Drive. Ang mga file ra nga imong gipili ang maabot sa Andam.",
+  "drive.stays": "Naa sa imong Google Drive. Link ra kini.",
   "drive.closed": "Nasirad-an ang Google Drive sa wala pa nahuman. Walay nausab.",
   "drive.tapAgain": "Wala naabli ang Google Drive. I-tap pag-usab ang button.",
   "drive.failed": "Wala mogana ang Google Drive. Tan-awa ang imong connection ug sulayi pag-usab.",
@@ -511,15 +509,18 @@ export const ceb: Strings = {
   "request.ask": "Pangayoa para sa akong kurso",
   "request.done": "Napangayo na. Salamat.",
 
-  // School to work (src/app/(app)/shelf/)
-  "shelf.title": "Gikan sa eskwela ngadto sa trabaho",
-  "shelf.text": "Pag-review para sa imong exam gikan sa imong kaugalingong buhat, tipigi ang pinakamaayo, ug kuhaa ang mga format para sa trabaho.",
-  "shelf.review": "Plano sa pag-review",
-  "shelf.reviewText": "Ang mga topic sa imong exam, uban sa imong mga note ug buhat sa matag usa. Ablihi ang usa ka na-save nga buhat aron idugang kini sa topic.",
-  "shelf.checkTopics": "Itandi ang mga topic sa kaugalingong lista sa board. Gikan kini sa publikong mga source ug mahimong karaan na.",
+  // Exam review and portfolio (src/app/(app)/shelf/)
+  "shelf.title": "Review sa exam ug portfolio",
+  "shelf.text": "Mga topic sa imong exam, imong pinakamaayong buhat sa usa ka file, ug mga format para sa trabaho.",
+  "shelf.review": "Pag-review para sa imong exam",
+  "shelf.reviewText": "Tan-awa kung unsang mga topic sa exam ang naa na sa imong na-save nga buhat.",
+  "shelf.step1": "Ablihi ang usa ka na-save nga buhat o note.",
+  "shelf.step2": "Sa Review sa exam ug portfolio, i-tick ang mga topic nga naa niini.",
+  "shelf.step3": "Balik dinhi aron makita unsay nahabilin.",
+  "shelf.checkTopics": "Itandi kini sa kaugalingong lista sa board. Gikan kini sa publikong mga source ug mahimong karaan na.",
   "shelf.covered": (done: number, all: number) =>
     `${done} sa ${all} ka topic ang naa nay imong buhat`,
-  "shelf.nothing": "Wala pa",
+  "shelf.nothing": "Wala pa makuha",
   "shelf.portfolio": "Portfolio",
   "shelf.portfolioText": (count: number) =>
     count === 0 ? "Ablihi ang usa ka na-save nga buhat ug markahi nga usa sa imong pinakamaayo. Unya i-download silang tanan sa usa ka file." : `${count} ka buhat ang gimarkahan nga imong pinakamaayo.`,
@@ -529,7 +530,7 @@ export const ceb: Strings = {
   "shelf.portfolioIntro": "I-tick ang imong pinakamaayong mga buhat sa han-ay nga gusto nimo, unya i-download sa usa ka file. Tangtanga una ang ngalan sa ubang tawo.",
   "shelf.noneBest": "Wala pay buhat nga gimarkahan nga pinakamaayo.",
   "shelf.formats": "Mga format para sa trabaho",
-  "shelf.formatsText": "Ang ginasulat sa trabaho sa mga tawo sa imong field. Sinugdanan lang kini, busa sunda una ang sa imong trabahoan.",
+  "shelf.formatsText": "Ang ginasulat sa trabaho sa mga tawo sa imong field. Sunda una ang sa imong trabahoan.",
   "shelf.noFormats": "Pagpili og kurso sa lista aron makita ang mga format para sa trabaho niini.",
   "shelf.addFormats": "Idugang kini sa akong mga format",
   "shelf.best": "Usa sa akong pinakamaayong buhat, para sa akong portfolio",
@@ -549,7 +550,7 @@ export const ceb: Strings = {
   "color.pink": "Pink",
   "read.file": "Sulati kini gikan sa file",
   "read.pick": "Pili og PDF o litrato",
-  "read.note": "Pilia ang imong study load, o usa ka karaan nga worksheet o lesson plan, isip PDF o hangtod 3 ka litrato. Basahon kini sa Andam diha sa imong device, ug susihon nimo ang matag detalye sa dili pa ma-save. Dili gyud tipigan ang file mismo. Sa gi-scan nga PDF, ang unang 3 ka page ra ang basahon.",
+  "read.note": "Ang imong study load, o usa ka karaan nga worksheet o lesson plan: usa ka PDF o hangtod 3 ka litrato. Basahon kini sa imong device ug dili gyud tipigan, ug susihon nimo ang matag detalye sa dili pa ma-save.",
   "read.reading": "Ginabasa ang file...",
   "read.readingPhotos": "Ginabasa ang litrato diha sa imong device. Mahimong moabot og usa ka minuto, ug sa unang higayon mo-download sab og mga 5 MB.",
   "read.notReadable": "Pilia ang usa ka PDF o litrato.",
@@ -621,8 +622,8 @@ export const ceb: Strings = {
   "today.late": (count: number) => `${count} ka buluhaton nga late na`,
   "today.seeTasks": "Tan-awa ang imong mga buluhaton",
   "schedule.title": "Oras sa klase",
-  "schedule.note": "Isulat ang adlaw sama sa MWF, TTh o Sat, ug ang oras sama sa 7:30-9:00 AM. Ang Home magpakita sa matag klase sa iyang mga adlaw.",
-  "schedule.none": "Wala pay oras sa klase.",
+  "schedule.note": "Adlaw sama sa MWF, TTh o Sat. Oras sama sa 7:30-9:00 AM.",
+  "schedule.none": "Wala pa. Idugang kini aron makita ang imong mga klase sa Home.",
   "schedule.reads": (days: string) =>
     `Nabasa nga ${[...days].map((d) => DAYS.days[Number(d)]).filter(Boolean).join(", ")}`,
   "schedule.unreadable": "Dili pa mabasa kini nga mga adlaw.",
@@ -725,7 +726,6 @@ export const ceb: Strings = {
   "make.quiz": "Himoa og quiz",
   "make.making": "Ginahimo...",
   "study.pageTitle": "Pagtuon",
-  "study.pageText": "Ang imong na-save nga mga quiz ug flashcards, ang pinakabag-o una.",
   "study.open": "Ablihi ang Pagtuon, imong mga quiz ug flashcards",
   "study.quizzes": "Mga quiz",
   "study.flashcardSets": "Flashcards",
