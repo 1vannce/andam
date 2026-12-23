@@ -75,7 +75,7 @@ export function DueView({ tasks }: { tasks: DueTask[] }) {
       {late > 0 && (
         <Link
           href="/tasks"
-          className={cn(buttonVariants({ variant: "outline" }), WRAPPING, "text-destructive")}
+          className={cn(buttonVariants({ variant: "gray" }), WRAPPING, "text-destructive")}
         >
           <Say k="today.late" args={[late]} />
         </Link>

@@ -80,6 +80,7 @@ test("a long class time and the menu names stay on one line", async ({ home: pag
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/spaces");
   await page.getByRole("link", { name: "Sample Biology", exact: true }).click();
+  await page.locator("summary", { hasText: "Class times" }).click();
   await page.getByRole("textbox", { name: "Days" }).fill("Daily");
   await page.getByRole("textbox", { name: "Time" }).fill("10:30 AM-12:00 PM");
   await page.getByRole("button", { name: "Save class times" }).click();

@@ -22,8 +22,11 @@ const TITLE_ROW = "lg:flex lg:min-h-12 lg:items-center";
 // The week, with today picked at first, and the classes of the picked day.
 export function TodayView({
   subjects,
+  hasSubjects = true,
 }: {
   subjects: Subject[];
+  // With none yet, the way to add one is already on the page.
+  hasSubjects?: boolean;
 }) {
   const now = useNow();
   const id = useId();
@@ -124,9 +127,11 @@ export function TodayView({
             <p className="text-muted-foreground">
               <Say k="today.noSchedule" />
             </p>
-            <Link href="/spaces" className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}>
-              <Say k="today.addTimes" />
-            </Link>
+            {hasSubjects && (
+              <Link href="/spaces" className={cn(buttonVariants({ variant: "gray" }), WRAPPING)}>
+                <Say k="today.addTimes" />
+              </Link>
+            )}
           </div>
         )}
         {unread.length > 0 && (
@@ -137,7 +142,7 @@ export function TodayView({
             <ul className="flex flex-wrap gap-2">
               {unread.map((subject) => (
                 <li key={subject.id} className="max-w-full">
-                  <Link href={`/spaces/${subject.id}`} className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}>
+                  <Link href={`/spaces/${subject.id}`} className={cn(buttonVariants({ variant: "gray" }), WRAPPING)}>
                     {subject.name}
                   </Link>
                 </li>

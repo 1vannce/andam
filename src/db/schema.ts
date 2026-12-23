@@ -17,16 +17,13 @@ import {
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { authUid, authUsers, authenticatedRole } from "drizzle-orm/supabase";
+import { LANGUAGES, MODES, TASK_STATUSES, THEMES } from "../lib/choices";
 import { SUBJECT_COLORS } from "../lib/subject-colors";
 import type { Meeting } from "../lib/study-load";
 import type { StoredSection, TemplateSection } from "../lib/template-sections";
 
-export const THEMES = ["pink", "black-and-white", "lavender", "green"] as const;
-
-export const MODES = ["light", "dark", "system"] as const;
-// English, Bisaya (Cebuano) and Tagalog. See src/lib/language.ts.
-export const LANGUAGES = ["en", "ceb", "tl"] as const;
-export const TASK_STATUSES = ["todo", "doing", "done"] as const;
+// Client files import these from src/lib/choices.ts, without Drizzle.
+export { LANGUAGES, MODES, TASK_STATUSES, THEMES };
 // "work" is finished text the user saved. "file" is an upload in Storage, or a link to a
 // file in the user's own Google Drive.
 export const ITEM_KINDS = ["work", "file"] as const;
@@ -209,7 +206,7 @@ export const items = pgTable(
     // Or the ID of a file in the user's Google Drive, which stays there. Its type is in
     // `content`, as `readDriveType` in src/lib/drive-types.ts reads it.
     driveId: text("drive_id"),
-    // For the School to work page: the exam topics this work helps with, by their IDs in
+    // For the Exam review page: the exam topics this work helps with, by their IDs in
     // seed/packs/, and whether it is one of the user's best.
     reviewTopics: text("review_topics").array().notNull().default(sql`'{}'::text[]`),
     inPortfolio: boolean("in_portfolio").notNull().default(false),

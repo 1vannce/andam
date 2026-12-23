@@ -65,7 +65,15 @@ export function UploadFiles({ spaceId }: { spaceId: string }) {
       remove(id);
       setSpace(space);
       setAdded((count) => count + 1);
-    });
+    })
+    // A rejected queue would leave every later file waiting.
+    .catch(() =>
+      change(id, {
+        percent: undefined,
+        error: "Not added. Check your connection and try again.",
+        canRetry: true,
+      }),
+    );
   }
 
   function add(files: File[]) {
@@ -77,7 +85,7 @@ export function UploadFiles({ spaceId }: { spaceId: string }) {
 
   return (
     <div className="space-y-3">
-      <div className="space-y-2">
+      <div className="flex flex-wrap gap-2">
         <label
           className={cn(
             buttonVariants({ variant: "outline" }),
@@ -99,12 +107,18 @@ export function UploadFiles({ spaceId }: { spaceId: string }) {
             }}
           />
         </label>
-        <p id={inputId} className="text-sm text-muted-foreground">
-          <Say k="files.types" />
-        </p>
+        {DRIVE_READY && <DriveButton spaceId={spaceId} />}
+        <div className="basis-full space-y-1 text-sm text-muted-foreground">
+          <p id={inputId}>
+            <Say k="files.types" />
+          </p>
+          {DRIVE_READY && (
+            <p>
+              <Say k="drive.note" />
+            </p>
+          )}
+        </div>
       </div>
-
-      {DRIVE_READY && <DriveButton spaceId={spaceId} />}
 
       {uploads.length > 0 && (
         <ul className="space-y-2">

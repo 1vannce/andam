@@ -40,19 +40,22 @@
   --color-subject-blue: oklch(0.588 0.158 241.966);
   --color-subject-purple: oklch(0.606 0.25 292.717);
   --color-subject-pink: oklch(0.592 0.249 0.584);
-  /*
-   * Colored paper: the same in every look, for a card that is a subject or belongs to
-   * one. Gray is a subject with no color. The ink on it is in `.colored-paper` below.
-   */
-  --color-paper-red: oklch(0.847 0.084 26.2);
-  --color-paper-orange: oklch(0.861 0.099 64.4);
-  --color-paper-yellow: oklch(0.912 0.124 92.4);
-  --color-paper-green: oklch(0.872 0.087 153);
-  --color-paper-teal: oklch(0.862 0.076 189.6);
-  --color-paper-blue: oklch(0.853 0.074 254.2);
-  --color-paper-purple: oklch(0.843 0.087 294.8);
-  --color-paper-pink: oklch(0.863 0.091 346.6);
-  --color-paper-gray: oklch(0.885 0 0);
+  /* Colored paper, for a card that is a subject or belongs to one. See "Colored paper" below. */
+  --color-paper-red: var(--paper-red);
+  --color-paper-orange: var(--paper-orange);
+  --color-paper-yellow: var(--paper-yellow);
+  --color-paper-green: var(--paper-green);
+  --color-paper-teal: var(--paper-teal);
+  --color-paper-blue: var(--paper-blue);
+  --color-paper-purple: var(--paper-purple);
+  --color-paper-pink: var(--paper-pink);
+  --color-paper-gray: var(--paper-gray);
+  /* The card of the sheet character: the greeting, an empty screen and the finish. */
+  --color-buddy-greeting: var(--buddy-greeting);
+  --color-buddy-empty: var(--buddy-empty);
+  --color-buddy-finish: var(--buddy-finish);
+  /* Its cheeks, pink in every look. */
+  --color-cheek: oklch(0.863 0.091 346.6);
 
   /* The only 4 corners: chips and tick boxes, sheets, buttons and fields, cards. */
   --radius-*: initial;
@@ -83,6 +86,10 @@
  * The 8 looks: 4 themes, each light and dark. src/lib/look.ts sets `data-theme`
  * and `dark` on <html>. An element can also set `data-theme` to show another theme.
  * src/app/globals.test.ts checks that text is readable in all of them.
+ *
+ * To add a theme: its light and dark blocks here, with a `--paper-tint` in the light one,
+ * its `theme.` name in src/lib/text/, and THEMES in src/lib/choices.ts with a
+ * migration. The papers and the character's card follow the tint by themselves.
  */
 :root,
 [data-theme="black-and-white"] {
@@ -121,6 +128,7 @@
 }
 
 [data-theme="pink"] {
+  --paper-tint: oklch(0.86 0.1 355);
   --background: oklch(0.984 0.011 355);
   --foreground: oklch(0.25 0.045 355);
   --card: oklch(0.998 0.002 355);
@@ -155,6 +163,7 @@
 }
 
 [data-theme="lavender"] {
+  --paper-tint: oklch(0.85 0.09 300);
   --background: oklch(0.984 0.01 300);
   --foreground: oklch(0.25 0.045 295);
   --card: oklch(0.998 0.002 300);
@@ -189,6 +198,7 @@
 }
 
 [data-theme="green"] {
+  --paper-tint: oklch(0.885 0.078 160);
   --background: oklch(0.984 0.01 160);
   --foreground: oklch(0.24 0.035 165);
   --card: oklch(0.998 0.002 160);
@@ -230,6 +240,38 @@
   --popover-foreground: var(--foreground);
   --secondary: var(--muted);
   --secondary-foreground: var(--foreground);
+}
+
+/*
+ * Colored paper: one for each subject color, and gray for a subject with no color. In a
+ * theme with a color of its own, each is mixed with some of that theme's `--paper-tint`,
+ * so the cards belong to the theme and still differ. The character's card is the tint.
+ * They are light in dark mode too: the ink on them is in `.colored-paper` below.
+ */
+:root,
+[data-theme] {
+  --paper-keep: 70%;
+  --paper-red: color-mix(in oklab, oklch(0.847 0.084 26.2) var(--paper-keep), var(--paper-tint));
+  --paper-orange: color-mix(in oklab, oklch(0.861 0.099 64.4) var(--paper-keep), var(--paper-tint));
+  --paper-yellow: color-mix(in oklab, oklch(0.912 0.124 92.4) var(--paper-keep), var(--paper-tint));
+  --paper-green: color-mix(in oklab, oklch(0.872 0.087 153) var(--paper-keep), var(--paper-tint));
+  --paper-teal: color-mix(in oklab, oklch(0.862 0.076 189.6) var(--paper-keep), var(--paper-tint));
+  --paper-blue: color-mix(in oklab, oklch(0.853 0.074 254.2) var(--paper-keep), var(--paper-tint));
+  --paper-purple: color-mix(in oklab, oklch(0.843 0.087 294.8) var(--paper-keep), var(--paper-tint));
+  --paper-pink: color-mix(in oklab, oklch(0.863 0.091 346.6) var(--paper-keep), var(--paper-tint));
+  --paper-gray: color-mix(in oklab, oklch(0.885 0 0) var(--paper-keep), var(--paper-tint));
+  --buddy-greeting: var(--paper-tint);
+  --buddy-empty: var(--paper-tint);
+  --buddy-finish: var(--paper-tint);
+}
+/* No color of its own, so the papers are as they are and the character's card varies. */
+:root:not([data-theme]),
+[data-theme="black-and-white"] {
+  --paper-keep: 100%;
+  --paper-tint: oklch(0.885 0 0);
+  --buddy-greeting: var(--paper-purple);
+  --buddy-empty: var(--paper-teal);
+  --buddy-finish: var(--paper-yellow);
 }
 
 @layer base {
@@ -445,8 +487,8 @@
   }
 
   /*
-   * Colored paper (PAPER in src/lib/subject-colors.ts): a card in a subject's color, the
-   * same in every look, so its ink is always dark. A hover or a press darkens the paper
+   * Colored paper (PAPER in src/lib/subject-colors.ts): a card in a subject's color. It is
+   * light in every look, so its ink is always dark. A hover or a press darkens the paper
    * with a wash of that ink. A class that is over fades toward gray. The focus ring is
    * outside the card, so it keeps the look's own color.
    */
@@ -460,7 +502,7 @@
       linear-gradient(var(--wash), var(--wash)), linear-gradient(var(--fade), var(--fade));
   }
   .colored-paper[data-over] {
-    --fade: color-mix(in oklab, var(--color-paper-gray) 65%, transparent);
+    --fade: color-mix(in oklab, var(--paper-gray) 65%, transparent);
   }
   @media (hover: hover) {
     .colored-paper:hover {

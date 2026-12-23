@@ -21,14 +21,9 @@ export default function SpacesPage() {
     <div className="space-y-8">
       <AddSpace
         title={
-          <div className="space-y-2">
-            <PageTitle>
-              <Say k="nav.spaces" />
-            </PageTitle>
-            <p className="text-muted-foreground">
-              <Say k="spaces.intro" />
-            </p>
-          </div>
+          <PageTitle>
+            <Say k="nav.spaces" />
+          </PageTitle>
         }
         load={
           <Link

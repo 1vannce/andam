@@ -1,5 +1,12 @@
 import type { Icon } from "@phosphor-icons/react";
-import { CardsIcon, FileTextIcon, NotePencilIcon, PlusIcon } from "@phosphor-icons/react/ssr";
+import {
+  CardsIcon,
+  CaretDownIcon,
+  CaretRightIcon,
+  FileTextIcon,
+  NotePencilIcon,
+  PlusIcon,
+} from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -42,21 +49,38 @@ export default function FormatsPage() {
           <Say k="own.make" />
         </Link>
       </div>
-      <ul className="flex flex-wrap gap-2">
-        {(
-          [
-            ["/formats/sample", "sample.title"],
-            ["/formats/join", "join.title"],
-            ["/formats/share", "share.title"],
-          ] as const
-        ).map(([href, k]) => (
-          <li key={href}>
-            <Link href={href} className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}>
-              <Say k={k} />
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <details className="group/more">
+        {/* A summary drawn as a button has no marker, so the caret says it opens. */}
+        <summary className={cn(buttonVariants({ variant: "gray" }), WRAPPING, "cursor-pointer")}>
+          <Say k="formats.more" />
+          <CaretDownIcon
+            aria-hidden
+            data-icon="inline-end"
+            className="size-4 group-open/more:rotate-180"
+          />
+        </summary>
+        <ul className="mt-2 max-w-md">
+          {(
+            [
+              ["/formats/sample", "sample.title"],
+              ["/formats/join", "join.title"],
+              ["/formats/share", "share.title"],
+            ] as const
+          ).map(([href, k]) => (
+            <li key={href} className="border-b border-border last:border-b-0">
+              <Link
+                href={href}
+                className="flex min-h-13 items-center justify-between gap-3 rounded-lg py-2 font-semibold outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring active:bg-muted"
+              >
+                <span className="min-w-0 wrap-anywhere">
+                  <Say k={k} />
+                </span>
+                <CaretRightIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </details>
       <TourHint page="fill" />
       <Suspense
         fallback={
@@ -154,7 +178,7 @@ async function FormatList() {
               {id === "study" && (
                 <Link
                   href="/study"
-                  className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}
+                  className={cn(buttonVariants({ variant: "gray" }), WRAPPING)}
                 >
                   <CardsIcon aria-hidden data-icon="inline-start" />
                   <Say k="study.open" />

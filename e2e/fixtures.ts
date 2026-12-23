@@ -111,3 +111,10 @@ export async function openFormat(page: Page, name: RegExp) {
   await page.goto("/formats");
   await page.getByRole("link", { name }).click();
 }
+
+// The study load's rows start folded. This opens them, to read or change their fields.
+export async function openRows(page: Page) {
+  const closed = page.locator("details:not([open]) > summary").filter({ hasText: "Change" });
+  await expect(page.getByRole("button", { name: /^Set up \d/ })).toBeVisible({ timeout: 60_000 });
+  while ((await closed.count()) > 0) await closed.first().click();
+}

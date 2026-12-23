@@ -2,7 +2,7 @@
 // one is in, a line that explains it and a made-up example. A label from a user's own
 // format has none of these. No zod here: the form imports this in the browser.
 
-export const DETAIL_GROUPS = ["you", "school", "subject", "formats"] as const;
+const DETAIL_GROUPS = ["you", "school", "subject", "formats"] as const;
 export type DetailGroup = (typeof DETAIL_GROUPS)[number];
 
 // `id` names the lines `details.help.<id>` and `details.example.<id>` in src/lib/text.
@@ -119,3 +119,10 @@ export function keptInSettings(
 ): string[] {
   return labels.filter((label) => label in typing || Boolean(saved[label]?.trim()));
 }
+
+// The boxes still to save after a save: those changed since `sent` went.
+export const unsent = (
+  typed: Record<string, string>,
+  sent: Record<string, string>,
+): Record<string, string> =>
+  Object.fromEntries(Object.entries(typed).filter(([label, value]) => sent[label] !== value));

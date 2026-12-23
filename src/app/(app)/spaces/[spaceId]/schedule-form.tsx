@@ -1,5 +1,6 @@
 "use client";
 
+import { PlusIcon, TrashIcon } from "@phosphor-icons/react/ssr";
 import { useId, useLayoutEffect, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
@@ -7,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { readDays, readTime } from "@/lib/class-times";
 import { MAX_MEETINGS, type Meeting } from "@/lib/study-load";
+import { cn } from "@/lib/utils";
 import { useSave } from "@/lib/use-save";
 import { useText } from "@/lib/use-text";
 import { setSpaceSchedule } from "../actions";
@@ -50,10 +52,10 @@ export function ScheduleForm({ spaceId, schedule }: { spaceId: string; schedule:
         });
       }}
     >
-      <p id={`${id}-note`} className="text-muted-foreground">
+      <p id={`${id}-note`} className="text-sm text-muted-foreground">
         <Say k="schedule.note" />
       </p>
-      <ol className="space-y-4">
+      <ol className="divide-y divide-border">
         {rows.map((row, i) => {
           const days = row.days.trim() ? readDays(row.days) : undefined;
           // What is typed but cannot be read, shown on the row it is in.
@@ -63,10 +65,11 @@ export function ScheduleForm({ spaceId, schedule }: { spaceId: string; schedule:
             room: false,
           };
           return (
-            <li key={i} className="@container rounded-xl border border-border bg-card p-4">
-              <div className="grid items-start gap-2 @lg:grid-cols-[1fr_1fr_1fr_auto]">
+            <li key={i} className="py-4 first:pt-0 last:pb-0">
+              <div className="grid grid-cols-[1fr_auto] items-start gap-3">
                 {PARTS.map((part) => (
-                  <div key={part} className="space-y-1">
+                  // The bin is beside the days. A time and a room need the whole line.
+                  <div key={part} className={cn("space-y-1", part !== "days" && "col-span-2")}>
                     <label htmlFor={`${id}-${i}-${part}`} className="block text-sm font-semibold">
                       <Say k={`load.${part}`} />
                     </label>
@@ -80,11 +83,10 @@ export function ScheduleForm({ spaceId, schedule }: { spaceId: string; schedule:
                       aria-describedby={
                         part === "room" ? `${id}-note` : `${id}-${i}-${part}-read ${id}-note`
                       }
-                      className="bg-background"
                     />
                     {part === "days" && (
-                      <p id={`${id}-${i}-days-read`} className="text-sm text-muted-foreground">
-                        {days ? (
+                      <p id={`${id}-${i}-days-read`} className="text-sm text-muted-foreground empty:hidden">
+                        {days && row.days.trim().length > 3 ? (
                           <Say k="schedule.reads" args={[days.join("")]} />
                         ) : (
                           wrong.days && <Say k="schedule.unreadable" />
@@ -92,7 +94,7 @@ export function ScheduleForm({ spaceId, schedule }: { spaceId: string; schedule:
                       </p>
                     )}
                     {part === "time" && (
-                      <p id={`${id}-${i}-time-read`} className="text-sm text-muted-foreground">
+                      <p id={`${id}-${i}-time-read`} className="text-sm text-muted-foreground empty:hidden">
                         {wrong.time && <Say k="schedule.timeUnreadable" />}
                       </p>
                     )}
@@ -100,14 +102,14 @@ export function ScheduleForm({ spaceId, schedule }: { spaceId: string; schedule:
                 ))}
                 <Button
                   variant="ghost"
-                  className="justify-self-start @lg:mt-6"
+                  className="col-start-2 row-start-1 mt-6 size-13 p-0 text-muted-foreground"
                   aria-label={t("load.removeTimeNamed", i + 1)}
                   onClick={() => {
                     setRows(rows.filter((_, n) => n !== i));
                     setSaved(false);
                   }}
                 >
-                  <Say k="load.removeTime" />
+                  <TrashIcon aria-hidden />
                 </Button>
               </div>
             </li>
@@ -122,12 +124,13 @@ export function ScheduleForm({ spaceId, schedule }: { spaceId: string; schedule:
       <div className="flex flex-wrap items-center gap-3">
         {rows.length < MAX_MEETINGS && (
           <Button
-            variant="outline"
+            variant="gray"
             onClick={() => {
               setRows([...rows, EMPTY]);
               setSaved(false);
             }}
           >
+            <PlusIcon aria-hidden data-icon="inline-start" />
             <Say k="load.addTime" />
           </Button>
         )}

@@ -53,7 +53,16 @@ export function TaskList({
   // Closed again if that task is gone, such as after Delete in its form.
   const open = picked === "new" || tasks.some(({ id }) => id === picked) ? picked : undefined;
   const t = useText();
-  const close = () => setOpen(undefined);
+  const addRef = useRef<HTMLButtonElement>(null);
+  // Back to where the form was opened from, once that shows again.
+  const close = () => {
+    const was = open;
+    setOpen(undefined);
+    requestAnimationFrame(() => {
+      const edit = root.current?.querySelector<HTMLElement>(`[data-edit="${was}"]`);
+      (edit ?? addRef.current)?.focus();
+    });
+  };
   const today = useToday();
   const [filter, setFilter] = useState<TaskFilter>("all");
 
@@ -128,6 +137,7 @@ export function TaskList({
   const addButton = (
     // While a form is open, its Save is the main button.
     <Button
+      ref={addRef}
       variant={open ? "outline" : "default"}
       onClick={() => {
         // A new task must show in the list, whatever its date.
@@ -145,12 +155,16 @@ export function TaskList({
       {/* The page tour points at these on the Tasks page only. */}
       <div data-tour={beside ? "tasks-add" : undefined} className="relative">
         <div className={cn(adding && (beside ? "max-lg:hidden" : "hidden"))}>
-          {tasks.length === 0 ? (
-            <EmptyState
-              // A subject's page sees only its own tasks, so it cannot say there are none.
-              title={<Say k={spaceId ? "tasks.emptySubject" : "tasks.empty"} />}
-              example={<Say k={spaceId ? "tasks.emptySubjectText" : "tasks.emptyText"} />}
-            >
+          {tasks.length === 0 && spaceId ? (
+            // One part of a subject's page, so it gets a line and not the whole card.
+            <div className="space-y-4">
+              <p className="text-muted-foreground">
+                <Say k="tasks.emptySubject" />
+              </p>
+              {addButton}
+            </div>
+          ) : tasks.length === 0 ? (
+            <EmptyState title={<Say k="tasks.empty" />} example={<Say k="tasks.emptyText" />}>
               {addButton}
             </EmptyState>
           ) : (

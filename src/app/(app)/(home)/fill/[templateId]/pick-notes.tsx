@@ -75,37 +75,49 @@ export function PickNotes({
 }) {
   const { notes, ids, loading, failed, pick } = picked;
   const t = useText();
+  const [open, setOpen] = useState(false);
   if (notes.length === 0) return null;
   return (
-    <fieldset className="min-w-0 space-y-3">
-      <legend className="font-semibold">
-        <Say k="fill.notes" />
-      </legend>
-      <p className="text-sm text-muted-foreground">
-        <Say k="fill.notesText" />
-      </p>
-      <ul className="space-y-1">
-        {notes.map(({ id, title }) => (
-          <li key={id}>
-            <label className="flex min-h-12 items-center gap-3 break-all">
-              <input
-                type="checkbox"
-                checked={ids.includes(id)}
-                onChange={(event) => {
-                  pick(id, event.target.checked);
-                  onPick();
-                }}
-                className="size-5 shrink-0 accent-primary"
-              />
-              {title}
-            </label>
-          </li>
-        ))}
-      </ul>
+    <div className="space-y-2">
+      {/* Closed until wanted, and open while a note is ticked. */}
+      <details
+        open={open || ids.length > 0}
+        onToggle={(event) => setOpen(event.currentTarget.open)}
+      >
+        <summary className="min-h-12 cursor-pointer rounded-lg py-3 font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring">
+          <Say k="fill.notes" />
+        </summary>
+        <fieldset className="min-w-0 space-y-3">
+          <legend className="sr-only">
+            <Say k="fill.notes" />
+          </legend>
+          <p className="text-sm text-muted-foreground">
+            <Say k="fill.notesText" />
+          </p>
+          <ul className="space-y-1">
+            {notes.map(({ id, title }) => (
+              <li key={id}>
+                <label className="flex min-h-12 min-w-0 items-center gap-3 wrap-anywhere">
+                  <input
+                    type="checkbox"
+                    checked={ids.includes(id)}
+                    onChange={(event) => {
+                      pick(id, event.target.checked);
+                      onPick();
+                    }}
+                    className="size-5 shrink-0 accent-primary"
+                  />
+                  {title}
+                </label>
+              </li>
+            ))}
+          </ul>
+        </fieldset>
+      </details>
       <p role="status" className="text-muted-foreground empty:hidden">
         {loading && <Say k="fill.notesLoading" />}
       </p>
       <ErrorText>{failed ? t("fill.notesFailed") : undefined}</ErrorText>
-    </fieldset>
+    </div>
   );
 }

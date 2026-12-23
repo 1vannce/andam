@@ -11,8 +11,8 @@ export const SUBJECT_COLORS = [
 ] as const;
 export type SubjectColor = (typeof SUBJECT_COLORS)[number];
 
-// The same colors in every look, light or dark: the `paper-` and `subject-` tokens in
-// src/app/globals.css, which globals.test.ts checks. Buttons, links and focus keep the
+// The `paper-` and `subject-` tokens are in src/app/globals.css, which globals.test.ts
+// checks. A theme with a color of its own tints the papers. The dots are the same in every look. Buttons, links and focus keep the
 // look's own accent. The subject's name is always beside the color, so nothing depends
 // on seeing it. Written out in full so Tailwind keeps the classes.
 
@@ -53,17 +53,17 @@ export const paperTop = (color: SubjectColor | null) =>
 
 // The folded corner of a plain card, in the color of its group.
 const CORNER: Record<SubjectColor, string> = {
-  red: "[--flap:var(--color-paper-red)]",
-  orange: "[--flap:var(--color-paper-orange)]",
-  yellow: "[--flap:var(--color-paper-yellow)]",
-  green: "[--flap:var(--color-paper-green)]",
-  teal: "[--flap:var(--color-paper-teal)]",
-  blue: "[--flap:var(--color-paper-blue)]",
-  purple: "[--flap:var(--color-paper-purple)]",
-  pink: "[--flap:var(--color-paper-pink)]",
+  red: "[--flap:var(--paper-red)]",
+  orange: "[--flap:var(--paper-orange)]",
+  yellow: "[--flap:var(--paper-yellow)]",
+  green: "[--flap:var(--paper-green)]",
+  teal: "[--flap:var(--paper-teal)]",
+  blue: "[--flap:var(--paper-blue)]",
+  purple: "[--flap:var(--paper-purple)]",
+  pink: "[--flap:var(--paper-pink)]",
 };
 export const paperCorner = (color: SubjectColor | null) =>
-  `${TOP_CORNER} ${color ? CORNER[color] : "[--flap:var(--color-paper-gray)]"}`;
+  `${TOP_CORNER} ${color ? CORNER[color] : "[--flap:var(--paper-gray)]"}`;
 
 // A dot, where a color is picked.
 export const DOT: Record<SubjectColor, string> = {

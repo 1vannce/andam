@@ -26,7 +26,7 @@ Only the structure was used, in our own words. None of their text is copied.
 
 ## Review topics
 
-The exam topics in `review` of a pack. The School to work page shows them, and tells people to check them against the board's own list. The names are in our own words. They were checked in December 2026. PRC's site refused the connection, so its files were read as copies in the Wayback Machine or on other sites, as each row says. **Two are not checked against the board's own current table: LET, and the details of Civil Engineer.** An ID may change only until this goes live. Once a user's work is tagged with one, it may not.
+The exam topics in `review` of a pack. The Exam review page shows them, and tells people to check them against the board's own list. The names are in our own words. They were checked in December 2026. PRC's site refused the connection, so its files were read as copies in the Wayback Machine or on other sites, as each row says. **Two are not checked against the board's own current table: LET, and the details of Civil Engineer.** An ID may change only until this goes live. Once a user's work is tagged with one, it may not.
 
 | Exam | The board's own page | Also used, and what is missing |
 |---|---|---|

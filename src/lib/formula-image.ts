@@ -15,7 +15,7 @@ export type FormulaPicture = {
 export type FormulaPictures = Map<string, FormulaPicture>;
 
 // The Word file's text is 12 points: 16 pixels.
-export const WORD_EM = 16;
+const WORD_EM = 16;
 // The PNG has this many pixels for each one in Word, so it stays sharp when printed.
 const SHARPNESS = 4;
 

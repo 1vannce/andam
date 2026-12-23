@@ -19,6 +19,7 @@ export const study: ModuleManifest = {
   workViews: {
     flashcards: ({ text }) => {
       const cards = readCards(text);
+      if (cards.length === 0) return null;
       const sides = drawLines(cards.flatMap(({ front, back }) => [front, back]));
       return (
         <Flashcards
@@ -29,6 +30,7 @@ export const study: ModuleManifest = {
     // A new quiz after the work is edited, so old answers do not stay.
     quiz: ({ text }) => {
       const items = readQuiz(text);
+      if (items.length === 0) return null;
       const lines = drawLines(
         items.flatMap(({ question, choices, answer }) => [
           question,

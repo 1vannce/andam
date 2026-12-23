@@ -9,6 +9,8 @@ import { FormatsSubpage } from "../formats-page";
 import { SampleForm } from "./sample-form";
 
 export const metadata: Metadata = { title: "A format from a sample" };
+// "List the parts" asks the AI, which can take up to 55 seconds (src/lib/ai/groq.ts).
+export const maxDuration = 60;
 
 export default function SamplePage() {
   return (
