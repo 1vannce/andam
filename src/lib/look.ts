@@ -1,23 +1,11 @@
-import type { MODES, THEMES } from "@/db/schema";
+import { MODES, THEMES } from "./choices";
 
 // A look is a theme plus a mode, such as pink and dark.
 export type Theme = (typeof THEMES)[number];
 export type Mode = (typeof MODES)[number];
 export type Look = { theme: Theme; mode: Mode };
 
-// The colors are in src/app/globals.css.
-export const THEME_NAMES: Record<Theme, string> = {
-  pink: "Pink",
-  "black-and-white": "Black and white",
-  lavender: "Lavender",
-  green: "Green",
-};
-
-export const MODE_NAMES: Record<Mode, string> = {
-  light: "Light",
-  dark: "Dark",
-  system: "Follow the device",
-};
+// The colors are in src/app/globals.css, the names in src/lib/text/.
 
 // This device's last look. A cookie, so the sign-in callback can set it too.
 export const LOOK_COOKIE = "andam-look";
@@ -28,8 +16,8 @@ export const lookValue = ({ theme, mode }: Look) => `${theme}.${mode}`;
 // Runs in <head> before the first paint, so the wrong colors never show.
 // It is also the only code that changes the look later, through `window.setLook`.
 export const LOOK_SCRIPT = `(function () {
-  var themes = ${JSON.stringify(Object.keys(THEME_NAMES))};
-  var modes = ${JSON.stringify(Object.keys(MODE_NAMES))};
+  var themes = ${JSON.stringify(THEMES)};
+  var modes = ${JSON.stringify(MODES)};
   var root = document.documentElement;
   var deviceIsDark = matchMedia("(prefers-color-scheme: dark)");
   var theme = "black-and-white";
