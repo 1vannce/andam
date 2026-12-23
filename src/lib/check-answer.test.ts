@@ -83,6 +83,9 @@ test.each([
   ["## Part I: Reading", "Part I"],
   ["## Part II. Writing", "Part II"],
   ["## Civil status", "Civil status"],
+  ["## 1. I. Objectives", "I. Objectives"],
+  ["1. A. Activity", "A. Activity"],
+  ["## 1. Part I", "Part I"],
   ["## Q & A", "Q and A"],
 ])("%s names the part %s", (line, name) => {
   expect(missing(`${line}\n\nText.`, name)).toEqual([]);
@@ -106,6 +109,29 @@ test("a step that only a later problem has is not out of order", () => {
 test("code has no blanks, and a blank that never closes takes no more text", () => {
   expect(checkAnswer("```\nboard[blank] = tile;\n```\n\n[BLANK: date]", []).blanks).toEqual(["date"]);
   expect(checkAnswer("[BLANK: my name\n\nLong text.\n\n[BLANK: date]", []).blanks).toEqual(["date"]);
+});
+
+test("a numbered list is not the parts of a format", () => {
+  expect(missing("Intro\n\n1. apples\n2. pears", "Part 1", "Step 2")).toEqual(["Part 1", "Step 2"]);
+});
+
+test("a blank in the first row of a table counts", () => {
+  expect(checkAnswer("| Name | [BLANK: my name] |\n|---|---|\n| Date | June |", []).blanks).toEqual(["my name"]);
+});
+
+test("a long row of dots takes no time", () => {
+  const start = performance.now();
+  checkAnswer(`a ${".".repeat(190_000)} b`, needed);
+  expect(performance.now() - start).toBeLessThan(2000);
+});
+
+test("a part the user wrote is needed, also with a common title or another part's heading", () => {
+  expect(
+    headings([
+      { title: "Summary", instructions: "Sum up the results." },
+      { title: "Answers", instructions: 'Answer each item under the heading "Questions".' },
+    ]),
+  ).toEqual([{ heading: "Summary" }, { heading: "Answers" }]);
 });
 
 test("an edited starting format still has the app's own parts", () => {

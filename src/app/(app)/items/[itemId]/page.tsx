@@ -28,7 +28,7 @@ import {
 import { aiSettings } from "@/lib/ai";
 import { requireUser } from "@/lib/session";
 import { examsOf, leavesOf } from "@/lib/shelf";
-import { isStartingPart, readSections } from "@/lib/template-sections";
+import { isStartingPart, OWN_KIND, readSections } from "@/lib/template-sections";
 import { NOTE_KIND, PHOTO_EXTENSIONS, readWork } from "@/lib/work";
 import { workViewFor } from "@/modules";
 import { ItemTab } from "../../item-tab";
@@ -159,7 +159,8 @@ async function Item({ params }: Pick<Props, "params">) {
   const formulas = drawFormulas(blocks);
   const isNote = templateKind === NOTE_KIND;
   const checked =
-    sections.length > 0
+    // Own formats all have one kind, so the format found by kind may be another one.
+    sections.length > 0 && (work.parts || templateKind !== OWN_KIND)
       ? checkAnswer(
           text,
           neededHeadings(
