@@ -39,7 +39,7 @@ School tasks such as lab worksheets and lesson plans have strict format rules. A
 - **Row level security.** Every table has it on. Pages and actions use [one function](src/db/index.ts) to reach a user's rows, and it takes the user from the session.
 - **One access check.** [`checkAccess`](src/lib/access.ts) alone decides who gets in. It runs before every page that is not public, and protected pages and actions check again.
 - **Invite seat locking.** Joining [locks the invite code's row](src/db/invites.ts) before it counts the seats, so two people cannot both take the last one.
-- **Tests and CI.** Over 1,500 unit and database tests. [CI](.github/workflows/ci.yml) runs lint, tests and a build on every pull request, then browser tests at phone and laptop sizes once it is not a draft.
+- **Tests and CI.** Over 1,500 unit and database tests. [CI](.github/workflows/ci.yml) runs lint, tests and a build on every pull request, and browser tests at phone and laptop sizes.
 
 ## Full docs
 
