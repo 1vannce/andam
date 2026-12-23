@@ -36,6 +36,8 @@ type Props = {
   template: PromptInput["template"] & { id: string; kind: string };
   // Made from public sources, so the user checks it against the instructor's own.
   starter?: boolean;
+  // What to have ready and a task to go by, for a starting format.
+  guide?: { ready: string; example: string };
   spaces: { id: string; name: string }[];
   // Saved details the template needs that have no value yet, by Space ("" for none).
   missingDetails: Record<string, string[]>;
@@ -59,6 +61,7 @@ export function FillForm({
   language,
   template,
   starter = false,
+  guide,
   spaces,
   missingDetails,
   files,
@@ -278,13 +281,33 @@ export function FillForm({
               </Button>
             )}
           </div>
+          <div id={`${id}-ready`} className="text-muted-foreground empty:hidden">
+            {guide ? (
+              <Say k="fill.ready" args={[guide.ready]} />
+            ) : (
+              // From the parts of a format of the user's own.
+              (
+                [
+                  ["fill.readyResults", results],
+                  ["fill.readyFiles", titles("file")],
+                ] as const
+              ).map(
+                ([k, parts]) =>
+                  parts.length > 0 && (
+                    <p key={k}>
+                      <Say k={k} args={[parts.join(", ")]} />
+                    </p>
+                  ),
+              )
+            )}
+          </div>
           <Textarea
             id={`${id}-details`}
             ref={detailsField}
             value={details}
             onChange={(event) => change(detailsKey, event.target.value)}
-            placeholder={t("fill.taskExample")}
-            aria-describedby={`${id}-names ${id}-kept`}
+            placeholder={guide ? t("fill.example", guide.example) : t("fill.taskExample")}
+            aria-describedby={`${id}-ready ${id}-names ${id}-kept`}
             aria-invalid={Boolean(error)}
             className="min-h-40 bg-card"
           />

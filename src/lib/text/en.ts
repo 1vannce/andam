@@ -699,6 +699,11 @@ export const en = {
   "fill.task": "What do you need made?",
   "fill.clear": "Clear",
   "fill.undoClear": "Undo clear",
+  // The guide and its example are in English, as the formats are.
+  "fill.ready": (what: string) => `Have ready: ${what}`,
+  "fill.readyResults": (parts: string) => `Have ready: a photo or file with your own results, for ${parts}.`,
+  "fill.readyFiles": (parts: string) => `Have ready: your own pictures or files, for ${parts}.`,
+  "fill.example": (task: string) => `Example: ${task}`,
   "fill.taskExample":
     "Example: Make Activity 4 from the photo I attach. Answer every question in simple English.",
   "fill.kept": "Kept only on this device, until you clear it or sign out.",

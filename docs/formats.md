@@ -4,6 +4,10 @@ Rules for the fifty-three starting templates. This file holds rules only: no nam
 
 For every format: never make up lab readings, observations or results. Mark a blank for the user to fill.
 
+## Guides
+
+Each starting format has a `guide` in its pack with three short texts for the user: `about`, what it is for, on its card; `ready`, what to have ready before starting; and `example`, a task to go by. The last two are on the page to fill it in. They never go to the AI, and an account keeps no copy, so a change here reaches everyone. A guide says only what the rules below support. It never names a real person, school or client.
+
 ## Blank parts
 
 Each part the AI must not write has one of three kinds (`blank` in `seed/packs/`):

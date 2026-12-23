@@ -17,6 +17,11 @@
     {
       "name": "Simple notes",
       "kind": "simple-notes",
+      "guide": {
+        "about": "Short, plain notes from one module or set of slides.",
+        "ready": "The module, slides or notes to work from.",
+        "example": "Make notes from the module I attach. Keep to lessons 1 and 2."
+      },
       "sections": [
         {
           "title": "Topic",
@@ -48,6 +53,11 @@
     {
       "name": "Letter",
       "kind": "letter",
+      "guide": {
+        "about": "A formal letter of one page, such as a request or an excuse.",
+        "ready": "Who it is for, the reason, and what you ask of them.",
+        "example": "Write a letter to our dean asking to use the audio-visual room on Friday afternoon for a class report."
+      },
       "sections": [
         {
           "title": "Date and recipient",
@@ -75,6 +85,11 @@
     {
       "name": "Script",
       "kind": "script",
+      "guide": {
+        "about": "Lines to say out loud, for a report, a role play or a video.",
+        "ready": "The topic, how many speakers, and how long it runs.",
+        "example": "Write a 5-minute script for a report on food safety, with 3 speakers."
+      },
       "sections": [
         {
           "title": "Title",
@@ -105,6 +120,11 @@
     {
       "name": "Reviewer",
       "kind": "reviewer",
+      "guide": {
+        "about": "Key terms, key points and practice questions for an exam.",
+        "ready": "The module, slides or notes the exam covers.",
+        "example": "Make a reviewer for the midterm from the slides I attach."
+      },
       "sections": [
         {
           "title": "Coverage",
@@ -135,6 +155,11 @@
     {
       "name": "Quiz with answer key",
       "kind": "quiz",
+      "guide": {
+        "about": "A quiz to answer, with the answer key at the end.",
+        "ready": "Your notes or module, or just the topic, and how many items.",
+        "example": "Make a 15-item quiz from the notes I attach."
+      },
       "sections": [
         {
           "title": "Title",
@@ -164,6 +189,11 @@
     {
       "name": "Flashcards",
       "kind": "flashcards",
+      "guide": {
+        "about": "Questions and answers on cards, to flip through in the app.",
+        "ready": "Your notes or module, or just the topic.",
+        "example": "Make 20 flashcards of the key terms in the module I attach."
+      },
       "sections": [
         {
           "title": "Topic",
@@ -185,6 +215,11 @@
     {
       "name": "Answer cleanup",
       "kind": "answer-cleanup",
+      "guide": {
+        "about": "Your own answer, made clearer, with a list of what changed.",
+        "ready": "The answer you wrote.",
+        "example": "Clean up this answer. Keep it in Taglish: (paste your answer here)"
+      },
       "sections": [
         {
           "title": "Cleaned answer",
@@ -205,6 +240,11 @@
     {
       "name": "Peer rating sheet",
       "kind": "peer-rating",
+      "guide": {
+        "about": "A sheet for members to rate each other, with empty cells.",
+        "ready": "The members to rate, and what the ratings are for.",
+        "example": "Make a peer rating sheet for a group of 5 for our science project. I will write the names in myself."
+      },
       "sections": [
         {
           "title": "Title",
@@ -236,6 +276,11 @@
     {
       "name": "Research outline",
       "kind": "research-outline",
+      "guide": {
+        "about": "The outline of a study, from the background to the methods.",
+        "ready": "Your topic, and the school, place and respondents if you have them.",
+        "example": "Outline a study on how first-year students budget their allowance."
+      },
       "sections": [
         {
           "title": "Title page",
@@ -288,6 +333,11 @@
     {
       "name": "Consent and permission letter",
       "kind": "consent-letter",
+      "guide": {
+        "about": "A letter that asks permission or consent, with a slip to sign.",
+        "ready": "The study or activity, its date and place, and who must agree.",
+        "example": "Write a letter asking parents to let our class interview Grade 6 pupils for a study on reading habits."
+      },
       "sections": [
         {
           "title": "Date and recipient",

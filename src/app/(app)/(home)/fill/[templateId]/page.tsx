@@ -21,7 +21,7 @@ import { extensionOf } from "@/lib/files";
 import { mergeDetails, missingDetails, readDetails } from "@/lib/saved-details";
 import type { SendFile } from "@/lib/send-files";
 import { requireUser } from "@/lib/session";
-import { isStarter, readSections } from "@/lib/template-sections";
+import { guideOf, isStarter, readSections } from "@/lib/template-sections";
 import { NOTE_KIND } from "@/lib/work";
 import { FillForm } from "./fill-form";
 
@@ -156,6 +156,7 @@ async function Fill({ params }: Pick<Props, "params">) {
       }}
       template={{ ...template, sections }}
       starter={isStarter(template.kind)}
+      guide={guideOf(template.kind)}
       spaces={activeSpaces.map(({ id, name }) => ({ id, name }))}
       missingDetails={missing}
       notes={notes}

@@ -123,6 +123,11 @@
     {
       "name": "Networking lab",
       "kind": "networking-lab",
+      "guide": {
+        "about": "A networking lab, with addresses, commands and your test results.",
+        "ready": "The lab sheet, your test results and your screenshots.",
+        "example": "Answer the lab sheet I attach. My ping results are in the photos."
+      },
       "sections": [
         {
           "title": "Header",
@@ -166,6 +171,11 @@
     {
       "name": "Programming activity",
       "kind": "programming-activity",
+      "guide": {
+        "about": "A programming activity, with the code explained.",
+        "ready": "The activity sheet. After you run the code, a screenshot of its output.",
+        "example": "Do the activity in the photo I attach, in Java. We have only used loops and arrays so far."
+      },
       "sections": [
         {
           "title": "Header",
@@ -205,6 +215,11 @@
     {
       "name": "Database design",
       "kind": "database-design",
+      "guide": {
+        "about": "The design of a database, from the business rules to the schema.",
+        "ready": "What the business does and what it needs to keep, and your diagram.",
+        "example": "Design a database for a small library that lends books to students."
+      },
       "sections": [
         {
           "title": "Header",
@@ -251,6 +266,11 @@
     {
       "name": "Use case document",
       "kind": "use-case-document",
+      "guide": {
+        "about": "The actors and use cases of a system.",
+        "ready": "The features of the system, who uses each one, and your diagram.",
+        "example": "Write the use cases for a clinic app. Patients book a visit and staff confirm it."
+      },
       "sections": [
         {
           "title": "Introduction",
@@ -282,6 +302,11 @@
     {
       "name": "System flow",
       "kind": "system-flow",
+      "guide": {
+        "about": "How a client works now, and how the new system will work.",
+        "ready": "Your interview notes with the client, and your flowcharts.",
+        "example": "Write the system flow for a small laundry shop, from my interview notes: (paste your notes here)"
+      },
       "sections": [
         {
           "title": "Client background",
@@ -317,6 +342,11 @@
     {
       "name": "Test checklist",
       "kind": "test-checklist",
+      "guide": {
+        "about": "A list of tests to run on a system, with space for the results.",
+        "ready": "The modules of the system and the roles that use them.",
+        "example": "Make a test checklist for the login and booking modules. The roles are admin and customer."
+      },
       "sections": [
         {
           "title": "Test details",
@@ -347,6 +377,11 @@
     {
       "name": "README file",
       "kind": "readme-file",
+      "guide": {
+        "about": "The README file of a project, for others to read and run it.",
+        "ready": "The features, the tools, the commands to run it, and your part in it.",
+        "example": "Write a README for our class project. The features and commands are in the notes I attach."
+      },
       "starter": true,
       "work": true,
       "sections": [
@@ -393,6 +428,11 @@
     {
       "name": "Pull request description",
       "kind": "pull-request",
+      "guide": {
+        "about": "A short description of a code change, for the people who review it.",
+        "ready": "What changed, why, and how you tested it.",
+        "example": "I fixed the date filter on the reports page. It skipped the last day. I tested it by hand with 3 dates."
+      },
       "starter": true,
       "work": true,
       "sections": [
@@ -431,6 +471,11 @@
     {
       "name": "Work ticket",
       "kind": "work-ticket",
+      "guide": {
+        "about": "A ticket that says what is wrong or needed, and when it is done.",
+        "ready": "What happened, the steps to see it, and a screenshot.",
+        "example": "Write a ticket: the receipt shows the wrong total when a discount is added."
+      },
       "starter": true,
       "work": true,
       "sections": [
