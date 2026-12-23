@@ -64,16 +64,64 @@ test("a starting format asks only for the headings its parts name", () => {
   expect(lab.map(({ heading }) => heading)).not.toContain("Header");
 });
 
+const missing = (text: string, ...names: string[]) =>
+  checkAnswer(text, names.map((heading) => ({ heading }))).missing;
+
+test("parts in one numbered list, or as plain lines above their text, are found", () => {
+  expect(checkAnswer("1. Key ideas\n   - x\n2. Examples\n   - y\n3. Quick check\n   - z", needed).missing).toEqual([]);
+  expect(checkAnswer("Key ideas:\nfoo\n\nExamples:\nbar\n\nQuick check:\nbaz", needed).missing).toEqual([]);
+  expect(checkAnswer("- Key ideas\n- Examples\n- Quick check", needed).missing).toHaveLength(3);
+});
+
+test.each([
+  ["## 🔑 Key ideas", "Key ideas"],
+  ["## Examples ✅", "Examples"],
+  ["## What’s next", "What's next"],
+  ["## II – Subject Matter", "Subject matter"],
+  ["## III Procedure", "Procedure"],
+  ["**Quick check (5 items)**", "Quick check"],
+  ["## Part I: Reading", "Part I"],
+  ["## Part II. Writing", "Part II"],
+  ["## Civil status", "Civil status"],
+  ["## Q & A", "Q and A"],
+])("%s names the part %s", (line, name) => {
+  expect(missing(`${line}\n\nText.`, name)).toEqual([]);
+});
+
+test("two parts with one name are told apart by their letters, or counted", () => {
+  const parts = ["A. Activity", "B. Activity"];
+  expect(missing("## A. Activity\n\nx", ...parts)).toEqual(["B. Activity"]);
+  expect(missing("## A) Activity\n\nx\n\n## B) Activity\n\ny", ...parts)).toEqual([]);
+  expect(missing("## Activity\n\nx\n\n## Activity\n\ny", ...parts)).toEqual([]);
+  expect(missing("## Activity\n\nx", ...parts)).toEqual(["B. Activity"]);
+});
+
+test("a step that only a later problem has is not out of order", () => {
+  const steps = ["Given", "Formula", "Derivation", "Solution"].map((heading) => ({ heading }));
+  const problem = (...names: string[]) => names.map((name) => `**${name}**\n\nx`).join("\n\n");
+  const answer = `${problem("Given", "Formula", "Solution")}\n\n${problem("Given", "Formula", "Derivation", "Solution")}`;
+  expect(checkAnswer(answer, steps).order).toEqual([]);
+});
+
+test("code has no blanks, and a blank that never closes takes no more text", () => {
+  expect(checkAnswer("```\nboard[blank] = tile;\n```\n\n[BLANK: date]", []).blanks).toEqual(["date"]);
+  expect(checkAnswer("[BLANK: my name\n\nLong text.\n\n[BLANK: date]", []).blanks).toEqual(["date"]);
+});
+
 test("an edited starting format still has the app's own parts", () => {
   const edited = [{ title: "Body", instructions: "Only answer part A." }];
   expect(neededHeadings(edited, isStartingPart("lab-worksheet"))).toEqual([
     { heading: "Body", optional: true },
   ]);
-  expect(headings(edited)).toEqual([{ heading: "Body" }]);
+  // Also when it was copied to an own format and changed there.
+  expect(headings(edited)).toEqual([{ heading: "Body", optional: true }]);
 });
 
 test("a part the user wrote is found by its title", () => {
   expect(headings([{ title: "My part", instructions: "Say it simply." }])).toEqual([
     { heading: "My part" },
+  ]);
+  expect(headings([{ title: "Lab data", instructions: "Use the heading “Results”." }])).toEqual([
+    { heading: "Results" },
   ]);
 });

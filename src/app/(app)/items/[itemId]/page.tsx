@@ -160,7 +160,14 @@ async function Item({ params }: Pick<Props, "params">) {
   const isNote = templateKind === NOTE_KIND;
   const checked =
     sections.length > 0
-      ? checkAnswer(text, neededHeadings(sections, isStartingPart(templateKind)))
+      ? checkAnswer(
+          text,
+          neededHeadings(
+            // A part with photos gets its heading from the app.
+            sections.filter(({ title }) => !photos.some(({ part }) => part === title)),
+            isStartingPart(templateKind),
+          ),
+        )
       : undefined;
   const view = workViewFor(templateKind)?.({ id: item.id, text, aiOn: aiSettings().enabled });
   return (
