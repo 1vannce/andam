@@ -37,6 +37,13 @@ export function store(key: string, value: string | null) {
   listeners.forEach((listener) => listener());
 }
 
+let clears = 0;
+// For an answer that comes back late: says if the drafts were removed since this was called.
+export function draftsCleared() {
+  const before = clears;
+  return () => clears !== before;
+}
+
 // Called at sign-out. Removes every draft on this device.
 export const clearDrafts = () => clearKeys(DRAFTS);
 
@@ -44,6 +51,7 @@ export const clearDrafts = () => clearKeys(DRAFTS);
 export const clearDevice = () => clearKeys("andam:");
 
 function clearKeys(start: string) {
+  clears++;
   dropDrivePass();
   const keys = [...fallback.keys()];
   try {

@@ -190,6 +190,11 @@ export const ceb: Strings = {
   "work.editTitle": "Usba ang na-save nga trabaho",
   "work.title": "Titulo",
   "work.text": "Sulod",
+  "work.discard": "Oo, ilabay ang akong giusab",
+  "work.keepEditing": "Padayon og edit",
+  "work.olderChanges": "Naa kay giusab nga wala ma-save, gihimo sa wala pa kini ma-save og lain.",
+  "work.dropOlder": "Ilabay kini",
+  "work.putBack": "Ibalik ang akong giusab",
   "work.marks":
     "Ang # himoon nga heading, ang **duha ka bituon** himoon nga bold, ug ang - himoon nga lista.",
   "work.addedToSpace": (file: string) =>
@@ -733,6 +738,7 @@ export const ceb: Strings = {
   "study.empty": "Wala pay quiz o flashcards",
   "study.emptyText": "Ablihi ang na-save nga notes o reviewer ug i-tap ang Himoa og flashcards o Himoa og quiz. O i-save gikan sa Quiz o Flashcards nga format.",
   "make.cut": "Naputol ang tubag sa wala pa matapos, busa basin kulang ang bahin niini. Na-save kini isip bag-ong work.",
+  "make.ready": "Andam na ang bag-o.",
   "make.openCut": "Ablihi aron susihon",
   "study.emptyTextNoAi": "Pag-save og usa gikan sa Quiz o Flashcards nga format, ug makita kini dinhi.",
   "study.itemCount": (count: number) => `${count} ka item`,

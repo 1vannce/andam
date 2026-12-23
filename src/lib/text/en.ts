@@ -186,6 +186,11 @@ export const en = {
   "work.editTitle": "Edit saved work",
   "work.title": "Title",
   "work.text": "Text",
+  "work.discard": "Yes, discard my changes",
+  "work.keepEditing": "Keep editing",
+  "work.olderChanges": "You have changes you did not save, made before this was saved differently.",
+  "work.dropOlder": "Discard them",
+  "work.putBack": "Put my changes back",
   "work.marks":
     "# makes a heading, **two stars** make bold text, and - makes a list.",
   "work.addedToSpace": (file: string) =>
@@ -726,6 +731,7 @@ export const en = {
   "study.empty": "No quizzes or flashcards yet",
   "study.emptyText": "Open saved notes or a reviewer and tap Make flashcards or Make a quiz. Or save one from the Quiz or Flashcards format.",
   "make.cut": "The answer stopped before the end, so part of it may be missing. It is saved as new work.",
+  "make.ready": "The new one is ready.",
   "make.openCut": "Open it to check",
   "study.emptyTextNoAi": "Save one from the Quiz or Flashcards format, and it shows here.",
   "study.itemCount": (count: number) => (count === 1 ? "1 item" : `${count} items`),
