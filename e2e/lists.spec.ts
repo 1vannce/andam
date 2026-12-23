@@ -491,10 +491,13 @@ test("a subject's color can be picked and is kept", async ({ home: page }) => {
   const saved = page.waitForResponse(
     (response) => response.request().method() === "POST" && response.ok(),
   );
-  await page.getByText("Teal", { exact: true }).click();
+  await page.locator("summary", { hasText: "Color" }).click();
+  await page.locator("label", { hasText: "Teal" }).click();
   await expect(page.getByLabel("Teal")).toBeChecked();
   await saved;
   await page.reload();
+  // The closed card says the color.
+  await page.locator("summary", { hasText: "Teal" }).click();
   await expect(page.getByLabel("Teal")).toBeChecked();
 });
 

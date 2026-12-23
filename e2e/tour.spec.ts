@@ -124,11 +124,11 @@ test("Skip turns tours off, and Settings shows one or all again", async ({
   const tours = page
     .locator("section")
     .filter({ has: page.getByRole("heading", { level: 2, name: "How Andam works" }) });
+  await page.locator("summary", { hasText: "Pick one page" }).click();
   await expect(tours.getByRole("listitem").filter({ hasText: "Formats" })).toContainText(
     "Turned off",
     { useInnerText: true },
   );
-  await page.locator("summary", { hasText: "Pick one page" }).click();
   await page.getByRole("button", { name: "Show the Subjects tour again" }).click();
   await expect(page).toHaveURL("/spaces");
   await expect(bubble(page)).toContainText("Set up all subjects from your study load PDF.");
