@@ -1,11 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage } from "node:http";
 import { sql } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/postgres-js";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
+import type { PGlite } from "@electric-sql/pglite";
+import postgres from "postgres";
 import { asUser, type Db } from "../src/db/as-user";
 import { readSeedFiles } from "../src/db/seed-files";
 import { normalizeCode } from "../src/db/invites";
-import { inviteCodes } from "../src/db/schema";
+import * as schema from "../src/db/schema";
 import { saveStarterData } from "../src/db/starter-data";
 import { addUser, createTestDb } from "../src/db/test-db";
 import {
@@ -30,18 +33,21 @@ const codes = new Map<string, User>();
 const sessions = new Map<string, User>();
 // Uploaded files, by path. Their rows are in `storage.objects`, under the real rules.
 const files = new Map<string, { bytes: Buffer; type: string }>();
-let db: Db;
+// The stand-in for Storage reaches the database as the app does, through the socket server,
+// which keeps one connection's transaction apart from another's. Its transactions straight on
+// the in-memory database would land in the middle of the app's.
+let storage: Db;
+let memory: PGlite;
 let handedOut = 0;
 let invitedOut = 0;
 
 async function main() {
-  const test = await createTestDb();
-  const { client } = test;
-  db = test.db;
+  const { db, client } = await createTestDb();
+  memory = client;
   for (const email of [...STUDENTS, ...INVITED, OUTSIDER]) {
     users.set(email, await addUser(db, email));
   }
-  await db.insert(inviteCodes).values([
+  await db.insert(schema.inviteCodes).values([
     { code: normalizeCode(INVITES.any), seats: INVITED.length },
     { code: normalizeCode(INVITES.it), seats: INVITED.length, course: "it" },
     { code: normalizeCode(INVITES.full), seats: 0 },
@@ -64,6 +70,14 @@ async function main() {
     port: DATABASE_PORT,
     maxConnections: 50,
   }).start();
+  storage = drizzle(
+    postgres(`postgres://postgres:postgres@127.0.0.1:${DATABASE_PORT}/postgres`, {
+      ssl: false,
+      prepare: false,
+      fetch_types: false,
+    }),
+    { schema },
+  );
 
   // Last, since Playwright waits for this one.
   createServer(async (request, response) => {
@@ -166,7 +180,7 @@ async function store(request: IncomingMessage, url: URL, user?: User): Promise<A
     }).formData();
     const file = form.get("") as File;
     files.set(path, { bytes: Buffer.from(await file.arrayBuffer()), type: file.type });
-    await db.transaction(async (tx) => {
+    await storage.transaction(async (tx) => {
       await tx.execute(add);
       await tx.execute(sql`
         update storage.objects set metadata = jsonb_build_object('size', ${file.size}::int)
@@ -184,7 +198,7 @@ async function store(request: IncomingMessage, url: URL, user?: User): Promise<A
   if (request.method === "POST" && address.startsWith("/object/upload/sign/")) {
     // Storage tries the insert rule, then takes the row back.
     const undo = new Error("undo");
-    const refusal = await asUser(db, user.id, async (tx) => {
+    const refusal = await asUser(storage, user.id, async (tx) => {
       await tx.execute(add);
       throw undo;
     }).catch((error) => (error === undo ? undefined : error));
@@ -196,12 +210,33 @@ async function store(request: IncomingMessage, url: URL, user?: User): Promise<A
   }
   if (request.method === "DELETE" && address === "/object/uploads") {
     const { prefixes } = JSON.parse((await bodyOf(request)).toString()) as { prefixes: string[] };
-    await asUser(db, user.id, (tx) =>
-      tx.execute(sql`delete from storage.objects where name in ${prefixes}`),
-    );
+    await removeObjects(user, prefixes);
     return { status: 200, body: [] };
   }
   return { status: 404, body: { message: "Not part of the test server" } };
+}
+
+// The app deletes a file inside its own transaction, which waits for this answer. The socket
+// server lets nobody else in until that transaction ends, so the delete can then only run
+// inside it, straight on the database. Its rules still apply: it already runs as the user.
+async function removeObjects(user: User, names: string[]) {
+  let done = false;
+  const queued = asUser(storage, user.id, (tx) =>
+    tx.execute(sql`delete from storage.objects where name in ${names}`),
+  ).finally(() => (done = true));
+  const inside = async () => {
+    while (!done) {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      if (done || !memory.isInTransaction()) continue;
+      const { rows } = await memory.query(
+        `delete from storage.objects
+         where name = any($1) and current_setting('request.jwt.claim.sub', true) = $2 returning name`,
+        [names, user.id],
+      );
+      if (rows.length > 0) return;
+    }
+  };
+  await Promise.race([queued, inside()]);
 }
 
 function startSession(user: User) {
