@@ -1,6 +1,9 @@
 import { useMemo, useState } from "react";
-import { read, store, useStored } from "@/lib/device-store";
+import { draftKey, read, store, useStored } from "@/lib/device-store";
 import { readDraft, type FormatDraft } from "./format-draft";
+
+// Where a new format is kept on this device, one for each format or page it starts from.
+export const newFormatKey = (userId: string, from = "new") => draftKey(userId, "own", from);
 
 // What is typed in a format's form. With a `keptAs` it stays on this device until the format
 // is saved, since a phone often reloads the page after a visit to another app.

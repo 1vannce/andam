@@ -1,4 +1,6 @@
-import { expect, signIn, test } from "./fixtures";
+import type { Page } from "@playwright/test";
+import { PDFDocument } from "pdf-lib";
+import { expect, openSettings, signIn, test } from "./fixtures";
 
 test("a format shared by a code reaches a classmate, who reads it first", async ({
   home: page,
@@ -40,26 +42,205 @@ test("a format shared by a code reaches a classmate, who reads it first", async 
   await expect(page.getByText(code)).toHaveCount(0);
 });
 
-test("a sample becomes a format with an AI chat, and the user checks it", async ({ home: page }) => {
-  await page.goto("/formats/sample");
+const ANSWER =
+  "NAME: Field report\nPART: Results\nFILLED BY: MY DATA\nWRITE: A table.\nPART: Summary\nFILLED BY: AI\nWRITE: One paragraph.\nRULE: One page.";
+
+test("a teacher's instructions become a format with an AI chat, and the user checks it", async ({
+  home: page,
+}) => {
+  await page.goto("/formats");
+  await page.getByText("More ways to get formats").click();
+  await expect(page.getByRole("link", { name: "Join with a code" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Use my teacher's instructions" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Make your own format" }).click();
+  await page.getByRole("link", { name: /^Use my teacher's instructions/ }).click();
+
+  // A button that is off says why.
   const prompt = page.getByRole("button", { name: "Copy prompt" });
-  await page.getByRole("textbox", { name: "Text of the sample" }).fill("I. Title\nII. Results");
+  await expect(prompt).toBeDisabled();
+  await expect(prompt).toHaveAccessibleDescription("Paste text or pick a file first.");
+  const given = page.getByRole("textbox", { name: "What your teacher gave you" });
+  await expect(given).toHaveAccessibleDescription("Take out names and scores. This text goes to the AI.");
+  await given.fill("I. Title\nII. Results");
   await expect(prompt).toBeEnabled();
+  await expect(page.getByText("Paste text or pick a file first.")).toHaveCount(0);
+
   const answer = page.getByRole("textbox", { name: "The AI's answer" });
+  const show = page.getByRole("button", { name: "Show me the parts" });
+  await expect(show).toBeDisabled();
+  await expect(show).toHaveAccessibleDescription("Paste the whole reply from your AI chat.");
   await answer.fill("Sorry, no.");
-  await page.getByRole("button", { name: "Make the format" }).click();
+  await show.click();
   await expect(page.getByText("There are no parts in this answer.")).toBeVisible();
-  await answer.fill(
-    "NAME: Field report\nPART: Results\nFILLED BY: MY DATA\nWRITE: A table.\nPART: Summary\nFILLED BY: AI\nWRITE: One paragraph.\nRULE: One page.",
-  );
-  await page.getByRole("button", { name: "Make the format" }).click();
-  await expect(page.getByText("Check each part against the sample.")).toBeVisible();
+  await answer.fill(ANSWER);
+  await show.click();
+  await expect(page.getByText("Check each part against what your teacher gave you.")).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Name of this format" })).toHaveValue("Field report");
   await expect(page.getByRole("radio", { name: "My own results, copied exactly" }).first()).toBeChecked();
   await page.getByRole("button", { name: "See how it will look" }).click();
   await page.getByRole("button", { name: "Save and use it" }).click();
   await expect(page).toHaveURL(/\/fill\//);
   await expect(page.getByRole("heading", { level: 1, name: "Field report" })).toBeVisible();
+
+  // It is saved, so the next one starts empty.
+  await page.goto("/formats/sample");
+  await expect(given).toHaveValue("");
+  await expect(answer).toHaveValue("");
+  await expect(page.getByRole("button", { name: "Open the parts" })).toHaveCount(0);
+});
+
+test("the instructions, the answer and the changed parts stay until she starts over or signs out", async ({
+  home: page,
+}) => {
+  const given = page.getByRole("textbox", { name: "What your teacher gave you" });
+  const answer = page.getByRole("textbox", { name: "The AI's answer" });
+  const name = page.getByRole("textbox", { name: "Name of this format" });
+  const show = page.getByRole("button", { name: "Show me the parts" });
+  const back = page.getByRole("button", { name: "Back to the instructions" });
+  await page.goto("/formats/sample");
+  await given.fill("My private guide");
+  await answer.fill(ANSWER);
+  await page.reload();
+  await expect(given).toHaveValue("My private guide");
+  await expect(answer).toHaveValue(ANSWER);
+
+  // Back keeps what was changed in the parts, and so does a reload.
+  await show.click();
+  await name.fill("My private report");
+  await back.click();
+  await expect(given).toHaveValue("My private guide");
+  await show.click();
+  await expect(name).toHaveValue("My private report");
+  await page.reload();
+  await expect(name).toHaveValue("My private report");
+
+  // Another answer takes the place of changed parts only after a yes.
+  await back.click();
+  await answer.fill(ANSWER.replace("Field report", "Trip report"));
+  await show.click();
+  await expect(page.locator("p", { hasText: "You changed the parts you had." })).toBeFocused();
+  await page.getByRole("button", { name: "No, keep my changes" }).click();
+  await expect(name).toHaveValue("My private report");
+  await back.click();
+  await show.click();
+  await page.getByRole("button", { name: "Yes, use the new parts" }).click();
+  await expect(name).toHaveValue("Trip report");
+
+  await back.click();
+  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("button", { name: "Yes, start over" }).click();
+  await expect(given).toHaveValue("");
+  await expect(answer).toHaveValue("");
+
+  await given.fill("My private guide");
+  await answer.fill(ANSWER);
+  await show.click();
+  await name.fill("My private report");
+  await openSettings(page);
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL("/sign-in");
+  const kept = await page.evaluate(() => JSON.stringify(localStorage));
+  expect(kept).not.toContain("My private");
+  expect(kept).not.toContain("Field report");
+});
+
+// The test servers have no AI key, so the page is told that the built-in AI is on, and its
+// answer is put in place of "AI help is off". Opened by a link, so nothing is drawn twice.
+async function openWithAi(page: Page) {
+  const calls: (() => void)[] = [];
+  await page.route(/\/formats\/sample/, async (route) => {
+    const isCall = route.request().method() === "POST";
+    if (isCall) await new Promise<void>((resolve) => calls.push(resolve));
+    const response = await route.fetch();
+    const share = '{"left":5,"limit":20,"sharedUsedUp":false}';
+    const body = (await response.text())
+      .replace('"initialShare":null', `"initialShare":${share}`)
+      .replace(/\{"error":"AI help is off[^}]*\}/, `{"answer":${JSON.stringify(ANSWER)},"share":${share}}`);
+    await route.fulfill({ response, body });
+  });
+  await page.goto("/formats/new");
+  await page.getByRole("link", { name: /^Use my teacher's instructions/ }).click();
+  await expect(page.getByRole("button", { name: "Find the parts" })).toBeVisible();
+  return async () => {
+    await expect.poll(() => calls.length).toBe(1);
+    calls.pop()!();
+  };
+}
+
+test("a late AI answer changes no parts that are open, and never wins over a pasted one", async ({
+  home: page,
+}) => {
+  const answerNow = await openWithAi(page);
+  const answer = page.getByRole("textbox", { name: "The AI's answer" });
+  const name = page.getByRole("textbox", { name: "Name of this format" });
+  const find = page.getByRole("button", { name: "Find the parts" });
+  const show = page.getByRole("button", { name: "Show me the parts" });
+  const open = page.getByRole("button", { name: "Open the parts" });
+  const mine = ANSWER.replace("Field report", "My own report");
+  await page.getByRole("textbox", { name: "What your teacher gave you" }).fill("I. Results");
+  await answer.fill(mine);
+  await show.click();
+  await expect(name).toHaveValue("My own report");
+  await page.getByRole("button", { name: "Back to the instructions" }).click();
+
+  // While the AI works, no way leads to the parts, and each button says why.
+  await find.click();
+  for (const button of [open, show, page.getByRole("button", { name: "Start over" })]) {
+    await expect(button).toBeDisabled();
+    await expect(button).toHaveAccessibleDescription(/^Wait for the AI\./);
+  }
+  const pasted = ANSWER.replace("Field report", "Pasted report");
+  await answer.fill(pasted);
+  await answerNow();
+  await expect(show).toBeEnabled();
+  await expect(answer).toHaveValue(pasted);
+  await expect(name).toHaveCount(0);
+  await open.click();
+  await expect(name).toHaveValue("My own report");
+
+  // With nothing pasted meanwhile, the AI's answer opens.
+  await page.getByRole("button", { name: "Back to the instructions" }).click();
+  await find.click();
+  await answerNow();
+  await expect(name).toHaveValue("Field report");
+});
+
+test("starting over stops a file that is still being read", async ({ home: page }) => {
+  await page.goto("/formats/sample");
+  const given = page.getByRole("textbox", { name: "What your teacher gave you" });
+  const file = page.locator('input[type="file"]');
+  await given.fill("Typed first");
+  await expect(file).toBeEnabled();
+  const pdf = await PDFDocument.create();
+  pdf.addPage().drawText("Text of the file", { x: 50, y: 700, font: await pdf.embedFont("Helvetica") });
+  // The reader's script waits, so the file is still being read.
+  let letGo = () => {};
+  const gone = new Promise<void>((resolve) => (letGo = resolve));
+  let waiting = 0;
+  await page.route("**/_next/static/**", async (route) => {
+    waiting++;
+    await gone;
+    await route.continue();
+  });
+  const pick = async () =>
+    file.setInputFiles({
+      name: "guide.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(await pdf.save()),
+    });
+  await pick();
+  await expect.poll(() => waiting).toBeGreaterThan(0);
+  await expect(page.getByText("Reading the file...")).toBeVisible();
+  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("button", { name: "Yes, start over" }).click();
+  await expect(page.getByText("Reading the file...")).toHaveCount(0);
+  letGo();
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(1500);
+  await expect(given).toHaveValue("");
+  // The same file does fill the box when nothing stops it.
+  await pick();
+  await expect(given).toHaveValue(/Text of the file/, { timeout: 20_000 });
 });
 
 test("someone whose course is not listed can ask for it", async ({ home: page }) => {

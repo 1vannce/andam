@@ -1,79 +1,57 @@
-import { eq } from "drizzle-orm";
+import type { Icon } from "@phosphor-icons/react";
+import {
+  CaretRightIcon,
+  ChalkboardTeacherIcon,
+  CopyIcon,
+  FileDashedIcon,
+} from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { z } from "zod";
-import { BackLink } from "@/components/back-link";
+import Link from "next/link";
 import { Say } from "@/components/say";
-import { FieldBones, SectionBones, Skeleton, TitleBones } from "@/components/skeleton";
-import { queryAsUser } from "@/db";
-import { templates } from "@/db/schema";
-import { requireUser } from "@/lib/session";
-import { readSections } from "@/lib/template-sections";
-import { listTemplates } from "../list-templates";
-import { OwnFormatForm } from "../own-format-form";
+import { paperIcon } from "@/lib/subject-colors";
+import type { PlainKey } from "@/lib/text";
+import { FormatsSubpage } from "../formats-page";
 
 export const metadata: Metadata = { title: "New format" };
 
-type Props = PageProps<"/formats/new">;
+const STARTS: { href: string; Icon: Icon; title: PlainKey; text: PlainKey }[] = [
+  { href: "/formats/new/copy", Icon: CopyIcon, title: "own.copy", text: "own.copyText" },
+  {
+    href: "/formats/sample",
+    Icon: ChalkboardTeacherIcon,
+    title: "sample.title",
+    text: "sample.startText",
+  },
+  { href: "/formats/new/empty", Icon: FileDashedIcon, title: "own.empty", text: "own.emptyText" },
+];
 
-// A blank format has one empty part for the AI to write. A copy starts with all of
-// the parts and rules of one of her formats.
-const BLANK = { name: "", sections: [{ title: "", instructions: "" }], rules: [] };
-
-export default function NewFormatPage({ searchParams }: Props) {
+// The three ways to start a format of her own.
+export default function NewFormatPage() {
   return (
-    <div className="space-y-4">
-      <BackLink href="/formats">
-        <Say k="nav.formats" />
-      </BackLink>
-      <Suspense
-        fallback={
-          <Skeleton>
-            <TitleBones />
-            <FieldBones />
-            <SectionBones>
-              <FieldBones tall />
-            </SectionBones>
-          </Skeleton>
-        }
-      >
-        <NewFormat searchParams={searchParams} />
-      </Suspense>
-    </div>
-  );
-}
-
-async function NewFormat({ searchParams }: Pick<Props, "searchParams">) {
-  const picked = z.uuid().safeParse((await searchParams).from);
-  const from = picked.success ? picked.data : undefined;
-
-  const user = await requireUser();
-  const { list, source } = await queryAsUser(async (tx) => ({
-    list: await listTemplates(tx),
-    source: from
-      ? await tx.query.templates.findFirst({
-          columns: { name: true, kind: true, sections: true, rules: true },
-          where: eq(templates.id, from),
-        })
-      : undefined,
-  }));
-
-  return (
-    <OwnFormatForm
-      key={source ? from : "blank"}
-      userId={user.id}
-      format={
-        source
-          ? {
-              name: source.name,
-              sections: readSections(source.kind, source.sections),
-              rules: source.rules,
-            }
-          : BLANK
-      }
-      copyOf={source?.name}
-      sources={list.map(({ id, name }) => ({ id, name }))}
-      from={source ? from : undefined}
-    />
+    <FormatsSubpage title={<Say k="own.title" />} text={<Say k="own.intro" />}>
+      <ul className="space-y-3">
+        {STARTS.map(({ href, Icon, title, text }) => (
+          <li key={href}>
+            <Link
+              href={href}
+              className="flex items-center gap-4 rounded-xl border border-border bg-card p-4 outline-none hover:border-input focus-visible:ring-3 focus-visible:ring-ring active:bg-muted"
+            >
+              <span aria-hidden className={paperIcon(null)}>
+                <Icon weight="duotone" className="size-7" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-xl font-semibold">
+                  <Say k={title} />
+                </span>
+                <span className="block text-muted-foreground">
+                  <Say k={text} />
+                </span>
+              </span>
+              <CaretRightIcon aria-hidden className="size-5 shrink-0" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </FormatsSubpage>
   );
 }

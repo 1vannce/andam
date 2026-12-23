@@ -3,16 +3,14 @@
 import { ArrowDownIcon, ArrowUpIcon, CheckIcon, PlusIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { DeleteButton } from "@/components/delete-button";
 import { ErrorText } from "@/components/error-text";
 import { PageTitle } from "@/components/page-title";
 import { Say } from "@/components/say";
 import { Button, buttonVariants, WRAPPING } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
-import { draftKey } from "@/lib/device-store";
 import type { TemplateSection } from "@/lib/template-sections";
 import { useSave } from "@/lib/use-save";
 import { cn } from "@/lib/utils";
@@ -39,7 +37,7 @@ import {
   type Problem,
 } from "./new/format-draft";
 import { PartFields } from "./new/part-fields";
-import { useFormatDraft } from "./new/use-format-draft";
+import { newFormatKey, useFormatDraft } from "./new/use-format-draft";
 
 // Whole parts to add with a tap and then change. Their text is in her language.
 const READY_PARTS = [
@@ -53,21 +51,25 @@ const READY_REMINDERS = ["own.remindEnglish", "own.remindSources"] as const;
 // A format she makes herself, new or her own to change: its name, its parts in order
 // and its reminders. `id` is set when changing one she made. `copyOf` is the name of the
 // format a new one starts from, so its name can say it is a copy. With a `userId`, a new
-// one stays on this device until it is saved, one draft for each format it can start from.
+// one stays on this device until it is saved, one draft for each start: `from` is the
+// format it is a copy of, or "sample". `note` goes under the title. `onAdded` runs once a
+// new one is saved: text typed while it was on its way is then still kept.
 export function OwnFormatForm({
   id,
   userId,
   format,
   copyOf,
-  sources,
   from,
+  note,
+  onAdded,
 }: {
   id?: string;
   userId?: string;
   format: { name: string; sections: TemplateSection[]; rules: string[] };
   copyOf?: string;
-  sources?: { id: string; name: string }[];
   from?: string;
+  note?: ReactNode;
+  onAdded?: () => void;
 }) {
   const t = useText();
   const router = useRouter();
@@ -79,7 +81,7 @@ export function OwnFormatForm({
     return over > 0 ? t("own.copyName", of.slice(0, of.length - over).trimEnd()) : full;
   };
   const { draft, isKept, change, clear, clearSaved } = useFormatDraft(
-    userId && !id ? draftKey(userId, "own", from ?? "new") : undefined,
+    userId && !id ? newFormatKey(userId, from) : undefined,
     { ...toDraft(format), ...(copyOf ? { name: copyName(copyOf) } : {}) },
   );
   const { name, parts, rules, header } = draft;
@@ -100,7 +102,6 @@ export function OwnFormatForm({
   const [problem, setProblem] = useState<Problem>();
   const headerNow = headerOf(parts);
 
-  const [start, setStart] = useState(from ?? "");
   // Where focus goes after a part moves, is added or is removed, so it is not lost. `far`
   // is for a place that can be out of sight.
   const focusNext = useRef<{ id: string; far?: boolean }>(undefined);
@@ -233,6 +234,7 @@ export function OwnFormatForm({
           // It is saved and opened, so the next visit starts over.
           setOpening(true);
           clearSaved(sent);
+          onAdded?.();
           router.push(`/fill/${added}`);
         },
       },
@@ -248,42 +250,7 @@ export function OwnFormatForm({
           <PageTitle>
             <Say k={id ? "own.editTitle" : "own.title"} />
           </PageTitle>
-          {!id && (
-            <p className="text-muted-foreground">
-              <Say k="own.intro" />
-            </p>
-          )}
-        </div>
-      )}
-
-      {sources && !checking && (
-        <div className="space-y-2">
-          <label htmlFor={`${fieldId}-from`} className="block font-semibold">
-            <Say k="own.start" />
-          </label>
-          <div className="flex flex-wrap gap-2">
-            <NativeSelect
-              id={`${fieldId}-from`}
-              value={start}
-              onChange={(event) => setStart(event.target.value)}
-              className="w-full bg-card sm:max-w-md"
-            >
-              <NativeSelectOption value="">{t("own.blank")}</NativeSelectOption>
-              {sources.map((source) => (
-                <NativeSelectOption key={source.id} value={source.id}>
-                  {t("own.copyOf", source.name)}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-            {/* A button, not the choice itself, so moving through the list keeps what is typed. */}
-            <Button
-              variant="outline"
-              disabled={start === (from ?? "")}
-              onClick={() => router.replace(start ? `/formats/new?from=${start}` : "/formats/new")}
-            >
-              <Say k="own.go" />
-            </Button>
-          </div>
+          {note}
         </div>
       )}
 

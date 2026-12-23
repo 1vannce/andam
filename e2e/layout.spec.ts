@@ -21,7 +21,7 @@ async function fillIn(page: Page): Promise<string> {
   await expect(page.getByText("Class times saved.")).toBeVisible();
 
   // A format of her own with a long name, for the list of formats.
-  await page.goto("/formats/new");
+  await page.goto("/formats/new/empty");
   await page.getByRole("textbox", { name: "Name of this format" }).fill(`${LONG_TITLE}format`);
   await page.getByRole("textbox", { name: "Heading on your paper" }).fill(LONG_TITLE);
   await page.getByRole("textbox", { name: "What should the AI write here?" }).fill("Write the notes.");
@@ -126,6 +126,8 @@ test("no screen scrolls sideways at any width", async ({ home: page, context }) 
     "/tasks",
     "/formats",
     "/formats/new",
+    "/formats/new/copy",
+    "/formats/new/empty",
     "/formats/share",
     "/formats/join",
     "/formats/sample",

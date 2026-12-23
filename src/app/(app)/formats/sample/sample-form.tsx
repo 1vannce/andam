@@ -1,13 +1,15 @@
 "use client";
 
 import { SparkleIcon } from "@phosphor-icons/react/ssr";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { FilePicker } from "@/components/file-picker";
+import { PageTitle } from "@/components/page-title";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { AiShare } from "@/db/ai-turns";
+import { draftKey, draftsCleared, read, store, useStored } from "@/lib/device-store";
 import { itemsToLines } from "@/lib/page-lines";
 import { readFormatAnswer, samplePrompt, type ReadFormat } from "@/lib/sample-format";
 import { useCopy } from "@/lib/use-copy";
@@ -21,6 +23,7 @@ import {
   MAX_RULE,
   MAX_RULES,
 } from "../limits";
+import { newFormatKey } from "../new/use-format-draft";
 import { OwnFormatForm } from "../own-format-form";
 import { formatFromSample } from "./actions";
 
@@ -33,13 +36,37 @@ const LIMITS = {
   rules: MAX_RULES,
 };
 
-// An instructor's sample becomes a format: its text is read on the device, the user takes out
-// what is private, an AI lists the parts, and the user checks them before saving. It works
-// with the built-in AI off too, with Copy prompt and the answer pasted back.
-export function SampleForm({ initialShare }: { initialShare: AiShare | null }) {
-  const [sample, setSample] = useState("");
-  const [answer, setAnswer] = useState("");
-  const [format, setFormat] = useState<ReadFormat>();
+// A teacher's instructions or sample become a format: the text is read on the device, the
+// user takes out what is private, an AI finds the parts, and the user checks them before
+// saving. It works with the built-in AI off too, with Copy prompt and the answer pasted back.
+// All of it stays on this device until the format is saved, since a phone often reloads the
+// page after a visit to the chat app.
+export function SampleForm({
+  userId,
+  initialShare,
+}: {
+  userId: string;
+  initialShare: AiShare | null;
+}) {
+  const sampleKey = draftKey(userId, "sample", "text");
+  const answerKey = draftKey(userId, "sample", "answer");
+  // The answer the parts were read from. The box can hold another one by now.
+  const partsKey = draftKey(userId, "sample", "parts");
+  // The parts as she changed them. Only there once she changed something.
+  const changedKey = newFormatKey(userId, "sample");
+  const sample = useStored(sampleKey) ?? "";
+  const answer = useStored(answerKey) ?? "";
+  const parts = useStored(partsKey);
+  const isChanged = useStored(changedKey) != null;
+  const found = useMemo(() => (parts ? readFormatAnswer(parts, LIMITS) : null), [parts]);
+
+  // She went back from the parts to the instructions.
+  const [isBack, setIsBack] = useState(false);
+  // Saved, and its page is on the way. Its paper stays on the screen until then.
+  const [added, setAdded] = useState<ReadFormat>();
+  // An answer whose parts would take the place of the ones she changed.
+  const [replacing, setReplacing] = useState<string>();
+  const [startingOver, setStartingOver] = useState(false);
   const [notRead, setNotRead] = useState(false);
   const [share, setShare] = useState(initialShare);
   // Next.js keeps this page after leaving it, so a newer count from the server wins, such
@@ -56,17 +83,24 @@ export function SampleForm({ initialShare }: { initialShare: AiShare | null }) {
   const prompt = useRef<HTMLTextAreaElement>(null);
   const id = useId();
 
-  // Next.js keeps this page in memory after leaving it. A sample must not wait there.
+  // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
   useLayoutEffect(
     () => () => {
-      setSample("");
-      setAnswer("");
-      setFormat(undefined);
+      setIsBack(false);
+      setAdded(undefined);
+      setReplacing(undefined);
+      setStartingOver(false);
       setNotRead(false);
       setError(undefined);
     },
     [],
   );
+
+  // The question can be far below the button that was tapped.
+  const question = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (replacing !== undefined) question.current?.focus();
+  }, [replacing]);
 
   // The prompt shows only once copying was blocked, so it is selected after that. The button
   // selects it on a later try.
@@ -74,28 +108,48 @@ export function SampleForm({ initialShare }: { initialShare: AiShare | null }) {
     if (copied === "blocked") prompt.current?.select();
   }, [copied]);
 
-  function show(text: string) {
-    const read = readFormatAnswer(text, LIMITS);
-    setNotRead(!read);
-    if (!read) return;
-    setFormat(read);
+  // What was said or asked about the boxes as they were.
+  function forget() {
+    setNotRead(false);
+    setReplacing(undefined);
+    setStartingOver(false);
+  }
+
+  // These two read the device now, since they can run a minute after the tap.
+  function open(text: string) {
+    if (read(partsKey) !== text) {
+      store(changedKey, null);
+      store(partsKey, text);
+    }
+    forget();
+    setIsBack(false);
     scrollTo({ top: 0 });
   }
 
+  function show(text: string) {
+    forget();
+    if (!readFormatAnswer(text, LIMITS)) return setNotRead(true);
+    if (read(partsKey) !== text && read(changedKey) !== null) return setReplacing(text);
+    open(text);
+  }
+
   function ask() {
-    setNotRead(false);
+    forget();
     setError(undefined);
     call(async (left) => {
+      const signedOut = draftsCleared();
       try {
         const result = await formatFromSample({ sample });
         if (result.share) setShare(result.share);
-        // Leaving the page emptied it, so a late answer must not fill it again.
+        // Signing out removed this device's drafts, so the answer is not put back.
+        if (signedOut()) return;
+        // The answer is still wanted after leaving the page, so it waits in its box. There
+        // an answer that is not a format can be seen too. One she pasted meanwhile wins.
+        const isPasted = (read(answerKey) ?? "") !== answer;
+        if (result.answer && !isPasted) store(answerKey, result.answer);
         if (left()) return;
         setError(result.error);
-        if (result.error || !result.answer) return;
-        // Kept in the box, so an answer that is not a format can be seen.
-        setAnswer(result.answer);
-        show(result.answer);
+        if (result.answer && !isPasted) show(result.answer);
       } catch {
         if (!left()) {
           setError(
@@ -106,25 +160,78 @@ export function SampleForm({ initialShare }: { initialShare: AiShare | null }) {
     });
   }
 
+  const format = added ?? (isBack ? null : found);
   if (format) {
     return (
-      <div className="space-y-6">
-        <div className="space-y-3 rounded-xl bg-muted p-4">
-          <p role="status" className="font-semibold">
-            <Say k="sample.check" />
-          </p>
-          <Button variant="outline" onClick={() => setFormat(undefined)}>
-            <Say k="sample.back" />
-          </Button>
-        </div>
-        <OwnFormatForm format={format} />
-      </div>
+      <OwnFormatForm
+        userId={userId}
+        format={format}
+        from="sample"
+        note={
+          <div className="space-y-3 rounded-xl bg-muted p-4">
+            <p role="status" className="font-semibold">
+              <Say k="sample.check" />
+            </p>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setIsBack(true);
+                scrollTo({ top: 0 });
+              }}
+            >
+              <Say k="sample.back" />
+            </Button>
+          </div>
+        }
+        onAdded={() => {
+          // Changed while the save was on its way, so it all stays.
+          if (read(changedKey) !== null) return;
+          reader.stop();
+          setAdded(format);
+          store(partsKey, null);
+          if (read(sampleKey) === sample) store(sampleKey, null);
+          if (read(answerKey) === answer) store(answerKey, null);
+        }}
+      />
     );
   }
 
   const empty = sample.trim() === "";
+  // The parts must not open, or be cleared, while an answer that can replace them is coming.
+  const wait = (name: string) => (
+    <p id={`${id}-${name}-wait`} className="text-muted-foreground empty:hidden">
+      {pending && <Say k="sample.wait" />}
+    </p>
+  );
+  const isUsedUp = share !== null && share.left <= 0;
   return (
     <div className="space-y-8">
+      <div className="space-y-2">
+        <PageTitle>
+          <Say k="sample.title" />
+        </PageTitle>
+        <p className="text-muted-foreground">
+          <Say k="sample.text" />
+        </p>
+      </div>
+
+      {found && (
+        <div className="space-y-3 rounded-xl bg-muted p-4">
+          <p className="font-semibold">
+            <Say k={isChanged ? "sample.partsChanged" : "sample.partsKept"} />
+          </p>
+          <Button
+            variant="outline"
+            disabled={pending}
+            aria-describedby={`${id}-open-wait`}
+            onClick={() => open(parts!)}
+          >
+            <Say k="sample.open" />
+          </Button>
+          {wait("open")}
+        </div>
+      )}
+
       <section className="space-y-3">
         <h2 id={`${id}-file-label`} className="text-xl font-semibold">
           <Say k="sample.add" />
@@ -137,7 +244,7 @@ export function SampleForm({ initialShare }: { initialShare: AiShare | null }) {
           labelId={`${id}-file-label`}
           describedBy={`${id}-file-note`}
           reader={reader}
-          onPick={(files) => reader.read(files, (pages) => setSample(itemsToLines(pages).trim()))}
+          onPick={(files) => reader.read(files, (pages) => store(sampleKey, itemsToLines(pages).trim() || null))}
         />
         <label htmlFor={`${id}-sample`} className="block font-semibold">
           <Say k="sample.textLabel" />
@@ -148,7 +255,10 @@ export function SampleForm({ initialShare }: { initialShare: AiShare | null }) {
         <Textarea
           id={`${id}-sample`}
           value={sample}
-          onChange={(event) => setSample(event.target.value)}
+          onChange={(event) => {
+            store(sampleKey, event.target.value || null);
+            setStartingOver(false);
+          }}
           aria-describedby={`${id}-sample-note`}
           rows={10}
           className="min-h-40 bg-card"
@@ -163,7 +273,8 @@ export function SampleForm({ initialShare }: { initialShare: AiShare | null }) {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <Button
               className="w-full sm:w-auto"
-              disabled={empty || pending || share.left <= 0}
+              disabled={empty || pending || isUsedUp}
+              aria-describedby={`${id}-ask-why ${id}-ask-shared ${id}-ask-error`}
               onClick={ask}
             >
               <SparkleIcon aria-hidden data-icon="inline-start" />
@@ -175,10 +286,18 @@ export function SampleForm({ initialShare }: { initialShare: AiShare | null }) {
               </p>
             )}
           </div>
-          <p role="status" className="empty:hidden">
+          {/* Why the button is off. The two lines below say it too, when they show. */}
+          <p id={`${id}-ask-why`} className="text-muted-foreground empty:hidden">
+            {isUsedUp
+              ? !share.sharedUsedUp && !error && <Say k="msg.aiUsedUp" />
+              : empty && <Say k="msg.sampleEmpty" />}
+          </p>
+          <p id={`${id}-ask-shared`} role="status" className="empty:hidden">
             {share.sharedUsedUp && <Say k="fill.aiSharedUsedUp" />}
           </p>
-          <ErrorText>{error}</ErrorText>
+          <div id={`${id}-ask-error`}>
+            <ErrorText>{error}</ErrorText>
+          </div>
         </section>
       )}
 
@@ -193,6 +312,7 @@ export function SampleForm({ initialShare }: { initialShare: AiShare | null }) {
           variant="outline"
           className="max-sm:w-full"
           disabled={empty}
+          aria-describedby={`${id}-copy-why`}
           onClick={async () => {
             await copy(samplePrompt(sample));
             prompt.current?.select();
@@ -200,6 +320,9 @@ export function SampleForm({ initialShare }: { initialShare: AiShare | null }) {
         >
           <Say k="fill.copy" />
         </Button>
+        <p id={`${id}-copy-why`} className="text-muted-foreground empty:hidden">
+          {empty && <Say k="msg.sampleEmpty" />}
+        </p>
         <p role="status" className="empty:hidden">
           {copied && <Say k={copied === "copied" ? "sample.copied" : "sample.copyBlocked"} />}
         </p>
@@ -216,28 +339,78 @@ export function SampleForm({ initialShare }: { initialShare: AiShare | null }) {
         <label htmlFor={`${id}-answer`} className="block font-semibold">
           <Say k="sample.answer" />
         </label>
+        <p id={`${id}-answer-note`} className="text-muted-foreground">
+          <Say k="sample.pasteAll" />
+        </p>
         <Textarea
           id={`${id}-answer`}
           value={answer}
           onChange={(event) => {
-            setAnswer(event.target.value);
-            setNotRead(false);
+            store(answerKey, event.target.value || null);
+            forget();
           }}
+          aria-describedby={`${id}-answer-note`}
           rows={6}
           className="bg-card"
         />
         <p role="alert" className="text-destructive empty:hidden">
           {notRead && <Say k="sample.notRead" />}
         </p>
-        <Button
-          variant={share ? "outline" : "default"}
-          className="max-sm:w-full"
-          disabled={answer.trim() === ""}
-          onClick={() => show(answer)}
-        >
-          <Say k="sample.read" />
-        </Button>
+        {replacing === undefined ? (
+          <>
+            <Button
+              key="show"
+              variant={share ? "outline" : "default"}
+              className="max-sm:w-full"
+              disabled={pending || answer.trim() === ""}
+              aria-describedby={`${id}-${pending ? "show-wait" : "answer-note"}`}
+              onClick={() => show(answer)}
+            >
+              <Say k="sample.read" />
+            </Button>
+            {wait("show")}
+          </>
+        ) : (
+          <div className="space-y-3 rounded-xl bg-muted p-4">
+            <p ref={question} tabIndex={-1} className="font-semibold outline-none">
+              <Say k="sample.replace" />
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Button key="replace" variant="destructive" onClick={() => open(replacing)}>
+                <Say k="sample.replaceSure" />
+              </Button>
+              <Button key="keep" variant="outline" onClick={() => open(parts ?? replacing)}>
+                <Say k="formats.keep" />
+              </Button>
+            </div>
+          </div>
+        )}
       </section>
+
+      {(sample || answer || parts) && (
+        <section className="space-y-2 border-t border-border pt-6">
+          <p className="text-muted-foreground">
+            <Say k="note.kept" />
+          </p>
+          <Button
+            variant={startingOver ? "destructive" : "outline"}
+            disabled={pending}
+            aria-describedby={`${id}-over-wait`}
+            onClick={() => {
+              if (!startingOver) return setStartingOver(true);
+              // A file still being read would put its text back in the box.
+              reader.stop();
+              for (const key of [sampleKey, answerKey, partsKey, changedKey]) store(key, null);
+              forget();
+              setError(undefined);
+              scrollTo({ top: 0 });
+            }}
+          >
+            <Say k={startingOver ? "own.startOverSure" : "load.startOver"} />
+          </Button>
+          {wait("over")}
+        </section>
+      )}
     </div>
   );
 }

@@ -17,7 +17,7 @@ function choices(name: string, fallback: string, known?: string[]): string[] {
 }
 
 // Names without a leading slash, since Git Bash would turn "/tasks" into a Windows path.
-const PAGES = choices("LOOK_PAGES", "home,spaces,subject,notes,items,items/new,tasks,formats,formats/share,formats/join,formats/sample,study,shelf,settings,settings/details,settings/look,settings/language,settings/help,settings/delete");
+const PAGES = choices("LOOK_PAGES", "home,spaces,subject,notes,items,items/new,tasks,formats,formats/new,formats/new/copy,formats/new/empty,formats/share,formats/join,formats/sample,study,shelf,settings,settings/details,settings/look,settings/language,settings/help,settings/delete");
 const WIDTHS = choices("LOOK_WIDTHS", "375,768,1024,1440").map(Number);
 const THEMES = choices("LOOK_THEMES", "pink", [...ALL_THEMES]);
 const MODES = choices("LOOK_MODES", "light", [...ALL_MODES]);
