@@ -1,5 +1,5 @@
 import { and, asc, desc, eq } from "drizzle-orm";
-import { NotePencilIcon, StackIcon } from "@phosphor-icons/react/ssr";
+import { NotePencilIcon, PencilSimpleIcon, StackIcon } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -53,6 +53,7 @@ export default function SpacePage({ params }: Props) {
         fallback={
           <Skeleton>
             <TitleBones />
+            <ButtonBone className="w-40" />
             <SectionBones>
               <WorkBones count={3} />
             </SectionBones>
@@ -137,7 +138,14 @@ async function Space({ params }: Pick<Props, "params">) {
             )}
           </div>
         </div>
-        {space.archivedAt && <SpaceActions id={spaceId} name={space.name} archived />}
+        {space.archivedAt ? (
+          <SpaceActions id={spaceId} name={space.name} archived />
+        ) : (
+          <Link href={`/formats?space=${spaceId}`} className={cn(buttonVariants(), WRAPPING)}>
+            <PencilSimpleIcon aria-hidden data-icon="inline-start" />
+            <Say k="spaces.useFormat" />
+          </Link>
+        )}
       </div>
       {/* What the user works with first. How the subject is set up is in closed cards: on the
           right on a laptop, and under the rest on a phone. The page scrolls as one. */}

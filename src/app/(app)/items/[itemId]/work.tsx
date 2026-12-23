@@ -2,7 +2,16 @@
 
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  Activity,
+  Fragment,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { DeleteButton } from "@/components/delete-button";
 import { Download } from "@/components/download";
 import { ErrorText } from "@/components/error-text";
@@ -18,6 +27,7 @@ import { keepEdit, readEdit, sameText } from "@/lib/edit-draft";
 import type { PhotoPart } from "@/lib/photos";
 import type { Formulas } from "@/lib/formulas";
 import type { SavedParts } from "@/lib/saved-details";
+import { useDetailName } from "@/lib/use-detail-name";
 import { useKeyboard } from "@/lib/use-keyboard";
 import { useSave } from "@/lib/use-save";
 import { cn } from "@/lib/utils";
@@ -85,21 +95,20 @@ export function Work({
   // Its keyboard makes this page shorter (`viewport` in ./page.tsx), for captions too.
   useKeyboard();
   const editButton = useRef<HTMLButtonElement>(null);
-  if (editing) {
-    return (
-      <WorkForm
-        work={work}
-        spaces={spaces}
-        isNote={isNote}
-        userId={userId}
-        onClose={() => {
-          setEditing(false);
-          // After the button shows again.
-          requestAnimationFrame(() => editButton.current?.focus());
-        }}
-      />
-    );
-  }
+  const nameOf = useDetailName();
+  const form = editing && (
+    <WorkForm
+      work={work}
+      spaces={spaces}
+      isNote={isNote}
+      userId={userId}
+      onClose={() => {
+        setEditing(false);
+        // After the button shows again.
+        requestAnimationFrame(() => editButton.current?.focus());
+      }}
+    />
+  );
 
   const space = spaces.find(({ id }) => id === work.spaceId);
   const download = (
@@ -120,85 +129,94 @@ export function Work({
       />
     </div>
   );
+  // While editing, the work is hidden and not taken away, as a page that was left. So cards
+  // or a quiz being made from it are not lost: the link to them waits here.
   return (
-    <article className="space-y-6">
-      <div className="space-y-2 break-words">
-        <PageTitle>{work.title}</PageTitle>
-        <div className="flex flex-wrap items-center gap-2">
-          {space && (
-            <Link
-              href={`/spaces/${space.id}`}
-              className={cn(buttonVariants({ variant: "gray" }), WRAPPING, "min-h-12")}
-            >
-              <span className="min-w-0">{space.name}</span>
-            </Link>
-          )}
-          <Button ref={editButton} variant="outline" disabled={sending} onClick={() => setEditing(true)}>
-            <Say k="tasks.edit" />
-          </Button>
-        </div>
-      </div>
-      {!practice && download}
-      {missingDetails && (
-        <p className="text-muted-foreground">
-          {missingDetails.length === 0 ? (
-            <Say k="work.detailsKept" />
-          ) : (
-            <>
-              <Say k="work.notSaved" args={[missingDetails.join(", ")]} />{" "}
-              <Link href="/settings/details" className="underline underline-offset-4">
-                <Say k="work.addInSettings" />
-              </Link>
+    <>
+      {form}
+      <Activity mode={editing ? "hidden" : "visible"}>
+        <article className="space-y-6">
+          <div className="space-y-2 break-words">
+            <PageTitle>{work.title}</PageTitle>
+            <div className="flex flex-wrap items-center gap-2">
               {space && (
+                <Link
+                  href={`/spaces/${space.id}`}
+                  className={cn(buttonVariants({ variant: "gray" }), WRAPPING, "min-h-12")}
+                >
+                  <span className="min-w-0">{space.name}</span>
+                </Link>
+              )}
+              <Button ref={editButton} variant="outline" disabled={sending} onClick={() => setEditing(true)}>
+                <Say k="tasks.edit" />
+              </Button>
+            </div>
+          </div>
+          {!practice && download}
+          {missingDetails && (
+            <p className="text-muted-foreground">
+              {missingDetails.length === 0 ? (
+                <Say k="work.detailsKept" />
+              ) : (
                 <>
-                  <Say k="work.orIn" />
-                  <Link href={`/spaces/${space.id}`} className="underline underline-offset-4">
-                    {space.name}
+                  <Say k="work.notSaved" args={[missingDetails.map(nameOf).join(", ")]} />{" "}
+                  <Link href="/settings/details" className="underline underline-offset-4">
+                    <Say k="work.addInSettings" />
                   </Link>
+                  {space && (
+                    <>
+                      <Say k="work.orIn" />
+                      <Link href={`/spaces/${space.id}`} className="underline underline-offset-4">
+                        {space.name}
+                      </Link>
+                    </>
+                  )}
+                  .
                 </>
               )}
-              .
-            </>
+            </p>
           )}
-        </p>
-      )}
-      {view}
-      {practice && download}
-      {/* The saved work on its paper (src/components/document-view.tsx). */}
-      {children}
-      {parts.some((part) => part.photos) && (
-        <WorkPhotos
-          workId={work.id}
-          spaceId={work.spaceId}
-          parts={parts.filter((part) => part.photos).map(({ title }) => title)}
-          photos={photos}
-          missing={missing}
-          spacePhotos={spacePhotos}
-          onChange={setCurrent}
-          onSending={setSending}
-        />
-      )}
-      <div className="flex flex-wrap gap-2">
-        <DeleteButton
-          action={async () => {
-            const key = draftKey(userId, work.id, "edit");
-            const kept = read(key);
-            store(key, null);
-            try {
-              const result = await deleteWork({ id: work.id });
-              // Not deleted, so its unsaved changes stay too.
-              if (result.error) store(key, kept);
-              return result;
-            } catch (error) {
-              // Deleted: the action leads to Saved work, which arrives here as an error.
-              unstable_rethrow(error);
-              store(key, kept);
-              throw error;
-            }
-          }}
-        />
-      </div>
-    </article>
+          {/* Practice starts again when its cards or questions changed. */}
+          <Fragment key={practice ? work.text : undefined}>{view}</Fragment>
+          {practice && download}
+          {/* The saved work on its paper (src/components/document-view.tsx). */}
+          {children}
+          {parts.some((part) => part.photos) && (
+            <WorkPhotos
+              key={work.spaceId}
+              workId={work.id}
+              spaceId={work.spaceId}
+              parts={parts.filter((part) => part.photos).map(({ title }) => title)}
+              photos={photos}
+              missing={missing}
+              spacePhotos={spacePhotos}
+              onChange={setCurrent}
+              onSending={setSending}
+            />
+          )}
+          <div className="flex flex-wrap gap-2">
+            <DeleteButton
+              action={async () => {
+                const key = draftKey(userId, work.id, "edit");
+                const kept = read(key);
+                store(key, null);
+                try {
+                  const result = await deleteWork({ id: work.id });
+                  // Not deleted, so its unsaved changes stay too.
+                  if (result.error) store(key, kept);
+                  return result;
+                } catch (error) {
+                  // Deleted: the action leads to Saved work, which arrives here as an error.
+                  unstable_rethrow(error);
+                  store(key, kept);
+                  throw error;
+                }
+              }}
+            />
+          </div>
+        </article>
+      </Activity>
+    </>
   );
 }
 

@@ -10,7 +10,7 @@ import { Say, SayMessage } from "@/components/say";
 import { Button, buttonVariants, WRAPPING } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
-import { draftKey, noteOpened, store, useStored } from "@/lib/device-store";
+import { draftKey, markUsed, noteOpened, store, useStored } from "@/lib/device-store";
 import type { AiShare } from "@/db/ai-turns";
 import { whyNoDraft } from "@/lib/ai/draft";
 import type { LanguageChoice } from "@/lib/language";
@@ -18,6 +18,7 @@ import { promptPieces, type PromptInput } from "@/lib/prompt";
 import type { BlankKind } from "@/lib/template-sections";
 import type { SendFile } from "@/lib/send-files";
 import type { PlainKey } from "@/lib/text";
+import { useDetailName } from "@/lib/use-detail-name";
 import { useFullScreen } from "@/lib/use-full-screen";
 import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
@@ -96,6 +97,7 @@ export function FillForm({
   const wasSending = useRef(false);
   const id = useId();
   const t = useText();
+  const nameOf = useDetailName();
 
   // For "Used lately" on Formats. Runs again when a page kept in memory is opened again.
   useEffect(() => noteOpened(userId, template.id), [userId, template.id]);
@@ -352,6 +354,7 @@ export function FillForm({
               onSaved={() => {
                 store(askedKey, null);
                 store(beforeKey, null);
+                markUsed(userId, template.id, details);
               }}
             />
           </div>
@@ -410,7 +413,7 @@ export function FillForm({
           onChange={leaveTo}
           pieces={pieces}
           sections={template.sections}
-          notSaved={missing}
+          notSaved={missing.map(nameOf)}
           spaceName={space?.name}
           details={details}
           notes={picked.loaded}
@@ -443,11 +446,12 @@ const fields = (section: PromptInput["template"]["sections"][number]) =>
   section.blank === "saved" ? section.fields : [];
 
 function SavedNote({ missing }: { missing: string[] }) {
+  const nameOf = useDetailName();
   return (
     <span className="block text-muted-foreground">
       {missing.length > 0 && (
         <>
-          <Say k="fill.notSaved" args={[missing.join(", ")]} />{" "}
+          <Say k="fill.notSaved" args={[missing.map(nameOf).join(", ")]} />{" "}
         </>
       )}
       <Link href="/settings/details" className="underline underline-offset-4">

@@ -23,7 +23,7 @@ test("Settings explains each known field, and keeps a subject box that holds a v
   // One line of help a field: where it is used only when there is nothing else to say.
   expect(you).not.toContain("Used in:");
   // What changes per subject is one line with a link, outside the groups.
-  expect(html).toContain("Teacher, course and group are filled on each subject&#x27;s page.");
+  expect(html).toContain("Teacher, subject code and group are filled on each subject&#x27;s page.");
   expect(html).toContain('href="/spaces"');
   expect(fields(html)).toEqual(["", "Sample Teacher", ""]);
   expect(formats).toContain("Used in: Own format");
@@ -34,7 +34,7 @@ test("Settings hides an empty subject box", () => {
   const html = renderToStaticMarkup(
     <SavedDetailsForm labels={labels} usedIn={usedIn} saved={{}} />,
   );
-  expect(html).toContain("Teacher, course and group are filled on each subject&#x27;s page.");
+  expect(html).toContain("Teacher, subject code and group are filled on each subject&#x27;s page.");
   expect(fields(html)).toEqual(["", ""]);
   expect(placeholders(html)).toEqual(["Example: Sample Student"]);
 });

@@ -1,4 +1,4 @@
-import { copyPrompt, expect, openFormat, test } from "./fixtures";
+import { copyPrompt, downloadAs, expect, openFormat, test } from "./fixtures";
 
 test("work tagged with an exam topic shows in the plan, and the best goes in a portfolio", async ({
   home: page,
@@ -34,6 +34,6 @@ test("work tagged with an exam topic shows in the plan, and the best goes in a p
   await page.getByRole("link", { name: "Make my portfolio" }).click();
   await page.getByRole("checkbox", { name: "Cash notes" }).check();
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Download PDF file" }).click();
+  await downloadAs(page, "PDF");
   expect((await download).suggestedFilename()).toBe("Portfolio.pdf");
 });

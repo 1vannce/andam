@@ -25,6 +25,9 @@ export const en = {
   "delete.named": (label: string, name: string) => `${label}: ${name}`,
   "signOut.start": "Sign out",
   "signOut.busy": "Signing out...",
+  "signOut.unsaved": "You have text here that is not saved. Signing out deletes it.",
+  "signOut.yes": "Yes, sign out",
+  "signOut.stay": "Stay signed in",
   "notHere.title": "This page is not here",
   "notHere.text": "The link may be old, or the item was removed.",
   "notHere.home": "Go home",
@@ -84,13 +87,16 @@ export const en = {
     name ? `Kumusta, ${name}!` : "Kumusta!",
   "home.question": "Andam na ka?",
   // Under the greeting, for today only.
-  "home.today": (classes: number, tasks: number) =>
-    `${classes || "No"} ${classes === 1 ? "class" : "classes"} today, ${tasks || "no"} ${tasks === 1 ? "task" : "tasks"} due.`,
+  "home.today": (classes: number, tasks: number, late: number) =>
+    `${classes || "No"} ${classes === 1 ? "class" : "classes"} today, ${tasks || "no"} ${tasks === 1 ? "task" : "tasks"} due${late ? `, ${late} late` : ""}.`,
   // The same with no class times known. Never with 0.
-  "home.todayTasks": (tasks: number) => `${tasks} ${tasks === 1 ? "task" : "tasks"} due today.`,
+  "home.todayTasks": (tasks: number, late: number) =>
+    tasks
+      ? `${tasks} ${tasks === 1 ? "task" : "tasks"} due today${late ? `, ${late} late` : ""}.`
+      : `${late} late ${late === 1 ? "task" : "tasks"}.`,
   "home.noTemplates": "No formats yet",
   "home.noTemplatesText":
-    "A format keeps the layout of one kind of task, such as a report with 5 parts. Pick your course to get the ones that fit it.",
+    "A format keeps the layout of one kind of task, such as a report with 5 parts. Pick your program to get the ones that fit it.",
   "home.start": "Pick a format to start",
   "home.subjects": "Your subjects",
   "home.seeAll": "See all",
@@ -128,12 +134,14 @@ export const en = {
   "spaces.all": "All subjects",
   "spaces.noWork": "Nothing yet. Write a note, or use a format and save the answer.",
   "spaces.formats": "Formats for this subject",
+  "spaces.useFormat": "Use a format",
   "spaces.files": "Files",
-  "spaces.detailsText": "Teacher, course and group, for this subject only",
+  "spaces.detailsText": "Teacher, subject code and group, for this subject only",
 
   // Tasks
   "tasks.task": "Task",
   "tasks.dueOptional": "Due date (optional)",
+  "tasks.status": "Status",
   "tasks.add": "Add task",
   "tasks.empty": "Wala kay buluhaton karon",
   "tasks.emptyText": "Enjoy the break.",
@@ -151,7 +159,6 @@ export const en = {
     `Today: ${formatShortDay(date, today)}`,
   "tasks.due": (date: string, today?: string) =>
     `Due ${formatShortDay(date, today)}`,
-  "tasks.statusOf": (title: string) => `Status of ${title}`,
   "tasks.edit": "Edit",
   "tasks.editNamed": (title: string) => `Edit ${title}`,
   "status.todo": "To do",
@@ -180,7 +187,7 @@ export const en = {
   "paper.a4": "A4",
   "paper.short": "Short (8.5 x 11 in)",
   "work.detailsKept":
-    "Parts such as the header use your saved details from the day you saved this.",
+    "Parts such as the header use My details as they were on the day you saved this.",
   "work.notSaved": (labels: string) =>
     `Not saved yet: ${labels}. They show as yellow blanks.`,
   "work.addInSettings": "Add them in Settings",
@@ -216,7 +223,6 @@ export const en = {
     `Sending ${name}: ${percent < 100 ? `${percent}%` : "saving..."}`,
 
   // The user's own notes
-  "nav.notes": "Notes",
   "note.start": "Write a note",
   "note.new": "New note",
   "note.editTitle": "Edit note",
@@ -253,7 +259,7 @@ export const en = {
     count === 1 ? "1 file added." : `${count} files added.`,
 
   // Saved details
-  "details.title": "Saved details",
+  "details.title": "My details",
   "details.save": "Save details",
   "details.saved": "Saved.",
   "details.fromSettings": (value: string) => `Settings: ${value}`,
@@ -262,7 +268,7 @@ export const en = {
   "details.group.school": "Your school",
   "details.group.subject": "Changes per subject",
   "details.group.formats": "From your formats",
-  "details.subjectLine": "Teacher, course and group are filled on each subject's page.",
+  "details.subjectLine": "Teacher, subject code and group are filled on each subject's page.",
   "details.toSubjects": "Go to Subjects",
   "details.usedIn": (formats: string) => `Used in: ${formats}`,
   "details.alsoFills": (label: string) => `Also fills: ${label}`,
@@ -273,7 +279,7 @@ export const en = {
   "details.help.studentName": "Your full name, as a worksheet header asks for it",
   "details.help.section": "The class section you belong to",
   "details.help.yearSection": "Your year level and section together",
-  "details.help.program": "Your degree or course of study",
+  "details.help.program": "Your degree program",
   "details.help.academicYear": "The school year, from start to end",
   "details.help.semester": "The current semester or term",
   "details.help.letterhead": "The school name and address printed at the top of the page",
@@ -281,7 +287,7 @@ export const en = {
   "details.help.subject": "The subject's name, as your work should show it",
   "details.help.teacher": "The name of the teacher for this subject",
   "details.help.instructor": "The name of the instructor, as a worksheet header asks for it",
-  "details.help.course": "The subject's course code or title",
+  "details.help.course": "The subject's code or title",
   "details.help.groupNumber": "Your group's number, for group work",
   "details.help.members": "The names of everyone in your group",
   "details.example.name": "Sample Student",
@@ -299,18 +305,22 @@ export const en = {
   "details.example.course": "SAMPLE 101",
   "details.example.groupNumber": "3",
   "details.example.members": "Sample Member One, Sample Member Two",
+  // Clearer names for three details, on forms only.
+  "details.name.academicYear": "School year",
+  "details.name.semester": "Semester",
+  "details.name.course": "Subject code",
   "details.text": "Andam prints these on your work, so you type them once. A subject can have its own.",
 
   // Settings
-  "course.title": "Your course",
-  "course.question": "What course are you taking?",
+  "course.title": "Your program",
+  "course.question": "What program are you taking?",
   "course.text": "You get the formats that fit it. Change it any time in Settings.",
-  "course.other": "My course isn't here",
-  "course.otherName": "Name of your course",
+  "course.other": "My program isn't here",
+  "course.otherName": "Name of your program",
   "course.otherNote":
-    "You get the formats that fit any course, such as notes and a reviewer. You can also make your own.",
+    "You get the formats that fit any program, such as notes and a reviewer. You can also make your own.",
   "course.keeps": "Changing it adds formats. The ones you have now stay.",
-  "course.pick": "Pick your course",
+  "course.pick": "Pick your program",
   "course.none": "Not picked yet",
   "settings.guide": "How Andam works",
   "settings.account": "Account",
@@ -369,7 +379,7 @@ export const en = {
   "help.ai": "What the built-in AI sees",
   "help.aiJobs": "Andam has a small free AI, Groq. It gets text only when you tap Find the parts, Get a draft, Make flashcards or Make a quiz.",
   "help.aiSees": "It sees the text for that one job: the instructions you pasted, the task you typed, or the saved work or note you are on, with its title. Except for the instructions, the format, the subject's name and your language go with it.",
-  "help.aiNever": "It never sees your files, photos, saved details or tasks list, and a draft does not see the notes you ticked. Do not type names or grades of other people. It can be wrong, so check what it makes.",
+  "help.aiNever": "It never sees your files, photos, My details or tasks list, and a draft does not see the notes you ticked. Do not type names or grades of other people. It can be wrong, so check what it makes.",
   "help.aiAge": "It is for people 18 and older, since Groq asks for that. Andam asks once after you sign in, and does not check. Your tick is kept only on this device until you sign out.",
 
   // Google Drive (src/lib/drive.ts)
@@ -398,7 +408,7 @@ export const en = {
   "deleteAccount.title": "Delete my account",
   "deleteAccount.text": "This deletes your account and everything in it, right away. It cannot be undone.",
   "deleteAccount.goes": "What goes",
-  "deleteAccount.goesWork": "Your subjects, tasks, notes, saved work and saved details",
+  "deleteAccount.goesWork": "Your subjects, tasks, notes, saved work and My details",
   "deleteAccount.goesFiles": "Your uploaded files",
   "deleteAccount.goesFormats": "Your formats, with the changes you made",
   "deleteAccount.goesProfile": "Your settings, and your name and email address in Andam",
@@ -412,6 +422,7 @@ export const en = {
   "formats.edit": "Edit this format",
   "formats.more": "More ways to get formats",
   "formats.recent": "Used lately",
+  "formats.forSubject": (subject: string) => `Pick a format for ${subject}.`,
   "formats.edited": "Not the same as the starting format.",
   "formats.keep": "No, keep my changes",
   "formats.name": "Name of this format",
@@ -448,7 +459,7 @@ export const en = {
   "own.byAi": "The AI writes it",
   "own.byResult": "My own results, copied exactly",
   "own.byFile": "I add my own photos later",
-  "own.savedNote": (labels: string) => `Filled from your saved details: ${labels}.`,
+  "own.savedNote": (labels: string) => `Filled from My details: ${labels}.`,
   "own.remove": "Remove",
   "own.removeSure": "Yes, remove it",
   "own.moveUpNamed": (n: number) => `Move up: part ${n}`,
@@ -473,7 +484,7 @@ export const en = {
   "own.exampleResult": "Example: A table of my readings for each trial",
   "own.exampleFile": "Example: A photo of my setup",
   "own.header": "Put my name and class details on top",
-  "own.headerNote": (labels: string) => `From your saved details: ${labels}. What you saved is not sent to the AI.`,
+  "own.headerNote": (labels: string) => `From My details: ${labels}. What you saved is not sent to the AI.`,
   "own.ready": "Add a ready part",
   "own.readyIntro": "Introduction",
   "own.readyIntroText": "3 to 5 sentences on what the topic is and why it matters, in simple words.",
@@ -553,8 +564,8 @@ export const en = {
   "sample.replaceSure": "Yes, use the new parts",
   "request.title": (course: string) =>
     `Formats for ${course}`,
-  "request.text": "Your course has no formats yet. Ask, and the maker of Andam sees how many people want them.",
-  "request.ask": "Ask for my course",
+  "request.text": "Your program has no formats yet. Ask, and the maker of Andam sees how many people want them.",
+  "request.ask": "Ask for my program",
   "request.done": "Asked. Thank you.",
 
   // Exam review and portfolio (src/app/(app)/shelf/)
@@ -579,7 +590,7 @@ export const en = {
   "shelf.noneBest": "No work is marked as your best yet.",
   "shelf.formats": "Formats for work",
   "shelf.formatsText": "What people in your field write on the job. Follow your workplace's own first.",
-  "shelf.noFormats": "Pick a course on the list to see the formats for its job.",
+  "shelf.noFormats": "Pick a program on the list to see the formats for its job.",
   "shelf.addFormats": "Add these to my formats",
   "shelf.best": "One of my best works, for my portfolio",
   "shelf.tagNote": "Tick the exam topics this work helps you review.",
@@ -618,7 +629,7 @@ export const en = {
   "read.forSubjects": "Add these on the subject's page",
   "read.save": (count: number) => `Save ${count} ${count === 1 ? "detail" : "details"}`,
   "read.close": "Close without saving",
-  "read.alsoTitle": "Also fill your saved details",
+  "read.alsoTitle": "Also fill My details",
   "read.alsoText": "Your study load shows these too. Andam puts the ones you tick in Settings.",
   "read.savedInSettings": "Your details are saved in Settings.",
   "load.title": "Set up from your study load",
@@ -668,9 +679,12 @@ export const en = {
   "today.noClasses": "No classes today.",
   "today.noSchedule": "No class times yet.",
   "today.addTimes": "Add class times",
+  "today.addTimesTo": (subject: string) => `Add class times to ${subject}`,
+  "today.pickSubject": "No class times yet. Add them to:",
   "today.due": "Due today",
   "due.tomorrow": "Due tomorrow",
-  "today.late": (count: number) => `${count} late ${count === 1 ? "task" : "tasks"}`,
+  "today.late": (title: string, more: number) =>
+    `Late: ${title}${more ? ` and ${more} more` : ""}`,
   "today.seeTasks": "See your tasks",
   "schedule.title": "Class times",
   "schedule.note": "Days like MWF, TTh or Sat. Time like 7:30-9:00 AM.",
@@ -706,7 +720,7 @@ export const en = {
   "fill.unticked": (names: string) => `Unticked, since the subject changed: ${names}.`,
   "fill.parts": "Parts in this format",
   "fill.blankSaved":
-    "Your saved details go here. The AI leaves it out, so you never type them.",
+    "What you saved in My details goes here. The AI leaves it out, so you never type it.",
   "fill.blankFile": "Your own photos go here. The AI leaves it blank.",
   "fill.blankResult":
     "Your own results. Attach a photo of them, and the AI copies them exactly.",
@@ -826,7 +840,7 @@ export const en = {
   "check.notes": "Your notes, sent as text",
   "check.aiWrites": "The AI will write",
   "check.left": "Left for you",
-  "check.leftSaved": "Your saved details go here. Andam adds them, not the AI.",
+  "check.leftSaved": "What you saved in My details goes here. Andam adds it, not the AI.",
   "check.leftFile": "Your own photos go here later. They are not needed in the chat.",
   "check.leftResult":
     "Your own results. If they are ready, attach a photo of them, and the AI copies them.",
@@ -879,9 +893,9 @@ export const en = {
 
   // Messages from the server, in English there. translateMessage finds them by their text,
   // so each must match the message word for word.
-  "msg.pickCourse": "Pick a course.",
-  "msg.courseName": "Type the name of your course.",
-  "msg.courseNameLength": "Use a course name of 80 characters or fewer.",
+  "msg.pickCourse": "Pick a program.",
+  "msg.courseName": "Type the name of your program.",
+  "msg.courseNameLength": "Use a program name of 80 characters or fewer.",
   "msg.formatName": "Type a name for the format.",
   "msg.partInstructions": "Say what goes in each part.",
   "msg.partLength": "Use 2000 characters or fewer for each part.",

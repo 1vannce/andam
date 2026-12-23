@@ -9,7 +9,7 @@ import { CoursePicker } from "./course-picker";
 import { OTHER } from "./limits";
 import { RequestPack } from "./request-pack";
 
-export const metadata: Metadata = { title: "Your course" };
+export const metadata: Metadata = { title: "Your program" };
 
 // Opens after a first sign-in, and from Settings.
 export default function CoursePage() {

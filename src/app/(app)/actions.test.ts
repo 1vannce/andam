@@ -412,6 +412,8 @@ describe("tasks", () => {
     expect(await tasksOf(ana)).toMatchObject([
       { title: "Write", dueDate: null, spaceId: null, status: "doing" },
     ]);
+    expect(await editTask({ ...plain, id, status: "done" })).toEqual({});
+    expect(await tasksOf(ana)).toMatchObject([{ title: "Read", status: "done" }]);
     expect(await deleteTask({ id })).toEqual({});
     expect(await tasksOf(ana)).toEqual([]);
   });

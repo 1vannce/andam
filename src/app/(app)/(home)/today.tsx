@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, isNull, ne } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, ne } from "drizzle-orm";
 import { cache } from "react";
 import { queryAsUser } from "@/db";
 import { spaces, tasks } from "@/db/schema";
@@ -15,12 +15,8 @@ const loadToday = cache(() =>
   queryAsUser(async (tx) => {
     const subjects = await tx.query.spaces.findMany({
       columns: { id: true, name: true, color: true, schedule: true },
-      where: and(isNull(spaces.archivedAt), isNotNull(spaces.schedule)),
-    });
-    // Any subject at all, also one with no class times.
-    const first = await tx.query.spaces.findFirst({
-      columns: { id: true },
       where: isNull(spaces.archivedAt),
+      orderBy: asc(spaces.name),
     });
     const dated = await tx
       .select({
@@ -33,7 +29,6 @@ const loadToday = cache(() =>
       .leftJoin(spaces, eq(spaces.id, tasks.spaceId))
       .where(and(ne(tasks.status, "done"), isNotNull(tasks.dueDate)));
     return {
-      hasSubjects: first !== undefined,
       subjects: subjects.map((subject) => ({
         ...subject,
         schedule: readSchedule(subject.schedule),
@@ -59,6 +54,6 @@ export async function TodayLine() {
 
 // This week's classes. Today is picked at first.
 export async function Today() {
-  const { subjects, hasSubjects } = await loadToday();
-  return <TodayView subjects={subjects} hasSubjects={hasSubjects} />;
+  const { subjects } = await loadToday();
+  return <TodayView subjects={subjects} />;
 }

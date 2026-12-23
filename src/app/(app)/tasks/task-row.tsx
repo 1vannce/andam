@@ -7,10 +7,8 @@ import { Say } from "@/components/say";
 import type { SpaceChoice } from "@/components/space-select";
 import { TickBox } from "@/components/tick-box";
 import { Button } from "@/components/ui/button";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { TASK_STATUSES } from "@/lib/choices";
 import { DOT, type SubjectColor } from "@/lib/subject-colors";
-import { isOverdue, type Task, type TaskStatus } from "@/lib/tasks";
+import { isOverdue, type Task } from "@/lib/tasks";
 import { useSave } from "@/lib/use-save";
 import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
@@ -42,12 +40,13 @@ export function TaskRow({
   onEdit: () => void;
   onClose: () => void;
 }) {
-  const { pending, error, save } = useSave();
+  const { error, save } = useSave();
   const t = useText();
   // Shown at once, before the server has saved it.
   const [status, showStatus] = useOptimistic(task.status);
-  const changeStatus = (next: TaskStatus) =>
+  const tick = (checked: boolean) =>
     save(() => {
+      const next = checked ? "done" : "todo";
       showStatus(next);
       return setTaskStatus({ id: task.id, status: next });
     });
@@ -64,7 +63,7 @@ export function TaskRow({
             <TickBox
               className="mt-1"
               checked={done}
-              onChange={(event) => changeStatus(event.target.checked ? "done" : "todo")}
+              onChange={(event) => tick(event.target.checked)}
             />
             <span className="min-w-0">
               <span
@@ -76,6 +75,11 @@ export function TaskRow({
                 {task.title}
               </span>
               <span className="flex flex-wrap gap-x-3 text-muted-foreground">
+                {status === "doing" && (
+                  <span className="font-semibold">
+                    <Say k="status.doing" />
+                  </span>
+                )}
                 {task.dueDate && (
                   <span className={overdue ? "font-semibold text-destructive" : undefined}>
                     <Say
@@ -107,22 +111,9 @@ export function TaskRow({
           </label>
           {/* Under the title on a phone, so lined up with it and not with the box. */}
           <div className="flex items-center max-sm:pl-8">
-            <NativeSelect
-              aria-label={t("tasks.statusOf", task.title)}
-              className="w-28 rounded-lg bg-card"
-              value={status}
-              disabled={pending}
-              onChange={(event) => changeStatus(event.target.value as TaskStatus)}
-            >
-              {TASK_STATUSES.map((status) => (
-                <NativeSelectOption key={status} value={status}>
-                  {t(`status.${status}`)}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
             <Button
               variant="ghost"
-              className="px-3"
+              className="px-3 max-sm:-ml-3"
               data-edit={task.id}
               aria-label={t("tasks.editNamed", task.title)}
               aria-expanded={beside ? editing : undefined}

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { Found, Kind } from "@/lib/details-reader";
 import { reviewDetails, tickedDetails, type ReviewRow } from "@/lib/details-review";
+import { useDetailName } from "@/lib/use-detail-name";
 import { useSave } from "@/lib/use-save";
 import { useText } from "@/lib/use-text";
 import { saveSpaceDetails } from "../spaces/actions";
@@ -45,6 +46,7 @@ export function DetailsReview({
   const { pending, error, save } = useSave();
   const id = useId();
   const t = useText();
+  const nameOf = useDetailName();
 
   const change = (i: number, next: Partial<ReviewRow>) =>
     setRows(rows.map((row, j) => (j === i ? { ...row, ...next } : row)));
@@ -80,7 +82,7 @@ export function DetailsReview({
                   aria-describedby={`${id}-${i}-note`}
                   className="size-5 shrink-0 accent-primary"
                 />
-                {row.label}
+                {nameOf(row.label)}
               </label>
               <div
                 id={`${id}-${i}-note`}
@@ -101,12 +103,12 @@ export function DetailsReview({
                 )}
                 {row.alsoFills.length > 0 && (
                   <p>
-                    <Say k="details.alsoFills" args={[row.alsoFills.join(", ")]} />
+                    <Say k="details.alsoFills" args={[row.alsoFills.map(nameOf).join(", ")]} />
                   </p>
                 )}
               </div>
               <Textarea
-                aria-label={t("read.newValue", row.label)}
+                aria-label={t("read.newValue", nameOf(row.label))}
                 value={row.value}
                 // Fixing a value means it is wanted.
                 onChange={(event) => change(i, { value: event.target.value, ticked: true })}
@@ -127,7 +129,7 @@ export function DetailsReview({
           <ul className="space-y-1 break-words text-muted-foreground">
             {forSubjects.map(({ label, value }) => (
               <li key={label} className="whitespace-pre-line">
-                {label}: {value}
+                {nameOf(label)}: {value}
               </li>
             ))}
           </ul>

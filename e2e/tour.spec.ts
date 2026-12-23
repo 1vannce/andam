@@ -154,7 +154,7 @@ test("Settings lists what changes per subject in one line", async ({ home: page 
   await openSettings(page);
   await page.getByRole("link", { name: /^My details/ }).click();
   await expect(
-    page.getByText("Teacher, course and group are filled on each subject's page."),
+    page.getByText("Teacher, subject code and group are filled on each subject's page."),
   ).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Teacher", exact: true })).toHaveCount(0);
   await page.getByRole("link", { name: "Go to Subjects" }).click();

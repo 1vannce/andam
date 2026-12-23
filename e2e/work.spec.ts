@@ -1,6 +1,15 @@
 import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
-import { copyPrompt, expect, menu, openFormat, openSettings, signIn, test } from "./fixtures";
+import {
+  copyPrompt,
+  downloadAs,
+  expect,
+  menu,
+  openFormat,
+  openSettings,
+  signIn,
+  test,
+} from "./fixtures";
 
 async function saveAnswer(page: Page, title: string, answer: string) {
   await openFormat(page, /^Lab worksheet/);
@@ -81,7 +90,7 @@ test("a template becomes a prompt, and the answer is saved and downloaded", asyn
     await test.step(`it downloads as ${kind}, with reduced motion ${motion}`, async () => {
       await page.emulateMedia({ reducedMotion: motion });
       const waiting = page.waitForEvent("download");
-      await page.getByRole("button", { name: `Download ${kind} file` }).click();
+      await downloadAs(page, kind);
       const download = await waiting;
       expect(download.suggestedFilename()).toBe(`Activity 4 Osmosis.${ending}`);
       const file = await readFile(await download.path());
@@ -109,6 +118,12 @@ test("a template becomes a prompt, and the answer is saved and downloaded", asyn
     await expect(page).toHaveURL("/items");
     await expect(page.getByRole("heading", { level: 1, name: "Saved work" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Activity 4/ })).toHaveCount(0);
+  });
+
+  await test.step("signing out does not ask, since nothing is unfinished", async () => {
+    await openSettings(page);
+    await page.getByRole("button", { name: "Sign out", exact: true }).click();
+    await expect(page).toHaveURL("/sign-in");
   });
 });
 
@@ -138,7 +153,7 @@ test("formulas are drawn on the page and in both files", async ({ home: page }) 
       ["PDF", (file: Buffer) => expect(file.subarray(0, 4).toString()).toBe("%PDF")],
     ] as const) {
       const waiting = page.waitForEvent("download");
-      await page.getByRole("button", { name: `Download ${kind} file` }).click();
+      await downloadAs(page, kind);
       check(await readFile(await (await waiting).path()));
       await expect(page.getByText("The file was not made.")).toHaveCount(0);
     }
@@ -162,7 +177,7 @@ test("saved details are typed once and drawn in the work's header", async ({
 
     // What changes per subject is one line in Settings, and filled on the subject's page.
     await expect(
-      page.getByText("Teacher, course and group are filled on each subject's page."),
+      page.getByText("Teacher, subject code and group are filled on each subject's page."),
     ).toBeVisible();
     await expect(page.getByRole("textbox", { name: "Teacher", exact: true })).toHaveCount(0);
 
@@ -170,14 +185,14 @@ test("saved details are typed once and drawn in the work's header", async ({
     // Home lists the subjects too, so wait for the Subjects page before picking one.
     await expect(page).toHaveURL("/spaces");
     await page.getByRole("link", { name: "Sample Biology" }).click();
-    await page.locator("summary", { hasText: "Saved details" }).click();
+    await page.locator("summary", { hasText: "My details" }).click();
     await page.getByRole("textbox", { name: "Teacher", exact: true }).fill("Sample Teacher");
     // The worksheet's own label for it has no box of its own.
     await expect(page.getByText("Also fills: Name of Instructor")).toBeVisible();
     await expect(
       page.getByRole("textbox", { name: "Name of Instructor", exact: true }),
     ).toHaveCount(0);
-    const course = page.getByRole("textbox", { name: "Course", exact: true });
+    const course = page.getByRole("textbox", { name: "Subject code", exact: true });
     await expect(course).toHaveAttribute("placeholder", "Example: SAMPLE 101");
     await course.fill("Sample Course 101");
     await page.getByRole("button", { name: "Save details" }).click();
@@ -222,7 +237,7 @@ test("saved details are typed once and drawn in the work's header", async ({
     const work = page.url();
     await page.goto("/spaces");
     await page.getByRole("link", { name: "Sample Biology" }).click();
-    await page.locator("summary", { hasText: "Saved details" }).click();
+    await page.locator("summary", { hasText: "My details" }).click();
     const teacher = page.getByRole("textbox", { name: "Teacher", exact: true });
     await expect(teacher).toHaveValue("Sample Teacher");
     await teacher.fill("");
@@ -291,7 +306,7 @@ test("saved works in a subject are put together in one file", async ({ home: pag
   await page.getByLabel("File name").fill("Group report");
 
   const waiting = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Download PDF file" }).click();
+  await downloadAs(page, "PDF");
   const download = await waiting;
   expect(download.suggestedFilename()).toBe("Group report.pdf");
   const file = await readFile(await download.path());

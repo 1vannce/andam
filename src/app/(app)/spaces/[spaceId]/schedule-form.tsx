@@ -1,7 +1,8 @@
 "use client";
 
 import { PlusIcon, TrashIcon } from "@phosphor-icons/react/ssr";
-import { useId, useLayoutEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { useSave } from "@/lib/use-save";
 import { useText } from "@/lib/use-text";
 import { setSpaceSchedule } from "../actions";
+import { TIMES_HASH } from "./times-hash";
 
 const EMPTY: Meeting = { days: "", time: "", room: "" };
 const PARTS = ["days", "time", "room"] as const;
@@ -24,6 +26,23 @@ export function ScheduleForm({ spaceId, schedule }: { spaceId: string; schedule:
   const { pending, error, save } = useSave();
   const t = useText();
   const id = useId();
+
+  // From "Add class times" on Home: this opens its closed card. The mark then goes off the
+  // address, so going back or a reload does not do it again.
+  const form = useRef<HTMLFormElement>(null);
+  const router = useRouter();
+  const pathname = usePathname();
+  useEffect(() => {
+    if (window.location.hash !== TIMES_HASH) return;
+    const frame = requestAnimationFrame(() => {
+      const card = form.current?.closest("details");
+      if (card) card.open = true;
+      card?.scrollIntoView();
+      form.current?.querySelector("input")?.focus({ preventScroll: true });
+    });
+    router.replace(pathname, { scroll: false });
+    return () => cancelAnimationFrame(frame);
+  }, [router, pathname]);
 
   // After a save the page brings what is saved now. The boxes show it.
   const stored = JSON.stringify(schedule);
@@ -43,6 +62,7 @@ export function ScheduleForm({ spaceId, schedule }: { spaceId: string; schedule:
 
   return (
     <form
+      ref={form}
       className="space-y-4"
       onSubmit={(event) => {
         event.preventDefault();
@@ -134,7 +154,7 @@ export function ScheduleForm({ spaceId, schedule }: { spaceId: string; schedule:
             <Say k="load.addTime" />
           </Button>
         )}
-        {/* Not solid: the page's main button is Add task. */}
+        {/* Not solid: the page's main button is "Use a format". */}
         <Button type="submit" variant="outline" disabled={pending}>
           <Say k={pending ? "common.saving" : "schedule.save"} />
         </Button>

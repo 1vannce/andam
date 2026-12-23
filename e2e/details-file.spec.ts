@@ -51,7 +51,7 @@ test("a study load fills Settings after a check, and a subject takes an old plan
   const sent = watchSent(page);
   await openSettings(page);
   await page.getByRole("link", { name: /^My details/ }).click();
-  await box(page, "Sem").fill("2nd Semester");
+  await box(page, "Semester").fill("2nd Semester");
   await box(page, "Program").fill("My own words");
   await page.getByRole("button", { name: "Save details" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
@@ -64,14 +64,14 @@ test("a study load fills Settings after a check, and a subject takes an old plan
   });
   // Empty details and a new semester start ticked. Other filled ones do not.
   await expect(tick(page, "Name")).toBeChecked();
-  await expect(tick(page, "Sem")).toBeChecked();
+  await expect(tick(page, "Semester")).toBeChecked();
   await expect(tick(page, "Program")).not.toBeChecked();
   await expect(page.getByText("Saved now: My own words")).toBeVisible();
   await tick(page, "Name").uncheck();
   await page.getByRole("button", { name: "Save 3 details" }).click();
-  await expect(box(page, "Sem")).toHaveValue("1st Semester");
+  await expect(box(page, "Semester")).toHaveValue("1st Semester");
   await expect(box(page, "Section")).toHaveValue("BSIT 3-1");
-  await expect(box(page, "A.Y.")).toHaveValue("2026-2027");
+  await expect(box(page, "School year")).toHaveValue("2026-2027");
   await expect(box(page, "Program")).toHaveValue("My own words");
   await expect(box(page, "Name")).toHaveValue("");
 
@@ -90,7 +90,7 @@ test("a study load fills Settings after a check, and a subject takes an old plan
     await menu(page, "Subjects").click();
     await page.getByRole("link", { name: "Sample Biology", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Sample Biology" })).toBeVisible();
-    await page.locator("summary", { hasText: "Saved details" }).click();
+    await page.locator("summary", { hasText: "My details" }).click();
     const here = page.getByLabel("Fill these from a file").filter({ visible: true });
     await expect(here).toBeEnabled();
     await here.setInputFiles(await pdf(PLAN));
@@ -165,7 +165,7 @@ test("one study load sets up the subjects and the saved details", async ({ home:
   await file.setInputFiles(await pdf(LOAD));
   await page.getByRole("button", { name: "Set up 2 subjects" }).click({ timeout: 20_000 });
   await expect(page.getByText("2 subjects are set up.")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Also fill your saved details" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Also fill My details" })).toBeVisible();
   await page.getByRole("button", { name: "Save 5 details" }).click();
   await expect(page.getByText("Your details are saved in Settings.")).toBeVisible();
   await page.goto("/settings/details");
@@ -255,8 +255,8 @@ test("a photo and a scan of a study load are read on the device", async ({ home:
   const here = page.getByLabel("Fill these from a file");
   await expect(here).toBeEnabled();
   await here.setInputFiles({ name: "scan.pdf", mimeType: "application/pdf", buffer: scan });
-  await expect(box(page, "New value for A.Y.")).toHaveValue("2026-2027", { timeout: 60_000 });
-  await expect(box(page, "New value for Sem")).toHaveValue("1st Semester");
+  await expect(box(page, "New value for School year")).toHaveValue("2026-2027", { timeout: 60_000 });
+  await expect(box(page, "New value for Semester")).toHaveValue("1st Semester");
 
   for (const secret of ["98765", "43,210", "PERSON", "%PDF", "JFIF", "cdn."]) {
     expect(sent(), secret).not.toContain(secret);

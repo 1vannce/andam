@@ -6,7 +6,8 @@ import { TASK_STATUSES, tasks } from "@/db/schema";
 import { changeAsUser } from "@/lib/change-as-user";
 import type { Task } from "@/lib/tasks";
 
-export type TaskFields = Pick<Task, "title" | "dueDate" | "spaceId">;
+export type TaskFields = Pick<Task, "title" | "dueDate" | "spaceId"> &
+  Partial<Pick<Task, "status">>;
 
 const fields = z.object({
   title: z
@@ -17,6 +18,8 @@ const fields = z.object({
   dueDate: z.iso.date("Pick a date from the calendar.").nullable(),
   // The database refuses a Space that belongs to someone else.
   spaceId: z.uuid().nullable(),
+  // Left out when it did not change.
+  status: z.enum(TASK_STATUSES).optional(),
 });
 const id = z.uuid();
 const changed = { id: tasks.id };

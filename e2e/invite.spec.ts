@@ -9,7 +9,7 @@ test("a new person joins with a code, picks a course and gets its formats", asyn
   // Typed on a phone: small letters, and no dash.
   await signIn(page, email, INVITES.any.toLowerCase().replace("-", " "));
   await expect(page).toHaveURL("/course");
-  await expect(page.getByRole("heading", { name: "What course are you taking?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What program are you taking?" })).toBeVisible();
 
   await page.getByText("IT and computer science").click();
   await page.getByRole("button", { name: "Save" }).click();
@@ -20,7 +20,7 @@ test("a new person joins with a code, picks a course and gets its formats", asyn
 
   // The code is only for the first time.
   await openSettings(page);
-  await expect(page.getByRole("link", { name: "Your course IT and computer science" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Your program IT and computer science" })).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/sign-in");
   await signIn(page, email);
@@ -37,7 +37,7 @@ test("a code for a course skips the picker, and Settings can change the course",
   await expect(page.getByLabel("What do you need made?")).toBeVisible();
 
   await page.goto("/settings");
-  const row = page.getByRole("link", { name: /^Your course/ });
+  const row = page.getByRole("link", { name: /^Your program/ });
   await row.click();
   await expect(page).toHaveURL("/course");
   await page.getByRole("main").getByRole("link", { name: "Settings" }).click();
@@ -82,13 +82,13 @@ test("someone whose course is not listed types it and gets the core formats", as
   nextInvited,
 }) => {
   await signIn(page, (await nextInvited()).email, INVITES.any);
-  await page.getByText("My course isn't here").click();
-  await page.getByLabel("Name of your course").fill("Sample Course");
+  await page.getByText("My program isn't here").click();
+  await page.getByLabel("Name of your program").fill("Sample Course");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("link", { name: /^Reviewer/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /^Networking lab/ })).toHaveCount(0);
   await page.goto("/settings");
-  await expect(page.getByRole("link", { name: "Your course Sample Course" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Your program Sample Course" })).toBeVisible();
 });
 
 test("a wrong or full code keeps the person out", async ({ page, nextInvited }) => {

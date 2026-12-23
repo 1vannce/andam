@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { detailBoxes, detailId, groupDetails, joinPairs, keptInSettings, unsent } from "./detail-help";
+import { detailBoxes, detailId, detailNameKey, groupDetails, joinPairs, keptInSettings, unsent } from "./detail-help";
 import { savedLabels } from "./saved-details";
 import { TEXT } from "./text";
 import { STARTING_FORMATS } from "./template-sections";
@@ -147,4 +147,12 @@ test("only what was sent leaves the boxes after a save", () => {
     Section: "A",
   });
   expect(unsent(sent, sent)).toEqual({});
+});
+
+test("only three labels show under a clearer name", () => {
+  expect(detailNameKey("A.Y.")).toBe("details.name.academicYear");
+  expect(detailNameKey("Sem")).toBe("details.name.semester");
+  expect(detailNameKey("Course")).toBe("details.name.course");
+  expect(detailNameKey("Program")).toBeUndefined();
+  expect(detailNameKey("Course title")).toBeUndefined();
 });

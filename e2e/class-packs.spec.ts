@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { PDFDocument } from "pdf-lib";
-import { expect, openSettings, signIn, test } from "./fixtures";
+import { expect, openSettings, signIn, signOut, test } from "./fixtures";
 
 test("a format shared by a code reaches a classmate, who reads it first", async ({
   home: page,
@@ -139,7 +139,7 @@ test("the instructions, the answer and the changed parts stay until she starts o
   await show.click();
   await name.fill("My private report");
   await openSettings(page);
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await signOut(page);
   await expect(page).toHaveURL("/sign-in");
   const kept = await page.evaluate(() => JSON.stringify(localStorage));
   expect(kept).not.toContain("My private");
@@ -252,11 +252,11 @@ test("starting over stops a file that is still being read", async ({ home: page 
 
 test("someone whose course is not listed can ask for it", async ({ home: page }) => {
   await page.goto("/course");
-  await page.getByRole("radio", { name: "My course isn't here" }).check();
-  await page.getByRole("textbox", { name: "Name of your course" }).fill("BS Tourism");
+  await page.getByRole("radio", { name: "My program isn't here" }).check();
+  await page.getByRole("textbox", { name: "Name of your program" }).fill("BS Tourism");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page).toHaveURL("/formats");
-  await page.getByRole("button", { name: "Ask for my course" }).click();
+  await page.getByRole("button", { name: "Ask for my program" }).click();
   await expect(page.getByText("Asked. Thank you.")).toBeVisible();
   await page.reload();
   await expect(page.getByText("Asked. Thank you.")).toBeVisible();

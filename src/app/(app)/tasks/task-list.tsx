@@ -8,7 +8,6 @@ import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 import { today } from "@/lib/day";
 import {
-  ADD_TASK,
   ADD_TASK_HASH,
   filterTasks,
   sortTasks,
@@ -78,37 +77,22 @@ export function TaskList({
     if (!open) setOpen("new");
   });
   useEffect(() => {
-    if (!beside) return;
-    let frame = 0;
-    const add = () => {
+    if (!beside || window.location.hash !== ADD_TASK_HASH) return;
+    // Next.js does not scroll up for an address with a mark.
+    window.scrollTo(0, 0);
+    let frame = requestAnimationFrame(() => {
+      setFilter("all");
+      openForm();
       frame = requestAnimationFrame(() => {
-        setFilter("all");
-        openForm();
-        frame = requestAnimationFrame(() => {
-          const field = root.current?.querySelector<HTMLInputElement>("form input");
-          // The form of a done task can be in the closed list of done ones.
-          const done = field?.closest("details");
-          if (done) done.open = true;
-          field?.focus();
-        });
+        const field = root.current?.querySelector<HTMLInputElement>("form input");
+        // The form of a done task can be in the closed list of done ones.
+        const done = field?.closest("details");
+        if (done) done.open = true;
+        field?.focus();
       });
-    };
-    // Tells the + that the form opens here, so its link does not lead anywhere.
-    const onAdd = (event: Event) => {
-      event.preventDefault();
-      add();
-    };
-    if (window.location.hash === ADD_TASK_HASH) {
-      // Next.js does not scroll up for an address with a mark.
-      window.scrollTo(0, 0);
-      add();
-      router.replace("/tasks", { scroll: false });
-    }
-    window.addEventListener(ADD_TASK, onAdd);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener(ADD_TASK, onAdd);
-    };
+    });
+    router.replace("/tasks", { scroll: false });
+    return () => cancelAnimationFrame(frame);
   }, [beside, router]);
 
   const sorted = sortTasks(tasks);
@@ -135,10 +119,11 @@ export function TaskList({
   );
   const adding = open === "new";
   const addButton = (
-    // While a form is open, its Save is the main button.
+    // While a form is open, its Save is the main button. On a subject's page, that is
+    // "Use a format".
     <Button
       ref={addRef}
-      variant={open ? "outline" : "default"}
+      variant={open || spaceId ? "outline" : "default"}
       onClick={() => {
         // A new task must show in the list, whatever its date.
         setFilter("all");

@@ -6,9 +6,13 @@ import { Say } from "@/components/say";
 import { SpaceSelect, type SpaceChoice } from "@/components/space-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import type { ChangeResult } from "@/lib/change-as-user";
+import { TASK_STATUSES } from "@/lib/choices";
+import type { TaskStatus } from "@/lib/tasks";
 import type { PlainKey } from "@/lib/text";
 import { useSave } from "@/lib/use-save";
+import { useText } from "@/lib/use-text";
 import type { TaskFields } from "./actions";
 
 // Edits `task`, or adds one that starts as `task`. `children` holds extra buttons.
@@ -20,6 +24,7 @@ export function TaskForm({
   onClose,
   children,
 }: {
+  // A new task has no status to pick: it starts as "To do".
   task: TaskFields;
   spaces: SpaceChoice[];
   saveLabel: PlainKey;
@@ -30,7 +35,10 @@ export function TaskForm({
   const [title, setTitle] = useState(task.title);
   const [dueDate, setDueDate] = useState(task.dueDate ?? "");
   const [spaceId, setSpaceId] = useState(task.spaceId);
+  // Sent only when it was changed here, so a tick made while this is open stays.
+  const [status, setStatus] = useState<TaskStatus>();
   const { pending, error, save } = useSave();
+  const t = useText();
   const id = useId();
 
   return (
@@ -42,6 +50,7 @@ export function TaskForm({
           title,
           dueDate: dueDate || null,
           spaceId,
+          status,
         };
         save(() => action(fields), { onSaved: onClose });
       }}
@@ -81,6 +90,25 @@ export function TaskForm({
           keep={task.spaceId}
           onChange={setSpaceId}
         />
+        {task.status && (
+          <div className="min-w-0 space-y-2">
+            <label htmlFor={`${id}-status`} className="block font-semibold">
+              <Say k="tasks.status" />
+            </label>
+            <NativeSelect
+              id={`${id}-status`}
+              className="w-full rounded-lg bg-card"
+              value={status ?? task.status}
+              onChange={(event) => setStatus(event.target.value as TaskStatus)}
+            >
+              {TASK_STATUSES.map((value) => (
+                <NativeSelectOption key={value} value={value}>
+                  {t(`status.${value}`)}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </div>
+        )}
       </div>
       <ErrorText>{error}</ErrorText>
       <div className="flex flex-wrap gap-2">

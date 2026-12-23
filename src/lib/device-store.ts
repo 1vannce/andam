@@ -52,6 +52,31 @@ export function noteOpened(userId: string, templateId: string) {
   store(key, [templateId, ...others].slice(0, 3).join(","));
 }
 
+// Drafts that only remember a choice or what was done, so losing them loses no work.
+const NO_WORK = ["space", "asked", "recent", "adult", "used"];
+
+// The task on a format's page stays there after its answer is saved, to change and send
+// again. "used" keeps the text that was saved for, so it does not count as unfinished.
+const isUsed = (key: string) =>
+  key.endsWith(":details") && read(key) === read(key.replace(/details$/, "used"));
+export const markUsed = (userId: string, templateId: string, details: string) =>
+  store(draftKey(userId, templateId, "used"), details || null);
+// Whether a format's page has a task or an answer that is not finished.
+export function hasStarted(userId: string, templateId: string) {
+  const details = draftKey(userId, templateId, "details");
+  return Boolean((read(details) && !isUsed(details)) || read(draftKey(userId, templateId, "answer")));
+}
+
+// Whether this device keeps text that signing out would lose.
+export const hasUnsaved = () =>
+  allKeys().some(
+    (key) =>
+      key.startsWith(DRAFTS) &&
+      !NO_WORK.includes(key.split(":").at(-1)!) &&
+      Boolean(read(key)?.trim()) &&
+      !isUsed(key),
+  );
+
 let clears = 0;
 // For an answer that comes back late: says if the drafts were removed since this was called.
 export function draftsCleared() {
@@ -68,13 +93,17 @@ export const clearDevice = () => clearKeys("andam:");
 function clearKeys(start: string) {
   clears++;
   dropDrivePass();
+  for (const key of allKeys()) if (key.startsWith(start)) store(key, null);
+}
+
+function allKeys(): string[] {
   const keys = [...fallback.keys()];
   try {
     keys.push(...Object.keys(localStorage));
   } catch {
     // Storage is blocked, so there is nothing in it.
   }
-  for (const key of keys) if (key.startsWith(start)) store(key, null);
+  return keys;
 }
 
 function subscribe(listener: () => void) {
