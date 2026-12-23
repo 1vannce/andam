@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
-import { NavLinks, QuickAdd } from "./nav";
+import { NavLinks, QuickAdd, SettingsLink } from "./nav";
 
 // The links and the More button, with how each is marked.
 const marked = (pathname: string, itemTab?: string) =>
@@ -29,7 +29,7 @@ describe("the menu marks where you are", () => {
     // What a phone keeps under More also marks More.
     ["/tasks", ["/tasks page", "More true"]],
     ["/items", ["/items page", "More true"]],
-    // A phone has only the gear for Settings, so More is not marked.
+    // A phone marks the gear for these, not More.
     ["/settings/look", ["/settings true"]],
     ["/course", ["/settings true"]],
     ["/nope", []],
@@ -61,6 +61,16 @@ test("a phone's bar has five tabs, and the side menu has the rest too", () => {
     "/items",
     "/settings",
   ]);
+});
+
+test("on a phone, the gear is marked while Settings is open", () => {
+  const mark = (pathname?: string) =>
+    renderToStaticMarkup(<SettingsLink pathname={pathname} />).match(/aria-current="([^"]*)"/)?.[1];
+  expect(mark("/settings")).toBe("page");
+  expect(mark("/settings/look")).toBe("true");
+  expect(mark("/course")).toBe("true");
+  expect(mark("/study")).toBeUndefined();
+  expect(mark()).toBeUndefined();
 });
 
 test("the round + shows only on Home", () => {

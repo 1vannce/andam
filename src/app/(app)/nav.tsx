@@ -46,15 +46,15 @@ const MORE: NavLink[] = [
   { href: "/items", label: "nav.itemsShort", icon: FileTextIcon },
 ];
 
-// Only in the side menu. A phone has the gear beside the logo (./layout.tsx).
-const SETTINGS: NavLink = {
+// Last in the side menu. A phone has the gear beside the logo, `SettingsGear` below.
+const SETTINGS = {
   href: "/settings",
   under: ["/settings/", "/course"],
   label: "nav.settings",
   icon: GearSixIcon,
-};
+} satisfies NavLink;
 
-const LINKS = [...TABS, ...MORE, SETTINGS];
+const LINKS: NavLink[] = [...TABS, ...MORE, SETTINGS];
 
 const TAB =
   "flex min-h-15 w-full flex-col items-center justify-center gap-1 text-center text-xs font-semibold text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset md:rounded-lg md:hover:bg-muted md:hover:text-foreground xl:min-h-11 xl:flex-row xl:justify-start xl:gap-3 xl:px-3 xl:text-base";
@@ -156,6 +156,29 @@ export function QuickAdd({ pathname }: { pathname?: string }) {
     </BarMenu>
   );
 }
+
+// The gear beside the logo. As with a tab, it is filled in while Settings is open.
+export function SettingsLink({ pathname }: { pathname?: string }) {
+  const current = [SETTINGS.href, ...SETTINGS.under].some((start) => pathname?.startsWith(start));
+  return (
+    <Link
+      href={SETTINGS.href}
+      aria-current={!current ? undefined : pathname === SETTINGS.href ? "page" : "true"}
+      className={cn(
+        buttonVariants({ variant: "gray" }),
+        "size-12 p-0 md:hidden",
+        current && "bg-accent text-primary",
+      )}
+    >
+      <GearSixIcon aria-hidden weight={current ? "fill" : "regular"} className="size-6" />
+      <span className="sr-only">
+        <Say k={SETTINGS.label} />
+      </span>
+    </Link>
+  );
+}
+
+export const SettingsGear = () => <SettingsLink pathname={usePathname()} />;
 
 export function Nav() {
   const pathname = usePathname();

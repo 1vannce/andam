@@ -48,8 +48,10 @@ test("Home's card has today's date, and on a phone a gear at the top opens Setti
   expect(Math.round(box.x + box.width)).toBe(page.viewportSize()!.width - 16);
   const logo = (await page.getByRole("banner").getByRole("link", { name: "Andam" }).boundingBox())!;
   expect(Math.round(box.y + box.height / 2)).toBe(Math.round(logo.y + logo.height / 2));
+  await expect(gear(page)).not.toHaveAttribute("aria-current");
   await gear(page).click();
   await title(page, "Settings");
+  await expect(gear(page)).toHaveAttribute("aria-current", "page");
 });
 
 test("a note written from Study stays with Study", async ({ home: page }) => {
