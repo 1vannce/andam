@@ -249,7 +249,7 @@ export async function deleteWork(input: { id: string }) {
       .where(isWork(id))
       .returning({ content: items.content });
     if (deleted.some(({ content }) => readWork(content).templateKind === NOTE_KIND)) {
-      list = "/notes";
+      list = "/study";
     }
     return deleted;
   });

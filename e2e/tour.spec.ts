@@ -40,7 +40,7 @@ test("Show me around shows each page's tour once", async ({ page, nextStudent })
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   // The next page has its own, and using the real part counts as Next.
-  await openFromMenu(page, "Formats");
+  await menu(page, "Formats").click();
   await expect(bubble(page)).toContainText("Each card is the layout of one kind of task.");
   await page.getByRole("link", { name: /^Lab worksheet/ }).click();
   await expect(bubble(page)).toContainText("Pick the subject.");
@@ -63,7 +63,7 @@ test("the bubble on Formats moves to a card that shows when the filter takes its
   await page.getByRole("button", { name: "Show me around" }).click();
   await expect(bubble(page)).toBeVisible();
   await page.keyboard.press("Escape");
-  await openFromMenu(page, "Formats");
+  await menu(page, "Formats").click();
   await expect(bubble(page)).toContainText("Each card is the layout of one kind of task.");
 
   const writing = page.getByRole("group", { name: "Show" }).getByRole("button", { name: "Writing" });

@@ -2,7 +2,7 @@
 
 import { Popover } from "@base-ui/react/popover";
 import Link from "next/link";
-import { useState, type ComponentProps, type MouseEvent } from "react";
+import { useState, type ComponentProps } from "react";
 import type { HouseIcon } from "@phosphor-icons/react/ssr";
 import { Say } from "@/components/say";
 import type { PlainKey } from "@/lib/text";
@@ -14,7 +14,6 @@ type MenuLink = {
   icon: typeof HouseIcon;
   // Set on the page that is open.
   mark?: "page" | "true";
-  onClick?: (event: MouseEvent) => void;
 };
 
 // A button at the bottom of a phone that opens a short list of links above it: More, and
@@ -54,15 +53,12 @@ export function BarMenu({
             className="min-w-56 rounded-xl border border-border bg-card p-2 text-card-foreground shadow-lg outline-none"
           >
             <ul>
-              {links.map(({ href, label, icon: Icon, mark, onClick }) => (
+              {links.map(({ href, label, icon: Icon, mark }) => (
                 <li key={href}>
                   <Link
                     href={href}
                     aria-current={mark}
-                    onClick={(event) => {
-                      onClick?.(event);
-                      setOpenOn(undefined);
-                    }}
+                    onClick={() => setOpenOn(undefined)}
                     className={cn(
                       "flex min-h-13 items-center gap-3 rounded-lg px-3 font-semibold outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:bg-muted",
                       mark && "bg-accent text-accent-foreground hover:bg-accent",

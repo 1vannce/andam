@@ -158,9 +158,9 @@ async function Item({ params }: Pick<Props, "params">) {
   const view = workViewFor(templateKind)?.({ id: item.id, text, aiOn: aiSettings().enabled });
   return (
     <>
-      <ItemTab tab={isNote ? "/notes" : "/items"} />
-      <BackLink href={isNote ? "/notes" : "/items"}>
-        <Say k={isNote ? "notes.all" : "items.all"} />
+      <ItemTab tab={isNote ? "/study" : "/items"} />
+      <BackLink href={isNote ? "/study" : "/items"}>
+        <Say k={isNote ? "study.pageTitle" : "items.all"} />
       </BackLink>
       <Work
         key={item.id}

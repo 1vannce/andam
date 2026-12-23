@@ -1,14 +1,11 @@
-import { GearSixIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { Suspense } from "react";
 import { FormMessages } from "@/components/form-messages";
 import { Say } from "@/components/say";
 import { Sheets } from "@/components/sheets";
-import { buttonVariants } from "@/components/ui/button";
 import { getProfile } from "@/lib/profile";
-import { cn } from "@/lib/utils";
 import { AccountLook } from "./account-look";
-import { Nav, NavLinks } from "./nav";
+import { Nav, NavLinks, SettingsGear, SettingsLink } from "./nav";
 
 // Wraps every signed-in page.
 export default function AppLayout({ children }: LayoutProps<"/">) {
@@ -29,16 +26,10 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <Sheets className="size-7 text-primary" />
           Andam
         </Link>
-        {/* Only on a phone, where the menu has Settings under More. */}
-        <Link
-          href="/settings"
-          className={cn(buttonVariants({ variant: "gray" }), "size-12 p-0 md:hidden")}
-        >
-          <GearSixIcon aria-hidden className="size-6" />
-          <span className="sr-only">
-            <Say k="nav.settings" />
-          </span>
-        </Link>
+        {/* On a phone, the only way to Settings. The side menu has its own. */}
+        <Suspense fallback={<SettingsLink />}>
+          <SettingsGear />
+        </Suspense>
         <Suspense fallback={<NavLinks />}>
           <Nav />
         </Suspense>

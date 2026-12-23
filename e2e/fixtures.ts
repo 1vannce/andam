@@ -82,13 +82,12 @@ export async function signIn(page: Page, email: string, invite?: string) {
 export const menu = (page: Page, name: string) =>
   page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true });
 
-// From 768 px every page is in the menu. Below that, these are under More.
+// From 768 px every page is in the menu. Below that, these are under More, and Settings
+// opens from the gear beside the logo.
 export const isWide = (page: Page) => (page.viewportSize()?.width ?? 0) >= 768;
 const UNDER_MORE = {
   Tasks: "/tasks",
-  Formats: "/formats",
   "Saved work": "/items",
-  Settings: "/settings",
 };
 
 export async function openFromMenu(page: Page, name: keyof typeof UNDER_MORE) {
@@ -103,7 +102,11 @@ export async function openFromMenu(page: Page, name: keyof typeof UNDER_MORE) {
   await page.getByRole("dialog").locator(`a[href="${UNDER_MORE[name]}"]`).click();
 }
 
-export const openSettings = (page: Page) => openFromMenu(page, "Settings");
+// The gear is found by place and address, since its name changes with the language.
+export const gear = (page: Page) =>
+  page.getByRole("banner").locator(":scope > a[href='/settings']");
+export const openSettings = (page: Page) =>
+  (isWide(page) ? menu(page, "Settings") : gear(page)).click();
 
 // Opens a format to fill in, from the Formats page. A fresh load, since pages visited
 // before stay in the page, hidden.

@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
+import { groupStudy, listStudy } from "@/app/(app)/study/list-study";
 import { queryAsUser, releaseAiTurn, takeAiTurn } from "@/db";
 import { releaseTurn, takeTurn } from "@/db/ai-turns";
 import { asUser, type Db } from "@/db/as-user";
@@ -173,6 +174,14 @@ test("makes a quiz from a note the user wrote", async () => {
     .where(eq(items.id, workId));
   expect((await makeFromWork({ workId, kind: "quiz", savedOn: DAY })).id).toBeTruthy();
   expect(answer.mock.calls[0][0]).toContain("Cells divide by mitosis.");
+  // Study shows it to practice with, under the note's own subject.
+  const groups = groupStudy(await asUser(db, ana.id, listStudy));
+  expect(groups).toHaveLength(1);
+  expect(groups[0]).toMatchObject({
+    name: "Biology",
+    toRead: [{ title: "Cell notes" }],
+    toPractice: [{ title: "Quiz with answer key: Cell notes" }],
+  });
 });
 
 test("stops at the daily limit", async () => {
