@@ -534,6 +534,7 @@ export const tl: Strings = {
   "sample.ai": "Gawin dito",
   "sample.ask": "Hanapin ang mga bahagi",
   "sample.asking": "Hinahanap ang mga bahagi...",
+  "sample.wait": "Hintayin ang AI. Hinahanap pa nito ang mga bahagi.",
   "sample.own": "O gamitin ang sarili mong AI chat",
   "sample.ownOnly": "Gamitin ang AI chat mo",
   "sample.ownNote": "Kopyahin ang prompt, i-paste sa AI chat mo, tapos i-paste ang sagot dito.",

@@ -1,3 +1,5 @@
+import type { Page } from "@playwright/test";
+import { PDFDocument } from "pdf-lib";
 import { expect, openSettings, signIn, test } from "./fixtures";
 
 test("a format shared by a code reaches a classmate, who reads it first", async ({
@@ -140,6 +142,105 @@ test("the instructions, the answer and the changed parts stay until she starts o
   const kept = await page.evaluate(() => JSON.stringify(localStorage));
   expect(kept).not.toContain("My private");
   expect(kept).not.toContain("Field report");
+});
+
+// The test servers have no AI key, so the page is told that the built-in AI is on, and its
+// answer is put in place of "AI help is off". Opened by a link, so nothing is drawn twice.
+async function openWithAi(page: Page) {
+  const calls: (() => void)[] = [];
+  await page.route(/\/formats\/sample/, async (route) => {
+    const isCall = route.request().method() === "POST";
+    if (isCall) await new Promise<void>((resolve) => calls.push(resolve));
+    const response = await route.fetch();
+    const share = '{"left":5,"limit":20,"sharedUsedUp":false}';
+    const body = (await response.text())
+      .replace('"initialShare":null', `"initialShare":${share}`)
+      .replace(/\{"error":"AI help is off[^}]*\}/, `{"answer":${JSON.stringify(ANSWER)},"share":${share}}`);
+    await route.fulfill({ response, body });
+  });
+  await page.goto("/formats/new");
+  await page.getByRole("link", { name: /^Use my teacher's instructions/ }).click();
+  await expect(page.getByRole("button", { name: "Find the parts" })).toBeVisible();
+  return async () => {
+    await expect.poll(() => calls.length).toBe(1);
+    calls.pop()!();
+  };
+}
+
+test("a late AI answer changes no parts that are open, and never wins over a pasted one", async ({
+  home: page,
+}) => {
+  const answerNow = await openWithAi(page);
+  const answer = page.getByRole("textbox", { name: "The AI's answer" });
+  const name = page.getByRole("textbox", { name: "Name of this format" });
+  const find = page.getByRole("button", { name: "Find the parts" });
+  const show = page.getByRole("button", { name: "Show me the parts" });
+  const open = page.getByRole("button", { name: "Open the parts" });
+  const mine = ANSWER.replace("Field report", "My own report");
+  await page.getByRole("textbox", { name: "What your teacher gave you" }).fill("I. Results");
+  await answer.fill(mine);
+  await show.click();
+  await expect(name).toHaveValue("My own report");
+  await page.getByRole("button", { name: "Back to the instructions" }).click();
+
+  // While the AI works, no way leads to the parts, and each button says why.
+  await find.click();
+  for (const button of [open, show, page.getByRole("button", { name: "Start over" })]) {
+    await expect(button).toBeDisabled();
+    await expect(button).toHaveAccessibleDescription(/^Wait for the AI\./);
+  }
+  const pasted = ANSWER.replace("Field report", "Pasted report");
+  await answer.fill(pasted);
+  await answerNow();
+  await expect(show).toBeEnabled();
+  await expect(answer).toHaveValue(pasted);
+  await expect(name).toHaveCount(0);
+  await open.click();
+  await expect(name).toHaveValue("My own report");
+
+  // With nothing pasted meanwhile, the AI's answer opens.
+  await page.getByRole("button", { name: "Back to the instructions" }).click();
+  await find.click();
+  await answerNow();
+  await expect(name).toHaveValue("Field report");
+});
+
+test("starting over stops a file that is still being read", async ({ home: page }) => {
+  await page.goto("/formats/sample");
+  const given = page.getByRole("textbox", { name: "What your teacher gave you" });
+  const file = page.locator('input[type="file"]');
+  await given.fill("Typed first");
+  await expect(file).toBeEnabled();
+  const pdf = await PDFDocument.create();
+  pdf.addPage().drawText("Text of the file", { x: 50, y: 700, font: await pdf.embedFont("Helvetica") });
+  // The reader's script waits, so the file is still being read.
+  let letGo = () => {};
+  const gone = new Promise<void>((resolve) => (letGo = resolve));
+  let waiting = 0;
+  await page.route("**/_next/static/**", async (route) => {
+    waiting++;
+    await gone;
+    await route.continue();
+  });
+  const pick = async () =>
+    file.setInputFiles({
+      name: "guide.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(await pdf.save()),
+    });
+  await pick();
+  await expect.poll(() => waiting).toBeGreaterThan(0);
+  await expect(page.getByText("Reading the file...")).toBeVisible();
+  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("button", { name: "Yes, start over" }).click();
+  await expect(page.getByText("Reading the file...")).toHaveCount(0);
+  letGo();
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(1500);
+  await expect(given).toHaveValue("");
+  // The same file does fill the box when nothing stops it.
+  await pick();
+  await expect(given).toHaveValue(/Text of the file/, { timeout: 20_000 });
 });
 
 test("someone whose course is not listed can ask for it", async ({ home: page }) => {

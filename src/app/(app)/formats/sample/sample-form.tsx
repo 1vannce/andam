@@ -144,11 +144,12 @@ export function SampleForm({
         // Signing out removed this device's drafts, so the answer is not put back.
         if (signedOut()) return;
         // The answer is still wanted after leaving the page, so it waits in its box. There
-        // an answer that is not a format can be seen too. One pasted meanwhile stays.
-        if (result.answer && (read(answerKey) ?? "") === answer) store(answerKey, result.answer);
+        // an answer that is not a format can be seen too. One she pasted meanwhile wins.
+        const isPasted = (read(answerKey) ?? "") !== answer;
+        if (result.answer && !isPasted) store(answerKey, result.answer);
         if (left()) return;
         setError(result.error);
-        if (result.answer) show(result.answer);
+        if (result.answer && !isPasted) show(result.answer);
       } catch {
         if (!left()) {
           setError(
@@ -185,6 +186,7 @@ export function SampleForm({
         onAdded={() => {
           // Changed while the save was on its way, so it all stays.
           if (read(changedKey) !== null) return;
+          reader.stop();
           setAdded(format);
           store(partsKey, null);
           if (read(sampleKey) === sample) store(sampleKey, null);
@@ -195,6 +197,12 @@ export function SampleForm({
   }
 
   const empty = sample.trim() === "";
+  // The parts must not open, or be cleared, while an answer that can replace them is coming.
+  const wait = (name: string) => (
+    <p id={`${id}-${name}-wait`} className="text-muted-foreground empty:hidden">
+      {pending && <Say k="sample.wait" />}
+    </p>
+  );
   const isUsedUp = share !== null && share.left <= 0;
   return (
     <div className="space-y-8">
@@ -212,9 +220,15 @@ export function SampleForm({
           <p className="font-semibold">
             <Say k={isChanged ? "sample.partsChanged" : "sample.partsKept"} />
           </p>
-          <Button variant="outline" onClick={() => open(parts!)}>
+          <Button
+            variant="outline"
+            disabled={pending}
+            aria-describedby={`${id}-open-wait`}
+            onClick={() => open(parts!)}
+          >
             <Say k="sample.open" />
           </Button>
+          {wait("open")}
         </div>
       )}
 
@@ -260,7 +274,7 @@ export function SampleForm({
             <Button
               className="w-full sm:w-auto"
               disabled={empty || pending || isUsedUp}
-              aria-describedby={`${id}-ask-why`}
+              aria-describedby={`${id}-ask-why ${id}-ask-shared ${id}-ask-error`}
               onClick={ask}
             >
               <SparkleIcon aria-hidden data-icon="inline-start" />
@@ -278,10 +292,12 @@ export function SampleForm({
               ? !share.sharedUsedUp && !error && <Say k="msg.aiUsedUp" />
               : empty && <Say k="msg.sampleEmpty" />}
           </p>
-          <p role="status" className="empty:hidden">
+          <p id={`${id}-ask-shared`} role="status" className="empty:hidden">
             {share.sharedUsedUp && <Say k="fill.aiSharedUsedUp" />}
           </p>
-          <ErrorText>{error}</ErrorText>
+          <div id={`${id}-ask-error`}>
+            <ErrorText>{error}</ErrorText>
+          </div>
         </section>
       )}
 
@@ -341,16 +357,19 @@ export function SampleForm({
           {notRead && <Say k="sample.notRead" />}
         </p>
         {replacing === undefined ? (
-          <Button
-            key="show"
-            variant={share ? "outline" : "default"}
-            className="max-sm:w-full"
-            disabled={answer.trim() === ""}
-            aria-describedby={`${id}-answer-note`}
-            onClick={() => show(answer)}
-          >
-            <Say k="sample.read" />
-          </Button>
+          <>
+            <Button
+              key="show"
+              variant={share ? "outline" : "default"}
+              className="max-sm:w-full"
+              disabled={pending || answer.trim() === ""}
+              aria-describedby={`${id}-${pending ? "show-wait" : "answer-note"}`}
+              onClick={() => show(answer)}
+            >
+              <Say k="sample.read" />
+            </Button>
+            {wait("show")}
+          </>
         ) : (
           <div className="space-y-3 rounded-xl bg-muted p-4">
             <p ref={question} tabIndex={-1} className="font-semibold outline-none">
@@ -376,8 +395,11 @@ export function SampleForm({
           <Button
             variant={startingOver ? "destructive" : "outline"}
             disabled={pending}
+            aria-describedby={`${id}-over-wait`}
             onClick={() => {
               if (!startingOver) return setStartingOver(true);
+              // A file still being read would put its text back in the box.
+              reader.stop();
               for (const key of [sampleKey, answerKey, partsKey, changedKey]) store(key, null);
               forget();
               setError(undefined);
@@ -386,6 +408,7 @@ export function SampleForm({
           >
             <Say k={startingOver ? "own.startOverSure" : "load.startOver"} />
           </Button>
+          {wait("over")}
         </section>
       )}
     </div>

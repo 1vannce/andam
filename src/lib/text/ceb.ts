@@ -533,6 +533,7 @@ export const ceb: Strings = {
   "sample.ai": "Himoa dinhi",
   "sample.ask": "Pangitaa ang mga bahin",
   "sample.asking": "Gipangita ang mga bahin...",
+  "sample.wait": "Hulata ang AI. Gipangita pa niini ang mga bahin.",
   "sample.own": "O gamita ang imong kaugalingong AI chat",
   "sample.ownOnly": "Gamita ang imong AI chat",
   "sample.ownNote": "Kopyaha ang prompt, i-paste sa imong AI chat, unya i-paste ang tubag dinhi.",

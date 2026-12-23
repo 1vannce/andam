@@ -526,6 +526,7 @@ export const en = {
   "sample.ai": "Make it here",
   "sample.ask": "Find the parts",
   "sample.asking": "Finding the parts...",
+  "sample.wait": "Wait for the AI. It is still finding the parts.",
   "sample.own": "Or use your own AI chat",
   "sample.ownOnly": "Use your AI chat",
   "sample.ownNote": "Copy the prompt, paste it in your AI chat, then paste the answer here.",
