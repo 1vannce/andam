@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { queryAsUser } from "@/db";
 import { asUser, type Db } from "@/db/as-user";
-import { templates } from "@/db/schema";
+import { profiles, templates } from "@/db/schema";
 import { addUser, createTestDb } from "@/db/test-db";
 import { requireUser } from "@/lib/session";
 import { OWN_KIND, isEdited, starterFor } from "@/lib/template-sections";
@@ -29,6 +29,7 @@ beforeEach(async () => {
   vi.clearAllMocks();
   ana = await addUser(db, "ana@example.com");
   ben = await addUser(db, "ben@example.com");
+  await db.insert(profiles).values([{ ownerId: ana.id }, { ownerId: ben.id }]);
   [{ id: quizId }] = await db
     .insert(templates)
     .values({ ownerId: ana.id, kind: "quiz", ...starter })

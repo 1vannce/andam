@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { queryAsUser } from "@/db";
 import { asUser, type Db } from "@/db/as-user";
-import { spaces } from "@/db/schema";
+import { profiles, spaces } from "@/db/schema";
 import { addUser, createTestDb } from "@/db/test-db";
 import { requireUser } from "@/lib/session";
 import { setSpaceSchedule } from "./actions";
@@ -27,6 +27,7 @@ beforeEach(async () => {
   vi.clearAllMocks();
   ana = await addUser(db, "ana@example.com");
   ben = await addUser(db, "ben@example.com");
+  await db.insert(profiles).values([{ ownerId: ana.id }, { ownerId: ben.id }]);
   [{ id: spaceId }] = await db
     .insert(spaces)
     .values({ ownerId: ana.id, name: "Radio Basics 2" })

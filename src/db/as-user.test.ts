@@ -6,6 +6,7 @@ import {
   inviteUses,
   items,
   profiles,
+  classPacks,
   spaces,
   starterData,
   tasks,
@@ -38,6 +39,8 @@ const rowsFor = (ownerId: string, title: string) => [
 beforeEach(async () => {
   ana = await addUser(db, "ana@example.com");
   ben = await addUser(db, "ben@example.com");
+  // Both were let in, so the app made them a profile.
+  await db.insert(profiles).values({ ownerId: ana.id, name: "Ana's" });
   for (const { table, values } of rowsFor(ben.id, "Ben's")) {
     await db.insert(table).values(values as never);
   }
@@ -62,10 +65,6 @@ describe.each([
     const { table, values } = row(ana.id);
     if (table !== profiles) await tx.insert(table).values(values as never);
   };
-  beforeEach(async () => {
-    const { table, values } = row(ana.id);
-    if (table === profiles) await db.insert(table).values(values as never);
-  });
 
   test("a user can add, read, change and delete their own rows", async () => {
     const { table } = row(ana.id);
@@ -121,7 +120,38 @@ describe.each([
   });
 });
 
+// Anyone with a Google account can get a session from Supabase Auth and call the database's
+// API past the app, where the allowlist is.
+test("someone the app never let in can save nothing", async () => {
+  const cara = await addUser(db, "cara@example.com");
+  const saves = [
+    ...rowsFor(cara.id, "Cara's").filter(({ table }) => table !== profiles),
+    {
+      table: classPacks,
+      values: { ownerId: cara.id, code: "ABCDEFGHJK", name: "x", formats: [{}] },
+    },
+  ];
+  expect(saves).toHaveLength(5);
+  for (const { table, values } of saves) {
+    const save = () => asUser(db, cara.id, (tx) => tx.insert(table).values(values as never));
+    await expect(save()).rejects.toEqual(failsWith(RLS_OR_GRANT_DENIED));
+    // A row from before their profile went cannot grow either.
+    await db.insert(table).values(values as never);
+    if (table !== classPacks) {
+      await expect(
+        asUser(db, cara.id, (tx) => tx.update(table).set({ updatedAt: new Date() })),
+      ).rejects.toEqual(failsWith(RLS_OR_GRANT_DENIED));
+    }
+    await db.delete(table).where(eq(table.ownerId, cara.id));
+  }
+  await db.insert(profiles).values({ ownerId: cara.id });
+  for (const { table, values } of saves) {
+    await asUser(db, cara.id, (tx) => tx.insert(table).values(values as never));
+  }
+});
+
 test("a user cannot make their own profile, which would open Storage to them", async () => {
+  await db.delete(profiles).where(eq(profiles.ownerId, ana.id));
   await expect(
     asUser(db, ana.id, (tx) => tx.insert(profiles).values({ ownerId: ana.id })),
   ).rejects.toEqual(failsWith(RLS_OR_GRANT_DENIED));
