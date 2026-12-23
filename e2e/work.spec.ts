@@ -119,6 +119,12 @@ test("a template becomes a prompt, and the answer is saved and downloaded", asyn
     await expect(page.getByRole("heading", { level: 1, name: "Saved work" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Activity 4/ })).toHaveCount(0);
   });
+
+  await test.step("signing out does not ask, since nothing is unfinished", async () => {
+    await openSettings(page);
+    await page.getByRole("button", { name: "Sign out", exact: true }).click();
+    await expect(page).toHaveURL("/sign-in");
+  });
 });
 
 test("formulas are drawn on the page and in both files", async ({ home: page }) => {

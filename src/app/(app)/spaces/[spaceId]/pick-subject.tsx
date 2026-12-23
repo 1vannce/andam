@@ -1,13 +1,12 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { draftKey, read, store } from "@/lib/device-store";
+import { draftKey, hasStarted, store } from "@/lib/device-store";
 
 // Picks the subject on a format's page before it opens, unless a draft is waiting there:
 // that one keeps the subject it was started for.
 export function pickSubject(userId: string, templateId: string, spaceId: string) {
-  const started = ["details", "answer"].some((field) => read(draftKey(userId, templateId, field)));
-  if (!started) store(draftKey(userId, templateId, "space"), spaceId);
+  if (!hasStarted(userId, templateId)) store(draftKey(userId, templateId, "space"), spaceId);
 }
 
 // Every link to a format in here opens with this subject picked.

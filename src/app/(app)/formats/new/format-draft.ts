@@ -154,7 +154,9 @@ export function putHeader(parts: Part[], before?: SavedPart): Part[] {
   return [...rest.slice(0, at), lower ?? { ...header, key: newKey(parts) }, ...rest.slice(at)];
 }
 
-export const headerLabels = (header: SavedPart | undefined) => (header ?? HEADER).fields.join(", ");
+// `nameOf` gives the name shown for a stored label.
+export const headerLabels = (header: SavedPart | undefined, nameOf: (label: string) => string) =>
+  (header ?? HEADER).fields.map(nameOf).join(", ");
 
 const isText = (value: unknown): value is string => typeof value === "string";
 const isPart = (value: unknown): value is Part => {

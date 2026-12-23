@@ -53,13 +53,28 @@ export function noteOpened(userId: string, templateId: string) {
 }
 
 // Drafts that only remember a choice or what was done, so losing them loses no work.
-const NO_WORK = ["space", "asked", "recent", "adult"];
+const NO_WORK = ["space", "asked", "recent", "adult", "used"];
+
+// The task on a format's page stays there after its answer is saved, to change and send
+// again. "used" keeps the text that was saved for, so it does not count as unfinished.
+const isUsed = (key: string) =>
+  key.endsWith(":details") && read(key) === read(key.replace(/details$/, "used"));
+export const markUsed = (userId: string, templateId: string, details: string) =>
+  store(draftKey(userId, templateId, "used"), details || null);
+// Whether a format's page has a task or an answer that is not finished.
+export function hasStarted(userId: string, templateId: string) {
+  const details = draftKey(userId, templateId, "details");
+  return Boolean((read(details) && !isUsed(details)) || read(draftKey(userId, templateId, "answer")));
+}
 
 // Whether this device keeps text that signing out would lose.
 export const hasUnsaved = () =>
   allKeys().some(
     (key) =>
-      key.startsWith(DRAFTS) && !NO_WORK.includes(key.split(":").at(-1)!) && Boolean(read(key)?.trim()),
+      key.startsWith(DRAFTS) &&
+      !NO_WORK.includes(key.split(":").at(-1)!) &&
+      Boolean(read(key)?.trim()) &&
+      !isUsed(key),
   );
 
 let clears = 0;

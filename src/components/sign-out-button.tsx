@@ -33,6 +33,7 @@ export function SignOutButton({
             if (!asking && hasUnsaved()) return setAsking(true);
             // First, so private text is gone whatever the server answers.
             clearDrafts();
+            setAsking(false);
             save(signOut, {
               // A full page load, since Next.js keeps visited pages in memory.
               onSaved: () => window.location.replace("/sign-in"),

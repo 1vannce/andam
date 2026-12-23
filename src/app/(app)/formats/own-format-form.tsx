@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { TemplateSection } from "@/lib/template-sections";
 import { useSave } from "@/lib/use-save";
 import { cn } from "@/lib/utils";
+import { useDetailName } from "@/lib/use-detail-name";
 import { useText } from "@/lib/use-text";
 import { addOwnFormat, changeOwnFormat, deleteOwnFormat } from "./actions";
 import { MAX_FORMAT_NAME, MAX_PARTS, MAX_RULE, MAX_RULES } from "./limits";
@@ -72,6 +73,7 @@ export function OwnFormatForm({
   onAdded?: () => void;
 }) {
   const t = useText();
+  const nameOf = useDetailName();
   const router = useRouter();
   const fieldId = useId();
   // "Name (my copy)", cut so it still fits the name box.
@@ -314,7 +316,7 @@ export function OwnFormatForm({
                   <Say k="own.header" />
                 </label>
                 <p id={`${fieldId}-header-note`} className="pl-8 text-sm text-muted-foreground">
-                  <Say k="own.headerNote" args={[headerLabels(headerNow ?? header)]} />
+                  <Say k="own.headerNote" args={[headerLabels(headerNow ?? header, nameOf)]} />
                 </p>
               </div>
               <ol className="space-y-4">
@@ -332,7 +334,7 @@ export function OwnFormatForm({
                         <div className="space-y-1">
                           <p className="font-semibold">{part.title}</p>
                           <p className="text-muted-foreground">
-                            <Say k="own.savedNote" args={[part.fields.join(", ")]} />
+                            <Say k="own.savedNote" args={[part.fields.map(nameOf).join(", ")]} />
                           </p>
                         </div>
                       ) : (

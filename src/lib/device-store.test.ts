@@ -5,7 +5,9 @@ import {
   clearDrafts,
   draftKey,
   draftsCleared,
+  hasStarted,
   hasUnsaved,
+  markUsed,
   noteOpened,
   read,
   readRecent,
@@ -58,6 +60,14 @@ test("only text that was typed or pasted counts as not saved", () => {
   expect(hasUnsaved()).toBe(false);
   store(draftKey("ana", "lab", "details"), "Make Activity 4");
   expect(hasUnsaved()).toBe(true);
+  expect(hasStarted("ana", "lab")).toBe(true);
+  // The task stays on the page once its answer is saved, and is finished until it changes.
+  markUsed("ana", "lab", "Make Activity 4");
+  expect(hasUnsaved()).toBe(false);
+  expect(hasStarted("ana", "lab")).toBe(false);
+  store(draftKey("ana", "lab", "details"), "Make Activity 5");
+  expect(hasUnsaved()).toBe(true);
+  expect(hasStarted("ana", "lab")).toBe(true);
 });
 
 test("the last three formats opened are kept, each once, until sign-out", () => {

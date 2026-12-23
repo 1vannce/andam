@@ -3,6 +3,7 @@ import { PageTitle } from "@/components/page-title";
 import { BLANK_NOTES, Paper, PaperPart } from "@/components/paper";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
+import { useDetailName } from "@/lib/use-detail-name";
 import { useText } from "@/lib/use-text";
 import { linesOf, type FormatDraft } from "./format-draft";
 
@@ -18,6 +19,7 @@ export function FormatCheck({
   onChange: (what: ChangeWhat) => void;
 }) {
   const t = useText();
+  const nameOf = useDetailName();
   const reminders = linesOf(rules);
   // It takes the place of the form, so the page starts over at its title.
   const top = useRef<HTMLDivElement>(null);
@@ -62,7 +64,7 @@ export function FormatCheck({
               action={change(i, part.title)}
             >
               {part.blank === "saved" ? (
-                <Say k="own.savedNote" args={[part.fields.join(", ")]} />
+                <Say k="own.savedNote" args={[part.fields.map(nameOf).join(", ")]} />
               ) : (
                 <Say k={part.blank === "ai" ? "own.aiWrites" : BLANK_NOTES[part.blank]} />
               )}
