@@ -33,7 +33,7 @@ export function AnswerCheck({ found }: { found: Found }) {
         </ul>
       )}
       <p className="text-sm text-muted-foreground">
-        <Say k={countFound(found) > 0 ? "checkAnswer.canMiss" : "checkAnswer.none"} />
+        <Say k={countFound(found) > 0 ? "checkAnswer.canMiss" : found.noNeeded ? "checkAnswer.noNeeded" : "checkAnswer.none"} />
       </p>
     </div>
   );

@@ -838,6 +838,7 @@ export const ceb: Strings = {
   "checkAnswer.blanks": (count: number, what: string) =>
     `${count} pa ka blank ang pun-on${what ? `, sama sa: ${what}` : ""}.`,
   "checkAnswer.canMiss": "Mga heading ug blank ra ang gitan-aw niini, busa naa siyay dili makita. Basaha gihapon ang imong gibuhat.",
+  "checkAnswer.noNeeded": "Walay nakita nga blank kini nga check. Walay fixed nga heading ang kini nga format, busa wala gi-check ang mga part. Basaha sab ang imong buhat.",
   "checkAnswer.none": "Walay nakit-an nga kulang nga heading o blank. Naa siyay dili makita, busa basaha gihapon ang imong gibuhat.",
   "answer.sayAi": "Basin mangayo ang imong eskwelahan nga isulti nimo nga migamit kag AI. Mahimo nimong kopyahon kini nga linya:",
   "answer.sayAiLine": "I used an AI tool to help make this work.",
