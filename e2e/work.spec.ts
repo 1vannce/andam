@@ -291,18 +291,27 @@ test("saved works in a subject are put together in one file", async ({ home: pag
   await page.goto("/spaces");
   await page.getByRole("link", { name: "Sample Biology", exact: true }).click();
   // The two buttons side by side, or one above the other on a narrow screen, do not touch.
-  const together = (await page.getByRole("link", { name: "Put together" }).boundingBox())!;
+  const together = (await page.getByRole("link", { name: "Download several" }).boundingBox())!;
   const note = (await page.getByRole("link", { name: "Write a note" }).boundingBox())!;
   const gap = Math.max(note.x - together.x - together.width, note.y - together.y - together.height);
   expect(gap).toBeGreaterThanOrEqual(7.5);
-  await page.getByRole("link", { name: "Put together" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Put saved work together" })).toBeVisible();
-  await expect(page.getByText("Tick at least one work to download.")).toBeVisible();
+  await page.getByRole("link", { name: "Download several" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Download several works" })).toBeVisible();
+  // The subject's works are in the file, the oldest first.
+  await expect(page.getByText("In your file: 2")).toBeVisible();
+  const inFile = page.locator("ol[class] li[data-work]").filter({ visible: true });
+  await expect(inFile).toHaveText([/Part 1/, /Part 2/]);
 
-  // Ticked in the order they go: the second part first.
-  await page.getByLabel("Part 2").check();
-  await page.getByLabel("Part 1").check();
-  await expect(page.getByText("2 picked")).toBeVisible();
+  // Moved by keyboard: the focus stays with the work.
+  await page.getByRole("button", { name: "Move Part 2 up" }).press("Enter");
+  await expect(inFile).toHaveText([/Part 2/, /Part 1/]);
+  await expect(page.getByRole("button", { name: "Move Part 2 down" })).toBeFocused();
+  // One taken out can be added again, at the end.
+  await page.getByRole("button", { name: "Take out Part 2" }).click();
+  await expect(inFile).toHaveText([/Part 1/]);
+  await expect(page.getByRole("button", { name: "Take out Part 1" })).toBeFocused();
+  await page.getByRole("button", { name: /^Part 2/ }).click();
+  await expect(inFile).toHaveText([/Part 1/, /Part 2/]);
   await page.getByLabel("File name").fill("Group report");
 
   const waiting = page.waitForEvent("download");
@@ -311,6 +320,14 @@ test("saved works in a subject are put together in one file", async ({ home: pag
   expect(download.suggestedFilename()).toBe("Group report.pdf");
   const file = await readFile(await download.path());
   expect(file.subarray(0, 4).toString()).toBe("%PDF");
+
+  // The old address leads there too, and so does Saved work, with nothing picked.
+  const space = new URL(page.url()).searchParams.get("space");
+  await page.goto(`/spaces/${space}/together`);
+  await expect(page).toHaveURL(`/items/download?space=${space}`);
+  await page.goto("/items");
+  await page.getByRole("link", { name: "Download several" }).click();
+  await expect(page.getByText("Pick at least one work to download.")).toBeVisible();
 });
 
 test("a saved quiz can be answered on the page and checked", async ({ home: page }) => {

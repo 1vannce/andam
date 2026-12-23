@@ -162,7 +162,7 @@ async function Space({ params }: Pick<Props, "params">) {
             <div className="flex flex-wrap gap-2 empty:hidden">
               {work.length > 1 && (
                 <Link
-                  href={`/spaces/${spaceId}/together`}
+                  href={`/items/download?space=${spaceId}`}
                   className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}
                 >
                   <StackIcon aria-hidden data-icon="inline-start" />

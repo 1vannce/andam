@@ -32,7 +32,8 @@ test("work tagged with an exam topic shows in the plan, and the best goes in a p
   await expect(page.getByRole("link", { name: "Audit memo" })).toBeVisible();
 
   await page.getByRole("link", { name: "Make my portfolio" }).click();
-  await page.getByRole("checkbox", { name: "Cash notes" }).check();
+  // The best works are in the file already.
+  await expect(page.getByText("In your file: 1")).toBeVisible();
   const download = page.waitForEvent("download");
   await downloadAs(page, "PDF");
   expect((await download).suggestedFilename()).toBe("Portfolio.pdf");

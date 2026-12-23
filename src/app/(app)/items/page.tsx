@@ -1,3 +1,4 @@
+import { StackIcon } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -6,7 +7,7 @@ import { PageTitle } from "@/components/page-title";
 import { Say } from "@/components/say";
 import { SearchList } from "@/components/search-box";
 import { Bone, Skeleton, WorkBones } from "@/components/skeleton";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants, WRAPPING } from "@/components/ui/button";
 import { queryAsUser } from "@/db";
 import { cn } from "@/lib/utils";
 import { TourHint } from "../tour";
@@ -50,14 +51,25 @@ async function AllWork() {
       </Link>
     </EmptyState>
   ) : (
-    <SearchList
-      label="search.work"
-      className={COLUMNS}
-      cards={rows.map((work) => ({
-        id: work.id,
-        title: work.title,
-        card: <WorkCard work={work} />,
-      }))}
-    />
+    <div className="space-y-4">
+      {rows.length > 1 && (
+        <Link
+          href="/items/download"
+          className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}
+        >
+          <StackIcon aria-hidden data-icon="inline-start" />
+          <Say k="together.link" />
+        </Link>
+      )}
+      <SearchList
+        label="search.work"
+        className={COLUMNS}
+        cards={rows.map((work) => ({
+          id: work.id,
+          title: work.title,
+          card: <WorkCard work={work} />,
+        }))}
+      />
+    </div>
   );
 }
