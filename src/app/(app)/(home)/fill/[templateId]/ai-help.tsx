@@ -77,6 +77,8 @@ export function AiHelp({
       try {
         const result = await writeWithAi({ templateId, spaceId, details });
         if (result.share) setShare(result.share);
+        // Before the return below: with Save waiting on this, the page would be stuck.
+        onWriting(false);
         // Signing out removed this device's drafts, so the answer is not put back.
         if (signedOut()) return;
         // The answer is still wanted after leaving the page. Its messages are not.
@@ -91,9 +93,9 @@ export function AiHelp({
           setError(result.error);
         }
       } catch {
+        onWriting(false);
         if (!left()) setError(CONNECTION);
       }
-      onWriting(false);
     });
   }
 
