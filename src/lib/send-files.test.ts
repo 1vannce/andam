@@ -1,5 +1,6 @@
 import { PDFDocument } from "pdf-lib";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { drivePass, keepDrivePass } from "./drive-pass";
 import { extensionOf, fitsInPdf, isPhoto } from "./files";
 import { PAPER_SIZES } from "./paper";
 import { loadFiles, makeOnePdf, mergeToPdf } from "./send-files";
@@ -112,6 +113,21 @@ describe("loading the user's files", () => {
     );
     expect({ pages: pdf.pages, failed: pdf.failed }).toEqual({ pages: 0, failed: 1 });
     expect(fetched).toEqual(["/files/a"]);
+  });
+
+  test("a Drive file that is gone does not stop the next one", async () => {
+    const pages = new Uint8Array(await pdfOf(2));
+    vi.stubGlobal("location", { origin: APP });
+    vi.stubGlobal("fetch", async (address: string) =>
+      address.includes("/gone?") ? new Response("", { status: 404 }) : new Response(pages),
+    );
+    keepDrivePass("pass", 3600);
+    const drive = (id: string) => ({ id, title: id, extension: "pdf" as const, drive: { id, type: "application/pdf" } });
+    const pdf = await makeOnePdf([drive("gone"), drive("here")], "a4");
+    expect({ pages: pdf.pages, failed: pdf.failed }).toEqual({ pages: 2, failed: 0 });
+    expect(pdf.gone.map(({ id }) => id)).toEqual(["gone"]);
+    // Only after every file: the next tap asks for the account.
+    expect(drivePass()).toBeUndefined();
   });
 
   test("joins the PDFs that load", async () => {

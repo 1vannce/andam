@@ -34,12 +34,9 @@ const stopsAll = (error: unknown) =>
   ["closed", "blocked"].includes((error as { problem?: string }).problem ?? "");
 const isGone = (error: unknown) => (error as { problem?: string }).problem === "gone";
 
-// Each file as it was uploaded, ready for the share sheet. A file that does not load is
-// named in `failed`, and one that Google Drive no longer gives is in `gone`.
-export async function loadFiles(files: SendFile[]) {
-  const loaded: File[] = [];
-  const failed: string[] = [];
-  const gone: SendFile[] = [];
+// Each file, or why there is none, in the order given.
+async function loadEach(files: SendFile[]): Promise<(File | "failed" | "gone")[]> {
+  const results: (File | "failed" | "gone")[] = [];
   // One at a time, so a phone does not fetch many big files at once.
   for (const sendFile of files) {
     const { title, extension } = sendFile;
@@ -47,16 +44,26 @@ export async function loadFiles(files: SendFile[]) {
       const blob = await fetchFile(sendFile);
       const type = extension ? FILE_TYPES[extension] : "application/octet-stream";
       const name = extension ? downloadName(title, `.${extension}`) : title;
-      loaded.push(new File([blob], name, { type }));
+      results.push(new File([blob], name, { type }));
     } catch (error) {
       if (stopsAll(error)) throw error;
-      if (isGone(error)) gone.push(sendFile);
-      else failed.push(title);
+      results.push(isGone(error) ? "gone" : "failed");
     }
   }
   // Only now, since a new window in the middle would need another tap.
-  if (gone.length > 0) askForAccount();
-  return { files: loaded, failed, gone };
+  if (results.includes("gone")) askForAccount();
+  return results;
+}
+
+// Each file as it was uploaded, ready for the share sheet. A file that does not load is
+// named in `failed`, and one that Google Drive no longer gives is in `gone`.
+export async function loadFiles(files: SendFile[]) {
+  const results = await loadEach(files);
+  return {
+    files: results.filter((result) => result instanceof File),
+    failed: files.filter((_, n) => results[n] === "failed").map(({ title }) => title),
+    gone: files.filter((_, n) => results[n] === "gone"),
+  };
 }
 
 export type PdfPart = { photo: PhotoImage } | { pdf: Uint8Array };
@@ -104,18 +111,25 @@ export async function makeOnePdf(files: SendFile[], paper: Paper) {
   const parts: PdfPart[] = [];
   let failed = 0;
   const gone: SendFile[] = [];
-  for (const file of files.filter(({ extension }) => fitsInPdf(extension))) {
+  const fitting = files.filter(({ extension }) => fitsInPdf(extension));
+  // All Drive files first, in one go: see `loadEach` about Google's window.
+  const fromDrive = fitting.filter(({ drive }) => drive);
+  const driveResults = await loadEach(fromDrive);
+  for (const file of fitting) {
     if (file.drive) {
-      const result = await loadFiles([file]);
-      gone.push(...result.gone);
-      const [loaded] = result.files;
+      const loaded = driveResults[fromDrive.indexOf(file)];
+      if (loaded === "gone") {
+        gone.push(file);
+        continue;
+      }
       const part =
-        loaded &&
-        (isPhoto(file.extension)
-          ? await asJpeg(loaded).then((photo) => ({ photo }), () => undefined)
-          : { pdf: new Uint8Array(await loaded.arrayBuffer()) });
+        loaded === "failed"
+          ? undefined
+          : isPhoto(file.extension)
+            ? await asJpeg(loaded).then((photo) => ({ photo }), () => undefined)
+            : { pdf: new Uint8Array(await loaded.arrayBuffer()) };
       if (part) parts.push(part);
-      else failed += result.gone.length === 0 ? 1 : 0;
+      else failed += 1;
       continue;
     }
     if (isPhoto(file.extension)) {
