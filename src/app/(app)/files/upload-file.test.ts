@@ -135,3 +135,17 @@ test("says when the file did not fit, and deletes it", async () => {
   expect(await uploadFile(photo, "space", () => {})).toEqual({ error: "No room", canRetry: true });
   expect(dropUpload).toHaveBeenCalled();
 });
+
+test("sends the photo as it is when the code that shrinks it does not load", async () => {
+  vi.resetModules();
+  vi.doMock("@/lib/shrink-photo", () => {
+    throw new Error("offline");
+  });
+  const fresh = await import("./upload-file");
+  const actions = await import("./actions");
+  vi.mocked(actions.startUpload).mockResolvedValue({ url: "https://storage/x", path: "me/x.heic" });
+  vi.mocked(actions.finishUpload).mockResolvedValue({ id: "new-row" });
+  expect(await fresh.uploadFile(photo, "space", () => {})).toEqual({ id: "new-row" });
+  expect(await (sent[0].form.get("") as File).text()).toBe("photo");
+  vi.doUnmock("@/lib/shrink-photo");
+});

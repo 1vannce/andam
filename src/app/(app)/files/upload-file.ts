@@ -23,7 +23,10 @@ export async function uploadFile(
   onProgress: (percent: number) => void,
 ): Promise<UploadResult> {
   const file = canShrink(picked.name)
-    ? await (await import("@/lib/shrink-photo")).shrinkPhoto(picked).catch(() => picked)
+    ? await import("@/lib/shrink-photo")
+        .then(({ shrinkPhoto }) => shrinkPhoto(picked))
+        // Its code may not load offline either. Then the photo goes as it is.
+        .catch(() => picked)
     : picked;
   const checked = checkFile(file);
   if (checked.error !== undefined) return { error: checked.error };
