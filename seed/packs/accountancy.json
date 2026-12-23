@@ -61,7 +61,7 @@
             },
             {
               "id": "cpale-far-conceptual",
-              "name": "Conceptual framework and statement presentation"
+              "name": "Conceptual framework, accounting process and statement presentation"
             },
             {
               "id": "cpale-far-financial-assets",
@@ -76,12 +76,16 @@
               "name": "Financial liabilities"
             },
             {
+              "id": "cpale-far-provisions",
+              "name": "Non-financial liabilities, provisions and contingencies"
+            },
+            {
               "id": "cpale-far-equity",
               "name": "Shareholders' equity"
             },
             {
               "id": "cpale-far-smes",
-              "name": "PFRS for SMEs"
+              "name": "Other frameworks, for SMEs, small entities and microentities"
             },
             {
               "id": "cpale-far-special",
@@ -119,11 +123,19 @@
             },
             {
               "id": "cpale-afar-consolidation",
-              "name": "Consolidation"
+              "name": "Separate and consolidated statements"
             },
             {
               "id": "cpale-afar-currency",
-              "name": "Foreign currency"
+              "name": "Derivatives, hedging and foreign currency"
+            },
+            {
+              "id": "cpale-afar-nonprofit",
+              "name": "Not-for-profit organizations"
+            },
+            {
+              "id": "cpale-afar-government",
+              "name": "Government accounting"
             },
             {
               "id": "cpale-afar-costs",
@@ -131,7 +143,7 @@
             },
             {
               "id": "cpale-afar-special",
-              "name": "Other special topics"
+              "name": "Insurance contracts and service concessions"
             }
           ]
         },
@@ -144,8 +156,32 @@
               "name": "Management accounting, cost concepts and behavior"
             },
             {
+              "id": "cpale-ms-cvp",
+              "name": "Cost-volume-profit analysis"
+            },
+            {
+              "id": "cpale-ms-standard",
+              "name": "Standard costing and variances"
+            },
+            {
+              "id": "cpale-ms-variable",
+              "name": "Variable and absorption costing"
+            },
+            {
               "id": "cpale-ms-budgeting",
               "name": "Budgeting"
+            },
+            {
+              "id": "cpale-ms-responsibility",
+              "name": "Responsibility accounting and transfer pricing"
+            },
+            {
+              "id": "cpale-ms-scorecard",
+              "name": "Balanced scorecard"
+            },
+            {
+              "id": "cpale-ms-relevant",
+              "name": "Relevant costing and decisions"
             },
             {
               "id": "cpale-ms-capital",
@@ -158,10 +194,6 @@
             {
               "id": "cpale-ms-economics",
               "name": "Economics"
-            },
-            {
-              "id": "cpale-ms-quantitative",
-              "name": "Quantitative methods"
             }
           ]
         },
@@ -178,12 +210,20 @@
               "name": "Risk-based audit process"
             },
             {
+              "id": "cpale-auditing-cis",
+              "name": "Auditing with computer systems"
+            },
+            {
               "id": "cpale-auditing-attestation",
               "name": "Attestation engagements"
             },
             {
               "id": "cpale-auditing-practice",
               "name": "Auditing practice"
+            },
+            {
+              "id": "cpale-auditing-ethics",
+              "name": "Governance, ethics and quality management"
             }
           ]
         },
@@ -284,6 +324,30 @@
             {
               "id": "cpale-rfbt-cooperatives",
               "name": "Cooperatives"
+            },
+            {
+              "id": "cpale-rfbt-banking",
+              "name": "Deposit insurance, bank secrecy and truth in lending"
+            },
+            {
+              "id": "cpale-rfbt-laundering",
+              "name": "Anti-money laundering"
+            },
+            {
+              "id": "cpale-rfbt-property",
+              "name": "Intellectual property"
+            },
+            {
+              "id": "cpale-rfbt-data",
+              "name": "Data privacy and electronic commerce"
+            },
+            {
+              "id": "cpale-rfbt-ease",
+              "name": "Ease of doing business"
+            },
+            {
+              "id": "cpale-rfbt-labor",
+              "name": "Labor and social security"
             }
           ]
         }

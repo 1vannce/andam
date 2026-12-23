@@ -90,15 +90,27 @@
             },
             {
               "id": "let-general-social",
-              "name": "Philippine history, government and society"
+              "name": "Philippine history and society"
+            },
+            {
+              "id": "let-general-rizal",
+              "name": "Life and works of Rizal"
+            },
+            {
+              "id": "let-general-world",
+              "name": "The contemporary world"
+            },
+            {
+              "id": "let-general-self",
+              "name": "Understanding the self"
+            },
+            {
+              "id": "let-general-ethics",
+              "name": "Ethics"
             },
             {
               "id": "let-general-arts",
-              "name": "Arts and humanities"
-            },
-            {
-              "id": "let-general-ict",
-              "name": "Information and communication technology"
+              "name": "Art appreciation"
             }
           ]
         },

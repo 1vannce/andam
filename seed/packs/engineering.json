@@ -90,6 +90,30 @@
             {
               "id": "ce-math-construction",
               "name": "Construction management and methods"
+            },
+            {
+              "id": "ce-math-data",
+              "name": "Engineering data analysis"
+            },
+            {
+              "id": "ce-math-physics",
+              "name": "Physics for engineers"
+            },
+            {
+              "id": "ce-math-economics",
+              "name": "Engineering economics"
+            },
+            {
+              "id": "ce-math-materials",
+              "name": "Construction materials"
+            },
+            {
+              "id": "ce-math-safety",
+              "name": "Construction safety and health"
+            },
+            {
+              "id": "ce-math-quantity",
+              "name": "Quantity surveying"
             }
           ]
         },
@@ -108,6 +132,10 @@
             {
               "id": "ce-hydraulics-foundation",
               "name": "Foundation engineering"
+            },
+            {
+              "id": "ce-hydraulics-water",
+              "name": "Water supply"
             }
           ]
         },
@@ -130,6 +158,18 @@
             {
               "id": "ce-structural-footing",
               "name": "Footing analysis and design"
+            },
+            {
+              "id": "ce-structural-strength",
+              "name": "Strength of materials"
+            },
+            {
+              "id": "ce-structural-testing",
+              "name": "Construction materials testing"
+            },
+            {
+              "id": "ce-structural-codes",
+              "name": "Design codes"
             }
           ]
         }
@@ -174,6 +214,18 @@
             {
               "id": "ee-math-advanced",
               "name": "Differential equations, Fourier series and Laplace transforms"
+            },
+            {
+              "id": "ee-math-data",
+              "name": "Engineering data analysis"
+            },
+            {
+              "id": "ee-math-numerical",
+              "name": "Numerical methods"
+            },
+            {
+              "id": "ee-math-series",
+              "name": "Sequences and series"
             }
           ]
         },
@@ -220,6 +272,26 @@
             {
               "id": "ee-sciences-code",
               "name": "Philippine Electrical Code"
+            },
+            {
+              "id": "ee-sciences-strength",
+              "name": "Strength of materials"
+            },
+            {
+              "id": "ee-sciences-environment",
+              "name": "Environmental science"
+            },
+            {
+              "id": "ee-sciences-logic",
+              "name": "Microprocessors and logic circuits"
+            },
+            {
+              "id": "ee-sciences-safety",
+              "name": "Occupational safety and electrical standards"
+            },
+            {
+              "id": "ee-sciences-business",
+              "name": "Technopreneurship"
             }
           ]
         },
@@ -253,7 +325,31 @@
             },
             {
               "id": "ee-professional-industry",
-              "name": "Electrical power industry"
+              "name": "Computer applications in the power industry"
+            },
+            {
+              "id": "ee-professional-electromagnetism",
+              "name": "Electromagnetism"
+            },
+            {
+              "id": "ee-professional-control",
+              "name": "Control systems"
+            },
+            {
+              "id": "ee-professional-analysis",
+              "name": "Power system analysis"
+            },
+            {
+              "id": "ee-professional-plants",
+              "name": "Power plant, distribution and substation design"
+            },
+            {
+              "id": "ee-professional-wiring",
+              "name": "Electrical systems and illumination design"
+            },
+            {
+              "id": "ee-professional-electronics",
+              "name": "Electronics and communications"
             }
           ]
         }
@@ -278,6 +374,22 @@
             {
               "id": "ece-math-equations",
               "name": "Differential equations"
+            },
+            {
+              "id": "ece-math-advanced",
+              "name": "Complex numbers, series and transforms"
+            },
+            {
+              "id": "ece-math-numerical",
+              "name": "Numerical methods"
+            },
+            {
+              "id": "ece-math-statistics",
+              "name": "Data analysis and statistics"
+            },
+            {
+              "id": "ece-math-vectors",
+              "name": "Vector analysis"
             }
           ]
         },
@@ -303,7 +415,27 @@
             },
             {
               "id": "ece-sciences-law",
-              "name": "Laws, contracts, ethics and standards"
+              "name": "Laws, contracts, ethics, standards and safety"
+            },
+            {
+              "id": "ece-sciences-physics",
+              "name": "Physics"
+            },
+            {
+              "id": "ece-sciences-programming",
+              "name": "Computer programming"
+            },
+            {
+              "id": "ece-sciences-environment",
+              "name": "Environmental science"
+            },
+            {
+              "id": "ece-sciences-business",
+              "name": "Technopreneurship"
+            },
+            {
+              "id": "ece-sciences-drafting",
+              "name": "Computer-aided drafting"
             }
           ]
         },
@@ -342,6 +474,18 @@
             {
               "id": "ece-electronics-industrial",
               "name": "Industrial electronics"
+            },
+            {
+              "id": "ece-electronics-electromagnetics",
+              "name": "Electromagnetics"
+            },
+            {
+              "id": "ece-electronics-control",
+              "name": "Feedback and control systems"
+            },
+            {
+              "id": "ece-electronics-sensors",
+              "name": "Sensors, PLCs and building control systems"
             }
           ]
         },
@@ -364,6 +508,22 @@
             {
               "id": "ece-systems-transmission",
               "name": "Transmission lines and antennas"
+            },
+            {
+              "id": "ece-systems-communications",
+              "name": "Principles of communications"
+            },
+            {
+              "id": "ece-systems-networks",
+              "name": "Data communications and networks"
+            },
+            {
+              "id": "ece-systems-waves",
+              "name": "Wave propagation, waveguides and fiber optics"
+            },
+            {
+              "id": "ece-systems-design",
+              "name": "Electronic systems design"
             }
           ]
         }
@@ -375,7 +535,45 @@
       "topics": [
         {
           "id": "me-math",
-          "name": "Mathematics, engineering economics and basic engineering sciences"
+          "name": "Mathematics, engineering economics and basic engineering sciences",
+          "subtopics": [
+            {
+              "id": "me-math-algebra",
+              "name": "Algebra and trigonometry"
+            },
+            {
+              "id": "me-math-geometry",
+              "name": "Analytic geometry"
+            },
+            {
+              "id": "me-math-economics",
+              "name": "Engineering economics"
+            },
+            {
+              "id": "me-math-law",
+              "name": "Law, code, ethics and contracts"
+            },
+            {
+              "id": "me-math-chemistry",
+              "name": "Chemistry"
+            },
+            {
+              "id": "me-math-physics",
+              "name": "Physics"
+            },
+            {
+              "id": "me-math-strength",
+              "name": "Strength of materials"
+            },
+            {
+              "id": "me-math-thermodynamics",
+              "name": "Thermodynamics"
+            },
+            {
+              "id": "me-math-fluids",
+              "name": "Fluid mechanics"
+            }
+          ]
         },
         {
           "id": "me-power",
@@ -387,7 +585,7 @@
             },
             {
               "id": "me-power-plants",
-              "name": "Steam, diesel, gas turbine and hydroelectric plants"
+              "name": "Steam, diesel, gas, combined cycle and hydroelectric plants"
             },
             {
               "id": "me-power-combustion",
@@ -402,12 +600,56 @@
               "name": "Refrigeration and air conditioning"
             },
             {
-              "id": "me-power-fluids",
-              "name": "Fluid mechanics"
+              "id": "me-power-renewable",
+              "name": "Geothermal, nuclear and non-conventional energy"
             },
             {
-              "id": "me-power-layout",
-              "name": "Plant design and layout"
+              "id": "me-power-fluid-machinery",
+              "name": "Pumps, fans, blowers and compressors"
+            },
+            {
+              "id": "me-power-exchange",
+              "name": "Heat exchangers, dryers and cooling towers"
+            },
+            {
+              "id": "me-power-piping",
+              "name": "Piping and insulation"
+            },
+            {
+              "id": "me-power-load",
+              "name": "Variable load"
+            },
+            {
+              "id": "me-power-control",
+              "name": "Instrumentation and control"
+            },
+            {
+              "id": "me-power-design",
+              "name": "Power and industrial plant design"
+            },
+            {
+              "id": "me-power-feasibility",
+              "name": "Feasibility studies"
+            },
+            {
+              "id": "me-power-safety",
+              "name": "Industrial safety and pollution control"
+            },
+            {
+              "id": "me-power-lubrication",
+              "name": "Lubrication"
+            },
+            {
+              "id": "me-power-conveyors",
+              "name": "Conveyors and machine foundations"
+            },
+            {
+              "id": "me-power-electrical",
+              "name": "AC and DC machinery"
+            },
+            {
+              "id": "me-power-processes",
+              "name": "Industrial processes"
             }
           ]
         },
@@ -426,6 +668,30 @@
             {
               "id": "me-machine-shop",
               "name": "Shop practice"
+            },
+            {
+              "id": "me-machine-kinematics",
+              "name": "Kinematics and mechanisms"
+            },
+            {
+              "id": "me-machine-stress",
+              "name": "Stress analysis"
+            },
+            {
+              "id": "me-machine-drives",
+              "name": "Springs, brakes, clutches, belts and flywheels"
+            },
+            {
+              "id": "me-machine-fasteners",
+              "name": "Welds and fasteners"
+            },
+            {
+              "id": "me-machine-pressure",
+              "name": "Pressure cylinders, tubes, plates and pipes"
+            },
+            {
+              "id": "me-machine-drawing",
+              "name": "Engineering drawing"
             }
           ]
         }
