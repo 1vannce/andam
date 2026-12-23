@@ -36,14 +36,14 @@ test("shows what is left today", () => {
   expect(button(html, "Write it here")).not.toContain("disabled=");
 });
 
-test("says so when the app's total is used up, and Copy prompt still works", () => {
+test("says so when the app's total is used up, and Check and send still works", () => {
   const html = draw({ left: 0, limit: 3, sharedUsedUp: true });
   expect(html).toContain(
-    "The AI help everyone shares is used up for today. Use Copy prompt instead, or try again tomorrow.",
+    "The AI help everyone shares is used up for today. Use your own AI chat instead, or try again tomorrow.",
   );
   expect(html).not.toContain("AI answers left today");
   expect(button(html, "Write it here")).toContain("disabled=");
-  expect(button(html, "Copy prompt")).not.toContain("disabled=");
+  expect(button(html, "Check and send")).not.toContain("disabled=");
 });
 
 test("shows no AI help when it is off", () => {

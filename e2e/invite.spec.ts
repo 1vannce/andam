@@ -34,7 +34,7 @@ test("a code for a course skips the picker, and Settings can change the course",
   await signIn(page, (await nextInvited()).email, INVITES.it);
   await expect(page).toHaveURL("/");
   await openFormat(page, /^Networking lab/);
-  await expect(page.getByLabel("What is the task?")).toBeVisible();
+  await expect(page.getByLabel("What do you need made?")).toBeVisible();
 
   await page.goto("/settings");
   const row = page.getByRole("link", { name: /^Your course/ });
@@ -67,7 +67,7 @@ test("a starter format says to check it, on the list, to fill in and to edit", a
 
   await card.click();
   const note = page.getByText("Starter format. Check it against your instructor's.");
-  await expect(page.getByLabel("What is the task?")).toBeVisible();
+  await expect(page.getByLabel("What do you need made?")).toBeVisible();
   await expect(note.filter({ visible: true })).toBeVisible();
   const id = new URL(page.url()).pathname.split("/").pop();
   await page.goto(`/formats/${id}`);

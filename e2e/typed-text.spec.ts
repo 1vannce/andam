@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, openFormat, test } from "./fixtures";
+import { copyPrompt, expect, openFormat, test } from "./fixtures";
 
 // Holds every server action until the test lets it go, as a slow connection would.
 async function holdSaves(page: Page) {
@@ -76,8 +76,8 @@ test("changes to saved work survive a reload and a slow save, and Cancel asks", 
 
 test("an answer typed while another is being saved stays in the box", async ({ home: page }) => {
   await openFormat(page, /^Lab worksheet/);
-  await page.getByLabel("What is the task?").fill("Osmosis");
-  await page.getByRole("button", { name: "Copy prompt" }).click();
+  await page.getByLabel("What do you need made?").fill("Osmosis");
+  await copyPrompt(page);
   await page.getByLabel("Title").fill("Activity");
   await page.getByLabel("The answer").fill("Sent answer");
   await page.getByLabel(/^I checked Data tables/).check();
