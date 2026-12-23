@@ -107,6 +107,12 @@ export const tl: Strings = {
   "common.archived": "Naka-archive",
   "common.archivedCount": (count: number) => `Naka-archive (${count})`,
 
+  // The search box on Formats, Saved work and Study
+  "search.formats": "Maghanap ng format",
+  "search.work": "Maghanap ng naka-save na gawa",
+  "search.study": "Maghanap ng note, file at quiz",
+  "search.none": (text: string) => `Walang nakita para sa "${text}". Subukan ang ibang salita.`,
+
   // Spaces
   "spaces.empty": "Wala pang subject",
   "spaces.emptyText":
@@ -412,6 +418,7 @@ export const tl: Strings = {
   "formats.editTitle": "Baguhin ang format",
   "formats.edit": "Baguhin ang format na ito",
   "formats.more": "Iba pang paraan para makakuha ng format",
+  "formats.recent": "Kamakailang ginamit",
   "formats.edited": "Hindi na kapareho ng panimulang format.",
   "formats.keep": "Huwag, panatilihin",
   "formats.name": "Pangalan ng format na ito",

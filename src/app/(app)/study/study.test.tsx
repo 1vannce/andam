@@ -126,33 +126,45 @@ describe("what Study lists", () => {
 });
 
 describe("the subjects", () => {
-  const biology = { id: "1", name: "Biology", section: <p>Cell notes</p> };
-  const none = { id: "none", name: null, section: <p>Loose note</p> };
+  const subject = (id: string, name: string | null, title: string) => ({
+    id,
+    name,
+    heading: <h2>{name}</h2>,
+    parts: [
+      { title: "study.toRead" as const, cards: [{ id: title, title, card: <p>{title}</p> }] },
+      { title: "study.toPractice" as const, cards: [] },
+    ],
+  });
+  const biology = subject("1", "Biology", "Cell notes");
+  const none = subject("none", null, "Loose note");
 
   test("all show at first, with a chip for each and All picked", () => {
-    const html = renderToStaticMarkup(<StudyGroups groups={[biology, none]} />);
+    const html = renderToStaticMarkup(<StudyGroups columns="grid-cols-4" groups={[biology, none]} />);
     expect(html.match(/<button/g)).toHaveLength(3);
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
     expect(html).toMatch(/aria-pressed="true"[^>]*>(<[^>]*>)*All</);
     expect(html).toMatch(/aria-pressed="false"[^>]*>(<[^>]*>)*No subject</);
     expect(html).toContain("Cell notes");
     expect(html).toContain("Loose note");
+    // A part with nothing in it is left out.
+    expect(html).not.toContain("To practice");
   });
 
   test("one alone has nothing to pick, so no chips", () => {
-    const html = renderToStaticMarkup(<StudyGroups groups={[biology]} />);
+    const html = renderToStaticMarkup(<StudyGroups columns="grid-cols-4" groups={[biology]} />);
     expect(html).not.toContain("<button");
     expect(html).toContain("Cell notes");
   });
 });
 
 describe("a few of each", () => {
-  const draw = (count: number) =>
+  const draw = (count: number, searching = false) =>
     renderToStaticMarkup(
       <FewCards
         title="study.toRead"
         subject="Biology"
         className="grid-cols-2"
+        searching={searching}
         cards={Array.from({ length: count }, (_, i) => ({ id: `${i}`, card: <a href="#">Card</a> }))}
       />,
     );
@@ -161,6 +173,12 @@ describe("a few of each", () => {
     const html = draw(FEW + 3);
     expect(html.match(/<li/g)).toHaveLength(FEW);
     expect(html).toContain(`aria-label="See all ${FEW + 3}: To read, Biology"`);
+  });
+
+  test("a search shows all it found", () => {
+    const html = draw(FEW + 3, true);
+    expect(html.match(/<li/g)).toHaveLength(FEW + 3);
+    expect(html).not.toContain("<button");
   });
 
   test("no button when all of them show", () => {

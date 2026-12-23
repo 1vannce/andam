@@ -36,49 +36,52 @@ export const listWork = (tx: Tx) =>
     .orderBy(desc(items.updatedAt))
     .$dynamic();
 
-// A saved work is a paper, so its card has a dog-ear. The top has the color of its
-// subject, as on Study, and is gray with no subject or color. `className` sets the columns.
-export function WorkCards({
-  rows,
-  className,
-}: {
-  rows: {
-    id: string;
-    title: string;
-    kind: string | null;
-    format: string | null;
-    space?: string | null;
-    color: SubjectColor | null;
-  }[];
-  className?: string;
-}) {
+type Work = {
+  id: string;
+  title: string;
+  kind: string | null;
+  format: string | null;
+  space?: string | null;
+  color: SubjectColor | null;
+};
+
+// `className` sets the columns.
+export function WorkCards({ rows, className }: { rows: Work[]; className?: string }) {
   return (
     <ul className={cn("grid gap-3", className)}>
-      {rows.map(({ id, title, kind, format, space, color }) => (
-        <li key={id} className="min-w-0">
-          <Link
-            href={`/items/${id}`}
-            className={cn(
-              TOP_CORNER,
-              "flex h-full flex-col rounded-xl border border-border bg-card outline-none hover:border-input focus-visible:ring-3 focus-visible:ring-ring active:bg-muted",
-            )}
-          >
-            <span className="block space-y-1 px-4 pt-3 pb-4">
-              <span className="block font-semibold break-words">{title}</span>
-              {space && (
-                <span className="block text-sm break-words text-muted-foreground">{space}</span>
-              )}
-            </span>
-            {/* Drawn above the title, but after it here, so the link's name starts with the title. */}
-            <span className={cn(paperTop(color), "order-first justify-start rounded-t-xl")}>
-              <FileTextIcon aria-hidden weight="duotone" className="size-7 shrink-0" />
-              <span className="min-w-0 text-sm font-semibold break-words">
-                {kind === NOTE_KIND ? <Say k="note.text" /> : format}
-              </span>
-            </span>
-          </Link>
+      {rows.map((work) => (
+        <li key={work.id} className="min-w-0">
+          <WorkCard work={work} />
         </li>
       ))}
     </ul>
+  );
+}
+
+// A saved work is a paper, so its card has a dog-ear. The top has the color of its
+// subject, as on Study, and is gray with no subject or color.
+export function WorkCard({ work: { id, title, kind, format, space, color } }: { work: Work }) {
+  return (
+    <Link
+      href={`/items/${id}`}
+      className={cn(
+        TOP_CORNER,
+        "flex h-full flex-col rounded-xl border border-border bg-card outline-none hover:border-input focus-visible:ring-3 focus-visible:ring-ring active:bg-muted",
+      )}
+    >
+      <span className="block space-y-1 px-4 pt-3 pb-4">
+        <span className="block font-semibold break-words">{title}</span>
+        {space && (
+          <span className="block text-sm break-words text-muted-foreground">{space}</span>
+        )}
+      </span>
+      {/* Drawn above the title, but after it here, so the link's name starts with the title. */}
+      <span className={cn(paperTop(color), "order-first justify-start rounded-t-xl")}>
+        <FileTextIcon aria-hidden weight="duotone" className="size-7 shrink-0" />
+        <span className="min-w-0 text-sm font-semibold break-words">
+          {kind === NOTE_KIND ? <Say k="note.text" /> : format}
+        </span>
+      </span>
+    </Link>
   );
 }

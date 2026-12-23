@@ -103,6 +103,12 @@ export const en = {
   "common.archived": "Archived",
   "common.archivedCount": (count: number) => `Archived (${count})`,
 
+  // The search box on Formats, Saved work and Study
+  "search.formats": "Search formats",
+  "search.work": "Search saved work",
+  "search.study": "Search notes, files and quizzes",
+  "search.none": (text: string) => `Nothing found for "${text}". Try another word.`,
+
   // Spaces
   "spaces.empty": "Wala pay subject",
   "spaces.emptyText": "Add your first subject to keep its files in one place.",
@@ -404,6 +410,7 @@ export const en = {
   "formats.editTitle": "Edit format",
   "formats.edit": "Edit this format",
   "formats.more": "More ways to get formats",
+  "formats.recent": "Used lately",
   "formats.edited": "Not the same as the starting format.",
   "formats.keep": "No, keep my changes",
   "formats.name": "Name of this format",

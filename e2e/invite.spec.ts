@@ -1,4 +1,4 @@
-import { expect, openFormat, openSettings, signIn, test } from "./fixtures";
+import { expect, formatCard, openFormat, openSettings, signIn, test } from "./fixtures";
 import { INVITES } from "./settings";
 
 test("a new person joins with a code, picks a course and gets its formats", async ({
@@ -49,8 +49,8 @@ test("a code for a course skips the picker, and Settings can change the course",
   await expect(page).toHaveURL("/formats");
   await expect(page.getByRole("link", { name: /ILAW/ })).toBeVisible();
   // One of each, and the earlier course's formats stay.
-  await expect(page.getByRole("link", { name: /^Networking lab/ })).toHaveCount(1);
-  await expect(page.getByRole("link", { name: /^Reviewer/ })).toHaveCount(1);
+  await expect(formatCard(page, /^Networking lab/)).toHaveCount(1);
+  await expect(formatCard(page, /^Reviewer/)).toHaveCount(1);
 });
 
 test("a starter format says to check it, on the list, to fill in and to edit", async ({

@@ -1,5 +1,5 @@
 import { PDFDocument, StandardFonts } from "pdf-lib";
-import { expect, isWide, menu, openFormat, openFromMenu, openSettings, test } from "./fixtures";
+import { expect, formatCard, isWide, menu, openFormat, openFromMenu, openSettings, test } from "./fixtures";
 import { FIRST_NAME } from "./settings";
 
 test("a Space can be added, renamed, archived and restored", async ({ home: page }) => {
@@ -385,7 +385,7 @@ test("a format can be edited, and reset to the starting format", async ({ home: 
 
   // A fresh load, since pages visited before stay in the page, hidden.
   await page.goto("/formats");
-  await page.getByRole("link", { name: /^My notes/ }).click();
+  await formatCard(page, /^My notes/).click();
   await expect(page.getByRole("heading", { level: 1, name: "My notes" })).toBeVisible();
   await page.getByRole("link", { name: "Edit this format" }).click();
   await page.getByRole("button", { name: "Reset to the original" }).click();
@@ -486,7 +486,7 @@ test("she can make a format from an example, and the example stays as it was", a
   await expect(page.getByRole("heading", { level: 1, name: "Notes for Friday" })).toBeVisible();
 
   await page.goto("/formats");
-  await expect(page.getByRole("link", { name: /^Notes for Friday/ })).toBeVisible();
+  await expect(formatCard(page, /^Notes for Friday/)).toBeVisible();
   await expect(page.getByRole("link", { name: /^Simple notes/ })).toBeVisible();
 });
 

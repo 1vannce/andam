@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { matches, NothingFound, SearchBox, useSearch } from "@/components/search-box";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 import type { PlainKey } from "@/lib/text";
@@ -10,21 +11,43 @@ import { cn } from "@/lib/utils";
 // How many of each show before "See all".
 export const FEW = 4;
 
-// The subjects, with chips above them to show only one, as the groups on Formats do
-// (../formats/format-groups.tsx). `section` is the subject as drawn on the server. No name
-// means no subject. With one group there is nothing to pick, so no chips.
+type Card = { id: string; title: string; card: ReactNode };
+
+// The subjects, with a search box and chips above them to show only one, as the groups on
+// Formats do (../formats/format-groups.tsx). `heading` and `card` are drawn on the server. No
+// name means no subject. With one group there is nothing to pick, so no chips. `columns` is
+// for a subject with one part; two parts share the width.
 export function StudyGroups({
   groups,
+  columns,
 }: {
-  groups: { id: string; name: string | null; section: ReactNode }[];
+  groups: {
+    id: string;
+    name: string | null;
+    heading: ReactNode;
+    parts: { title: PlainKey; cards: Card[] }[];
+  }[];
+  columns: string;
 }) {
   const [picked, setPicked] = useState<string>();
+  const search = useSearch();
   const t = useText();
   // Next.js keeps this page in memory after leaving it. Coming back shows every subject, so a
   // note written since is not hidden.
   useLayoutEffect(() => () => setPicked(undefined), []);
   // All of them again if the picked one is gone, such as after its last note is deleted.
   const only = groups.find(({ id }) => id === picked);
+  const shown = (only ? [only] : groups)
+    .map((group) => ({
+      ...group,
+      parts: group.parts
+        .map(({ title, cards }) => ({
+          title,
+          cards: cards.filter(({ title }) => matches(title, search.query)),
+        }))
+        .filter(({ cards }) => cards.length > 0),
+    }))
+    .filter(({ parts }) => parts.length > 0);
 
   const chip = (id: string | undefined, name: ReactNode) => (
     <button
@@ -40,34 +63,56 @@ export function StudyGroups({
 
   return (
     <div className="space-y-8">
-      {groups.length > 1 && (
-        <div role="group" aria-label={t("tasks.show")} className="flex flex-wrap gap-2">
-          {chip(undefined, <Say k="tasks.filter.all" />)}
-          {groups.map(({ id, name }) => chip(id, name ?? <Say k="space.none" />))}
-        </div>
-      )}
+      <div className="space-y-4">
+        <SearchBox label="search.study" search={search} />
+        {groups.length > 1 && (
+          <div role="group" aria-label={t("tasks.show")} className="flex flex-wrap gap-2">
+            {chip(undefined, <Say k="tasks.filter.all" />)}
+            {groups.map(({ id, name }) => chip(id, name ?? <Say k="space.none" />))}
+          </div>
+        )}
+        <NothingFound query={search.query} found={shown.length > 0} />
+      </div>
       <div className="space-y-12">
-        {(only ? [only] : groups).map(({ id, section }) => (
-          <div key={id}>{section}</div>
+        {shown.map(({ id, name, heading, parts }) => (
+          <section key={id} className="space-y-4">
+            {heading}
+            <div className={cn("grid gap-6", parts.length > 1 && "lg:grid-cols-2 lg:gap-8")}>
+              {parts.map(({ title, cards }) => (
+                <FewCards
+                  key={title}
+                  title={title}
+                  subject={name}
+                  className={parts.length > 1 ? "grid-cols-2" : columns}
+                  cards={cards}
+                  searching={search.query !== ""}
+                />
+              ))}
+            </div>
+          </section>
         ))}
       </div>
     </div>
   );
 }
 
-// The first few cards, and a button for the rest. `className` sets the columns.
+// The first few cards, and a button for the rest. A search shows all it found. `className`
+// sets the columns.
 export function FewCards({
   title,
   subject,
   cards,
   className,
+  searching = false,
 }: {
   title: PlainKey;
   subject: string | null;
-  cards: { id: string; card: ReactNode }[];
+  cards: Pick<Card, "id" | "card">[];
   className: string;
+  searching?: boolean;
 }) {
-  const [all, setAll] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const all = opened || searching;
   const list = useRef<HTMLUListElement>(null);
   const t = useText();
   return (
@@ -87,7 +132,7 @@ export function FewCards({
           variant="gray"
           aria-label={t("study.seeAllNamed", cards.length, t(title), subject ?? t("space.none"))}
           onClick={() => {
-            setAll(true);
+            setOpened(true);
             // The button goes away, so the focus moves on to the first card it brought.
             requestAnimationFrame(() =>
               list.current?.children[FEW]?.querySelector<HTMLElement>("a")?.focus(),

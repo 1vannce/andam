@@ -107,6 +107,12 @@ export const ceb: Strings = {
   "common.archived": "Naka-archive",
   "common.archivedCount": (count: number) => `Naka-archive (${count})`,
 
+  // The search box on Formats, Saved work and Study
+  "search.formats": "Pangitaa ang format",
+  "search.work": "Pangitaa ang na-save nga trabaho",
+  "search.study": "Pangitaa ang note, file ug quiz",
+  "search.none": (text: string) => `Walay nakit-an para sa "${text}". Sulayi ang laing pulong.`,
+
   // Spaces
   "spaces.empty": "Wala pay subject",
   "spaces.emptyText":
@@ -411,6 +417,7 @@ export const ceb: Strings = {
   "formats.editTitle": "Usba ang format",
   "formats.edit": "Usba kining format",
   "formats.more": "Uban pang paagi sa pagkuha og format",
+  "formats.recent": "Bag-ong gigamit",
   "formats.edited": "Dili na pareho sa sinugdanang format.",
   "formats.keep": "Dili, ayaw usba",
   "formats.name": "Ngalan niini nga format",
