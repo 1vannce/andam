@@ -59,7 +59,8 @@ export function SampleForm({ initialShare }: { initialShare: AiShare | null }) {
     [],
   );
 
-  // The prompt shows only once copying was blocked, so it is selected after that.
+  // The prompt shows only once copying was blocked, so it is selected after that. The button
+  // selects it on a later try.
   useEffect(() => {
     if (copied === "blocked") prompt.current?.select();
   }, [copied]);
@@ -180,7 +181,10 @@ export function SampleForm({ initialShare }: { initialShare: AiShare | null }) {
           variant="outline"
           className="max-sm:w-full"
           disabled={empty}
-          onClick={() => copy(samplePrompt(sample))}
+          onClick={async () => {
+            await copy(samplePrompt(sample));
+            prompt.current?.select();
+          }}
         >
           <Say k="fill.copy" />
         </Button>
