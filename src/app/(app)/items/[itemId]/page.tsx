@@ -163,11 +163,11 @@ async function Item({ params }: Pick<Props, "params">) {
     sections.length > 0 && (work.parts || templateKind !== OWN_KIND)
       ? checkAnswer(
           text,
+          neededHeadings(sections, isStartingPart(templateKind)),
           neededHeadings(
-            // A part with photos gets its heading from the app.
-            sections.filter(({ title }) => !photos.some(({ part }) => part === title)),
+            sections.filter(({ title }) => photos.some(({ part }) => part === title)),
             isStartingPart(templateKind),
-          ),
+          ).map(({ heading }) => heading),
         )
       : undefined;
   const view = workViewFor(templateKind)?.({ id: item.id, text, aiOn: aiSettings().enabled });
