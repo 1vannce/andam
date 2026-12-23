@@ -36,7 +36,7 @@ test("each blank is listed, also in a table", () => {
 });
 
 test("the text decides nothing: an empty answer and one with no parts are fine", () => {
-  expect(checkAnswer("", [])).toEqual({ missing: [], order: [], blanks: [] });
+  expect(checkAnswer("", [])).toEqual({ noNeeded: true, missing: [], order: [], blanks: [] });
 });
 
 const headings = (sections: TemplateSection[]) => neededHeadings(sections, isStartingPart("own"));
@@ -115,6 +115,21 @@ test("bold labels on lines under each other are found", () => {
   expect(checkAnswer("🔑 **Key ideas:** x\n**Examples:** y\n**Quick check:** z", needed)).toEqual({ missing: [], order: [], blanks: [] });
 });
 
+test("bold bullets and a numbered line are parts, and a sentence that starts in bold is not", () => {
+  expect(missing("- **Key ideas:** x\n- **Examples:** y", "Key ideas", "Examples")).toEqual([]);
+  expect(missing("## Data tables\n\nx\n\n6. Documentation:\n\ny", "Data tables", "Documentation")).toEqual([]);
+  expect(missing("## Key ideas\n\n**Examples** of cells are many.", "Key ideas", "Examples")).toEqual(["Examples"]);
+});
+
+test("a blank after a part with a photo still counts under the next heading", () => {
+  const text = "## Documentation\n\n[BLANK: photo]\n\n### Setup\n\n[BLANK: photo]\n\n## References\n\n[BLANK: author]";
+  expect(checkAnswer(text, [{ heading: "Documentation" }], ["Documentation"]).blanks).toEqual(["author"]);
+});
+
+test("a format with no fixed headings says so", () => {
+  expect(checkAnswer("x", headings(starting("module"))).noNeeded).toBe(true);
+});
+
 test("one heading counts for one part", () => {
   const parts = ["A. Activity", "B. Activity"];
   expect(missing("**Activity**\n\nx", ...parts)).toEqual(["B. Activity"]);
@@ -143,7 +158,7 @@ test("a part that has its photo needs no heading and no photo", () => {
 });
 
 test("a numbered list is not the parts of a format", () => {
-  expect(missing("## Key ideas\n\nx\n\n## References\n\n1. Examples", "Examples", "Key ideas")).toEqual(["Examples"]);
+  expect(missing("## Key ideas\n\nx\n\n## References\n\n1. Examples\n2. Book", "Examples", "Key ideas")).toEqual(["Examples"]);
   expect(missing("Intro\n\n1. apples\n2. pears", "Part 1", "Step 2")).toEqual(["Part 1", "Step 2"]);
 });
 
@@ -162,7 +177,7 @@ test("a part the user wrote is needed, also with a common title or another part'
     headings([
       { title: "Summary", instructions: "Sum up the results." },
       { title: "Given", instructions: "List what is given." },
-      { title: "Body", instructions: "Argue in three paragraphs." },
+      { title: "Body", instructions: "Argue in three paragraphs, with no heading numbers." },
       { title: "Answers", instructions: 'Answer each item under the heading "Questions".' },
     ]),
   ).toEqual([{ heading: "Summary" }, { heading: "Given" }, { heading: "Body" }, { heading: "Answers" }]);

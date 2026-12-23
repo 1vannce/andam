@@ -15,11 +15,16 @@ export type AnswerCheck = {
   order: string[];
   // What each blank asks for. "" when it does not say.
   blanks: string[];
+  // The format names no heading that must be there.
+  noNeeded?: true;
 };
 
 // The sentence that names a part's own heading, as every pack writes it. A part can speak of
 // another part's heading too, as in "Answer each item under the heading ...".
 const NAMED_HEADING = /(?:^|[.!?]\s+)Use the heading ["“]([^"“”]+)["”]/i;
+
+const MAY_SKIP = /\b(?:write|include|add) (?:it|them|this) (?:only )?if\b|\bskip this\b/i;
+const MAY_SKIP_THIS = /\b(?:write|include|add|skip) this part\b[^.]*\bif\b/i;
 
 // `isKnown` says that a part came with the app as it is. Those say which heading to use, or
 // have none, as in a letter. For a part the user wrote, its title is the heading.
@@ -31,13 +36,15 @@ export function neededHeadings(
     // The app draws these itself.
     if (section.blank === "saved") return [];
     const { title, instructions } = section;
-    if (/\bno heading\b/i.test(instructions)) return [];
+    const known = isKnown(section, sections);
+    // What a user writes may speak of something inside the part, as "no heading numbers".
+    if ((known ? /\bno heading\b/i : /\bno heading(?=[.,;]|\s*$)/i).test(instructions)) return [];
     const named = NAMED_HEADING.exec(instructions)?.[1];
     const heading = named ?? title;
-    if (/\b(?:write|include|add) (?:it|them|this) (?:only )?if\b|\bskip this\b/i.test(instructions)) {
+    if ((known ? MAY_SKIP : MAY_SKIP_THIS).test(instructions)) {
       return [{ heading, optional: true }];
     }
-    return [named || section.blank || !isKnown(section, sections) ? { heading } : { heading, optional: true }];
+    return [named || section.blank || !known ? { heading } : { heading, optional: true }];
   });
 }
 
@@ -53,7 +60,8 @@ export function checkAnswer(
 ): AnswerCheck {
   const marks = readDocument(text).flatMap((block) => marksOf(block));
   const names = needed.map(({ heading }) => readName(heading));
-  // Plain items of a numbered list are the parts only when nothing else is.
+  // Plain items of a numbered list are the parts only when nothing else is. A list of one
+  // item, as "6. Documentation:", is a line of its own.
   const outside = findPlaces(marks.map((mark) => (mark.inList ? undefined : mark.reads)), names);
   const places = outside.some((at) => at.length > 0)
     ? outside
@@ -61,13 +69,19 @@ export function checkAnswer(
 
   const found = needed.map(({ heading, optional }, i) => ({ heading, optional, at: places[i] }));
   const present = found.filter(({ at }) => at.length > 0);
+  // The part a blank is in: the last one before it, unless another heading of the same or a
+  // higher level came after.
   const partAt = (place: number) => {
+    let highest = Infinity;
     for (let at = place; at >= 0; at--) {
+      const { level } = marks[at];
       const part = present.find((one) => one.at.includes(at));
-      if (part) return part.heading;
+      if (part) return highest > (level ?? 6) ? part.heading : undefined;
+      if (level) highest = Math.min(highest, level);
     }
   };
   return {
+    ...(needed.every(({ optional }) => optional) && { noNeeded: true as const }),
     missing: found
       .filter(({ heading, at, optional }) => at.length === 0 && !optional && !hasPhotos.includes(heading))
       .map(({ heading }) => heading),
@@ -132,8 +146,9 @@ function isInOrder(places: number[][]) {
 type Reading = { names: Name[]; open: boolean };
 
 // What the check looks at, in the order of the answer: a line that can name a part, with the
-// ways to read it, or a blank, with what it asks for. `inList`: a plain item of a list.
-type Mark = { reads?: Reading[]; inList?: boolean; blank?: string };
+// ways to read it, or a blank, with what it asks for. `inList`: a plain item of a
+// list. `level`: of a heading.
+type Mark = { level?: number; reads?: Reading[]; inList?: boolean; blank?: string };
 
 // A heading, a line of its own, a start in bold, and the start of an item in a numbered list
 // can name a part. A code block has no names and no blanks.
@@ -141,7 +156,10 @@ function marksOf(block: Block): Mark[] {
   const read = (text: string, open: boolean) => ({ names: readNames(text), open });
   switch (block.type) {
     case "heading":
-      return [{ reads: [read(plainText(block.runs), true)] }, ...blanksOf(block.runs)];
+      return [
+        { level: block.level, reads: [read(plainText(block.runs), true)] },
+        ...blanksOf(block.runs),
+      ];
     case "paragraph":
       return [
         ...linesOf(block.runs).map((runs) => {
@@ -150,9 +168,13 @@ function marksOf(block: Block): Mark[] {
           const rest = runs.slice(from);
           const end = rest.findIndex(({ bold }) => !bold);
           const bold = end < 0 ? rest : rest.slice(0, end);
+          // "**Examples** of cells are many." is a sentence.
+          const isLabel =
+            /[:.–—-]\s*$/.test(plainText(bold)) ||
+            !/^\s*[\p{L}\p{N}]/u.test(plainText(rest.slice(bold.length)));
           return {
             reads: [
-              ...(bold.length > 0 ? [read(plainText(bold), true)] : []),
+              ...(bold.length > 0 && isLabel ? [read(plainText(bold), true)] : []),
               read(plainText(runs), false),
             ],
           };
@@ -166,12 +188,15 @@ function marksOf(block: Block): Mark[] {
         return blocks.flatMap((inner, i) =>
           marksOf(inner).flatMap(({ reads, blank }, at): Mark[] => {
             if (blank !== undefined) return [{ blank }];
-            if (!isNumbered || i > 0 || !reads) return [];
+            if (ticked !== undefined || i > 0 || !reads) return [];
+            // "- Key ideas" is an item. "- **Key ideas:** ..." is a label.
+            const isLabel = reads.some(({ open }) => open);
+            if (!isNumbered) return isLabel ? [{ reads: reads.filter(({ open }) => open) }] : [];
             const numbered = reads.map(({ names, open }) => ({
               names: names.map((name) => ({ ...name, number: name.number ?? (at === 0 ? number : undefined) })),
               open,
             }));
-            return [{ reads: numbered, inList: !reads.some(({ open }) => open) }];
+            return [{ reads: numbered, inList: !isLabel && block.items.length > 1 }];
           }),
         );
       });

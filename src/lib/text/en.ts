@@ -828,6 +828,7 @@ export const en = {
   "checkAnswer.blanks": (count: number, what: string) =>
     `${count} ${count === 1 ? "blank" : "blanks"} still to fill${what ? `, such as: ${what}` : ""}.`,
   "checkAnswer.canMiss": "This check only looks at headings and blanks, so it can miss things. Read your work too.",
+  "checkAnswer.noNeeded": "This check found no blank. This format has no fixed headings, so parts were not checked. Read your work too.",
   "checkAnswer.none": "This check found no missing heading and no blank. It can miss things, so read your work too.",
   "answer.sayAi": "Your school may ask you to say you used AI. You can copy this line:",
   "answer.sayAiLine": "I used an AI tool to help make this work.",
