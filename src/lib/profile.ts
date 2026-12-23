@@ -14,6 +14,7 @@ export const getProfile = cache(() =>
         name: true,
         course: true,
         courseName: true,
+        packRequestedAt: true,
         theme: true,
         mode: true,
         language: true,

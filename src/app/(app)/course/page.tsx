@@ -6,6 +6,8 @@ import { getProfile } from "@/lib/profile";
 import { COURSES } from "@/lib/template-sections";
 import { SettingsPage } from "../settings/settings-page";
 import { CoursePicker } from "./course-picker";
+import { OTHER } from "./limits";
+import { RequestPack } from "./request-pack";
 
 export const metadata: Metadata = { title: "Your course" };
 
@@ -33,9 +35,14 @@ export default function CoursePage() {
 async function Picker() {
   const profile = await getProfile();
   return (
-    <CoursePicker
-      courses={COURSES}
-      saved={{ course: profile?.course ?? null, courseName: profile?.courseName ?? null }}
-    />
+    <div className="space-y-8">
+      <CoursePicker
+        courses={COURSES}
+        saved={{ course: profile?.course ?? null, courseName: profile?.courseName ?? null }}
+      />
+      {profile?.course === OTHER && profile.courseName && (
+        <RequestPack courseName={profile.courseName} asked={profile.packRequestedAt !== null} />
+      )}
+    </div>
   );
 }

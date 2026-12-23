@@ -32,6 +32,7 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
       <div className="space-y-4">
         <Suspense>
           <SignInError searchParams={searchParams} />
+          <Deleted searchParams={searchParams} />
         </Suspense>
         <form action={signIn} className="space-y-4">
           <SignInButton />
@@ -79,6 +80,15 @@ async function SignInError({
   return (
     <p role="alert" className="font-semibold text-destructive">
       Sign-in did not finish. Please try again.
+    </p>
+  );
+}
+
+async function Deleted({ searchParams }: Pick<PageProps<"/sign-in">, "searchParams">) {
+  if (!(await searchParams).deleted) return null;
+  return (
+    <p role="status" className="font-semibold">
+      Your account is deleted, with everything in it.
     </p>
   );
 }

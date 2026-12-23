@@ -2,7 +2,8 @@ import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { readShare, releaseTurn, shareOut, takeTurn, type AiRules } from "./ai-turns";
 import { asUser, type Db } from "./as-user";
-import { aiRequests, profiles } from "./schema";
+import { removeAccount } from "./delete-account";
+import { aiPastRequests, aiRequests, profiles } from "./schema";
 import { addUser, createTestDb } from "./test-db";
 
 let db: Db;
@@ -17,6 +18,7 @@ afterAll(() => close());
 beforeEach(async () => {
   // The total counts everyone, so each test starts with nobody's turns.
   await db.delete(aiRequests);
+  await db.delete(aiPastRequests);
   ana = await letIn("ana@example.com");
   ben = await letIn("ben@example.com");
 });
@@ -159,26 +161,27 @@ test("gives no turn past a person's limit, even to tries at the same moment", as
   expect(tries.filter(({ status }) => status === "ok")).toHaveLength(2);
 });
 
-test("rows a user adds past the app cannot use up everyone's total", async () => {
-  await asUser(db, ana.id, async (tx) => {
-    for (let i = 0; i < 150; i++) {
-      await tx.execute(sql`insert into ai_requests (owner_id) values (${ana.id})`);
-    }
-  });
+test("one person's rows past their limit do not use up everyone's total", async () => {
+  await addRows(ana, 150);
   expect(await readShare(db, ana.id, rules())).toMatchObject({ left: 0, sharedUsedUp: false });
   // At most 20 of hers count, so 80 are left for the others.
   expect(await readShare(db, ben.id, rules({ limit: 20, total: 21 }))).toMatchObject({ left: 1 });
   expect(await takeTurn(db, ben.id, rules())).toMatchObject({ status: "ok" });
 });
 
+test("deleting an account does not give the app's total back", async () => {
+  await addRows(ana, 5);
+  await addRows(ana, 3, daysAgo(4));
+  await removeAccount(db, { ...ana, email: "ana@example.com" });
+  // Today's five, and none of the older ones.
+  expect(await db.$count(aiPastRequests)).toBe(5);
+  expect(await readShare(db, ben.id, rules({ total: 5 }))).toMatchObject({ sharedUsedUp: true });
+  expect(await readShare(db, ben.id, rules({ total: 7 }))).toMatchObject({ left: 2 });
+});
+
 test("rows of accounts the app did not let in count for nobody", async () => {
   for (const email of ["out1@example.com", "out2@example.com"]) {
-    const outsider = await addUser(db, email);
-    await asUser(db, outsider.id, async (tx) => {
-      for (let i = 0; i < 20; i++) {
-        await tx.execute(sql`insert into ai_requests (owner_id) values (${outsider.id})`);
-      }
-    });
+    await addRows(await addUser(db, email), 20);
   }
   // Neither the total nor the number of people changes.
   expect(await readShare(db, ana.id, rules({ total: 30 }))).toEqual({
@@ -214,7 +217,7 @@ test("a turn given back is only the user's own fresh one", async () => {
   expect(await db.$count(aiRequests, eq(aiRequests.id, old.id))).toBe(1);
 });
 
-test("a user cannot see others' turns, undo one, set its time, or add one for someone else", async () => {
+test("a user can only read their own turns, never add, change or undo one", async () => {
   await addRows(ben, 2);
   await takeTurn(db, ana.id, rules());
   expect(await asUser(db, ana.id, (tx) => tx.$count(aiRequests))).toBe(1);
@@ -224,11 +227,13 @@ test("a user cannot see others' turns, undo one, set its time, or add one for so
   await expect(
     asUser(db, ana.id, (tx) => tx.update(aiRequests).set({ createdAt: new Date(0) })),
   ).rejects.toEqual(failsWith("42501"));
-  await expect(
-    asUser(db, ana.id, (tx) =>
-      tx.execute(sql`insert into ai_requests (owner_id) values (${ben.id})`),
-    ),
-  ).rejects.toEqual(failsWith("42501"));
+  for (const owner of [ana, ben]) {
+    await expect(
+      asUser(db, ana.id, (tx) =>
+        tx.execute(sql`insert into ai_requests (owner_id) values (${owner.id})`),
+      ),
+    ).rejects.toEqual(failsWith("42501"));
+  }
   await expect(
     asUser(db, ana.id, (tx) =>
       tx.insert(aiRequests).values({ ownerId: ana.id, createdAt: new Date(2100, 0, 1) }),

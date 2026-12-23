@@ -414,7 +414,8 @@ test("full screen that ends by itself leaves no step behind for Back", async ({ 
     localStorage.setItem(key, "Theirs");
   });
   await other.close();
-  await expect(editor(page)).toContainText("Theirs");
+  // Not by its name: while it opens, the plain text box has the same one for a moment.
+  await expect(page.locator(".cm-content")).toContainText("Theirs");
   await expect(page.getByRole("button", { name: "Full screen", exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/items\/new/);
   // Longer than the step takes to go.

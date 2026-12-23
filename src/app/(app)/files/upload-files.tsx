@@ -4,9 +4,12 @@ import { UploadSimpleIcon } from "@phosphor-icons/react/ssr";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { Say, SayMessage } from "@/components/say";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { EXTENSIONS, FILE_TYPES } from "@/lib/files";
+import type { UploadSpace } from "@/db/upload-limits";
+import { EXTENSIONS, FILE_TYPES, inMegabytes, isAlmostFull } from "@/lib/files";
 import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
+import { DRIVE_READY } from "@/lib/drive-ready";
+import { DriveButton } from "./drive-button";
 import { uploadFile } from "./upload-file";
 
 type Upload = {
@@ -28,6 +31,7 @@ const ACCEPT = [
 export function UploadFiles({ spaceId }: { spaceId: string }) {
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [added, setAdded] = useState(0);
+  const [space, setSpace] = useState<UploadSpace>();
   const nextId = useRef(0);
   const queue = useRef<Promise<void>>(Promise.resolve());
   const inputId = useId();
@@ -38,6 +42,7 @@ export function UploadFiles({ spaceId }: { spaceId: string }) {
   useLayoutEffect(
     () => () => {
       setAdded(0);
+      setSpace(undefined);
       setUploads((list) => list.filter((upload) => !upload.error));
     },
     [],
@@ -53,11 +58,12 @@ export function UploadFiles({ spaceId }: { spaceId: string }) {
   function send({ id, file }: Upload) {
     queue.current = queue.current.then(async () => {
       change(id, { percent: 0 });
-      const { error, canRetry } = await uploadFile(file, spaceId, (percent) =>
+      const { error, canRetry, space } = await uploadFile(file, spaceId, (percent) =>
         change(id, { percent }),
       );
       if (error) return change(id, { percent: undefined, error, canRetry });
       remove(id);
+      setSpace(space);
       setAdded((count) => count + 1);
     });
   }
@@ -97,6 +103,8 @@ export function UploadFiles({ spaceId }: { spaceId: string }) {
           <Say k="files.types" />
         </p>
       </div>
+
+      {DRIVE_READY && <DriveButton spaceId={spaceId} />}
 
       {uploads.length > 0 && (
         <ul className="space-y-2">
@@ -154,6 +162,11 @@ export function UploadFiles({ spaceId }: { spaceId: string }) {
       )}
       <p role="status" className="font-semibold empty:hidden">
         {added > 0 && <Say k="files.added" args={[added]} />}
+      </p>
+      <p role="status" className="text-muted-foreground empty:hidden">
+        {space && isAlmostFull(space) && (
+          <Say k="files.almostFull" args={[inMegabytes(space.used), inMegabytes(space.limit)]} />
+        )}
       </p>
     </div>
   );

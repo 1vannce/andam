@@ -1,18 +1,15 @@
 import type { PhotoImage } from "./photos";
 
-// Loaded only when a download starts. Runs in the browser.
+// Loaded only when a download starts or a photo is uploaded. Runs in the browser.
 
 // Big enough to print sharp across a page, small enough to keep the file light.
 const MAX_SIDE = 2400;
 
-// Turns an uploaded photo into a JPEG for the Word and PDF files: the right way up,
+// Turns a photo into a JPEG, for the Word and PDF files and for an upload: the right way up,
 // since phones often save a photo sideways with a note to turn it, and on white,
 // since a JPEG has no see-through parts.
-async function loadPhoto(fileId: string): Promise<PhotoImage> {
-  const response = await fetch(`/files/${fileId}`);
-  if (!response.ok) throw new Error("The photo did not load.");
-  // After the session ends, this is the sign-in page instead, and this throws.
-  const bitmap = await decode(await response.blob());
+export async function asJpeg(photo: Blob): Promise<PhotoImage> {
+  const bitmap = await decode(photo);
   const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
   const width = Math.max(1, Math.round(bitmap.width * scale));
   const height = Math.max(1, Math.round(bitmap.height * scale));
@@ -30,6 +27,13 @@ async function loadPhoto(fileId: string): Promise<PhotoImage> {
   );
   if (!jpeg) throw new Error("The photo could not be drawn.");
   return { bytes: new Uint8Array(await jpeg.arrayBuffer()), width, height };
+}
+
+async function loadPhoto(fileId: string): Promise<PhotoImage> {
+  const response = await fetch(`/files/${fileId}`);
+  if (!response.ok) throw new Error("The photo did not load.");
+  // After the session ends, this is the sign-in page instead, and `asJpeg` throws.
+  return asJpeg(await response.blob());
 }
 
 // Older browsers do not know "from-image" and throw. They turn photos by themselves.

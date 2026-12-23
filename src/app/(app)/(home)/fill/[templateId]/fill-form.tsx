@@ -30,6 +30,8 @@ type Props = {
   // The language the AI writes in, from Settings.
   language: LanguageChoice;
   template: PromptInput["template"] & { id: string; kind: string };
+  // Made from public sources, so the user checks it against the instructor's own.
+  starter?: boolean;
   spaces: { id: string; name: string }[];
   // Saved details the template needs that have no value yet, by Space ("" for none).
   missingDetails: Record<string, string[]>;
@@ -52,6 +54,7 @@ export function FillForm({
   userId,
   language,
   template,
+  starter = false,
   spaces,
   missingDetails,
   files,
@@ -162,7 +165,14 @@ export function FillForm({
 
   return (
     <div className="space-y-8">
-      <PageTitle>{template.name}</PageTitle>
+      <div className="space-y-2">
+        <PageTitle>{template.name}</PageTitle>
+        {starter && (
+          <p>
+            <Say k="module.starter" />
+          </p>
+        )}
+      </div>
 
       {spaces.length > 0 && (
         <div data-tour="fill-subject" className="space-y-2">

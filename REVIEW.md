@@ -43,10 +43,11 @@ Access and data:
 
 - The user ID comes from the session, never from input
 - The plain database connection, which skips row level security, is used only in
-  `src/db/` and `scripts/`. `src/db/index.ts` offers app code six ways in:
-  `queryAsUser`, `prepareAccount` and `joinWithCode` for the sign-in callback, and three
-  for the daily AI limit: `aiShare` and `takeAiTurn`, which count everyone's turns and
-  give back numbers only, never whose they are, and `releaseAiTurn`, which gives one back. `src/db/joined.ts`
+  `src/db/` and `scripts/`. `src/db/index.ts` offers app code ten ways in:
+  `queryAsUser`; `prepareAccount`, `joinWithCode` and `joinOpenly` for the sign-in callback;
+  `readClassPack` and `countClassPackJoin`, which need a whole class pack code; and three for the daily AI limit: `aiShare` and `takeAiTurn`, which count everyone's turns and
+  give back numbers only, never whose they are, and `releaseAiTurn`, which gives one back.
+  The last is `deleteOwnAccount`, which deletes the account of the session. `src/db/joined.ts`
   has one more, `hasJoined`, for `checkAccess` only. Flag any new one
 - Only `checkAccess` decides who gets in, and it never trusts `user_metadata` or
   `user.email`
@@ -58,17 +59,29 @@ Access and data:
 - A new table has an `owner_id`, `ownerPolicies`, a migration that revokes
   everything and then grants only what is needed, and a case in
   `src/db/as-user.test.ts`
-- Nothing grants `authenticated` insert on `profiles`. The storage rules rely on it
+- Nothing grants `authenticated` insert on `profiles`, which the storage rules rely on, or on
+  `ai_requests`, or a user could use up everyone's AI answers
 - Migration SQL is safe with data in place: flag `DROP`, a column type change, a
   rename written as drop and add, or `NOT NULL` without a default
+- A new table with an `owner_id` cascades when the account is deleted, and has a row in `fill`
+  in `src/db/delete-account.test.ts`
 - `drizzle/meta/` is not edited by hand
+
+Class packs:
+
+- What is behind a code is only formats, and never says who shared it
+- Formats from a code are checked with `ownFormatSchema` and shown before they are added
 
 Files and saved work:
 
+- Nobody can read or change a storage limit but their own through `upload_limit`, and the
+  bucket's insert and update rules both ask for room
 - The bucket stays private, and files open only through short signed links made
   after the row is read as the user
 - An uploaded file and its `items` row are saved and deleted together, with the
   helpers in `src/lib/uploads.ts`
+- Google Drive: the only permission asked for is `drive.file`, Google's token stays in the
+  browser's memory (`src/lib/drive-pass.ts`), and Google's scripts load only after a tap
 - A change to `src/lib/document.ts` or the exports has a test that every word stays
 
 Browser and privacy:

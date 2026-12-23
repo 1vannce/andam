@@ -1,6 +1,6 @@
-import { and, asc, desc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import type { Metadata } from "next";
-import { notFound, unstable_rethrow } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { BackLink } from "@/components/back-link";
@@ -12,15 +12,16 @@ import {
   TitleBones,
 } from "@/components/skeleton";
 import { Say } from "@/components/say";
-import { aiShare, queryAsUser } from "@/db";
-import { describeError } from "@/db/describe-error";
+import { queryAsUser } from "@/db";
 import { items, spaces, templates } from "@/db/schema";
 import { aiSettings } from "@/lib/ai";
-import { todaysRules } from "@/lib/ai/usage";
+import { readAiShare } from "@/lib/ai/share";
+import { driveExtension, readDriveType } from "@/lib/drive-types";
 import { extensionOf } from "@/lib/files";
 import { mergeDetails, missingDetails, readDetails } from "@/lib/saved-details";
+import type { SendFile } from "@/lib/send-files";
 import { requireUser } from "@/lib/session";
-import { readSections } from "@/lib/template-sections";
+import { isStarter, readSections } from "@/lib/template-sections";
 import { NOTE_KIND } from "@/lib/work";
 import { Tour } from "../../../tour";
 import { FillForm } from "./fill-form";
@@ -65,17 +66,6 @@ export default function FillPage({ params }: Props) {
   );
 }
 
-// Null, which hides AI help, when the count fails: Copy prompt must work without it.
-async function readAiShare(ai: ReturnType<typeof aiSettings>) {
-  try {
-    return await aiShare(todaysRules(ai));
-  } catch (error) {
-    unstable_rethrow(error);
-    console.error("AI help could not count today's turns.", describeError(error));
-    return null;
-  }
-}
-
 async function Fill({ params }: Pick<Props, "params">) {
   const id = z.uuid().safeParse((await params).templateId);
   if (!id.success) notFound();
@@ -97,7 +87,7 @@ async function Fill({ params }: Pick<Props, "params">) {
       profile: await tx.query.profiles.findFirst({
         columns: { details: true, language: true, languageMix: true },
       }),
-      // The uploads of each Space, to send to the AI with the prompt.
+      // The files of each Space, uploads and Drive links, to send to the AI with the prompt.
       uploads:
         activeSpaces.length > 0
           ? await tx
@@ -105,13 +95,14 @@ async function Fill({ params }: Pick<Props, "params">) {
                 id: items.id,
                 title: items.title,
                 filePath: items.filePath,
+                driveId: items.driveId,
+                content: items.content,
                 spaceId: items.spaceId,
               })
               .from(items)
               .where(
                 and(
                   eq(items.kind, "file"),
-                  isNotNull(items.filePath),
                   inArray(
                     items.spaceId,
                     activeSpaces.map(({ id }) => id),
@@ -166,6 +157,7 @@ async function Fill({ params }: Pick<Props, "params">) {
         languageMix: profile?.languageMix ?? null,
       }}
       template={{ ...template, sections }}
+      starter={isStarter(template.kind)}
       spaces={activeSpaces.map(({ id, name }) => ({ id, name }))}
       missingDetails={missing}
       notes={notes}
@@ -173,11 +165,13 @@ async function Fill({ params }: Pick<Props, "params">) {
       files={Object.fromEntries(
         activeSpaces.map(({ id }) => [
           id,
-          uploads.flatMap(({ spaceId, filePath, ...file }) =>
-            spaceId === id && filePath
-              ? [{ ...file, extension: extensionOf(filePath) ?? null }]
-              : [],
-          ),
+          uploads
+            .filter(({ spaceId }) => spaceId === id)
+            .map(({ id, title, filePath, driveId, content }): SendFile => {
+              if (!driveId) return { id, title, extension: extensionOf(filePath ?? "") ?? null };
+              const type = readDriveType(content);
+              return { id, title, extension: driveExtension(type), drive: { id: driveId, type } };
+            }),
         ]),
       )}
     />

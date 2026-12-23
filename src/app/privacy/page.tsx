@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { title: "Privacy" };
 
 // Change this with every change to the text below.
-const LAST_CHANGED = "December 22, 2026";
+const LAST_CHANGED = "December 23, 2026";
 
 // Public, so it reads no session and no user's rows. In plain English, like the sign-in
 // page. Every line says what the code does today: a change to what Andam keeps, sends or
@@ -37,16 +37,31 @@ export default function PrivacyPage() {
           <li>Your course, your look and your language.</li>
           <li>Your subjects, with their colors and class times, and your tasks.</li>
           <li>Your formats, with the changes you make to them.</li>
+          <li>How much storage your files may use, if it is not the usual 30 MB.</li>
           <li>
             Your saved work and the notes you write in Andam, with their titles, photo captions
-            and the saved details they were made with.
+            and the saved details they were made with. For each, also the exam topics you tick
+            and whether you marked it as one of your best.
           </li>
           <li>
             Your saved details, such as the name, section and school printed on your papers.
           </li>
           <li>The files and photos you upload to a subject.</li>
+          <li>
+            For a file you add from Google Drive: a link to it, its name and its type. The file
+            itself stays in your Drive.
+          </li>
+          <li>
+            Formats you share by a code: a copy of the formats you pick, the name you give them
+            and how many people joined.
+          </li>
+          <li>When you asked for formats for a course that is not on the list.</li>
           <li>When you used the built-in AI, to keep to the daily limits.</li>
           <li>The invite code you joined with, if you used one.</li>
+          <li>
+            If you signed in with no invite code while Andam was open to new people: when you got in
+            line, and when you got a place.
+          </li>
           <li>
             If the maker of Andam set up your account before you first signed in: the email
             address, name, subjects, look and welcome message they typed for you.
@@ -54,8 +69,8 @@ export default function PrivacyPage() {
         </ul>
         <p>
           If you sign in with Google but do not have access to Andam, you are signed out again.
-          Your basic Google profile and sign-in record still stay, and you can ask to have them
-          deleted.
+          Your basic Google profile, your sign-in record and your place in line, if you have one,
+          still stay, and you can ask to have them deleted.
         </p>
       </Part>
 
@@ -97,7 +112,10 @@ export default function PrivacyPage() {
             IP address. Files go straight between your device and Supabase.
           </li>
           <li>
-            <strong className="font-semibold">Google</strong> signs you in.
+            <strong className="font-semibold">Google</strong> signs you in. If you add a file from
+            Google Drive, or send one to an AI app, your browser also talks to Google Drive.
+            Google asks you first, and Andam reaches only the files you pick. The file goes from
+            Google to your device, and Google&apos;s permission is not saved.
           </li>
           <li>
             <strong className="font-semibold">Groq</strong> runs the built-in AI. It gets text
@@ -117,9 +135,13 @@ export default function PrivacyPage() {
             and text, the Flashcards or Quiz format, the subject&apos;s name and the language.
           </li>
           <li>
+            When you make a format from a sample with &quot;List the parts&quot;, Groq gets the
+            text of the sample as you left it in the box, never the file.
+          </li>
+          <li>
             Andam does not add your name, your email address or what is in your saved details,
             and it never sends Groq your files or photos. If you typed a name into the task, the
-            format or the saved work, it goes along.
+            format, the sample or the saved work, it goes along.
           </li>
           <li>
             Andam&apos;s Groq account has Zero Data Retention turned on. That is Groq&apos;s
@@ -134,7 +156,9 @@ export default function PrivacyPage() {
 
       <Part title="Who can see it">
         <p>
-          Other people who use Andam cannot see your things. The maker of Andam runs the database
+          Other people who use Andam cannot see your things. The one exception is a format you
+          share by a code: anyone in Andam with the code sees its name, parts and rules, and the
+          name you gave the code, but not who shared it. The maker of Andam runs the database
           and the file storage, so they are able to open what is in them.
         </p>
       </Part>
@@ -145,8 +169,12 @@ export default function PrivacyPage() {
           you made yourself in the app. A subject can be archived, which hides it but keeps it.
         </p>
         <p>
-          To delete your whole account and everything in it, ask the maker of Andam. See Contact
-          below.
+          To delete your whole account, open Settings, then &quot;Delete my account&quot;. Your
+          files, your work, your profile and your sign-in record are deleted right away. Two things
+          may stay. One is the times of your last AI answers, with nothing that says they were
+          yours, to keep the daily total right. The other is Supabase&apos;s own log of sign-ins,
+          which can hold your email address and IP address. If you cannot sign in, ask the maker of
+          Andam. See Contact below.
         </p>
         <p>
           The maker may also hold backup copies of the database and of uploaded files, such as
@@ -182,14 +210,15 @@ async function Contact() {
   const email = await contactEmail();
   return email ? (
     <>
-      <p>For a question, or to have your account deleted, email the maker of Andam:</p>
+      <p>For a question, or if you cannot delete your account yourself, email the maker of Andam:</p>
       <a href={`mailto:${email}`} className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}>
         {email}
       </a>
     </>
   ) : (
     <p>
-      For a question, or to have your account deleted, ask the person who told you about Andam.
+      For a question, or if you cannot delete your account yourself, ask the person who told you
+      about Andam.
     </p>
   );
 }

@@ -6,22 +6,32 @@ import { PageTitle } from "@/components/page-title";
 import { Say } from "@/components/say";
 import { Input } from "@/components/ui/input";
 import type { Formulas } from "@/lib/formulas";
+import type { PlainKey } from "@/lib/text";
 
 type Props = {
-  spaceName: string;
+  // The file's name, until the user changes it.
+  name: string;
+  // Its words, when it is not for one subject.
+  words?: { title: PlainKey; intro: PlainKey; none: PlainKey };
   works: { id: string; title: string; piece: DownloadPiece }[];
   // The number shown when the subject has more works than that.
   more: number | null;
   formulas: Formulas;
 };
 
+const OF_SUBJECT = {
+  title: "together.title",
+  intro: "together.intro",
+  none: "spaces.noWork",
+} as const;
+
 // Tick saved works in the order they go, then download them as one file. Nothing is
 // saved: the order and the file name last only while the page is open.
-export function Together({ spaceName, works, more, formulas }: Props) {
+export function Together({ name: firstName, words = OF_SUBJECT, works, more, formulas }: Props) {
   const [ticked, setTicked] = useState<string[]>([]);
   // A work deleted while this page was open drops out, so the numbers stay in a row.
   const picked = ticked.filter((pick) => works.some((work) => work.id === pick));
-  const [name, setName] = useState(spaceName);
+  const [name, setName] = useState(firstName);
   const id = useId();
 
   const toggle = (workId: string) =>
@@ -34,21 +44,21 @@ export function Together({ spaceName, works, more, formulas }: Props) {
     <div className="space-y-8">
       <div className="space-y-2">
         <PageTitle>
-          <Say k="together.title" />
+          <Say k={words.title} />
         </PageTitle>
         <p className="text-muted-foreground">
-          <Say k="together.intro" />
+          <Say k={words.intro} />
         </p>
       </div>
 
       {/* min-w-0: a fieldset is as wide as its longest word, unless told otherwise. */}
       <fieldset className="min-w-0 space-y-2">
         <legend className="sr-only">
-          <Say k="together.title" />
+          <Say k={words.title} />
         </legend>
         {works.length === 0 && (
           <p className="text-muted-foreground">
-            <Say k="spaces.noWork" />
+            <Say k={words.none} />
           </p>
         )}
         <ul className="space-y-2">
@@ -107,7 +117,7 @@ export function Together({ spaceName, works, more, formulas }: Props) {
           )}
         </p>
         {pieces.length > 0 && (
-          <Download title={name.trim() || spaceName} pieces={pieces} formulas={formulas} />
+          <Download title={name.trim() || firstName} pieces={pieces} formulas={formulas} />
         )}
       </div>
     </div>

@@ -91,7 +91,7 @@ async function Space({ params }: Pick<Props, "params">) {
     // This `where` takes the place of the one in `listWork`.
     work: await listWork(tx).where(and(eq(items.kind, "work"), eq(items.spaceId, spaceId))),
     files: await tx.query.items.findMany({
-      columns: { id: true, title: true },
+      columns: { id: true, title: true, driveId: true },
       where: and(eq(items.spaceId, spaceId), eq(items.kind, "file")),
       orderBy: desc(items.updatedAt),
     }),

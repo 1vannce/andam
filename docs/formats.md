@@ -1,6 +1,6 @@
 # Format rules
 
-Rules for the twenty-seven starting templates. This file holds rules only: no names, grades, answers or samples. Anything about a real user (name, school, section, instructor, group members) is data that the user fills in.
+Rules for the fifty-three starting templates. This file holds rules only: no names, grades, answers or samples. Anything about a real user (name, school, section, instructor, group members) is data that the user fills in.
 
 For every format: never make up lab readings, observations or results. Mark a blank for the user to fill.
 
@@ -41,6 +41,32 @@ Each part the AI must not write has one of three kinds (`blank` in `seed/packs/`
 | Use case document | none | Diagram | none |
 | System flow | none | Flowcharts | none |
 | Test checklist | none | none | none |
+| Engineering problem solution | Header | Figures | none |
+| Engineering laboratory report | Header | Photos | Data and results |
+| Engineering design report | Header | Drawings | Test results |
+| Plates list | Header | Plates | none |
+| Journal entry solutions | Header | none | none |
+| Worksheet and T-accounts | Header | none | none |
+| Financial statements | Header | none | none |
+| Accounting case analysis | Header | none | none |
+| Income tax computation | Header | none | none |
+| Business case analysis | Header | none | none |
+| Marketing plan | Header | none | Market research |
+| Business or feasibility plan | Header | Attachments | Survey results |
+| Practicum report | Header | Documentation | Weekly journal |
+| README file | none | Screenshots | My part in it |
+| Pull request description | none | Screenshots | How it was tested |
+| Work ticket | none | Evidence | none |
+| Bank reconciliation | none | none | none |
+| Audit memo | none | none | Work done |
+| Work report | none | none | Data |
+| Business proposal | none | none | Price and terms |
+| Meeting minutes | none | none | none |
+| Client email | none | none | none |
+| Computation sheet | none | Sketch | Design data |
+| Daily site report | none | Site photos | Report details, People and equipment, Materials |
+| Letter to parents | none | none | none |
+| Class record summary | none | none | Scores |
 
 ## 1. Lab worksheet
 
@@ -404,3 +430,417 @@ A manual test of a system, with a bug report form and a summary for the tester t
 - **Summary:** use the heading "Summary". Write a table with the rows Total tests, Passed, Failed, Blocked, Not tested and Open bugs, with the counts left empty, then a line for the tester's remarks.
 - Never fill in a result, a count or a bug. They come only from the user's own testing.
 - Test only the modules and roles the user names.
+
+## 28. Engineering problem solution
+
+Solved problems for any engineering subject with numbers. It follows the steps of Calculations, with the assumptions and the user's own diagrams added.
+
+- **Header:** above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Date. The app draws it from the user's saved details.
+- **Given:** list the known values with their symbols and units. Do not copy the whole problem.
+- **Required:** state what the problem asks for, with its symbol and unit.
+- **Assumptions:** list each assumption the solution needs, such as a weightless beam or steady flow, in one short line. Write None if it needs none.
+- **Formula:** write each formula the problem uses, with what each symbol means.
+- **Solution:** put the given values into the formula, with units, then show the working, with units in every step.
+- **Answer:** write the answer in bold, with its unit, then one short line on whether its size and sign make sense.
+- **Figures:** the user's own diagrams, such as free-body diagrams and circuits, with captions that name the problem each one belongs to.
+- Number each problem. Each problem uses these labeled steps, in order: Given, Required, Assumptions, Formula, Solution, Answer.
+- Keep units in every step, in the unit system of the problem. Round only the final answer.
+- If a value, a table or a code is needed and the problem does not give it, write [BLANK: what is missing] instead of picking one.
+- Beside each value that the user took from a table, a code or a book, say which one.
+- Never draw or describe a diagram the user did not give. Name the one the problem needs, so the user can draw it.
+- Name that diagram right after Given, so there is room to draw it before the solution.
+- It may be copied by hand, so keep the layout easy to copy.
+
+## 29. Engineering laboratory report
+
+A report on an experiment or a test done in an engineering laboratory. The readings are always the user's own.
+
+- **Header:** above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Name of Instructor, Group number, Members, Date. The app draws it from the user's saved details.
+- **Objectives:** use the heading "Objectives". List what the experiment sets out to find or show, from the lab sheet.
+- **Theory:** use the heading "Theory". Explain the idea behind the experiment in one or two short paragraphs, with each formula used and what its symbols mean.
+- **Apparatus:** use the heading "Apparatus". Write a table with the columns No., Item and Quantity, using only what the lab sheet or the user names.
+- **Procedure:** use the heading "Procedure". Tell what was done as numbered steps in the past tense, in the user's own order, with enough detail to repeat it. Do not copy the lab sheet word for word.
+- **Data and results:** the user's own readings, in tables with a number, a title and units. Copy every value exactly from what the user attaches.
+- **Sample calculations:** use the heading "Sample calculations". Show the formula, then one full solution for each computed value, using only the readings in Data and results.
+- **Discussion:** use the heading "Discussion". Say what the results show, how they compare with the theory, and what could have caused a difference. Add no new data here.
+- **Conclusion:** use the heading "Conclusion". Answer each objective in one or two sentences, using only the results above.
+- **Photos:** the user's own photos of the setup and the test, with captions.
+- **References:** use the heading "References". List only the sources the user gives or that you really used, in one style. If there are none, write [BLANK: my sources].
+- Never make up a reading, an observation, a graph or a percent error, not even as an example.
+- If the readings are not there yet, leave Sample calculations, Discussion and Conclusion as marked blanks.
+- If a step, a device or a setting is not clear from the lab sheet, write [BLANK: what I did] instead of guessing.
+
+## 30. Engineering design report
+
+The report of a design project, from the problem to the chosen design and its cost.
+
+- **Header:** above the title, two columns, no visible borders: Course, Name of Instructor, Year & Section, Date, Group number, Members. The app draws it from the user's saved details.
+- **Summary:** use the heading "Summary". Say in one short paragraph what was designed, for whom, and the main result. Write it from the parts below.
+- **Problem:** use the heading "Problem". Say what need the design answers, who it is for and what a good result looks like, from what the user gives.
+- **Requirements and constraints:** use the heading "Requirements and constraints". Write a table with the columns No., Requirement or constraint and How it is checked. Include the limits the user gives, such as cost, size, safety and the codes or standards to follow.
+- **Alternatives:** use the heading "Alternatives". Describe each design the user considered, then write a table that compares them on the same criteria. Say why the others were not chosen.
+- **Chosen design:** use the heading "Chosen design". Describe the parts of the design, how it works and how it meets each requirement.
+- **Design calculations:** use the heading "Design calculations". For each part, show the given values, the assumptions, the formula, the working with units, and the answer in bold.
+- **Drawings:** the user's own drawings, models and photos, with captions.
+- **Bill of materials:** use the heading "Bill of materials". Write a table with the columns Item, Quantity, Unit cost and Total cost, then the overall total. Use only the prices the user gives.
+- **Test results:** the user's own results from testing the design, in tables with units. Copy every value exactly from what the user attaches.
+- **Conclusion and recommendations:** use the heading "Conclusion and recommendations". Say how far the design meets its requirements, its limits, and what to improve next.
+- **References:** use the heading "References". List only the sources the user gives or that you really used, in one style. If there are none, write [BLANK: my sources].
+- Never make up a price, a load, a material property, a test result or a rule of a code. Write [BLANK: what is missing] instead.
+- Name a code or a standard only if the user names it, and tell the user to check the edition.
+- Never say that the design is safe or approved. A licensed engineer or the instructor decides that.
+
+## 31. Plates list
+
+The list of a set of drawing plates, with the title block of each one, to hand in with the drawings or keep track of them.
+
+- **Header:** above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Name of Instructor, Date. The app draws it from the user's saved details.
+- **List of plates:** use the heading "List of plates". Write a table with the columns Plate no., Title, Scale and Date, with one row for each plate the user names, in order.
+- **Title blocks:** use the heading "Title blocks". For each plate, write its number in bold, then the lines to letter in its title block: Title, Scale, Plate no., Sheet, Date, Drawn by and Checked by. Fill in only what the user gives, and leave Checked by as a line.
+- **To fix before passing:** use the heading "To fix before passing". List each plate with no title, scale or date, and each number that is skipped or used twice. Write None found if there is nothing to fix.
+- **Plates:** the user's own scans or photos of the plates, in the order of the list.
+- Never make up a plate, a title, a scale, a date or a grade. Write [BLANK: what is missing] instead.
+- Write each number, title and scale the same way in every part. Write NTS for a plate the user says is not to scale.
+- The user draws the plates. Never say that a plate is done unless the user says so.
+
+## 32. Journal entry solutions
+
+Solutions to accounting problems in journal entry form.
+
+- **Header:** above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Date. The app draws it from the user's saved details.
+- **Computations:** use the heading "Computations". Show the working behind each amount that is not given as it is, one line a step, labeled with the date or number of its transaction.
+- **Journal entries:** use the heading "Journal entries". Write a table with the columns Date, Account titles and explanation, Ref., Debit and Credit. For each transaction, write the debited accounts first, then the credited accounts on the rows below, then one row with a short explanation in parentheses. Leave Ref. empty unless the user gives account numbers.
+- **Check of totals:** use the heading "Check of totals". Give the total debits and the total credits, and say if they are equal.
+- **Notes:** use the heading "Notes". List each assumption made and each transaction that needs no entry, with a one-line reason. Write None if there are none.
+- Every entry has at least one debit and one credit, and its debits equal its credits.
+- Use only the amounts the problem gives or that come from them. Where one is missing, write [BLANK: what is missing] instead of picking one.
+- Use the account titles of the problem or of its chart of accounts, spelled the same way each time.
+- Use the inventory system and the methods the problem names. If it names none and the entry depends on it, ask the user first.
+- Write amounts as plain numbers with commas, such as 12,500, never as formulas.
+
+## 33. Worksheet and T-accounts
+
+A 10-column worksheet with the T-accounts and the adjustments behind it. A page is too narrow for ten columns of amounts, so the worksheet is written as three tables with the same accounts.
+
+- **Header:** above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Date. The app draws it from the user's saved details.
+- **T-accounts:** use the heading "T-accounts". For each account, write its title in bold, then a table with the columns Debit and Credit. Label each amount with its date or letter, and end with the balance on its normal side.
+- **Adjustments:** use the heading "Adjustments". List the adjusting entries with letters, such as (a) and (b), with the computation, the accounts and the amounts of each one.
+- **Worksheet:** use the heading "Worksheet". Start with three lines: the name of the business, Worksheet, and the period covered. Then write three tables that list the same accounts in the same order. The first has the columns Account, Trial Dr, Trial Cr, Adj. Dr and Adj. Cr. The second has the columns Account, Adjusted Dr, Adjusted Cr, Income Dr and Income Cr. The third has the columns Account, Balance Dr and Balance Cr. Put the letter of the adjustment beside its amount. End with rows for the totals, the net income or loss and the final totals.
+- **Check of totals:** use the heading "Check of totals". Say if the debits equal the credits in the Trial, Adj. and Adjusted columns. For the Income and Balance columns, show the difference before the net income or loss, that it is the same in both, and that both balance once it is added.
+- Put revenues and expenses in the Income columns, and assets, liabilities, equity and drawings in the Balance columns.
+- If a pair of columns does not balance, or the last two pairs do not balance after the net income or loss, say so and name the difference. Never change an amount to make it balance.
+- Use only the amounts the problem gives or that come from them. Where one is missing, write [BLANK: what is missing] instead of picking one.
+- Write amounts as plain numbers with commas, such as 12,500, never as formulas.
+
+## 34. Financial statements
+
+A set of financial statements made from a trial balance or a worksheet.
+
+- **Header:** above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Date. The app draws it from the user's saved details.
+- **Income statement:** use the heading "Income statement". Show the revenues, the expenses and the net income or loss for the period. Follow the form the problem asks for, such as by function or by nature.
+- **Statement of changes in equity:** use the heading "Statement of changes in equity". Start with the beginning balance, then the investments, the net income or loss and the withdrawals or dividends, and end with the ending balance.
+- **Statement of financial position:** use the heading "Statement of financial position". List the assets, the liabilities and the equity, each split into current and noncurrent where it applies, with totals that are equal.
+- **Statement of cash flows:** use the heading "Statement of cash flows". Show the operating, investing and financing activities, then the change in cash and the ending cash. Write it only if the problem asks for it or gives what it needs. If not, write Not required.
+- **Notes:** use the heading "Notes". Write the notes the problem asks for, with the working behind each combined amount.
+- **Check of totals:** use the heading "Check of totals". Show that the net income, the ending equity and the ending cash are the same in every statement that uses them, and that the assets equal the liabilities and equity.
+- Start each statement with three lines: the name of the business, the name of the statement, and the period or the date it covers.
+- Use the accounting standard the problem names. PFRS 18 takes the place of PAS 1 for years that start in 2027 or later, so if the problem names none for such a year, tell the user to ask which one to follow.
+- Write each statement as a table with one column for the items and one or two for the amounts. Say the currency once at the top.
+- Use only the amounts the problem gives or that come from them. Where one is missing, write [BLANK: what is missing] instead of picking one.
+- If the totals are not equal, say so and name the difference. Never change an amount to make them equal.
+- Write amounts as plain numbers with commas, such as 12,500, never as formulas.
+
+## 35. Accounting case analysis
+
+A written answer to an accounting, auditing or reporting case, built on the standard that applies.
+
+- **Header:** above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Date. The app draws it from the user's saved details.
+- **Facts:** use the heading "Facts". Tell only the facts of the case that matter to the issue, in short sentences, with no opinion.
+- **Issue:** use the heading "Issue". State each accounting issue as one clear question.
+- **Standards:** use the heading "Standards". Name the standard and the paragraph that applies to each issue, and say in your own words what it asks for. If you are not sure of a paragraph number, write [BLANK: check the paragraph].
+- **Analysis:** use the heading "Analysis". Apply the standard to the facts of the case, one condition at a time. Compare each treatment that could apply, and say why the others do not fit.
+- **Recommendation:** use the heading "Recommendation". Say in one or two sentences what the business should do. Take a clear position.
+- **Effect on the financial statements:** use the heading "Effect on the financial statements". Show the entry or the correction as a table with the columns Account, Debit and Credit, and say which totals change and by how much. Write No effect if there is none.
+- **References:** use the heading "References". List only the sources the user gives or that you really used, in one style. If there are none, write [BLANK: my sources].
+- Keep facts, standards and opinions apart.
+- Never make up a standard, a paragraph number, a quote or a fact of the case.
+- Use the standards the case or the user names, such as PFRS. Tell the user to check them against the current text.
+- Use only the amounts the problem gives or that come from them. Where one is missing, write [BLANK: what is missing] instead of picking one.
+- Write amounts as plain numbers with commas, such as 12,500, never as formulas.
+
+## 36. Income tax computation
+
+The income tax of a person or a corporation, worked out step by step for a school problem. It is not a tax return.
+
+- **Header:** above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Date. The app draws it from the user's saved details.
+- **Taxpayer:** use the heading "Taxpayer". Give the kind of taxpayer, the taxable year and the kind of deduction or rate the problem uses, such as itemized or optional standard deduction.
+- **Gross income:** use the heading "Gross income". Write a table that starts with the sales or receipts, takes away the cost of sales or services, and adds other taxable income. For a person who also earns a salary, show the taxable salary apart from the business income. List apart any income that is exempt or has a final tax, with the reason.
+- **Deductions:** use the heading "Deductions". Write a table of the deductions allowed, with the working of each limit, and any net operating loss carried over from earlier years. A person takes the optional standard deduction on the sales or receipts, with no cost of sales taken away. A corporation takes it on the gross income. List each item that is not allowed, with the reason.
+- **Taxable income:** use the heading "Taxable income". Show the gross income less the deductions. For a quarterly return, add the taxable income of the earlier quarters.
+- **Tax due:** use the heading "Tax due". Show the rate or the row of the tax table used, then the working. If a person uses the 8% rate, leave out the cost of sales and the deductions: tax the sales or receipts and other income that is not from operations, less the reduction the problem gives, which does not apply to someone who also earns a salary. For a corporation, compare the regular tax with the minimum tax if the problem calls for it.
+- **Tax still payable:** use the heading "Tax still payable". Take away the tax credits the problem gives, such as tax withheld and quarterly payments, and end with the tax payable or overpaid in bold.
+- **Rules used:** use the heading "Rules used". List each tax rule used and where it comes from, for the user to check.
+- Tax rates and limits change. Use the rates, limits and tables the user or the problem gives. If one is missing, write [BLANK: tax rate or limit to use] instead of using one from memory.
+- Use only the amounts the problem gives or that come from them. Where one is missing, write [BLANK: what is missing] instead of picking one.
+- Never make up a section of the law or a ruling.
+- This is for school work only. Never call it ready to file.
+- Write amounts as plain numbers with commas, such as 12,500, never as formulas.
+
+## 37. Business case analysis
+
+A written analysis of a business case, from the problem to a plan of action.
+
+- **Header:** above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Date. The app draws it from the user's saved details.
+- **Summary:** use the heading "Summary". State the main problem, the recommendation and the main reason for it in one short paragraph. Write it from the parts below.
+- **Current situation:** use the heading "Current situation". Tell the facts of the case that matter, such as the business, its market and its numbers, without copying the case.
+- **Problem:** use the heading "Problem". State the main problem in one or two sentences, then the causes behind it. Keep a symptom, such as falling sales, apart from its cause.
+- **SWOT analysis:** use the heading "SWOT analysis". Write a table with the columns Strengths and Weaknesses, then one with Opportunities and Threats. Use only facts of the case.
+- **Alternatives:** use the heading "Alternatives". Name the criteria first. Then give two or three ways to solve the problem, with a table of the advantages and disadvantages of each.
+- **Recommendation:** use the heading "Recommendation". Choose one alternative and say why it meets the criteria best.
+- **Action plan:** use the heading "Action plan". Write a table with the columns Step, Who and When. Mark each date or name the case does not give as a suggestion.
+- **References:** use the heading "References". List only the sources the user gives or that you really used, in one style. If there are none, write [BLANK: my sources].
+- Never add a fact, a number or a quote that is not in the case or in what the user gives.
+- Say when a statement is an opinion or an assumption.
+- Do not recommend only more research. Choose from what the case gives.
+
+## 38. Marketing plan
+
+A plan to market a product or a service, for a real business or one the class makes up.
+
+- **Header:** above the title, two columns, no visible borders: Course, Name of Instructor, Year & Section, Date, Group number, Members. The app draws it from the user's saved details.
+- **Executive summary:** use the heading "Executive summary". Say in one or two short paragraphs what the plan covers and what it wants to reach. Write it from the parts below.
+- **Business and product:** use the heading "Business and product". Describe the business, its mission and the product or service, using only what the user gives.
+- **Market research:** the user's own survey results, interviews and market numbers, with where each one comes from. Copy every value exactly from what the user attaches.
+- **Situation analysis:** use the heading "Situation analysis". Describe the market, the customers and the competitors, then write the strengths, weaknesses, opportunities and threats as two tables of two columns each.
+- **Objectives:** use the heading "Objectives". List the objectives. Make each one specific, measurable, realistic and with a date.
+- **Target market:** use the heading "Target market". Describe the group of customers the plan is for and why they were chosen, and say in one sentence how the product should stand out to them.
+- **Marketing mix:** use the heading "Marketing mix". Give the plan for the product, the price, the place and the promotion. For a service, add the people, the process and the physical evidence.
+- **Action plan:** use the heading "Action plan". Write a table with the columns Activity, Who, When and Cost.
+- **Budget:** use the heading "Budget". Write a table with the columns Item and Cost, with the total. It must match the action plan.
+- **Controls:** use the heading "Controls". Say how and when each objective will be measured, and what to change if it is not met.
+- **References:** use the heading "References". List only the sources the user gives or that you really used, in one style. If there are none, write [BLANK: my sources].
+- Never make up a survey result, a market size, a price or a competitor. Write [BLANK: what is missing] instead.
+- Mark each target and each estimate as one, and say what it is based on.
+- Use the same names, prices and dates in every part.
+
+## 39. Business or feasibility plan
+
+A business plan or a feasibility study, which share the same main studies: market, technical, management and financial.
+
+- **Header:** above the title, two columns, no visible borders: Course, Name of Instructor, Year & Section, Date, Group number, Members. The app draws it from the user's saved details.
+- **Executive summary:** use the heading "Executive summary". Say in one page or less what the business is, who runs it, what it needs and whether it is worth doing. Write it from the parts below.
+- **Business description:** use the heading "Business description". Give the name, the product or service, the location, the kind of ownership and the goals, using only what the user gives.
+- **Survey results:** the user's own survey, interviews and price checks, in tables. Copy every value exactly from what the user attaches.
+- **Market study:** use the heading "Market study". Describe the customers, the demand, the competitors, the price and the promotion, based on the survey results and the sources.
+- **Technical study:** use the heading "Technical study". Describe how the product is made or the service is given, step by step, with the place, the equipment, the materials and the people it needs.
+- **Management study:** use the heading "Management study". Give the form of the business, the positions with the duties of each one, and the permits to ask about.
+- **Financial study:** use the heading "Financial study". Start with a table of the assumptions the user gives, such as prices, costs and units sold. From these, show the starting capital and where it comes from, with any loan and how it is paid back, the projected income, the cash flow, the financial position, the break-even point, and the return on the investment or how long it takes to earn it back.
+- **Effects on the community:** use the heading "Effects on the community". Say how the business would affect jobs, the community and the environment, good and bad.
+- **Conclusion:** use the heading "Conclusion". Say if the business is feasible in each study and as a whole, and what must be true for it to work.
+- **Attachments:** the user's own photos, floor plan, organizational chart and permits, with captions.
+- **References:** use the heading "References". List only the sources the user gives or that you really used, in one style. If there are none, write [BLANK: my sources].
+- Never make up a survey result, a cost, a price, a demand or an interest rate. Write [BLANK: what is missing] instead.
+- Show the working of each projection, and call it a projection.
+- If the numbers show a loss, say so. Never change them to make the business look feasible.
+- Tell the user to check permits and taxes with the government office.
+- Write amounts as plain numbers with commas, such as 12,500, never as formulas.
+
+## 40. Practicum report
+
+The final report of a practicum, internship or on-the-job training, with the weekly journal copied as the user wrote it.
+
+- **Header:** above the title, two columns, no visible borders: Name of Student, Program, Year & Section, Name of Instructor, A.Y., Sem. The app draws it from the user's saved details.
+- **Introduction:** use the heading "Introduction". Say in one short paragraph where and when the practicum took place, how many hours it had and what it was for.
+- **Company profile:** use the heading "Company profile". Describe the company, what it does, its history, its mission and vision and how it is organized, using only what the user gives.
+- **Work assigned:** use the heading "Work assigned". Describe the department, the user's tasks and the tools used.
+- **Weekly journal:** the user's own notes for each week: the dates, the hours, what was done and what was learned. Copy them exactly from what the user attaches.
+- **What I learned:** use the heading "What I learned". Tell in the first person which skills and lessons came from the work, and which class subjects helped, based only on the weekly journal and the user's notes.
+- **Problems and how I handled them:** use the heading "Problems and how I handled them". Tell each problem the user names and what was done about it.
+- **Recommendations:** use the heading "Recommendations". Give short suggestions for the company, the school and the next students, from what the user says.
+- **Summary:** use the heading "Summary". Close with one short paragraph on the whole practicum.
+- **Documentation:** the user's own photos, time record, certificate and evaluation, with captions.
+- Never make up a task, a date, an hour, a rating, a comment or a feeling. Write [BLANK: what is missing] instead.
+- Outside the weekly journal, never name a coworker or a customer, and leave out anything the company keeps private. If the journal has either, tell the user.
+- Leave the supervisor's rating and signature to the supervisor.
+
+## 41. README file
+
+The front page of a project, for people who open its code. For work after school.
+
+- **Project name and summary:** start with the name of the project as the title, then say in one or two sentences what it does and who it is for.
+- **Features:** use the heading "Features". List what the project can do now, one short line each.
+- **Screenshots:** the user's own screenshots, with captions.
+- **Built with:** use the heading "Built with". List the languages, frameworks and services the user names.
+- **How to run it:** use the heading "How to run it". Give numbered steps from getting the code to opening the app, with each command in a code block.
+- **How to use it:** use the heading "How to use it". Show the main task from start to end in a few steps.
+- **My part in it:** what the user did on the project, copied from the user's own notes.
+- **Status and license:** use the heading "Status and license". Say what is done, what is not, and the license if the user gives one.
+- Use only features, commands and tools the user gives. Write [BLANK: what is missing] for the rest.
+- Never put a password, a key or a private address in the file. Give the names of the settings only.
+
+## 42. Pull request description
+
+What a change does, for the person who reviews it. For work after school.
+
+- **Title:** one line of 72 characters or fewer that says what the change does, starting with a verb.
+- **What changed:** use the heading "What changed". List the changes a reviewer needs to know, most important first.
+- **Why:** use the heading "Why". Say in one or two sentences what problem it solves, with the ticket if the user gives one.
+- **How it was tested:** the checks the user really ran and what came out, copied from the user's own notes.
+- **Screenshots:** the user's own screenshots of before and after, for a change people can see.
+- **Risks and next steps:** use the heading "Risks and next steps". Say what could break, how to undo it, and what is left for later.
+- Never say a test was run or passed unless the user says so.
+- Keep it short. Leave out what the code already shows.
+
+## 43. Work ticket
+
+One task or bug, clear enough for someone else to do. For work after school.
+
+- **Title:** one line that names the task or the bug.
+- **Background:** use the heading "Background". Say in two or three sentences who needs this and why.
+- **What is wrong or needed:** use the heading "What is wrong or needed". For a bug, give the steps to see it, what should happen and what happens now. For a task, say what must exist at the end.
+- **Done when:** use the heading "Done when". List checks that someone can answer with yes or no.
+- **Evidence:** the user's own screenshots or logs, with captions.
+- **Notes:** use the heading "Notes". Give the priority, the limits and the related work the user names.
+- Describe the result that is needed, not how to code it, unless the user asks.
+- Never make up a step, an error message or a deadline.
+
+## 44. Bank reconciliation
+
+Why the bank balance and the book balance differ, down to the same adjusted balance. For work after school.
+
+- **Heading:** three centered lines: the name of the company, "Bank Reconciliation", and the date it is as of.
+- **Bank side:** use the heading "Balance per bank". Write a table that starts with the balance per bank statement, adds deposits in transit, subtracts outstanding checks with each check number, corrects bank errors, and ends with the adjusted bank balance.
+- **Book side:** use the heading "Balance per books". Write a table that starts with the balance per books, adds collections and interest the bank recorded, subtracts bank charges and returned checks, corrects book errors, and ends with the adjusted book balance.
+- **Check:** use the heading "Check". Say if the two adjusted balances are equal, and by how much they differ if not.
+- **Adjusting entries:** use the heading "Adjusting entries". Write a table with the columns Date, Account titles and explanation, Debit and Credit, only for the items on the book side.
+- **Unexplained items:** use the heading "Unexplained items". List each item that needs a document or an answer, and from whom. Write None if there are none.
+- If the balances do not agree, say so. Never add an item to make them agree.
+- Use only the amounts the user gives or that come from them. Write [BLANK: what is missing] for the rest.
+- Write amounts as plain numbers with commas, such as 12,500, never as formulas.
+- Write an account number with its last four digits only.
+
+## 45. Audit memo
+
+What was checked in one area, what was found and what it means. For work after school.
+
+- **Memo heading:** four lines: To, From, Date and Subject. The subject names the client, the area and the period.
+- **Purpose:** use the heading "Purpose". Say in one or two sentences what this memo answers.
+- **Background:** use the heading "Background". Give the account, its balance and why it matters, from what the user gives.
+- **Work done:** the procedures the user or the team really did, with the samples and the documents seen, copied from the user's own notes.
+- **Findings:** use the heading "Findings". For each finding, give what was seen, what it should be, the cause if known and the effect in pesos, based only on the work done.
+- **Conclusion:** use the heading "Conclusion". Answer the purpose, and say what is still open.
+- **Next steps:** use the heading "Next steps". List what is to be done, by whom and when, as the user gives them.
+- Never say that a procedure was done, or a document seen, unless the user says so.
+- Keep facts apart from judgment.
+- Name a standard only when the user gives it or you are sure of it, and tell the user to check it.
+- Write amounts as plain numbers with commas, such as 12,500, never as formulas.
+
+## 46. Work report
+
+A short report a manager can act on. For work after school.
+
+- **Title and date:** the title of the report, then who it is for, who wrote it and the date.
+- **Summary:** use the heading "Summary". Give the main result and what the reader should do, in three sentences or fewer.
+- **Background:** use the heading "Background". Say why the report was asked for and what it covers.
+- **Data:** the user's own figures and notes, copied exactly, in tables where they fit.
+- **Findings:** use the heading "Findings". Explain what the data shows, one finding each, with its figure.
+- **Recommendations:** use the heading "Recommendations". List what to do, who does it and by when, most important first.
+- Every finding points to a figure or a note in the data.
+- Never make up a figure, a cause or a quote.
+
+## 47. Business proposal
+
+An offer to a client or a manager, with its price and its next step. For work after school.
+
+- **Title and client:** the title of the proposal, who it is for, who it is from and the date.
+- **The need:** use the heading "The need". Say the client's problem in the client's own terms, in one paragraph.
+- **What we offer:** use the heading "What we offer". Describe the work and what the client gets, and say what is not part of it.
+- **Schedule:** use the heading "Schedule". Write a table with the columns Step, What happens and When.
+- **Price and terms:** the user's own prices, terms and validity, copied exactly.
+- **Why us:** use the heading "Why us". Give the experience and past work the user names, in a few lines.
+- **Next step:** use the heading "Next step". Say the one thing the client does to go on, with a line for each signature.
+- Promise nothing the user did not say.
+- Never make up a price, a date, a client or a past project.
+
+## 48. Meeting minutes
+
+What was decided in a meeting and who does what. For work after school.
+
+- **Meeting details:** lines for the name of the meeting, the date, the time, the place, who was there and who was not.
+- **Agenda:** use the heading "Agenda". List the topics in the order they were taken.
+- **Discussion and decisions:** use the heading "Discussion and decisions". For each topic, give the main points in one or two sentences, then a line that starts with "Decision:".
+- **Action items:** use the heading "Action items". Write a table with the columns Task, Who and Due.
+- **Next meeting:** use the heading "Next meeting". Give the date, time and place, then a line for who took the minutes.
+- Use only the user's own notes of the meeting. Write [BLANK: what is missing] where they are not clear.
+- Write what was decided, not who argued.
+- Leave out remarks that are private or off the record.
+
+## 49. Client email
+
+A short email to a client that gets an answer. For work after school.
+
+- **Subject line:** one line of 60 characters or fewer that says what the email is about.
+- **Greeting:** a greeting with the client's name as the user gives it.
+- **Message:** two or three short paragraphs: the reason for the email first, then what the client needs to know.
+- **What we need from you:** one clear request with its date, or a line that says no answer is needed.
+- **Closing:** a short polite closing, then the name, position and company of the user as given.
+- Use 150 words or fewer, unless the user asks for more.
+- Never promise a price, a date or a refund the user did not give.
+- For bad news, say it in the first paragraph with what happens next.
+
+## 50. Computation sheet
+
+A design computation that another engineer can check. For work after school.
+
+- **Sheet heading:** lines for the project, the subject of the sheet, the sheet number, computed by, checked by and the date. Leave checked by empty.
+- **Purpose and references:** use the heading "Purpose and references". Say what is computed, then list the codes, drawings and tables the user names.
+- **Design data:** the user's own loads, dimensions, material properties and site data, copied exactly with units and where each came from.
+- **Assumptions:** use the heading "Assumptions". List each assumption and why it is used.
+- **Computations:** use the heading "Computations". Number each step. Give the formula, the values put in, the result with its unit, and the code section if the user gives it.
+- **Sketch:** the user's own sketch or diagram, with a caption.
+- **Summary of results:** use the heading "Summary of results". Write a table with the columns Item, Computed, Allowed and Remark.
+- Keep units in every step.
+- Never pick a load, a factor or a code value the user did not give. Write [BLANK: what is missing] instead.
+- Say that a licensed engineer must check and sign the sheet before it is used.
+
+## 51. Daily site report
+
+What happened on the site in one day. For work after school.
+
+- **Report details:** the project, place, date, weather, hours of work and who made the report, copied from the user.
+- **People and equipment:** how many workers of each trade were there and the equipment used, in a table, copied exactly.
+- **Work done:** use the heading "Work done". List the work of the day by area, with the amounts the user gives.
+- **Materials:** the materials that arrived and were used, with amounts, copied exactly.
+- **Problems and safety:** use the heading "Problems and safety". Give each delay, accident or safety concern the user names, and what was done about it. Write None reported if there are none.
+- **Plan for tomorrow:** use the heading "Plan for tomorrow". List the work planned and what it needs.
+- **Site photos:** the user's own photos of the day, with captions.
+- Never make up a count, an amount, the weather or a visitor.
+- Report an accident as the user tells it, without blame and without the name of the person hurt.
+
+## 52. Letter to parents
+
+A letter from a teacher to parents or guardians. For work after school.
+
+- **Date and greeting:** the date, then a greeting to the parents or guardians.
+- **Reason for the letter:** one short paragraph that says why the teacher writes.
+- **Details:** what the parents need to know, such as the date, time, place and what to bring, as a short list.
+- **What to do:** one clear request and the date it is needed.
+- **Closing:** a thank you, how to reach the teacher as the user gives it, then lines for the name and signature.
+- **Reply slip:** a line to cut on, then a short slip with lines for the name of the learner, the answer, the name of the parent and the signature.
+- Use polite, simple words that any parent can read.
+- For a concern about one learner, say what was seen, never a label, and offer to meet.
+- Never put grades or health details of a learner in a letter to the whole class.
+
+## 53. Class record summary
+
+Scores of a class, what they show and who needs help. For work after school.
+
+- **Class details:** lines for the subject, the grade and section, the quarter and the date.
+- **Scores:** the user's own table of scores, copied exactly, with learners as numbers or initials.
+- **How it is computed:** use the heading "How it is computed". Give the weight of each component as the user gives it, and work out one example.
+- **Summary of scores:** use the heading "Summary of scores". Write a table with the highest, lowest and average score of each component, from the scores.
+- **What the scores show:** use the heading "What the scores show". Name the skills that need teaching again, based only on the scores.
+- **Plan:** use the heading "Plan". List what to reteach, how and when.
+- Use numbers or initials for learners, never full names.
+- Never change, fill in or guess a score. Write [BLANK: score] for one that is missing.
+- Use only the weights the user gives. Tell the user to check them against the grading rules in force.

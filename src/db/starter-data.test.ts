@@ -334,15 +334,19 @@ test("the export has every table and every user's rows", async () => {
 
   const rows = await readAllRows(db);
   expect(Object.keys(rows).sort()).toEqual([
+    "ai_past_requests",
     "ai_requests",
+    "class_packs",
     "invite_codes",
     "invite_uses",
     "items",
+    "open_places",
     "profiles",
     "spaces",
     "starter_data",
     "tasks",
     "templates",
+    "upload_limits",
   ]);
   expect(rows.tasks).toHaveLength(await db.$count(tasks));
   expect(rows.profiles).toHaveLength(await db.$count(profiles));

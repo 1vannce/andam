@@ -244,6 +244,16 @@ test("leaves out a fee table beside the subjects", () => {
   ]);
 });
 
+test("a short name line with a number goes on with the name above it", () => {
+  const read = (last: string) =>
+    parseStudyLoad(`AB 101 Sample Kites and 3 MW 7:30-9:00 AM R1\n${last}`).map(({ name }) => name);
+  expect(read("Design 1")).toEqual(["Sample Kites and Design 1"]);
+  // These can be subjects with only a code.
+  for (const code of ["PATHFit 1", "Math 1", "NSTP 1", "Design 1 Sample Name 3"]) {
+    expect(read(code), code).toHaveLength(2);
+  }
+});
+
 test("reads codes that wrap in their column or have one letter after the dash", () => {
   const item = (str: string, x: number, y: number) => ({ str, x, y, fontSize: 6.5 });
   const row = (y: number, ...cells: string[]) =>
@@ -471,4 +481,29 @@ test("keeps a subject above the first section header, but not a date", () => {
     ["MAY 2031", "XY 4507 Kite Making 3.00", HEADER, "ZZ901 QRS-TU PAPER BOATS 3.00"].join("\n"),
   );
   expect(subjects.map(({ name }) => name)).toEqual(["Kite Making", "PAPER BOATS"]);
+});
+
+test("a code alone on its line is not joined to the subject above when its row goes on below", () => {
+  const { subjects, unread } = readStudyLoad(
+    [
+      "Math 1 Paper Boats 3.00 8:00-9:00 AM MWF R1",
+      "Kiting 1",
+      "Flying 3.00 9:00-10:00 AM MWF R2",
+    ].join("\n"),
+  );
+  expect(subjects.map(({ code, name }) => [code, name])).toEqual([
+    ["MATH 1", "Paper Boats"],
+    ["KITING 1", ""],
+  ]);
+  expect(unread).toHaveLength(1);
+  // A total below a wrapped name is not the rest of a row.
+  const wrapped = ["AB 101 Sample Kites and 3.00", "Design 1", "Total Units 8.00"].join("\n");
+  expect(parseStudyLoad(wrapped).map(({ name }) => name)).toEqual(["Sample Kites and Design 1"]);
+  // Nor is a second class time.
+  const twice = [
+    "AB 101 Sample Kites and 3.00 8:00-9:00 AM MW R1",
+    "Design 1",
+    "TTh 1:00-2:00 PM R2",
+  ].join("\n");
+  expect(parseStudyLoad(twice).map(({ name }) => name)).toEqual(["Sample Kites and Design 1"]);
 });

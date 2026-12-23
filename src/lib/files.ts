@@ -4,6 +4,18 @@
 export const BUCKET = "uploads";
 export const MAX_BYTES = 25 * 1024 * 1024;
 
+// The space a person's uploads may take together, when they have no limit of their own.
+// drizzle/0015_upload_limits.sql has the same number, and a test compares them.
+export const USUAL_LIMIT = 30 * 1024 * 1024;
+// A warning shows from here on.
+export const isAlmostFull = ({ used, limit }: { used: number; limit: number }) =>
+  used >= limit * 0.8;
+// "4.2", for a line that says MB. A little is never 0, and full only when it is.
+export const inMegabytes = (bytes: number) => {
+  const tenths = (bytes / 1024 / 1024) * 10;
+  return String((tenths < 1 ? Math.ceil(tenths) : Math.floor(tenths)) / 10);
+};
+
 export const FILE_TYPES = {
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
@@ -56,6 +68,10 @@ export const downloadName = (title: string, path: string) => {
   const extension = extensionOf(path);
   return !extension || extensionOf(title) === extension ? title : `${title}.${extension}`;
 };
+
+// GIF is not here: it may move, and a smaller copy would stand still.
+const CAN_SHRINK: (Extension | undefined)[] = ["jpg", "jpeg", "png", "webp", "heic", "heif"];
+export const canShrink = (name: string) => CAN_SHRINK.includes(extensionOf(name));
 
 // What one PDF of the user's files can hold (src/lib/send-files.ts). Word, PowerPoint
 // and HEIC files are attached in the chat as they are.

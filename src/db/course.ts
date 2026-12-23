@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { count, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { formatsOfPacks, type StoredSection } from "../lib/template-sections";
-import type { Tx } from "./as-user";
+import type { Db, Tx } from "./as-user";
 import { profiles, templates } from "./schema";
 
 type Format = { name: string; kind: string; sections: StoredSection[]; rules: string[] };
@@ -37,9 +37,26 @@ export async function startCourse(
   // First, since it locks the profile: a second tap then waits, and finds the formats.
   const changed = await tx
     .update(profiles)
-    .set({ course, courseName })
+    .set({
+      course,
+      courseName,
+      // A request is for the course it was made with.
+      packRequestedAt: sql`case when ${profiles.courseName} = ${courseName} then ${profiles.packRequestedAt} end`,
+    })
     .where(eq(profiles.ownerId, ownerId))
     .returning({ ownerId: profiles.ownerId });
   if (changed.length > 0) await addMissingFormats(tx, ownerId, formatsOfPacks([course]));
   return changed;
+}
+
+// The courses people typed because none on the list was theirs, most people first. Counts
+// only, never who. "BS  Tourism" and "bs tourism" are one course.
+export function countTypedCourses(db: Db) {
+  const name = sql<string>`lower(regexp_replace(btrim(${profiles.courseName}), '\\s+', ' ', 'g'))`;
+  return db
+    .select({ name, people: count(), asked: count(profiles.packRequestedAt) })
+    .from(profiles)
+    .where(isNotNull(profiles.courseName))
+    .groupBy(name)
+    .orderBy(desc(count()), name);
 }

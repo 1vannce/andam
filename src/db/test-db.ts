@@ -23,6 +23,8 @@ const SUPABASE_SETUP = `
   grant usage on schema auth, public to anon, authenticated, service_role;
   alter default privileges in schema public
     grant all on tables to anon, authenticated, service_role;
+  alter default privileges in schema public
+    grant execute on functions to anon, authenticated, service_role;
 
   create schema storage;
   create table storage.buckets (
@@ -37,6 +39,7 @@ const SUPABASE_SETUP = `
     bucket_id text references storage.buckets (id),
     name text,
     created_at timestamptz default now(),
+    metadata jsonb,
     unique (bucket_id, name)
   );
   alter table storage.buckets enable row level security;

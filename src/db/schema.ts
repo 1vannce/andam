@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   check,
   date,
@@ -18,7 +19,7 @@ import {
 import { authUid, authUsers, authenticatedRole } from "drizzle-orm/supabase";
 import { SUBJECT_COLORS } from "../lib/subject-colors";
 import type { Meeting } from "../lib/study-load";
-import type { StoredSection } from "../lib/template-sections";
+import type { StoredSection, TemplateSection } from "../lib/template-sections";
 
 export const THEMES = ["pink", "black-and-white", "lavender", "green"] as const;
 
@@ -26,7 +27,8 @@ export const MODES = ["light", "dark", "system"] as const;
 // English, Bisaya (Cebuano) and Tagalog. See src/lib/language.ts.
 export const LANGUAGES = ["en", "ceb", "tl"] as const;
 export const TASK_STATUSES = ["todo", "doing", "done"] as const;
-// "work" is finished text the user saved. "file" is an upload in Storage.
+// "work" is finished text the user saved. "file" is an upload in Storage, or a link to a
+// file in the user's own Google Drive.
 export const ITEM_KINDS = ["work", "file"] as const;
 
 // Template parts may still be in the old shape. Read them with `readSections`.
@@ -90,6 +92,8 @@ export const profiles = pgTable(
     // typed. Empty until they pick, and for accounts from before there was a picker.
     course: text("course"),
     courseName: text("course_name"),
+    // When they asked for a pack for the course they typed. Counted with `npm run courses`.
+    packRequestedAt: timestamp("pack_requested_at", { withTimezone: true }),
     // Used in every Space, unless the Space has its own.
     details: details(),
     ...timestamps,
@@ -194,16 +198,28 @@ export const items = pgTable(
     content: jsonb("content").$type<Record<string, unknown>>().notNull().default({}),
     // Where the file is in the "uploads" bucket. See drizzle/0004_uploads.sql.
     filePath: text("file_path").unique("items_file_path_key"),
+    // Or the ID of a file in the user's Google Drive, which stays there. Its type is in
+    // `content`, as `readDriveType` in src/lib/drive-types.ts reads it.
+    driveId: text("drive_id"),
+    // For the School to work page: the exam topics this work helps with, by their IDs in
+    // seed/packs/, and whether it is one of the user's best.
+    reviewTopics: text("review_topics").array().notNull().default(sql`'{}'::text[]`),
+    inPortfolio: boolean("in_portfolio").notNull().default(false),
     ...timestamps,
   },
   (t) => [
     index("items_owner_id_idx").on(t.ownerId),
     index("items_space_id_idx").on(t.spaceId),
     oneOf("items_kind_allowed", t.kind, ITEM_KINDS),
+    // One of the two for a file, never both, and none for other items.
     check(
-      "items_file_has_path",
-      sql`(${t.kind} = 'file') = (${t.filePath} is not null)`,
+      "items_file_has_one_place",
+      sql`num_nonnulls(${t.filePath}, ${t.driveId}) = (case when ${t.kind} = 'file' then 1 else 0 end)`,
     ),
+    // It goes into an address, so only what Google's IDs are made of.
+    check("items_drive_id_allowed", sql`${t.driveId} ~ '^[A-Za-z0-9_-]{1,200}$'`),
+    // The same Drive file is in a Space once.
+    unique("items_space_id_drive_id_key").on(t.spaceId, t.driveId),
     check(
       "items_file_path_own_folder",
       sql`starts_with(${t.filePath}, ${t.ownerId}::text || '/')`,
@@ -221,8 +237,8 @@ export const items = pgTable(
 );
 
 // One row for each answer the built-in AI gave, to keep to the daily limit in
-// src/lib/ai/usage.ts. Users may read and add only their own rows. With no update
-// or delete, a used turn cannot be taken back.
+// ./ai-turns.ts. Users may only read their own rows. The app adds and gives back a turn as
+// the database owner, so nobody can add turns past it, or take back a used one.
 export const aiRequests = pgTable(
   "ai_requests",
   {
@@ -239,13 +255,16 @@ export const aiRequests = pgTable(
       to: authenticatedRole,
       using: sql`${t.ownerId} = ${authUid}`,
     }),
-    pgPolicy("ai_requests_insert_own", {
-      for: "insert",
-      to: authenticatedRole,
-      withCheck: sql`${t.ownerId} = ${authUid}`,
-    }),
   ],
 );
+
+// The times of answers given to accounts that are deleted now, with nothing about whose they
+// were, so deleting an account does not give the app's daily total back. No policies and no
+// grants.
+export const aiPastRequests = pgTable("ai_past_requests", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}).enableRLS();
 
 // Data waiting for someone who has not signed in yet, found by email.
 // No policies and no grants: only the server's own connection can reach it.
@@ -299,3 +318,67 @@ export const inviteUses = pgTable(
   },
   (t) => [index("invite_uses_code_idx").on(t.code)],
 ).enableRLS();
+
+// People who signed in with no email on the list and no invite code, while open sign-up is on.
+// `letInAt` is empty for someone still waiting. Like `invite_codes`: no policies and no
+// grants. See src/db/open-places.ts.
+export const openPlaces = pgTable(
+  "open_places",
+  {
+    ownerId: ownerId().primaryKey(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    letInAt: timestamp("let_in_at", { withTimezone: true }),
+    // Set by hand for someone the owner removed (docs/setup.md), so they cannot join again.
+    blocked: boolean("blocked").notNull().default(false),
+  },
+  (t) => [index("open_places_waiting_idx").on(t.createdAt).where(sql`${t.letInAt} is null and not ${t.blocked}`)],
+).enableRLS();
+
+// How much space a person's uploads may take, when it is not the usual 30 MB. Set with
+// `npm run limit`. Like `invite_codes`: no policies and no grants. A user gets only their own
+// limit, from the function `upload_limit` in drizzle/0015_upload_limits.sql.
+export const uploadLimits = pgTable(
+  "upload_limits",
+  {
+    ownerId: ownerId().primaryKey(),
+    maxBytes: bigint("max_bytes", { mode: "number" }).notNull(),
+    ...timestamps,
+  },
+  (t) => [check("upload_limits_max_bytes_allowed", sql`${t.maxBytes} >= 0`)],
+).enableRLS();
+
+// Formats a user shares with classmates by a code, as they were when shared. Only what a
+// format is: never saved details, files, work, or who shared it. Others get them only
+// through ./class-packs.ts, by the whole code. A pack never changes, only its count of
+// people who joined, so there is no update policy.
+export const classPacks = pgTable(
+  "class_packs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: ownerId(),
+    // In the form that `normalizeCode` in ./invites.ts gives.
+    code: text("code").notNull().unique("class_packs_code_key"),
+    name: text("name").notNull(),
+    formats: jsonb("formats").$type<SharedFormat[]>().notNull(),
+    joined: integer("joined").notNull().default(0),
+    ...timestamps,
+  },
+  (t) => {
+    const owns = sql`${t.ownerId} = ${authUid}`;
+    const to = authenticatedRole;
+    return [
+      index("class_packs_owner_id_idx").on(t.ownerId),
+      check("class_packs_code_normalized", sql`${t.code} ~ '^[A-Z0-9]{10}$'`),
+      check(
+        "class_packs_formats_array",
+        sql`jsonb_typeof(${t.formats}) = 'array' and jsonb_array_length(${t.formats}) between 1 and 20`,
+      ),
+      pgPolicy("class_packs_select_own", { for: "select", to, using: owns }),
+      pgPolicy("class_packs_insert_own", { for: "insert", to, withCheck: owns }),
+      pgPolicy("class_packs_delete_own", { for: "delete", to, using: owns }),
+    ];
+  },
+);
+export type SharedFormat = { name: string; sections: TemplateSection[]; rules: string[] };

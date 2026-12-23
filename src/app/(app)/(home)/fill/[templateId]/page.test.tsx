@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { prerender } from "react-dom/static";
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { aiShare, queryAsUser } from "@/db";
@@ -85,4 +86,14 @@ test("an error from the user's own rows still shows as an error", async () => {
   const failure = new Error("rows failed");
   vi.mocked(queryAsUser).mockRejectedValue(failure);
   expect((await open()).errors).toEqual([failure]);
+});
+
+test("a starter format says so, also once it is edited, and others do not", async () => {
+  const note = /Check it against your instructor/;
+  expect((await open()).html).not.toMatch(note);
+  await db
+    .update(templates)
+    .set({ kind: "plates-list", name: "My plates" })
+    .where(eq(templates.id, templateId));
+  expect((await open()).html).toMatch(note);
 });

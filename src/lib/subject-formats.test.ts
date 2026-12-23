@@ -1,8 +1,11 @@
 import { expect, test } from "vitest";
 import { suggestedFormats } from "./subject-formats";
-import { OWN_KIND, PACKS, STARTING_FORMATS } from "./template-sections";
+import { formatsOfPacks, OWN_KIND, PACKS, STARTING_FORMATS } from "./template-sections";
 
-const kindsFor = (name: string, formats: { kind: string }[] = STARTING_FORMATS) =>
+// Someone who has had both courses keeps the formats of both.
+const EDUCATION_AND_IT = formatsOfPacks(["education", "it"]);
+
+const kindsFor = (name: string, formats: { kind: string }[] = EDUCATION_AND_IT) =>
   suggestedFormats(name, formats).map(({ kind }) => kind);
 
 test.each([
@@ -25,10 +28,30 @@ test.each([
   expect(kindsFor(name)).toEqual(kinds);
 });
 
+test.each([
+  ["engineering", "Fluid Mechanics", ["engineering-problem-solution"]],
+  ["engineering", "Fluid Mechanics (Lab)", ["engineering-lab-report", "engineering-problem-solution"]],
+  ["engineering", "Design Project 1", ["design-report", "engineering-problem-solution"]],
+  ["engineering", "Engineering Drawing and Plans", ["plates-list"]],
+  [
+    "accountancy",
+    "Intermediate Accounting 1",
+    ["journal-entries", "accounting-worksheet", "financial-statements"],
+  ],
+  ["accountancy", "Income Taxation", ["income-tax-computation"]],
+  ["accountancy", "Auditing and Assurance Principles", ["accounting-case-analysis"]],
+  ["business", "Principles of Marketing", ["marketing-plan", "business-case-analysis"]],
+  ["business", "Strategic Management", ["business-case-analysis"]],
+  ["business", "Feasibility Study", ["feasibility-plan"]],
+  ["business", "PRACTICUM 1", ["practicum-report"]],
+])("for %s, %s suggests its formats", (course, name, kinds) => {
+  expect(kindsFor(name, formatsOfPacks([course]))).toEqual(kinds);
+});
+
 test("a name with no hint, or only part of one, suggests nothing", () => {
   expect(kindsFor("Collaboration Skills")).toEqual([]);
-  expect(kindsFor("Philippine History")).toEqual([]);
-  expect(kindsFor("")).toEqual([]);
+  expect(kindsFor("Philippine History", STARTING_FORMATS)).toEqual([]);
+  expect(kindsFor("", STARTING_FORMATS)).toEqual([]);
 });
 
 test("suggests only formats the user has, and never their own ones", () => {

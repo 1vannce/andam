@@ -1,0 +1,1026 @@
+{
+  "id": "engineering",
+  "name": "Engineering",
+  "subjectHints": [
+    {
+      "words": [
+        "lab",
+        "laboratory"
+      ],
+      "formats": [
+        "engineering-lab-report"
+      ]
+    },
+    {
+      "words": [
+        "statics",
+        "dynamics",
+        "mechanics",
+        "strength of materials",
+        "deformable bodies",
+        "hydraulics",
+        "thermodynamics",
+        "heat transfer",
+        "circuits",
+        "electronics",
+        "electromagnetics",
+        "calculus",
+        "differential equations",
+        "engineering economy",
+        "engineering economics",
+        "surveying",
+        "structural theory",
+        "structural analysis",
+        "geotechnical",
+        "physics",
+        "machine elements"
+      ],
+      "formats": [
+        "engineering-problem-solution"
+      ]
+    },
+    {
+      "words": [
+        "design",
+        "design project",
+        "capstone"
+      ],
+      "formats": [
+        "design-report",
+        "engineering-problem-solution"
+      ]
+    },
+    {
+      "words": [
+        "drawing",
+        "drawings",
+        "drafting",
+        "cad"
+      ],
+      "formats": [
+        "plates-list"
+      ]
+    }
+  ],
+  "review": [
+    {
+      "id": "ce",
+      "exam": "Civil Engineer Licensure Examination",
+      "topics": [
+        {
+          "id": "ce-math",
+          "name": "Mathematics, surveying and transportation",
+          "subtopics": [
+            {
+              "id": "ce-math-calculus",
+              "name": "Calculus and differential equations"
+            },
+            {
+              "id": "ce-math-numerical",
+              "name": "Numerical methods"
+            },
+            {
+              "id": "ce-math-surveying",
+              "name": "Surveying"
+            },
+            {
+              "id": "ce-math-transportation",
+              "name": "Transportation and highway engineering"
+            },
+            {
+              "id": "ce-math-construction",
+              "name": "Construction management and methods"
+            },
+            {
+              "id": "ce-math-data",
+              "name": "Engineering data analysis"
+            },
+            {
+              "id": "ce-math-physics",
+              "name": "Physics for engineers"
+            },
+            {
+              "id": "ce-math-economics",
+              "name": "Engineering economics"
+            },
+            {
+              "id": "ce-math-materials",
+              "name": "Construction materials"
+            },
+            {
+              "id": "ce-math-safety",
+              "name": "Construction safety and health"
+            },
+            {
+              "id": "ce-math-quantity",
+              "name": "Quantity surveying"
+            }
+          ]
+        },
+        {
+          "id": "ce-hydraulics",
+          "name": "Hydraulics and geotechnical engineering",
+          "subtopics": [
+            {
+              "id": "ce-hydraulics-hydraulics",
+              "name": "Hydraulics"
+            },
+            {
+              "id": "ce-hydraulics-soil",
+              "name": "Soil mechanics"
+            },
+            {
+              "id": "ce-hydraulics-foundation",
+              "name": "Foundation engineering"
+            },
+            {
+              "id": "ce-hydraulics-water",
+              "name": "Water supply"
+            }
+          ]
+        },
+        {
+          "id": "ce-structural",
+          "name": "Structural analysis and design",
+          "subtopics": [
+            {
+              "id": "ce-structural-mechanics",
+              "name": "Engineering mechanics"
+            },
+            {
+              "id": "ce-structural-analysis",
+              "name": "Structural analysis"
+            },
+            {
+              "id": "ce-structural-design",
+              "name": "Structural design"
+            },
+            {
+              "id": "ce-structural-footing",
+              "name": "Footing analysis and design"
+            },
+            {
+              "id": "ce-structural-strength",
+              "name": "Strength of materials"
+            },
+            {
+              "id": "ce-structural-testing",
+              "name": "Construction materials testing"
+            },
+            {
+              "id": "ce-structural-codes",
+              "name": "Design codes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ee",
+      "exam": "Registered Electrical Engineer Licensure Examination",
+      "topics": [
+        {
+          "id": "ee-math",
+          "name": "Mathematics",
+          "subtopics": [
+            {
+              "id": "ee-math-algebra",
+              "name": "Algebra"
+            },
+            {
+              "id": "ee-math-trigonometry",
+              "name": "Trigonometry"
+            },
+            {
+              "id": "ee-math-geometry",
+              "name": "Analytic geometry"
+            },
+            {
+              "id": "ee-math-calculus",
+              "name": "Calculus"
+            },
+            {
+              "id": "ee-math-complex",
+              "name": "Complex numbers and vectors"
+            },
+            {
+              "id": "ee-math-statistics",
+              "name": "Probability and statistics"
+            },
+            {
+              "id": "ee-math-matrices",
+              "name": "Matrices"
+            },
+            {
+              "id": "ee-math-advanced",
+              "name": "Differential equations, Fourier series and Laplace transforms"
+            },
+            {
+              "id": "ee-math-data",
+              "name": "Engineering data analysis"
+            },
+            {
+              "id": "ee-math-numerical",
+              "name": "Numerical methods"
+            },
+            {
+              "id": "ee-math-series",
+              "name": "Sequences and series"
+            }
+          ]
+        },
+        {
+          "id": "ee-sciences",
+          "name": "Engineering sciences and allied subjects",
+          "subtopics": [
+            {
+              "id": "ee-sciences-chemistry",
+              "name": "General chemistry"
+            },
+            {
+              "id": "ee-sciences-physics",
+              "name": "College physics"
+            },
+            {
+              "id": "ee-sciences-materials",
+              "name": "Engineering materials"
+            },
+            {
+              "id": "ee-sciences-mechanics",
+              "name": "Engineering mechanics"
+            },
+            {
+              "id": "ee-sciences-thermodynamics",
+              "name": "Thermodynamics"
+            },
+            {
+              "id": "ee-sciences-fluids",
+              "name": "Fluid mechanics"
+            },
+            {
+              "id": "ee-sciences-economics",
+              "name": "Engineering economics and management"
+            },
+            {
+              "id": "ee-sciences-law",
+              "name": "Laws, ethics, contracts and specifications"
+            },
+            {
+              "id": "ee-sciences-computers",
+              "name": "Computer fundamentals"
+            },
+            {
+              "id": "ee-sciences-code",
+              "name": "Philippine Electrical Code"
+            },
+            {
+              "id": "ee-sciences-strength",
+              "name": "Strength of materials"
+            },
+            {
+              "id": "ee-sciences-environment",
+              "name": "Environmental science"
+            },
+            {
+              "id": "ee-sciences-logic",
+              "name": "Microprocessors and logic circuits"
+            },
+            {
+              "id": "ee-sciences-safety",
+              "name": "Occupational safety and electrical standards"
+            },
+            {
+              "id": "ee-sciences-business",
+              "name": "Technopreneurship"
+            }
+          ]
+        },
+        {
+          "id": "ee-professional",
+          "name": "Electrical engineering professional subjects",
+          "subtopics": [
+            {
+              "id": "ee-professional-circuits",
+              "name": "DC and AC circuits"
+            },
+            {
+              "id": "ee-professional-transients",
+              "name": "Transient response"
+            },
+            {
+              "id": "ee-professional-magnetic",
+              "name": "Magnetic circuits"
+            },
+            {
+              "id": "ee-professional-measurements",
+              "name": "Instruments and measurements"
+            },
+            {
+              "id": "ee-professional-machines",
+              "name": "Generators, motors and energy conversion"
+            },
+            {
+              "id": "ee-professional-power",
+              "name": "Power system components and transmission"
+            },
+            {
+              "id": "ee-professional-industry",
+              "name": "Computer applications in the power industry"
+            },
+            {
+              "id": "ee-professional-electromagnetism",
+              "name": "Electromagnetism"
+            },
+            {
+              "id": "ee-professional-control",
+              "name": "Control systems"
+            },
+            {
+              "id": "ee-professional-analysis",
+              "name": "Power system analysis"
+            },
+            {
+              "id": "ee-professional-plants",
+              "name": "Power plant, distribution and substation design"
+            },
+            {
+              "id": "ee-professional-wiring",
+              "name": "Electrical systems and illumination design"
+            },
+            {
+              "id": "ee-professional-electronics",
+              "name": "Electronics and communications"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ece",
+      "exam": "Electronics Engineer Licensure Examination",
+      "topics": [
+        {
+          "id": "ece-math",
+          "name": "Mathematics",
+          "subtopics": [
+            {
+              "id": "ece-math-differential",
+              "name": "Differential calculus"
+            },
+            {
+              "id": "ece-math-integral",
+              "name": "Integral calculus"
+            },
+            {
+              "id": "ece-math-equations",
+              "name": "Differential equations"
+            },
+            {
+              "id": "ece-math-advanced",
+              "name": "Complex numbers, series and transforms"
+            },
+            {
+              "id": "ece-math-numerical",
+              "name": "Numerical methods"
+            },
+            {
+              "id": "ece-math-statistics",
+              "name": "Data analysis and statistics"
+            },
+            {
+              "id": "ece-math-vectors",
+              "name": "Vector analysis"
+            }
+          ]
+        },
+        {
+          "id": "ece-sciences",
+          "name": "General engineering and applied sciences",
+          "subtopics": [
+            {
+              "id": "ece-sciences-chemistry",
+              "name": "Chemistry for engineers"
+            },
+            {
+              "id": "ece-sciences-materials",
+              "name": "Materials science and engineering"
+            },
+            {
+              "id": "ece-sciences-economics",
+              "name": "Engineering economics"
+            },
+            {
+              "id": "ece-sciences-management",
+              "name": "Engineering management"
+            },
+            {
+              "id": "ece-sciences-law",
+              "name": "Laws, contracts, ethics, standards and safety"
+            },
+            {
+              "id": "ece-sciences-physics",
+              "name": "Physics"
+            },
+            {
+              "id": "ece-sciences-programming",
+              "name": "Computer programming"
+            },
+            {
+              "id": "ece-sciences-environment",
+              "name": "Environmental science"
+            },
+            {
+              "id": "ece-sciences-business",
+              "name": "Technopreneurship"
+            },
+            {
+              "id": "ece-sciences-drafting",
+              "name": "Computer-aided drafting"
+            }
+          ]
+        },
+        {
+          "id": "ece-electronics",
+          "name": "Electronics engineering",
+          "subtopics": [
+            {
+              "id": "ece-electronics-networks",
+              "name": "DC and AC network analysis"
+            },
+            {
+              "id": "ece-electronics-resonance",
+              "name": "Resonance"
+            },
+            {
+              "id": "ece-electronics-two-port",
+              "name": "Two-port networks"
+            },
+            {
+              "id": "ece-electronics-diodes",
+              "name": "Diodes and power supplies"
+            },
+            {
+              "id": "ece-electronics-transistors",
+              "name": "Transistors"
+            },
+            {
+              "id": "ece-electronics-amplifiers",
+              "name": "Amplifiers, op-amps and oscillators"
+            },
+            {
+              "id": "ece-electronics-digital",
+              "name": "Digital electronics and microprocessors"
+            },
+            {
+              "id": "ece-electronics-industrial",
+              "name": "Industrial electronics"
+            },
+            {
+              "id": "ece-electronics-electromagnetics",
+              "name": "Electromagnetics"
+            },
+            {
+              "id": "ece-electronics-control",
+              "name": "Feedback and control systems"
+            },
+            {
+              "id": "ece-electronics-sensors",
+              "name": "Sensors, PLCs and building control systems"
+            }
+          ]
+        },
+        {
+          "id": "ece-systems",
+          "name": "Electronic systems and technologies",
+          "subtopics": [
+            {
+              "id": "ece-systems-signals",
+              "name": "Signals and signal processing"
+            },
+            {
+              "id": "ece-systems-digital",
+              "name": "Digital communications"
+            },
+            {
+              "id": "ece-systems-multiplexing",
+              "name": "Multiplexing and multiple access"
+            },
+            {
+              "id": "ece-systems-transmission",
+              "name": "Transmission lines and antennas"
+            },
+            {
+              "id": "ece-systems-communications",
+              "name": "Principles of communications"
+            },
+            {
+              "id": "ece-systems-networks",
+              "name": "Data communications and networks"
+            },
+            {
+              "id": "ece-systems-waves",
+              "name": "Wave propagation, waveguides and fiber optics"
+            },
+            {
+              "id": "ece-systems-design",
+              "name": "Electronic systems design"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "me",
+      "exam": "Mechanical Engineer Licensure Examination",
+      "topics": [
+        {
+          "id": "me-math",
+          "name": "Mathematics, engineering economics and basic engineering sciences",
+          "subtopics": [
+            {
+              "id": "me-math-algebra",
+              "name": "Algebra and trigonometry"
+            },
+            {
+              "id": "me-math-geometry",
+              "name": "Analytic geometry"
+            },
+            {
+              "id": "me-math-economics",
+              "name": "Engineering economics"
+            },
+            {
+              "id": "me-math-law",
+              "name": "Law, code, ethics and contracts"
+            },
+            {
+              "id": "me-math-chemistry",
+              "name": "Chemistry"
+            },
+            {
+              "id": "me-math-physics",
+              "name": "Physics"
+            },
+            {
+              "id": "me-math-strength",
+              "name": "Strength of materials"
+            },
+            {
+              "id": "me-math-thermodynamics",
+              "name": "Thermodynamics"
+            },
+            {
+              "id": "me-math-fluids",
+              "name": "Fluid mechanics"
+            }
+          ]
+        },
+        {
+          "id": "me-power",
+          "name": "Power and industrial plant engineering",
+          "subtopics": [
+            {
+              "id": "me-power-thermodynamics",
+              "name": "Thermodynamics"
+            },
+            {
+              "id": "me-power-plants",
+              "name": "Steam, diesel, gas, combined cycle and hydroelectric plants"
+            },
+            {
+              "id": "me-power-combustion",
+              "name": "Fuels, combustion and engines"
+            },
+            {
+              "id": "me-power-heat",
+              "name": "Heat transfer"
+            },
+            {
+              "id": "me-power-refrigeration",
+              "name": "Refrigeration and air conditioning"
+            },
+            {
+              "id": "me-power-renewable",
+              "name": "Geothermal, nuclear and non-conventional energy"
+            },
+            {
+              "id": "me-power-fluid-machinery",
+              "name": "Pumps, fans, blowers and compressors"
+            },
+            {
+              "id": "me-power-exchange",
+              "name": "Heat exchangers, dryers and cooling towers"
+            },
+            {
+              "id": "me-power-piping",
+              "name": "Piping and insulation"
+            },
+            {
+              "id": "me-power-load",
+              "name": "Variable load"
+            },
+            {
+              "id": "me-power-control",
+              "name": "Instrumentation and control"
+            },
+            {
+              "id": "me-power-design",
+              "name": "Power and industrial plant design"
+            },
+            {
+              "id": "me-power-feasibility",
+              "name": "Feasibility studies"
+            },
+            {
+              "id": "me-power-safety",
+              "name": "Industrial safety and pollution control"
+            },
+            {
+              "id": "me-power-lubrication",
+              "name": "Lubrication"
+            },
+            {
+              "id": "me-power-conveyors",
+              "name": "Conveyors and machine foundations"
+            },
+            {
+              "id": "me-power-electrical",
+              "name": "AC and DC machinery"
+            },
+            {
+              "id": "me-power-processes",
+              "name": "Industrial processes"
+            }
+          ]
+        },
+        {
+          "id": "me-machine",
+          "name": "Machine design, materials and shop practice",
+          "subtopics": [
+            {
+              "id": "me-machine-elements",
+              "name": "Gears, shafts, bearings and joints"
+            },
+            {
+              "id": "me-machine-materials",
+              "name": "Materials"
+            },
+            {
+              "id": "me-machine-shop",
+              "name": "Shop practice"
+            },
+            {
+              "id": "me-machine-kinematics",
+              "name": "Kinematics and mechanisms"
+            },
+            {
+              "id": "me-machine-stress",
+              "name": "Stress analysis"
+            },
+            {
+              "id": "me-machine-drives",
+              "name": "Springs, brakes, clutches, belts and flywheels"
+            },
+            {
+              "id": "me-machine-fasteners",
+              "name": "Welds and fasteners"
+            },
+            {
+              "id": "me-machine-pressure",
+              "name": "Pressure cylinders, tubes, plates and pipes"
+            },
+            {
+              "id": "me-machine-drawing",
+              "name": "Engineering drawing"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "formats": [
+    {
+      "name": "Engineering problem solution",
+      "kind": "engineering-problem-solution",
+      "starter": true,
+      "sections": [
+        {
+          "title": "Header",
+          "instructions": "Above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Date. The app draws it from the user's saved details.",
+          "blank": "saved",
+          "fields": [
+            "Name of Student",
+            "Course",
+            "Year & Section",
+            "Date"
+          ]
+        },
+        {
+          "title": "Given",
+          "instructions": "List the known values with their symbols and units. Do not copy the whole problem."
+        },
+        {
+          "title": "Required",
+          "instructions": "State what the problem asks for, with its symbol and unit."
+        },
+        {
+          "title": "Assumptions",
+          "instructions": "List each assumption the solution needs, such as a weightless beam or steady flow, in one short line. Write None if it needs none."
+        },
+        {
+          "title": "Formula",
+          "instructions": "Write each formula the problem uses, with what each symbol means."
+        },
+        {
+          "title": "Solution",
+          "instructions": "Put the given values into the formula, with units, then show the working, with units in every step."
+        },
+        {
+          "title": "Answer",
+          "instructions": "Write the answer in bold, with its unit, then one short line on whether its size and sign make sense."
+        },
+        {
+          "title": "Figures",
+          "instructions": "The user's own diagrams, such as free-body diagrams and circuits, with captions that name the problem each one belongs to.",
+          "blank": "file"
+        }
+      ],
+      "rules": [
+        "Number each problem. Each problem uses these labeled steps, in order: Given, Required, Assumptions, Formula, Solution, Answer.",
+        "Keep units in every step, in the unit system of the problem. Round only the final answer.",
+        "If a value, a table or a code is needed and the problem does not give it, write [BLANK: what is missing] instead of picking one.",
+        "Beside each value that the user took from a table, a code or a book, say which one.",
+        "Never draw or describe a diagram the user did not give. Name the one the problem needs, so the user can draw it.",
+        "Name that diagram right after Given, so there is room to draw it before the solution.",
+        "It may be copied by hand, so keep the layout easy to copy."
+      ]
+    },
+    {
+      "name": "Engineering laboratory report",
+      "kind": "engineering-lab-report",
+      "starter": true,
+      "sections": [
+        {
+          "title": "Header",
+          "instructions": "Above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Name of Instructor, Group number, Members, Date. The app draws it from the user's saved details.",
+          "blank": "saved",
+          "fields": [
+            "Name of Student",
+            "Course",
+            "Year & Section",
+            "Name of Instructor",
+            "Group number",
+            "Members",
+            "Date"
+          ]
+        },
+        {
+          "title": "Objectives",
+          "instructions": "Use the heading \"Objectives\". List what the experiment sets out to find or show, from the lab sheet."
+        },
+        {
+          "title": "Theory",
+          "instructions": "Use the heading \"Theory\". Explain the idea behind the experiment in one or two short paragraphs, with each formula used and what its symbols mean."
+        },
+        {
+          "title": "Apparatus",
+          "instructions": "Use the heading \"Apparatus\". Write a table with the columns No., Item and Quantity, using only what the lab sheet or the user names."
+        },
+        {
+          "title": "Procedure",
+          "instructions": "Use the heading \"Procedure\". Tell what was done as numbered steps in the past tense, in the user's own order, with enough detail to repeat it. Do not copy the lab sheet word for word."
+        },
+        {
+          "title": "Data and results",
+          "instructions": "The user's own readings, in tables with a number, a title and units. Copy every value exactly from what the user attaches.",
+          "blank": "result"
+        },
+        {
+          "title": "Sample calculations",
+          "instructions": "Use the heading \"Sample calculations\". Show the formula, then one full solution for each computed value, using only the readings in Data and results."
+        },
+        {
+          "title": "Discussion",
+          "instructions": "Use the heading \"Discussion\". Say what the results show, how they compare with the theory, and what could have caused a difference. Add no new data here."
+        },
+        {
+          "title": "Conclusion",
+          "instructions": "Use the heading \"Conclusion\". Answer each objective in one or two sentences, using only the results above."
+        },
+        {
+          "title": "Photos",
+          "instructions": "The user's own photos of the setup and the test, with captions.",
+          "blank": "file"
+        },
+        {
+          "title": "References",
+          "instructions": "Use the heading \"References\". List only the sources the user gives or that you really used, in one style. If there are none, write [BLANK: my sources]."
+        }
+      ],
+      "rules": [
+        "Never make up a reading, an observation, a graph or a percent error, not even as an example.",
+        "If the readings are not there yet, leave Sample calculations, Discussion and Conclusion as marked blanks.",
+        "If a step, a device or a setting is not clear from the lab sheet, write [BLANK: what I did] instead of guessing."
+      ]
+    },
+    {
+      "name": "Engineering design report",
+      "kind": "design-report",
+      "starter": true,
+      "sections": [
+        {
+          "title": "Header",
+          "instructions": "Above the title, two columns, no visible borders: Course, Name of Instructor, Year & Section, Date, Group number, Members. The app draws it from the user's saved details.",
+          "blank": "saved",
+          "fields": [
+            "Course",
+            "Name of Instructor",
+            "Year & Section",
+            "Date",
+            "Group number",
+            "Members"
+          ]
+        },
+        {
+          "title": "Summary",
+          "instructions": "Use the heading \"Summary\". Say in one short paragraph what was designed, for whom, and the main result. Write it from the parts below."
+        },
+        {
+          "title": "Problem",
+          "instructions": "Use the heading \"Problem\". Say what need the design answers, who it is for and what a good result looks like, from what the user gives."
+        },
+        {
+          "title": "Requirements and constraints",
+          "instructions": "Use the heading \"Requirements and constraints\". Write a table with the columns No., Requirement or constraint and How it is checked. Include the limits the user gives, such as cost, size, safety and the codes or standards to follow."
+        },
+        {
+          "title": "Alternatives",
+          "instructions": "Use the heading \"Alternatives\". Describe each design the user considered, then write a table that compares them on the same criteria. Say why the others were not chosen."
+        },
+        {
+          "title": "Chosen design",
+          "instructions": "Use the heading \"Chosen design\". Describe the parts of the design, how it works and how it meets each requirement."
+        },
+        {
+          "title": "Design calculations",
+          "instructions": "Use the heading \"Design calculations\". For each part, show the given values, the assumptions, the formula, the working with units, and the answer in bold."
+        },
+        {
+          "title": "Drawings",
+          "instructions": "The user's own drawings, models and photos, with captions.",
+          "blank": "file"
+        },
+        {
+          "title": "Bill of materials",
+          "instructions": "Use the heading \"Bill of materials\". Write a table with the columns Item, Quantity, Unit cost and Total cost, then the overall total. Use only the prices the user gives."
+        },
+        {
+          "title": "Test results",
+          "instructions": "The user's own results from testing the design, in tables with units. Copy every value exactly from what the user attaches.",
+          "blank": "result"
+        },
+        {
+          "title": "Conclusion and recommendations",
+          "instructions": "Use the heading \"Conclusion and recommendations\". Say how far the design meets its requirements, its limits, and what to improve next."
+        },
+        {
+          "title": "References",
+          "instructions": "Use the heading \"References\". List only the sources the user gives or that you really used, in one style. If there are none, write [BLANK: my sources]."
+        }
+      ],
+      "rules": [
+        "Never make up a price, a load, a material property, a test result or a rule of a code. Write [BLANK: what is missing] instead.",
+        "Name a code or a standard only if the user names it, and tell the user to check the edition.",
+        "Never say that the design is safe or approved. A licensed engineer or the instructor decides that."
+      ]
+    },
+    {
+      "name": "Plates list",
+      "kind": "plates-list",
+      "starter": true,
+      "sections": [
+        {
+          "title": "Header",
+          "instructions": "Above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Name of Instructor, Date. The app draws it from the user's saved details.",
+          "blank": "saved",
+          "fields": [
+            "Name of Student",
+            "Course",
+            "Year & Section",
+            "Name of Instructor",
+            "Date"
+          ]
+        },
+        {
+          "title": "List of plates",
+          "instructions": "Use the heading \"List of plates\". Write a table with the columns Plate no., Title, Scale and Date, with one row for each plate the user names, in order."
+        },
+        {
+          "title": "Title blocks",
+          "instructions": "Use the heading \"Title blocks\". For each plate, write its number in bold, then the lines to letter in its title block: Title, Scale, Plate no., Sheet, Date, Drawn by and Checked by. Fill in only what the user gives, and leave Checked by as a line."
+        },
+        {
+          "title": "To fix before passing",
+          "instructions": "Use the heading \"To fix before passing\". List each plate with no title, scale or date, and each number that is skipped or used twice. Write None found if there is nothing to fix."
+        },
+        {
+          "title": "Plates",
+          "instructions": "The user's own scans or photos of the plates, in the order of the list.",
+          "blank": "file"
+        }
+      ],
+      "rules": [
+        "Never make up a plate, a title, a scale, a date or a grade. Write [BLANK: what is missing] instead.",
+        "Write each number, title and scale the same way in every part. Write NTS for a plate the user says is not to scale.",
+        "The user draws the plates. Never say that a plate is done unless the user says so."
+      ]
+    },
+    {
+      "name": "Computation sheet",
+      "kind": "computation-sheet",
+      "starter": true,
+      "work": true,
+      "sections": [
+        {
+          "title": "Sheet heading",
+          "instructions": "Lines for the project, the subject of the sheet, the sheet number, computed by, checked by and the date. Leave checked by empty."
+        },
+        {
+          "title": "Purpose and references",
+          "instructions": "Use the heading \"Purpose and references\". Say what is computed, then list the codes, drawings and tables the user names."
+        },
+        {
+          "title": "Design data",
+          "instructions": "The user's own loads, dimensions, material properties and site data, copied exactly with units and where each came from.",
+          "blank": "result"
+        },
+        {
+          "title": "Assumptions",
+          "instructions": "Use the heading \"Assumptions\". List each assumption and why it is used."
+        },
+        {
+          "title": "Computations",
+          "instructions": "Use the heading \"Computations\". Number each step. Give the formula, the values put in, the result with its unit, and the code section if the user gives it."
+        },
+        {
+          "title": "Sketch",
+          "instructions": "The user's own sketch or diagram, with a caption.",
+          "blank": "file"
+        },
+        {
+          "title": "Summary of results",
+          "instructions": "Use the heading \"Summary of results\". Write a table with the columns Item, Computed, Allowed and Remark."
+        }
+      ],
+      "rules": [
+        "Keep units in every step.",
+        "Never pick a load, a factor or a code value the user did not give. Write [BLANK: what is missing] instead.",
+        "Say that a licensed engineer must check and sign the sheet before it is used."
+      ]
+    },
+    {
+      "name": "Daily site report",
+      "kind": "site-report",
+      "starter": true,
+      "work": true,
+      "sections": [
+        {
+          "title": "Report details",
+          "instructions": "The project, place, date, weather, hours of work and who made the report, copied from the user.",
+          "blank": "result"
+        },
+        {
+          "title": "People and equipment",
+          "instructions": "How many workers of each trade were there and the equipment used, in a table, copied exactly.",
+          "blank": "result"
+        },
+        {
+          "title": "Work done",
+          "instructions": "Use the heading \"Work done\". List the work of the day by area, with the amounts the user gives."
+        },
+        {
+          "title": "Materials",
+          "instructions": "The materials that arrived and were used, with amounts, copied exactly.",
+          "blank": "result"
+        },
+        {
+          "title": "Problems and safety",
+          "instructions": "Use the heading \"Problems and safety\". Give each delay, accident or safety concern the user names, and what was done about it. Write None reported if there are none."
+        },
+        {
+          "title": "Plan for tomorrow",
+          "instructions": "Use the heading \"Plan for tomorrow\". List the work planned and what it needs."
+        },
+        {
+          "title": "Site photos",
+          "instructions": "The user's own photos of the day, with captions.",
+          "blank": "file"
+        }
+      ],
+      "rules": [
+        "Never make up a count, an amount, the weather or a visitor.",
+        "Report an accident as the user tells it, without blame and without the name of the person hurt."
+      ]
+    }
+  ]
+}

@@ -43,6 +43,11 @@ export default defineConfig({
         DATABASE_URL: `postgres://postgres:postgres@127.0.0.1:${DATABASE_PORT}/postgres?sslmode=disable&fetch_types=false`,
         ALLOWED_EMAILS: STUDENTS.join(","),
         CONTACT_EMAIL: CONTACT,
+        OPEN_PLACES: "", // off, as it is until the owner turns it on
+        // Made up. The tests stand in for Google (e2e/drive.spec.ts), so none is ever sent to it.
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: "test-client",
+        NEXT_PUBLIC_GOOGLE_API_KEY: "test-key",
+        NEXT_PUBLIC_GOOGLE_PROJECT_NUMBER: "123",
       },
     },
   ],

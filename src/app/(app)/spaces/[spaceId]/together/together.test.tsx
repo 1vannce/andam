@@ -13,7 +13,7 @@ const piece = (text: string) => ({ text, parts: [], photos: [], saved: NO_SAVED_
 test("lists the subject's works to tick, and offers no download until one is ticked", () => {
   const html = renderToStaticMarkup(
     <Together
-      spaceName="Biology"
+      name="Biology"
       works={[
         { id: "a", title: "Part 1", piece: piece("One") },
         { id: "b", title: "Part 2", piece: piece("Two") },
@@ -31,7 +31,7 @@ test("lists the subject's works to tick, and offers no download until one is tic
 
 test("says when only the newest works are shown", () => {
   const html = renderToStaticMarkup(
-    <Together spaceName="Biology" works={[]} more={40} formulas={{}} />,
+    <Together name="Biology" works={[]} more={40} formulas={{}} />,
   );
   expect(html).toContain("Only the 40 most recent works are shown.");
 });

@@ -13,6 +13,7 @@ import { PageTitle } from "@/components/page-title";
 import { Bone, Skeleton } from "@/components/skeleton";
 import { Say } from "@/components/say";
 import { SignOutButton } from "@/components/sign-out-button";
+import { buttonVariants } from "@/components/ui/button";
 import { LANGUAGE_NAMES } from "@/lib/language";
 import { getProfile } from "@/lib/profile";
 import { requireUser } from "@/lib/session";
@@ -20,6 +21,7 @@ import { paperIcon, type SubjectColor } from "@/lib/subject-colors";
 import { COURSES } from "@/lib/template-sections";
 import { cn } from "@/lib/utils";
 import { OldAddress } from "./old-address";
+import { StorageMeter, StorageMeterBones } from "./storage-meter";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -65,6 +67,13 @@ export default function SettingsMenu() {
       >
         <Menu />
       </Suspense>
+      <Suspense fallback={<StorageMeterBones />}>
+        <StorageMeter />
+      </Suspense>
+      {/* Quiet, and away from the rows, so nobody opens it by mistake. */}
+      <Link href="/settings/delete" className={buttonVariants({ variant: "ghost" })}>
+        <Say k="deleteAccount.title" />
+      </Link>
     </div>
   );
 }

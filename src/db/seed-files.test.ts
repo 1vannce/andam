@@ -90,6 +90,33 @@ test("the templates match docs/formats.md", () => {
     "use-case-document",
     "system-flow",
     "test-checklist",
+    "engineering-problem-solution",
+    "engineering-lab-report",
+    "design-report",
+    "plates-list",
+    "journal-entries",
+    "accounting-worksheet",
+    "financial-statements",
+    "accounting-case-analysis",
+    "income-tax-computation",
+    "business-case-analysis",
+    "marketing-plan",
+    "feasibility-plan",
+    "practicum-report",
+    // For work after school.
+    "parent-letter",
+    "class-record",
+    "readme-file",
+    "pull-request",
+    "work-ticket",
+    "bank-reconciliation",
+    "audit-memo",
+    "work-report",
+    "business-proposal",
+    "meeting-minutes",
+    "client-email",
+    "computation-sheet",
+    "site-report",
   ];
   expect(templates.map((t) => t.kind).sort()).toEqual(kinds.sort());
   const calculations = templates.find((t) => t.kind === "calculations")!;
@@ -143,6 +170,19 @@ test("the templates match docs/formats.md", () => {
     "use-case-document": "## 25. Use case document",
     "system-flow": "## 26. System flow",
     "test-checklist": "## 27. Test checklist",
+    "engineering-problem-solution": "## 28. Engineering problem solution",
+    "engineering-lab-report": "## 29. Engineering laboratory report",
+    "design-report": "## 30. Engineering design report",
+    "plates-list": "## 31. Plates list",
+    "journal-entries": "## 32. Journal entry solutions",
+    "accounting-worksheet": "## 33. Worksheet and T-accounts",
+    "financial-statements": "## 34. Financial statements",
+    "accounting-case-analysis": "## 35. Accounting case analysis",
+    "income-tax-computation": "## 36. Income tax computation",
+    "business-case-analysis": "## 37. Business case analysis",
+    "marketing-plan": "## 38. Marketing plan",
+    "feasibility-plan": "## 39. Business or feasibility plan",
+    "practicum-report": "## 40. Practicum report",
   };
   for (const [kind, heading] of Object.entries(headings)) {
     const { sections, rules } = templates.find((t) => t.kind === kind)!;
@@ -290,6 +330,44 @@ test("each template marks the parts only the user can supply, by kind", () => {
     ]),
   );
   expect(blanks).toEqual({
+    // For work after school.
+    "parent-letter": [],
+    "class-record": [
+      ["Scores", "result"],
+    ],
+    "readme-file": [
+      ["Screenshots", "file"],
+      ["My part in it", "result"],
+    ],
+    "pull-request": [
+      ["How it was tested", "result"],
+      ["Screenshots", "file"],
+    ],
+    "work-ticket": [
+      ["Evidence", "file"],
+    ],
+    "bank-reconciliation": [],
+    "audit-memo": [
+      ["Work done", "result"],
+    ],
+    "work-report": [
+      ["Data", "result"],
+    ],
+    "business-proposal": [
+      ["Price and terms", "result"],
+    ],
+    "meeting-minutes": [],
+    "client-email": [],
+    "computation-sheet": [
+      ["Design data", "result"],
+      ["Sketch", "file"],
+    ],
+    "site-report": [
+      ["Report details", "result"],
+      ["People and equipment", "result"],
+      ["Materials", "result"],
+      ["Site photos", "file"],
+    ],
     "lab-worksheet": [
       ["Header", "saved"],
       ["Figures", "file"],
@@ -325,6 +403,31 @@ test("each template marks the parts only the user can supply, by kind", () => {
     "use-case-document": [["Diagram", "file"]],
     "system-flow": [["Flowcharts", "file"]],
     "test-checklist": [],
+    "engineering-problem-solution": [["Header", "saved"], ["Figures", "file"]],
+    "engineering-lab-report": [
+      ["Header", "saved"],
+      ["Data and results", "result"],
+      ["Photos", "file"],
+    ],
+    "design-report": [["Header", "saved"], ["Drawings", "file"], ["Test results", "result"]],
+    "plates-list": [["Header", "saved"], ["Plates", "file"]],
+    "journal-entries": [["Header", "saved"]],
+    "accounting-worksheet": [["Header", "saved"]],
+    "financial-statements": [["Header", "saved"]],
+    "accounting-case-analysis": [["Header", "saved"]],
+    "income-tax-computation": [["Header", "saved"]],
+    "business-case-analysis": [["Header", "saved"]],
+    "marketing-plan": [["Header", "saved"], ["Market research", "result"]],
+    "feasibility-plan": [
+      ["Header", "saved"],
+      ["Survey results", "result"],
+      ["Attachments", "file"],
+    ],
+    "practicum-report": [
+      ["Header", "saved"],
+      ["Weekly journal", "result"],
+      ["Documentation", "file"],
+    ],
   });
 
   // The lab header's labels are the ones the worksheet header is drawn from.

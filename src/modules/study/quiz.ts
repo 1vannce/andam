@@ -263,8 +263,35 @@ const sameWords: Same = (key, given) => {
   );
 };
 
+const ELEMENTS =
+  "H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf";
+// Longer symbols first, so "Co" is not read as C and then something else.
+const ELEMENT = `(?:${ELEMENTS.split(" ").sort((a, b) => b.length - a.length).join("|")})`;
+// A compound such as "H2O" or "Ca(OH)2", or an element that comes in small groups, such as
+// "O2". "V_1" and "x_2" are variables. A charge, as in "SO4^2-", must be typed as it is.
+const COMPOUND = new RegExp(
+  `^(?:(?:${ELEMENT}\\d*|\\((?:${ELEMENT}\\d*)+\\)\\d*){2,}|(?:H|N|O|F|Cl|Br|I)2|O3|P4|S8)(?:\\^[-+\\d]+)?$`,
+);
+
+// "H₂O" and "$H_2O$" typed on a phone as "H2O" or "h2o". Capitals count when there are any,
+// since "Co2" is not "CO2".
+const sameCompound: Same = (key, given) => {
+  const [x, y] = [key, given].map((text) =>
+    unwrap(text)
+      .replace(/^\\(?:ce|mathrm|text)\{([^{}]*)\}$/, "$1")
+      .replace(/[₀-₉]/g, (digit) => digit.normalize("NFKC"))
+      .replace(/_(?=\d)/g, "")
+      .replace(/\^\(([-+\d]+)\)$/, "^$1")
+      .replace(/\s+/g, ""),
+  );
+  return COMPOUND.test(x) && (x === y || x.toLowerCase() === y);
+};
+
 const sameAnswer: Same = (key, given) =>
-  sameText(key, given) || sameName(key, given) || sameWords(key, given);
+  sameText(key, given) ||
+  sameName(key, given) ||
+  sameWords(key, given) ||
+  sameCompound(key, given);
 
 const isTrue = (answer: string) => /^(true|t|tama)\b/i.test(answer.trim());
 

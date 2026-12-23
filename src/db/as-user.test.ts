@@ -150,6 +150,22 @@ test("a space with items cannot be deleted, but deleting the account removes bot
   expect(await db.$count(spaces, eq(spaces.ownerId, ben.id))).toBe(0);
 });
 
+test("a file is an upload or a Drive link, never both, and other items are neither", async () => {
+  const add = (values: Partial<typeof items.$inferInsert>) =>
+    asUser(db, ana.id, (tx) =>
+      tx.insert(items).values({ ownerId: ana.id, title: "x", kind: "file", ...values }),
+    );
+  for (const values of [
+    { driveId: "abc", filePath: `${ana.id}/both.pdf` },
+    { driveId: "abc", kind: "work" as const },
+    { driveId: "" },
+    { driveId: "a/../b?c" },
+  ]) {
+    await expect(add(values), JSON.stringify(values)).rejects.toEqual(failsWith(CHECK_FAILED));
+  }
+  await add({ driveId: "1aB_-z" });
+});
+
 test("a file item needs a path in the owner's own folder, and other items have none", async () => {
   const add = (kind: "work" | "file", filePath: string | null) =>
     asUser(db, ana.id, (tx) =>
@@ -237,14 +253,21 @@ test("only signed-in users have grants, and only the ones needed", async () => {
     where table_schema = 'public' and grantee in ('anon', 'authenticated', 'service_role', 'PUBLIC')
     group by 1, 2 order by 2
   `)) as unknown as { rows: unknown[] };
-  // A used turn of the daily AI limit can be counted, never taken back.
+  // A turn of the daily AI limit can be counted, never added past the app or taken back.
   const privileges: Record<string, string> = {
-    // INSERT is granted on owner_id alone, a column grant this list does not show.
     ai_requests: "SELECT",
+    // Only the app counts who joined.
+    class_packs: "DELETE,INSERT,SELECT",
     profiles: "DELETE,SELECT,UPDATE",
   };
+  // The list above leaves out grants on single columns.
+  const { rows: columns } = (await db.execute(sql`
+    select 1 from information_schema.role_column_grants
+    where table_name = 'ai_requests' and grantee <> 'postgres' and privilege_type <> 'SELECT'
+  `)) as unknown as { rows: unknown[] };
+  expect(columns).toEqual([]);
   expect(rows).toEqual(
-    ["ai_requests", "items", "profiles", "spaces", "tasks", "templates"].map(
+    ["ai_requests", "class_packs", "items", "profiles", "spaces", "tasks", "templates"].map(
       (table_name) => ({
         grantee: "authenticated",
         table_name,

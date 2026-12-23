@@ -3,6 +3,8 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { startCourse } from "@/db/course";
+import { and, eq } from "drizzle-orm";
+import { profiles } from "@/db/schema";
 import { changeAsUser } from "@/lib/change-as-user";
 import { COURSES } from "@/lib/template-sections";
 import { MAX_COURSE_NAME, OTHER } from "./limits";
@@ -31,4 +33,15 @@ export async function saveCourse(input: { course: string | null; courseName: str
   );
   if (result.error) return result;
   redirect("/formats");
+}
+
+// Asks for a pack for the course the user typed. See `countTypedCourses` in src/db/course.ts.
+export async function requestPack() {
+  return changeAsUser(z.object({}), {}, (tx, _input, ownerId) =>
+    tx
+      .update(profiles)
+      .set({ packRequestedAt: new Date() })
+      .where(and(eq(profiles.ownerId, ownerId), eq(profiles.course, OTHER)))
+      .returning({ ownerId: profiles.ownerId }),
+  );
 }

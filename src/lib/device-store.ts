@@ -1,3 +1,4 @@
+import { dropDrivePass } from "./drive-pass";
 import { useSyncExternalStore } from "react";
 
 // Small text values kept in this browser only. Nothing here reaches the server.
@@ -37,14 +38,20 @@ export function store(key: string, value: string | null) {
 }
 
 // Called at sign-out. Removes every draft on this device.
-export function clearDrafts() {
+export const clearDrafts = () => clearKeys(DRAFTS);
+
+// Called when the account is deleted. Nothing of it stays: drafts, tours and the rest.
+export const clearDevice = () => clearKeys("andam:");
+
+function clearKeys(start: string) {
+  dropDrivePass();
   const keys = [...fallback.keys()];
   try {
     keys.push(...Object.keys(localStorage));
   } catch {
     // Storage is blocked, so there is nothing in it.
   }
-  for (const key of keys) if (key.startsWith(DRAFTS)) store(key, null);
+  for (const key of keys) if (key.startsWith(start)) store(key, null);
 }
 
 function subscribe(listener: () => void) {

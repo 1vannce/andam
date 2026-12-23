@@ -1,8 +1,11 @@
 import { sql, type SQL } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { asUser, type Db } from "./as-user";
+import { uploadLimits } from "./schema";
 import { setUpAccount } from "./starter-data";
+import { USUAL_LIMIT } from "../lib/files";
 import { addUser, createTestDb } from "./test-db";
+import { countUploadLimits, readUploadSpace, setUploadLimit } from "./upload-limits";
 
 // Storage checks these rules on `storage.objects` for every call, whoever makes it.
 
@@ -226,4 +229,73 @@ test("a visitor who is not signed in reaches nothing", async () => {
     );
   expect(await asVisitor(sql`select name from storage.objects`)).toEqual([]);
   await expect(asVisitor(add(`${ana.id}/a.pdf`))).rejects.toEqual(DENIED);
+});
+
+describe("the storage limit", () => {
+  const MB = 1024 * 1024;
+  const spaceOf = (user: { id: string }) => asUser(db, user.id, readUploadSpace);
+  // What Storage does after a file arrives.
+  const addSized = async (user: { id: string }, name: string, size: number) => {
+    await run(user, add(`${user.id}/${name}`));
+    await db.execute(
+      sql`update storage.objects set metadata = ${`{"size":${size}}`}::jsonb where name = ${`${user.id}/${name}`}`,
+    );
+  };
+
+  test("is the same in the app and the database, for someone with no row", async () => {
+    expect(await spaceOf(ana)).toEqual({ used: 0, limit: USUAL_LIMIT });
+  });
+
+  test("stops a direct call at the limit, also one that replaces a file", async () => {
+    await addSized(ana, "small.pdf", 10);
+    await addSized(ana, "big.pdf", 30 * MB - 10);
+    expect(await spaceOf(ana)).toEqual({ used: 30 * MB, limit: 30 * MB });
+    await expect(run(ana, add(`${ana.id}/more.pdf`))).rejects.toEqual(DENIED);
+    await expect(
+      run(ana, sql`update storage.objects set created_at = now() where name = ${`${ana.id}/small.pdf`}`),
+    ).rejects.toEqual(DENIED);
+    // Ben still has room, and Ana's files still open and delete.
+    await run(ben, add(`${ben.id}/more.pdf`));
+    expect(await run(ana, sql`select name from storage.objects`)).toHaveLength(2);
+    await run(ana, sql`delete from storage.objects where name = ${`${ana.id}/small.pdf`}`);
+    await run(ana, add(`${ana.id}/more.pdf`));
+  });
+
+  test("can be set for one person, by email, and set back", async () => {
+    await db.execute(sql`delete from auth.users where email = 'cara@example.com'`);
+    const cara = await addUser(db, "cara@example.com");
+    await setUpAccount(db, cara);
+    expect(await setUploadLimit(db, " Cara@Example.com ", 300)).toBe(true);
+    expect((await spaceOf(cara)).limit).toBe(300 * MB);
+    expect((await spaceOf(ben)).limit).toBe(30 * MB);
+    expect(await setUploadLimit(db, cara.email, 0)).toBe(true);
+    await expect(run(cara, add(`${cara.id}/a.pdf`))).rejects.toEqual(DENIED);
+    expect(await countUploadLimits(db)).toEqual([{ megabytes: 0, people: 1 }]);
+    expect(await setUploadLimit(db, cara.email)).toBe(true);
+    expect((await spaceOf(cara)).limit).toBe(30 * MB);
+    expect(await setUploadLimit(db, "nobody@example.com", 5)).toBe(false);
+  });
+
+  test("cannot be read from the table or changed by a user", async () => {
+    await db.insert(uploadLimits).values({ ownerId: ana.id, maxBytes: 1 });
+    for (const query of [
+      sql`select * from upload_limits`,
+      sql`insert into upload_limits (owner_id, max_bytes) values (${ana.id}, 1)`,
+      sql`update upload_limits set max_bytes = 999999999`,
+      sql`delete from upload_limits`,
+    ]) {
+      await expect(run(ana, query)).rejects.toEqual(DENIED);
+    }
+  });
+
+  test("someone who is not signed in can call neither function", async () => {
+    for (const call of [sql`select public.upload_limit()`, sql`select public.uploads_used()`]) {
+      await expect(
+        db.transaction(async (tx) => {
+          await tx.execute(sql`select set_config('role', 'anon', true)`);
+          await tx.execute(call);
+        }),
+      ).rejects.toEqual(DENIED);
+    }
+  });
 });

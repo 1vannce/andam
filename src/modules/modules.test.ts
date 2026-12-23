@@ -30,6 +30,9 @@ test("a format belongs to one module at most", () => {
   expect(moduleOf("teacher-test")?.id).toBe("teaching");
   expect(moduleOf("peer-rating")?.id).toBe("group");
   expect(moduleOf("observation-log")?.id).toBe("research");
+  expect(moduleOf("plates-list")?.id).toBe("engineering");
+  expect(moduleOf("journal-entries")?.id).toBe("business");
+  expect(moduleOf("practicum-report")?.id).toBe("business");
   expect(moduleOf("lab-worksheet")).toBeUndefined();
 });
 

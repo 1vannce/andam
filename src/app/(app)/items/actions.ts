@@ -10,6 +10,7 @@ import { items, profiles, spaces, templates } from "@/db/schema";
 import { changeAsUser, type ChangeResult } from "@/lib/change-as-user";
 import { extensionOf } from "@/lib/files";
 import { daySchema, mergeDetails, readDetails } from "@/lib/saved-details";
+import { isTopic } from "@/lib/shelf";
 import { requireUser } from "@/lib/session";
 import { readSections } from "@/lib/template-sections";
 import {
@@ -209,6 +210,33 @@ export async function setWorkPhotos(input: { id: string; photos: WorkPhoto[] }) 
         .where(isWork(id))
         .returning(changed);
     },
+  );
+}
+
+// What the School to work page knows about a work: its exam topics, and if it is one of the
+// user's best. The work itself does not change, so its date stays.
+export async function saveShelf(input: { id: string; topics: string[]; portfolio: boolean }) {
+  return changeAsUser(
+    z.object({
+      id: z.uuid(),
+      // A topic no pack has any more is left out.
+      topics: z
+        .array(z.string().max(80))
+        .max(300)
+        .transform((list) => [...new Set(list)].filter(isTopic)),
+      portfolio: z.boolean(),
+    }),
+    input,
+    (tx, { id, topics, portfolio }) =>
+      tx
+        .update(items)
+        .set({
+          reviewTopics: topics,
+          inPortfolio: portfolio,
+          updatedAt: sql`${items.updatedAt}`,
+        })
+        .where(isWork(id))
+        .returning(changed),
   );
 }
 
