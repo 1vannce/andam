@@ -4,7 +4,7 @@ import type { Db } from "./as-user";
 import { canDeleteAccounts, removeAccount } from "./delete-account";
 import { createInvite, takeSeat, makeCode } from "./invites";
 import { takeOpenPlace } from "./open-places";
-import { aiRequests, classPacks, inviteUses, items, profiles, spaces, starterData, tasks, templates, uploadLimits } from "./schema";
+import { aiRequests, classPacks, inviteUses, items, profiles, spaces, starterData, studySetItems, studySets, tasks, templates, uploadLimits } from "./schema";
 import { saveStarterData, setUpAccount } from "./starter-data";
 import { addUser, createTestDb } from "./test-db";
 
@@ -29,10 +29,15 @@ async function fill(user: User) {
   const [space] = await db.insert(spaces).values({ ownerId, name: "Biology" }).returning();
   await db.insert(templates).values({ ownerId, name: "x", kind: "own", sections: [], rules: [] });
   await db.insert(tasks).values({ ownerId, spaceId: space.id, title: "x" });
-  await db.insert(items).values([
-    { ownerId, spaceId: space.id, title: "x", kind: "work" },
-    { ownerId, spaceId: space.id, title: "x", kind: "file", filePath: `${ownerId}/a.pdf` },
-  ]);
+  const [item] = await db
+    .insert(items)
+    .values([
+      { ownerId, spaceId: space.id, title: "x", kind: "work" },
+      { ownerId, spaceId: space.id, title: "x", kind: "file", filePath: `${ownerId}/a.pdf` },
+    ])
+    .returning();
+  const [set] = await db.insert(studySets).values({ ownerId, spaceId: space.id, title: "x" }).returning();
+  await db.insert(studySetItems).values({ ownerId, setId: set.id, itemId: item.id, position: 0 });
   await db.insert(aiRequests).values({ ownerId });
   await db
     .insert(classPacks)
