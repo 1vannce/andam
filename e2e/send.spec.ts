@@ -104,6 +104,8 @@ test("the one PDF copies the prompt, and Copy text only names the files it leave
   await test.step("a task emptied in another tab is not copied", async () => {
     const other = await context.newPage();
     await other.goto(page.url());
+    // Before the page is ready, its box is empty, and emptying it changes nothing.
+    await expect(task(other)).toHaveValue("Summarize the module in five lines");
     await task(other).fill("");
     await other.close();
     // The browser tells this tab about it a moment later.
