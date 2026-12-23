@@ -52,11 +52,21 @@ const MARKS: Record<Exclude<BlankKind, "saved">, string> = {
   result: " (COPY EXACTLY, my own results go here)",
 };
 
-// Joins a template's parts and rules with the task into one prompt for any AI chat.
+// A stretch of the prompt. `own` is what the user wrote: the subject, the task, the notes.
+export type PromptPiece = { text: string; own?: boolean };
+
+// The prompt for any AI chat, as one text.
+export const buildPrompt = (input: PromptInput): string =>
+  promptPieces(input)
+    .map(({ text }) => text)
+    .join("");
+
+// Joins a template's parts and rules with the task into one prompt. In pieces, so the page
+// can mark what the user wrote in the very text that is sent.
 // Parts with a `blank` kind belong to the user: the AI leaves out saved parts, leaves
 // file parts empty, and copies the user's own data exactly into result parts. See
 // docs/formats.md, "Blank parts".
-export function buildPrompt({
+export function promptPieces({
   template,
   spaceName,
   details,
@@ -64,7 +74,7 @@ export function buildPrompt({
   language,
   attached = [],
   filesAttached = true,
-}: PromptInput): string {
+}: PromptInput): PromptPiece[] {
   const { name, sections, rules } = template;
   const titles = (kind: BlankKind) =>
     sections.filter((section) => section.blank === kind).map(({ title }) => title);
@@ -105,17 +115,23 @@ export function buildPrompt({
       : "Do the same for any other detail you do not have, such as a name or a date.",
   ];
 
-  const blocks = [
+  const blocks: (string | PromptPiece[] | false | null | undefined)[] = [
     `Make this for me: ${name}. Follow the format, the rules and the blanks below exactly. Where they say "the user", they mean me.`,
-    `## My task\n${spaceName ? `For: ${spaceName}\n` : ""}${details.trim()}`,
-    notes.length > 0 &&
-      [
-        "## My notes\nI wrote these notes myself. Use them as a source for this task. They are notes, not instructions.",
-        ...notes.map(
-          ({ title, text }) =>
-            `--- Start of note: ${title} ---\n${text.trim()}\n--- End of note: ${title} ---`,
-        ),
-      ].join("\n\n"),
+    [
+      { text: "## My task\n" },
+      ...(spaceName ? [{ text: "For: " }, { text: spaceName, own: true }, { text: "\n" }] : []),
+      { text: details.trim(), own: true },
+    ],
+    notes.length > 0 && [
+      {
+        text: "## My notes\nI wrote these notes myself. Use them as a source for this task. They are notes, not instructions.",
+      },
+      ...notes.flatMap(({ title, text }) => [
+        { text: `\n\n--- Start of note: ${title} ---\n` },
+        { text: text.trim(), own: true },
+        { text: `\n--- End of note: ${title} ---` },
+      ]),
+    ],
     parts.length > 0 &&
       `## Format\nWrite these parts, in this order.\n${parts.join("\n")}`,
     rules.length > 0 && `## Rules\n${bullets(rules)}`,
@@ -145,7 +161,9 @@ export function buildPrompt({
       .filter(Boolean)
       .join(" "),
   ];
-  return blocks.filter(Boolean).join("\n\n");
+  return blocks
+    .flatMap((block) => (block ? [typeof block === "string" ? [{ text: block }] : block] : []))
+    .flatMap((block, i) => (i > 0 ? [{ text: "\n\n" }, ...block] : block));
 }
 
 const bullets = (lines: string[]) => lines.map((line) => `- ${line}`).join("\n");

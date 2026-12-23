@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { buildPrompt } from "./prompt";
+import { buildPrompt, promptPieces } from "./prompt";
 import { readSections, STARTING_FORMATS } from "./template-sections";
 
 const DETAILS = "Make Activity 4 from the photo.\nAnswer all 5 questions.";
@@ -219,6 +219,24 @@ describe("the user's own notes", () => {
     expect(buildPrompt({ template, details: DETAILS, notes: [] })).toBe(plain);
     expect(plain).not.toContain("## My notes");
   });
+});
+
+test("the pieces of the prompt mark what the user wrote, and joined they are the prompt", () => {
+  const [template] = STARTING_FORMATS;
+  const input = {
+    template,
+    spaceName: "Biology",
+    details: `${DETAILS}\n`,
+    notes: [{ title: "Cells", text: "The nucleus is in control.\n" }],
+    attached: ["Module 1.pdf"],
+  };
+  const pieces = promptPieces(input);
+  expect(pieces.filter(({ own }) => own).map(({ text }) => text)).toEqual([
+    "Biology",
+    DETAILS,
+    "The nucleus is in control.",
+  ]);
+  expect(pieces.map(({ text }) => text).join("")).toBe(buildPrompt(input));
 });
 
 test("names the ticked files, and only when they can go", () => {

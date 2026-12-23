@@ -46,9 +46,9 @@ test("Show me around shows each page's tour once", async ({ page, nextStudent })
   await expect(bubble(page)).toContainText("Pick the subject.");
   await page.getByRole("button", { name: "Next" }).click();
   await expect(bubble(page)).toContainText("Type what the task is.");
-  const task = page.getByLabel("What is the task?");
+  const task = page.getByLabel("What do you need made?");
   await task.click();
-  await expect(bubble(page)).toContainText("Copy the prompt into your AI chat.");
+  await expect(bubble(page)).toContainText("See what goes to your AI chat, then send it.");
   // Typing goes on: the new bubble does not take the focus.
   await expect(task).toBeFocused();
   await page.keyboard.press("Escape");

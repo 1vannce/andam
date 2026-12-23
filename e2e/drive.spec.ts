@@ -200,14 +200,22 @@ test("a Drive file goes into the one PDF, and one that is gone can be removed", 
 
   await openFormat(page, /^Simple notes/);
   await page.getByLabel("Subject (optional)").selectOption("Sample Biology");
-  await page.getByLabel("What is the task?").fill("Summarize these");
+  await page.getByLabel("What do you need made?").fill("Summarize these");
   await page.getByRole("checkbox", { name: /Group essay/ }).check();
+  await page.getByRole("button", { name: "Check and send" }).click();
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Save as one PDF" }).click();
+  await page.getByRole("button", { name: "Make one PDF" }).click();
   await download;
+  await page.getByRole("button", { name: "Back", exact: true }).click();
   await page.getByRole("checkbox", { name: /Module 1/ }).check();
-  await page.getByRole("button", { name: "Save as one PDF" }).click();
+  await page.getByRole("button", { name: "Check and send" }).click();
+  await page.getByRole("button", { name: "Make one PDF" }).click();
   await expect(page.getByText("Andam cannot get Module 1.pdf from your Drive.")).toBeVisible();
   await page.getByRole("button", { name: "Remove the link to Module 1.pdf" }).click();
+  await expect(page.getByText("Andam cannot get Module 1.pdf from your Drive.")).toHaveCount(0);
+  // The screen stays open with the rest, and the file is off the list behind it.
+  await expect(page.getByRole("heading", { name: "What you will send" })).toBeVisible();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(page.getByRole("checkbox", { name: /Group essay/ })).toBeChecked();
   await expect(page.getByRole("checkbox", { name: /Module 1/ })).toHaveCount(0);
 });

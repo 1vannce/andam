@@ -1,11 +1,11 @@
 import type { Page } from "@playwright/test";
-import { expect, openFormat, test } from "./fixtures";
+import { copyPrompt, expect, openFormat, test } from "./fixtures";
 
 async function save(page: Page, format: RegExp, title: string, answer: string, subject = "") {
   await openFormat(page, format);
   await page.getByLabel("Subject (optional)").selectOption(subject);
-  await page.getByLabel("What is the task?").fill(title);
-  await page.getByRole("button", { name: "Copy prompt" }).click();
+  await page.getByLabel("What do you need made?").fill(title);
+  await copyPrompt(page);
   await page.getByLabel("Title").fill(title);
   await page.getByLabel("The answer").fill(answer);
   await page.getByRole("button", { name: "Save", exact: true }).click();

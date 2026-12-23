@@ -61,7 +61,8 @@ export const ceb: Strings = {
   "tour.formats.own": "Walay mohaom? Paghimo og imoha.",
   "tour.fill.subject": "Pili og subject.",
   "tour.fill.task": "I-type kung unsa ang buluhaton.",
-  "tour.fill.copy": "Kopyaha ang prompt ngadto sa imong AI chat. Mogawas human ang lugar nga pag-paste-an sa tubag.",
+  "tour.fill.copy":
+    "Tan-awa kung unsa ang moadto sa imong AI chat, unya ipadala. Mogawas dayon ang butanganan sa tubag.",
   "tour.fill.ai": "O pasulata ang Andam dinhi.",
   "tour.item.blank": "Ikaw ang mopuno sa mga bahin nga naay BLANK.",
   "tour.item.download": "I-download isip Word o PDF.",
@@ -174,8 +175,6 @@ export const ceb: Strings = {
     `${count === 1 ? "1 ka litrato" : `${count} ka litrato`} ang wala na-load ug naay dalag nga marka sa file. Tan-awa ang imong connection ug i-download pag-usab.`,
   "finish.download": (title: string, kind: string) =>
     `Andam na! Naa na ang ${kind} file sa ${title}.`,
-  "finish.sent":
-    "Andam na! Napadala na sa AI app ang imong mga file. Nakopya pud ang prompt, busa i-paste kung wala kini maapil sa app.",
   "paper.a4": "A4",
   "paper.short": "Short (8.5 x 11 in)",
   "work.detailsKept":
@@ -682,14 +681,14 @@ export const ceb: Strings = {
   "schedule.save": "I-save ang oras sa klase",
   "schedule.saved": "Na-save ang oras sa klase.",
   "fill.back": "Tanang format",
-  "fill.task": "Unsa ang buluhaton?",
+  "fill.task": "Unsa ang ipabuhat nimo?",
   "fill.clear": "Limpyohi",
   "fill.undoClear": "Ibalik",
   "fill.taskExample":
     "Pananglitan: Himoa ang Activity 4 gikan sa litrato nga akong i-attach. Tubaga ang matag pangutana sa simple nga Bisaya.",
   "fill.kept":
     "Niini nga device lang matipig, hangtod imong limpyohan o mo-sign out ka.",
-  "fill.typeTask": "I-type usa kung unsa ang buluhaton.",
+  "fill.typeTask": "I-type usa kung unsa ang ipabuhat nimo.",
   "fill.notes": "Imong mga note (kung gusto)",
   "fill.notesText": "I-tick ang note aron maapil ang sulod niini sa prompt.",
   "fill.notesLoading": "Gikuha ang imong mga note...",
@@ -698,15 +697,10 @@ export const ceb: Strings = {
   "fill.copy": "Kopyaha ang prompt",
   "fill.copied": "Andam na! Nakopya na. I-paste na sa imong AI chat.",
   "fill.blocked":
-    "Gibabagan sa imong browser ang pagkopya. Napili na ang prompt sa ubos, busa kopyaha kini nimo.",
+    "Gibabagan sa imong browser ang pagkopya. Napili na ang teksto sa ubos, busa kopyaha kini nimo.",
   "fill.leftFiles": (names: string) =>
     `Wala makopya, busa i-attach sa imong AI chat: ${names}.`,
   "fill.unticked": (names: string) => `Gikuha ang tick kay giilisan ang subject: ${names}.`,
-  "fill.attachResults": (parts: string) =>
-    `Kung andam na ang imong resulta para sa ${parts}, i-attach pud ang litrato niini.`,
-  "fill.photosNotNeeded": (parts: string) =>
-    `Dili kinahanglan sa chat ang imong mga litrato para sa ${parts}.`,
-  "fill.prompt": "Imong prompt",
   "fill.parts": "Mga bahin niini nga format",
   "fill.blankSaved":
     "Dinhi mosulod ang imong saved details. Dili kini isulat sa AI, busa dili na nimo i-type.",
@@ -723,7 +717,7 @@ export const ceb: Strings = {
   "fill.aiLeft": (left: number, limit: number) =>
     `${left} sa ${limit} ka AI nga tubag ang nabilin karon.`,
   "fill.aiSharedUsedUp":
-    "Nahurot na karong adlawa ang AI help nga gipaambitan sa tanan. Kopyaha hinuon ang prompt, o sulayi usab ugma.",
+    "Nahurot na karong adlawa ang AI help nga gipaambitan sa tanan. Gamita hinuon ang imong kaugalingong AI chat, o sulayi usab ugma.",
   "fill.aiNote": "Ipadala ang imong buluhaton, ang format, ang ngalan sa subject ug ang pinulongan sa Groq, usa ka libre nga AI. Dili ipadala ang imong mga file, litrato ug note.",
   "fill.aiNoResults": (parts: string) => `Dili kini makakita sa imong mga file, busa blangko ang ${parts}.`,
   "fill.aiDone": "Human na. Ania sa ubos ang tubag. Susiha, dayon i-save.",
@@ -799,25 +793,61 @@ export const ceb: Strings = {
   "answer.titleExample": "Pananglitan: Activity 4",
   "answer.checked": (parts: string) =>
     `Gi-check nako ang ${parts}: ang matag value parehas sa akong kaugalingong resulta, o blangko pa.`,
+  // The screen "What you will send", before anything leaves the device.
+  "check.open": "Susiha ug ipadala",
+  "check.title": "Ang imong ipadala",
+  "check.back": "Balik",
+  "check.message": (words: number) => `1 ka mensahe, mga ${words} ka pulong`,
+  "check.files": (count: number) =>
+    count === 0 ? "Walay file nga maapil" : `${count} ka file ang maapil`,
+  "check.marked": "Naka-highlight ang imong gi-type.",
+  "check.change": "Usba",
+  "check.task": "Imong buluhaton",
+  "check.notes": "Imong mga note, ipadala isip teksto",
+  "check.aiWrites": "Isulat sa AI",
+  "check.left": "Para nimo",
+  "check.leftSaved":
+    "Dinhi mosulod ang imong saved details. Ang Andam ang mobutang niini, dili ang AI.",
+  "check.leftFile":
+    "Dinhi mosulod unya ang imong kaugalingong mga litrato. Dili kini kinahanglan sa chat.",
+  "check.leftResult":
+    "Imong kaugalingong resulta. Kung andam na, i-attach ang litrato niini, ug kopyahon kini sa AI.",
+  "check.filesGo": "Mga file nga maapil",
+  "check.attach": "Ikaw ang mo-attach niini",
+  "check.attachSome": "Dili kini ma-share sa imong browser.",
+  "check.attachAll": "Dili maka-share og file ang imong browser, busa i-attach kini sa chat.",
+  "check.attachOver": (most: number) =>
+    `${most} ra ka file ang ma-share sa imong browser matag higayon. Himoa og usa ka PDF, o i-attach kini sa chat.`,
+  "check.noFiles": "Walay file. I-attach sa chat ang papel nga gihatag sa imong professor.",
+  "check.noFilesTitle": "Mga file",
+  "check.fullText": "Ang tibuok teksto",
+  "check.manyFiles": (count: number) =>
+    `${count} ka file ang imong gi-tick. Ang libre nga AI mahimong naay limit sa upload, busa mas sayon tingali ang usa ka PDF.`,
+  "check.notInPdf": (names: string) => `Dili masulod sa usa ka PDF: ${names}.`,
+  "check.alsoCopies": "Kopyahon pud ang teksto inig share, kung pananglit dili kini iapil sa app.",
+  "check.pasteAnswer": "I-paste dinhi ang tubag",
+  "send.copy": "Kopyaha ang teksto ra",
+  "send.copyAgain": "Kopyaha pag-usab ang teksto",
+  "send.askText": "Naa ba sa chat ang teksto?",
+  "send.askFiles": "Naa ba sa chat ang teksto? Naa ba didto ang imong mga file?",
+  "send.askNote": "Dili makita sa Andam ang laing app.",
+  "send.askCopied": "Nakopya pud ang teksto, busa i-paste kung wala kini didto.",
   "send.title": "Mga file nga ipadala (kung gusto)",
   "send.fromSpace": "Gikan niini nga subject. Pagdugang pa sa iyang page.",
-  "send.toApp": "Ipadala sa AI app",
+  "send.toApp": "I-share sa AI app",
   "send.getting": "Giandam ang mga file...",
-  "send.onePdf": "I-save isip usa ka PDF",
+  "send.onePdf": "Himoa og usa ka PDF",
   "send.notLoaded": (names: string) =>
     `Wala na-load kini: ${names}. Tan-awa ang imong connection ug sulayi pag-usab.`,
   "send.filesFailed":
     "Wala na-load ang imong mga file. Tan-awa ang imong connection ug sulayi pag-usab.",
   "send.attachYourself": (names: string) =>
     `Ikaw na ang mo-attach niini sa chat: ${names}.`,
-  "send.sent":
-    "Napadala na. Nakopya pud ang prompt, busa i-paste kung wala kini maapil sa app.",
-  "send.onlyPrompt":
-    "Ang prompt ra ang napadala, kay dili makapadala niini nga mga file ang phone.",
-  "send.tapAgain":
-    "Andam na ang imong mga file. I-tap pag-usab ang Ipadala sa AI app.",
+  "send.tapAgain": "Andam na ang imong mga file. I-tap pag-usab ang I-share sa AI app.",
+  "send.tooBig":
+    "Dako ra kaayo kini nga mga file aron dungan i-share. Himoa og usa ka PDF, o kopyaha ang teksto ug i-attach ang imong mga file sa chat.",
   "send.failed":
-    "Wala nahuman ang pagpadala. Kopyaha ang prompt ug i-attach ang imong mga file sa chat.",
+    "Wala molampos ang pag-share. Kopyaha ang teksto ug i-attach ang imong mga file sa chat.",
   "send.pdfSaved": "Na-save na. I-attach ang PDF sa imong AI chat.",
   "send.pdfSavedCopied":
     "Na-save ang PDF ug nakopya ang teksto. Sa imong AI chat, i-attach ang PDF, unya i-paste.",

@@ -61,7 +61,8 @@ export const tl: Strings = {
   "tour.formats.own": "Walang tugma? Gumawa ng sarili mo.",
   "tour.fill.subject": "Pumili ng subject.",
   "tour.fill.task": "I-type kung ano ang gawain.",
-  "tour.fill.copy": "Kopyahin ang prompt papunta sa iyong AI chat. Lalabas pagkatapos ang lugar para i-paste ang sagot.",
+  "tour.fill.copy":
+    "Tingnan kung ano ang mapupunta sa iyong AI chat, saka ipadala. Lalabas pagkatapos ang lugar para i-paste ang sagot.",
   "tour.fill.ai": "O hayaang isulat ito ng Andam dito.",
   "tour.item.blank": "Ikaw ang magpupuno sa mga bahaging may BLANK.",
   "tour.item.download": "I-download bilang Word o PDF.",
@@ -174,8 +175,6 @@ export const tl: Strings = {
     `${count === 1 ? "1 litrato" : `${count} litrato`} ang hindi nag-load at may dilaw na marka sa file. Tingnan ang iyong connection at i-download ulit.`,
   "finish.download": (title: string, kind: string) =>
     `Andam na! Nandito na ang ${kind} file ng ${title}.`,
-  "finish.sent":
-    "Andam na! Naipadala na sa AI app ang iyong mga file. Nakopya rin ang prompt, kaya i-paste ito kung hindi naisama ng app.",
   "paper.a4": "A4",
   "paper.short": "Short (8.5 x 11 in)",
   "work.detailsKept":
@@ -683,14 +682,14 @@ export const tl: Strings = {
   "schedule.save": "I-save ang oras ng klase",
   "schedule.saved": "Na-save ang oras ng klase.",
   "fill.back": "Lahat ng format",
-  "fill.task": "Ano ang gawain?",
+  "fill.task": "Ano ang ipapagawa mo?",
   "fill.clear": "Burahin",
   "fill.undoClear": "Ibalik",
   "fill.taskExample":
     "Halimbawa: Gawin ang Activity 4 mula sa litratong i-a-attach ko. Sagutin ang bawat tanong sa simpleng Tagalog.",
   "fill.kept":
     "Sa device na ito lang itatago, hanggang burahin mo o mag-sign out ka.",
-  "fill.typeTask": "I-type muna kung ano ang gawain.",
+  "fill.typeTask": "I-type muna kung ano ang ipapagawa mo.",
   "fill.notes": "Mga note mo (kung gusto)",
   "fill.notesText": "I-tick ang note para maisama ang laman nito sa prompt.",
   "fill.notesLoading": "Kinukuha ang mga note mo...",
@@ -699,15 +698,10 @@ export const tl: Strings = {
   "fill.copy": "Kopyahin ang prompt",
   "fill.copied": "Andam na! Nakopya na. I-paste na sa iyong AI chat.",
   "fill.blocked":
-    "Hinarang ng iyong browser ang pagkopya. Napili na ang prompt sa ibaba, kaya kopyahin mo ito nang mano-mano.",
+    "Hinarang ng iyong browser ang pagkopya. Napili na ang teksto sa ibaba, kaya kopyahin mo ito nang mano-mano.",
   "fill.leftFiles": (names: string) =>
     `Hindi nakopya, kaya i-attach sa iyong AI chat: ${names}.`,
   "fill.unticked": (names: string) => `Inalis ang tick dahil nagbago ang subject: ${names}.`,
-  "fill.attachResults": (parts: string) =>
-    `Kung handa na ang resulta mo para sa ${parts}, i-attach din ang litrato nito.`,
-  "fill.photosNotNeeded": (parts: string) =>
-    `Hindi kailangan sa chat ang iyong mga litrato para sa ${parts}.`,
-  "fill.prompt": "Iyong prompt",
   "fill.parts": "Mga bahagi ng format na ito",
   "fill.blankSaved":
     "Dito pupunta ang iyong saved details. Hindi ito isusulat ng AI, kaya hindi mo na kailangang i-type.",
@@ -724,7 +718,7 @@ export const tl: Strings = {
   "fill.aiLeft": (left: number, limit: number) =>
     `${left} sa ${limit} na sagot ng AI ang natitira ngayong araw.`,
   "fill.aiSharedUsedUp":
-    "Ubos na ngayong araw ang AI help na pinaghahatian ng lahat. Kopyahin na lang ang prompt, o subukan ulit bukas.",
+    "Ubos na ngayong araw ang AI help na pinaghahatian ng lahat. Gamitin na lang ang sarili mong AI chat, o subukan ulit bukas.",
   "fill.aiNote": "Ipinapadala ang gawain mo, ang format, ang pangalan ng subject at ang wika sa Groq, isang libreng AI. Hindi ipinapadala ang mga file, litrato at note mo.",
   "fill.aiNoResults": (parts: string) => `Hindi nito nakikita ang mga file mo, kaya blangko ang ${parts}.`,
   "fill.aiDone": "Tapos na. Nasa ibaba ang sagot. Tingnan ito, saka i-save.",
@@ -800,25 +794,62 @@ export const tl: Strings = {
   "answer.titleExample": "Halimbawa: Activity 4",
   "answer.checked": (parts: string) =>
     `Tiningnan ko ang ${parts}: tugma ang bawat value sa sarili kong resulta, o blangko pa.`,
+  // The screen "What you will send", before anything leaves the device.
+  "check.open": "Tingnan at ipadala",
+  "check.title": "Ang ipapadala mo",
+  "check.back": "Bumalik",
+  "check.message": (words: number) => `1 mensahe, mga ${words} salita`,
+  "check.files": (count: number) =>
+    count === 0 ? "Walang file na kasama" : `${count} file ang kasama`,
+  "check.marked": "Naka-highlight ang na-type mo.",
+  "check.change": "Baguhin",
+  "check.task": "Ang gawain mo",
+  "check.notes": "Mga note mo, ipapadala bilang teksto",
+  "check.aiWrites": "Isusulat ng AI",
+  "check.left": "Para sa iyo",
+  "check.leftSaved":
+    "Dito pupunta ang iyong saved details. Ang Andam ang maglalagay nito, hindi ang AI.",
+  "check.leftFile": "Dito pupunta mamaya ang sarili mong mga litrato. Hindi ito kailangan sa chat.",
+  "check.leftResult":
+    "Sarili mong resulta. Kung handa na, i-attach ang litrato nito, at kokopyahin ito ng AI.",
+  "check.filesGo": "Mga file na kasama",
+  "check.attach": "Ikaw ang mag-attach nito",
+  "check.attachSome": "Hindi ito kayang i-share ng iyong browser.",
+  "check.attachAll":
+    "Hindi kayang mag-share ng file ng iyong browser, kaya i-attach ang mga ito sa chat.",
+  "check.attachOver": (most: number) =>
+    `${most} file lang ang kayang i-share ng iyong browser sa isang beses. Gumawa ng isang PDF, o i-attach ang mga ito sa chat.`,
+  "check.noFiles": "Walang file. I-attach sa chat ang papel na bigay ng iyong professor.",
+  "check.noFilesTitle": "Mga file",
+  "check.fullText": "Ang buong teksto",
+  "check.manyFiles": (count: number) =>
+    `${count} file ang na-tick mo. Maaaring may limit sa upload ang libreng AI, kaya baka mas madali ang isang PDF.`,
+  "check.notInPdf": (names: string) => `Hindi maisasama sa isang PDF: ${names}.`,
+  "check.alsoCopies":
+    "Kokopyahin din ang teksto kapag nag-share, sakaling hindi ito isama ng app.",
+  "check.pasteAnswer": "I-paste dito ang sagot",
+  "send.copy": "Kopyahin ang teksto lang",
+  "send.copyAgain": "Kopyahin ulit ang teksto",
+  "send.askText": "Nasa chat ba ang teksto?",
+  "send.askFiles": "Nasa chat ba ang teksto? Naroon ba ang mga file mo?",
+  "send.askNote": "Hindi nakikita ng Andam ang ibang app.",
+  "send.askCopied": "Nakopya rin ang teksto, kaya i-paste kung wala ito roon.",
   "send.title": "Mga file na ipapadala (kung gusto)",
   "send.fromSpace": "Mula sa subject na ito. Magdagdag pa sa page nito.",
-  "send.toApp": "Ipadala sa AI app",
+  "send.toApp": "I-share sa AI app",
   "send.getting": "Inihahanda ang mga file...",
-  "send.onePdf": "I-save bilang isang PDF",
+  "send.onePdf": "Gumawa ng isang PDF",
   "send.notLoaded": (names: string) =>
     `Hindi nag-load ang mga ito: ${names}. Tingnan ang iyong connection at subukan ulit.`,
   "send.filesFailed":
     "Hindi nag-load ang iyong mga file. Tingnan ang iyong connection at subukan ulit.",
   "send.attachYourself": (names: string) =>
     `Ikaw na ang mag-attach nito sa chat: ${names}.`,
-  "send.sent":
-    "Naipadala na. Nakopya rin ang prompt, kaya i-paste kung hindi ito naisama ng app.",
-  "send.onlyPrompt":
-    "Prompt lang ang naipadala, dahil hindi kayang ipadala ng phone na ito ang mga file na ito.",
-  "send.tapAgain":
-    "Handa na ang iyong mga file. I-tap ulit ang Ipadala sa AI app.",
+  "send.tapAgain": "Handa na ang iyong mga file. I-tap ulit ang I-share sa AI app.",
+  "send.tooBig":
+    "Masyadong malaki ang mga file na ito para sabay i-share. Gumawa ng isang PDF, o kopyahin ang teksto at i-attach ang iyong mga file sa chat.",
   "send.failed":
-    "Hindi natuloy ang pagpapadala. Kopyahin ang prompt at i-attach ang iyong mga file sa chat.",
+    "Hindi natuloy ang pag-share. Kopyahin ang teksto at i-attach ang iyong mga file sa chat.",
   "send.pdfSaved": "Na-save na. I-attach ang PDF sa iyong AI chat.",
   "send.pdfSavedCopied":
     "Na-save ang PDF at nakopya ang teksto. Sa iyong AI chat, i-attach ang PDF, saka i-paste.",
@@ -934,6 +965,4 @@ export const tlPlain: Partial<Strings> = {
   "fill.copied": "Handa na! Nakopya na. I-paste na sa iyong AI chat.",
   "finish.download": (title: string, kind: string) =>
     `Handa na! Nandito na ang ${kind} file ng ${title}.`,
-  "finish.sent":
-    "Handa na! Naipadala na sa AI app ang iyong mga file. Nakopya rin ang prompt, kaya i-paste ito kung hindi naisama ng app.",
 };

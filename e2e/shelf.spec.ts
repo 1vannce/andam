@@ -1,4 +1,4 @@
-import { expect, openFormat, test } from "./fixtures";
+import { copyPrompt, expect, openFormat, test } from "./fixtures";
 
 test("work tagged with an exam topic shows in the plan, and the best goes in a portfolio", async ({
   home: page,
@@ -11,8 +11,8 @@ test("work tagged with an exam topic shows in the plan, and the best goes in a p
   await expect(page.getByRole("link", { name: /^Audit memo/ })).toHaveCount(0);
 
   await openFormat(page, /^Simple notes/);
-  await page.getByLabel("What is the task?").fill("Cash");
-  await page.getByRole("button", { name: "Copy prompt" }).click();
+  await page.getByLabel("What do you need made?").fill("Cash");
+  await copyPrompt(page);
   await page.getByLabel("Title").fill("Cash notes");
   await page.getByLabel("The answer").fill("# Cash\n\nCash is an asset.");
   await page.getByRole("button", { name: "Save", exact: true }).click();

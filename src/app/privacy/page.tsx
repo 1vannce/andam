@@ -151,8 +151,10 @@ export default function PrivacyPage() {
             setting for not keeping the text it gets or the answers it gives.
           </li>
           <li>
-            Copy prompt and Send to AI do not use Groq. What you paste or send goes to the AI app
-            you pick, with any files and notes you tick, under that app&apos;s own rules.
+            Share to AI app, Copy text only and Make one PDF do not use Groq. The notes you tick
+            are part of the text. The files you tick go with the text when you share, go in the
+            one PDF, or are left for you to attach. What you share, paste or attach goes to the AI
+            app you pick, under that app&apos;s own rules.
           </li>
         </ul>
       </Part>

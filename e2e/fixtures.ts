@@ -112,6 +112,15 @@ export async function openFormat(page: Page, name: RegExp) {
   await page.getByRole("link", { name }).click();
 }
 
+// With a task typed: copies the prompt from "What you will send", then goes on to the place
+// for the answer. Where copying is blocked, that place is still there.
+export async function copyPrompt(page: Page) {
+  await page.getByRole("button", { name: "Check and send" }).click();
+  await page.getByRole("button", { name: "Copy text only" }).click();
+  await page.getByRole("button", { name: "Paste the answer here" }).click();
+  await expect(page.getByLabel("The answer")).toBeVisible();
+}
+
 // The study load's rows start folded. This opens them, to read or change their fields.
 export async function openRows(page: Page) {
   const closed = page.locator("details:not([open]) > summary").filter({ hasText: "Change" });

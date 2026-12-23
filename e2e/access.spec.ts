@@ -67,7 +67,7 @@ test("the first sign-in shows the welcome, then the tour invite, once", async ({
 
 test("signing out ends the session and removes what was typed", async ({ home: page }) => {
   await openFormat(page, /^Lab worksheet/);
-  const details = page.getByLabel("What is the task?");
+  const details = page.getByLabel("What do you need made?");
   await details.fill("My private draft");
   await page.reload();
   await expect(details).toHaveValue("My private draft");
