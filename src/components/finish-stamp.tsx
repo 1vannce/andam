@@ -26,7 +26,7 @@ export function FinishStamp({ run, children }: { run: number; children?: ReactNo
       {children && (
         <div
           key={run}
-          className={cn(BUDDY_CARD, "finish flex items-center gap-3 bg-paper-yellow p-3")}
+          className={cn(BUDDY_CARD, "finish flex items-center gap-3 bg-buddy-finish p-3")}
         >
           <div aria-hidden className="finish-sheet relative shrink-0">
             <SheetBuddy pose="cheer" className="size-24" />

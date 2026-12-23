@@ -36,7 +36,7 @@ export default function HomePage() {
         <section
           className={cn(
             BUDDY_CARD,
-            "flex items-center justify-between gap-2 bg-paper-purple py-4 pr-3 pl-4 md:gap-8 md:px-8 md:py-6",
+            "flex items-center justify-between gap-2 bg-buddy-greeting py-4 pr-3 pl-4 md:gap-8 md:px-8 md:py-6",
           )}
         >
           {/* As tall as the date, and a name and a count of two lines each, so the card keeps
