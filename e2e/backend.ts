@@ -228,12 +228,14 @@ async function removeObjects(user: User, names: string[]) {
     while (!done) {
       await new Promise((resolve) => setTimeout(resolve, 250));
       if (done || !memory.isInTransaction()) continue;
-      const { rows } = await memory.query(
-        `delete from storage.objects
-         where name = any($1) and current_setting('request.jwt.claim.sub', true) = $2 returning name`,
-        [names, user.id],
+      // Only in a transaction of this user. A file with no row is a success too, as it is live.
+      const { rows } = await memory.query<{ mine: boolean }>(
+        "select current_setting('request.jwt.claim.sub', true) = $1 as mine",
+        [user.id],
       );
-      if (rows.length > 0) return;
+      if (!rows[0].mine) continue;
+      await memory.query("delete from storage.objects where name = any($1)", [names]);
+      return;
     }
   };
   await Promise.race([queued, inside()]);
