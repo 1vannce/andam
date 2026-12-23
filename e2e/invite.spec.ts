@@ -10,12 +10,26 @@ test("a new person joins with a code, picks a course and gets its formats", asyn
   await signIn(page, email, INVITES.any.toLowerCase().replace("-", " "));
   await expect(page).toHaveURL("/course");
   await expect(page.getByRole("heading", { name: "What program are you taking?" })).toBeVisible();
+  // Nowhere else to go yet: no menu, no gear and no way back.
+  await expect(page.getByText("One question, then your formats are ready.")).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main" })).toBeHidden();
+  await expect(page.getByRole("link", { name: "Settings" })).toHaveCount(0);
 
   await page.getByText("IT and computer science").click();
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page).toHaveURL("/formats");
-  await expect(page.getByRole("link", { name: /^Networking lab/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /^Reviewer/ })).toBeVisible();
+  await expect(page).toHaveURL("/formats?try=1");
+  await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+  const toTry = page.getByRole("region", { name: "Try one" });
+  // The tour is offered later, not over them.
+  await page.waitForTimeout(500);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(toTry.getByRole("link")).toHaveText([
+    /^Networking lab/,
+    /^Programming activity/,
+    /^Database design/,
+  ]);
+  await expect(formatCard(page, /^Networking lab/)).toBeVisible();
+  await expect(formatCard(page, /^Reviewer/)).toBeVisible();
   await expect(page.getByRole("link", { name: /ILAW/ })).toHaveCount(0);
 
   // The code is only for the first time.
@@ -40,14 +54,16 @@ test("a code for a course skips the picker, and Settings can change the course",
   const row = page.getByRole("link", { name: /^Your program/ });
   await row.click();
   await expect(page).toHaveURL("/course");
+  // From Settings the menu stays.
+  await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
   await page.getByRole("main").getByRole("link", { name: "Settings" }).click();
   await expect(page).toHaveURL("/settings");
   await row.click();
   await expect(page.getByRole("radio", { name: "IT and computer science" })).toBeChecked();
   await page.getByText("Education").click();
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page).toHaveURL("/formats");
-  await expect(page.getByRole("link", { name: /ILAW/ })).toBeVisible();
+  await expect(page).toHaveURL("/formats?try=1");
+  await expect(formatCard(page, /ILAW/)).toBeVisible();
   // One of each, and the earlier course's formats stay.
   await expect(formatCard(page, /^Networking lab/)).toHaveCount(1);
   await expect(formatCard(page, /^Reviewer/)).toHaveCount(1);
@@ -60,9 +76,9 @@ test("a starter format says to check it, on the list, to fill in and to edit", a
   await signIn(page, (await nextInvited()).email, INVITES.any);
   await page.getByText("Accountancy").click();
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page).toHaveURL("/formats");
-  await expect(page.getByRole("link", { name: /^Reviewer/ })).not.toContainText("Starter format");
-  const card = page.getByRole("link", { name: /^Journal entry solutions/ });
+  await expect(page).toHaveURL("/formats?try=1");
+  await expect(formatCard(page, /^Reviewer/)).not.toContainText("Starter format");
+  const card = formatCard(page, /^Journal entry solutions/);
   await expect(card).toContainText("Starter format");
 
   await card.click();
@@ -85,7 +101,7 @@ test("someone whose course is not listed types it and gets the core formats", as
   await page.getByText("My program isn't here").click();
   await page.getByLabel("Name of your program").fill("Sample Course");
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("link", { name: /^Reviewer/ })).toBeVisible();
+  await expect(formatCard(page, /^Reviewer/)).toBeVisible();
   await expect(page.getByRole("link", { name: /^Networking lab/ })).toHaveCount(0);
   await page.goto("/settings");
   await expect(page.getByRole("link", { name: "Your program Sample Course" })).toBeVisible();

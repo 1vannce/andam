@@ -26,10 +26,10 @@ describe("page tours", () => {
 
   test("yes shows each page once, and a page counts as seen once it started", () => {
     const yes = answerInvite(fresh, true);
-    expect(tourDue(yes, "home")).toBe(true);
-    const seen = markSeen(yes, "home");
-    expect(tourDue(seen, "home")).toBe(false);
-    expect(tourStatus(seen, "home")).toBe("seen");
+    expect(tourDue(yes, "subjects")).toBe(true);
+    const seen = markSeen(yes, "subjects");
+    expect(tourDue(seen, "subjects")).toBe(false);
+    expect(tourStatus(seen, "subjects")).toBe("seen");
     expect(tourDue(seen, "formats")).toBe(true);
   });
 
@@ -57,7 +57,9 @@ describe("page tours", () => {
   test("the stored state reads back, and anything else counts as nothing", () => {
     const state = markSeen(answerInvite(fresh, true), "item");
     expect(readTour(writeTour(state))).toEqual(state);
-    for (const junk of ["", "1", "not json", "[]", '{"invite":"maybe","pages":{"x":"seen","home":1}}']) {
+    // A tour that is gone is dropped.
+    expect(readTour('{"pages":{"home":"seen","tasks":"seen"}}')).toEqual({ pages: { tasks: "seen" } });
+    for (const junk of ["", "1", "not json", "[]", '{"invite":"maybe","pages":{"x":"seen","subjects":1}}']) {
       expect(readTour(junk)).toEqual({ pages: {} });
     }
   });

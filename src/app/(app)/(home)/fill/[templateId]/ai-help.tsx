@@ -110,7 +110,6 @@ export function AiHelp({
   return (
     <div className="space-y-3">
       <Button
-        data-tour="fill-ai"
         variant="ghost"
         className={cn(WRAPPING, "-ml-3 px-3 text-left")}
         aria-expanded={isOpen}

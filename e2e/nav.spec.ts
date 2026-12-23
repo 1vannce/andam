@@ -254,6 +254,7 @@ test.describe("on a phone", () => {
     await page.getByRole("button", { name: "Show the tours again" }).click();
     const bubble = page.getByRole("dialog", { name: "Page tour" });
     await bubble.getByRole("button", { name: "Skip" }).click();
+    await menu(page, "Home").click();
 
     await pick(page, "Add a task");
     await expect(taskField(page)).toBeFocused();

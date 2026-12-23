@@ -20,16 +20,16 @@ async function TourFor({ page }: { page: TourPage }) {
   return <PageTour userId={user.id} page={page} waitForWelcome={Boolean(message)} />;
 }
 
-// After "Show again" in Settings, for a tour that starts once something is picked.
-export function TourHint({ page }: { page: "fill" | "item" }) {
+// After "Show again" in Settings, for the tour that starts once a saved work is opened.
+export function TourHint() {
   return (
     <Suspense>
-      <HintFor page={page} />
+      <Hint />
     </Suspense>
   );
 }
 
-async function HintFor({ page }: { page: "fill" | "item" }) {
+async function Hint() {
   const user = await requireUser();
-  return <PageTourHint userId={user.id} page={page} />;
+  return <PageTourHint userId={user.id} />;
 }

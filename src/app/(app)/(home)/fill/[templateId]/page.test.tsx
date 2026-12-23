@@ -18,7 +18,6 @@ vi.mock("next/navigation", async (original) => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
 vi.mock("./actions", () => ({ writeWithAi: vi.fn() }));
-vi.mock("../../../tour", () => ({ Tour: () => null }));
 
 let db: Db;
 let close: () => Promise<void>;

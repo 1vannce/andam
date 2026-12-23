@@ -46,17 +46,14 @@ test("an account off the list is signed out", async ({ page }) => {
   await expect(page).toHaveURL("/sign-in");
 });
 
-test("the first sign-in shows the welcome, then the tour invite, once", async ({
+test("the first sign-in shows the welcome once, then Home", async ({
   page,
   nextStudent,
 }) => {
   await signIn(page, (await nextStudent()).email);
   await expect(page.getByRole("dialog", { name: WELCOME })).toBeVisible();
-  await expect(page.getByRole("dialog", { name: "New here?" })).toHaveCount(0);
   await page.getByRole("button", { name: "Open Andam" }).click();
 
-  await expect(page.getByRole("dialog", { name: "New here?" })).toBeVisible();
-  await page.getByRole("button", { name: "Skip" }).click();
   await expect(greeting(page)).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Your subjects" })).toBeVisible();
 
@@ -91,7 +88,7 @@ test("deleting the account asks for a word, then leaves nothing behind", async (
   const { id, email } = await nextStudent();
   await page.addInitScript((key) => localStorage.setItem(key, "1"), `andam:welcome-seen:${id}`);
   await signIn(page, email);
-  await page.getByRole("button", { name: "Skip" }).click();
+  await expect(greeting(page)).toBeVisible();
   await openSettings(page);
   await page.getByRole("link", { name: "Delete my account" }).click();
   const button = page.getByRole("button", { name: "Delete my account now" });

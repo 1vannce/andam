@@ -15,11 +15,11 @@ test("home page greets, before any data loads", () => {
   expect(html).toContain('<p class="min-h-12 text-muted-foreground md:min-h-6"></p>');
 });
 
-test("home's character is hidden from screen readers, and the tour finds the main button", () => {
+test("home's character is hidden from screen readers, and the main button shows once at each width", () => {
   const html = renderToStaticMarkup(<HomePage />);
   expect(html).toMatch(/<svg viewBox="0 0 120 120" aria-hidden="true"/);
   // One in the card on a laptop, one under it on a phone. Only one of them shows.
-  const starts = html.match(/<div class="[^"]*"><a data-tour="home-start"/g)!;
+  const starts = html.match(/<div class="[^"]*"><a class="[^"]*" href="\/formats"/g)!;
   expect(starts).toHaveLength(2);
   expect(starts[0]).toContain("max-md:hidden");
   expect(starts[1]).toMatch(/ md:hidden/);

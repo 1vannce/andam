@@ -26,13 +26,13 @@ const courseSchema = z
     courseName: course === OTHER ? courseName : null,
   }));
 
-// Saves the course and adds its formats, then shows them.
+// Saves the course and adds its formats, then shows them, with three to try first.
 export async function saveCourse(input: { course: string | null; courseName: string }) {
   const result = await changeAsUser(courseSchema, input, (tx, choice, ownerId) =>
     startCourse(tx, ownerId, choice),
   );
   if (result.error) return result;
-  redirect("/formats");
+  redirect("/formats?try=1");
 }
 
 // Asks for a pack for the course the user typed. See `countTypedCourses` in src/db/course.ts.

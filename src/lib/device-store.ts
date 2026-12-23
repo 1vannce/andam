@@ -10,6 +10,8 @@ export const draftKey = (userId: string, templateId: string, field: string) =>
 export const welcomeKey = (userId: string) => `andam:welcome-seen:${userId}`;
 // The page tours (src/lib/tour.ts), as JSON. Not private, so sign-out keeps it.
 export const tourKey = (userId: string) => `andam:tour:${userId}`;
+// Set once the three steps are hidden (src/app/(app)/three-steps.tsx).
+export const stepsKey = (userId: string) => `andam:steps:${userId}`;
 // The formats opened last, for "Used lately" on Formats. Named as a draft, so sign-out
 // removes it.
 export const recentKey = (userId: string) => draftKey(userId, "formats", "recent");

@@ -1,23 +1,20 @@
 import type { PlainKey } from "@/lib/text";
 
 // The page tours: a few bubbles that point at a page's real buttons, the first time
-// the page is opened. Kept on the device only (src/lib/device-store.ts), per account.
+// the page is opened. Home and a format's page have the three steps instead
+// (src/app/(app)/three-steps.tsx). Kept on the device only (src/lib/device-store.ts), per account.
 
-export const TOUR_PAGES = ["home", "subjects", "formats", "fill", "item", "tasks"] as const;
+export const TOUR_PAGES = ["subjects", "formats", "item", "tasks"] as const;
 export type TourPage = (typeof TOUR_PAGES)[number];
 
 // `target` finds the real part on the page, which carries `data-tour`. A step whose
 // part is not on the page, such as the subjects when there are none, is left out.
-export type TourStep = { target: string; text: PlainKey };
+// `above` puts the bubble over the part, so what comes after it can still be read.
+export type TourStep = { target: string; text: PlainKey; above?: boolean };
 
 const at = (name: string, inside = "") => `[data-tour="${name}"]${inside}`;
 
 export const TOUR_STEPS: Record<TourPage, TourStep[]> = {
-  home: [
-    { target: at("home-today"), text: "tour.home.today" },
-    { target: at("home-subjects"), text: "tour.home.subjects" },
-    { target: at("home-start"), text: "tour.home.start" },
-  ],
   subjects: [
     { target: at("subjects-load"), text: "tour.subjects.load" },
     { target: at("subjects-add"), text: "tour.subjects.add" },
@@ -27,15 +24,9 @@ export const TOUR_STEPS: Record<TourPage, TourStep[]> = {
     { target: at("formats-list", " li"), text: "tour.formats.card" },
     { target: at("formats-own"), text: "tour.formats.own" },
   ],
-  fill: [
-    { target: at("fill-subject"), text: "tour.fill.subject" },
-    { target: at("fill-task"), text: "tour.fill.task" },
-    { target: at("fill-copy"), text: "tour.fill.copy" },
-    { target: at("fill-ai"), text: "tour.fill.ai" },
-  ],
   item: [
-    { target: at("item-paper", " mark"), text: "tour.item.blank" },
-    { target: at("item-download"), text: "tour.item.download" },
+    { target: at("item-paper", " mark"), text: "tour.item.blank", above: true },
+    { target: at("item-download"), text: "tour.item.download", above: true },
   ],
   tasks: [
     { target: at("tasks-add"), text: "tour.tasks.add" },
@@ -43,13 +34,11 @@ export const TOUR_STEPS: Record<TourPage, TourStep[]> = {
   ],
 };
 
-// Where "Show again" in Settings leads. The fill page and a saved work need a pick
-// first, so they open the list to pick from.
+// Where "Show again" in Settings leads. A saved work needs a pick first,
+// so it opens the list to pick from.
 export const TOUR_PATHS: Record<TourPage, string> = {
-  home: "/",
   subjects: "/spaces",
   formats: "/formats",
-  fill: "/formats",
   item: "/items",
   tasks: "/tasks",
 };

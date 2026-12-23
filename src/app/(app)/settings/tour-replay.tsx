@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { FoldCard } from "@/components/fold-card";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
-import { read, store, tourKey, useStored } from "@/lib/device-store";
+import { read, stepsKey, store, tourKey, useStored } from "@/lib/device-store";
 import {
   TOUR_PAGES,
   TOUR_PATHS,
@@ -17,7 +17,8 @@ import {
 } from "@/lib/tour";
 import { useText } from "@/lib/use-text";
 
-// Each page's tour, to show again. The page opens and its tour starts there.
+// Each page's tour, to show again. The page opens and its tour starts there. All of them
+// again also brings back the three steps on Home and on a format's page.
 export function TourReplay({ userId }: { userId: string }) {
   const stored = useStored(tourKey(userId));
   const router = useRouter();
@@ -35,7 +36,8 @@ export function TourReplay({ userId }: { userId: string }) {
         variant="outline"
         onClick={() => {
           store(tourKey(userId), writeTour(replayAll()));
-          router.push("/");
+          store(stepsKey(userId), null);
+          router.push(TOUR_PATHS[TOUR_PAGES[0]]);
         }}
       >
         <Say k="tour.allAgain" />
