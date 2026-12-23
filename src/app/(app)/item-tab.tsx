@@ -4,7 +4,7 @@ import { useLayoutEffect, useSyncExternalStore } from "react";
 
 // An opened note and other saved work have the same kind of address, so the page tells
 // the menu (./nav.tsx) which list it is in.
-type ItemTab = "/notes" | "/items";
+type ItemTab = "/study" | "/items";
 
 let shown: ItemTab | undefined;
 const listeners = new Set<() => void>();

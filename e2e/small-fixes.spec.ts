@@ -94,7 +94,7 @@ test("a long class time and the menu names stay on one line", async ({ home: pag
     await expect(page.getByText("10:30 AM-12:00 PM")).toBeVisible();
     expect(await lines(page, "main li p > span.inline-block"), language).toEqual([1]);
     // Tabs at the bottom of a phone, then the side rail of a tablet.
-    for (const [width, links] of [[360, 5], [375, 5], [768, 8], [1024, 8]]) {
+    for (const [width, links] of [[360, 5], [375, 5], [768, 7], [1024, 7]]) {
       await page.setViewportSize({ width, height: 800 });
       expect(await lines(page, "nav li :is(a, button)"), `${language} at ${width} px`).toEqual(Array(links).fill(1));
     }
