@@ -87,7 +87,7 @@ test("a note is written with the buttons, saved in a subject and used in a promp
     await expect(items).toHaveText([/^(?!.*Not done).*Done.*read$/, /Not done.*draw$/]);
     await expect(page.locator(".paper")).not.toContainText("[");
     await expect(page.getByRole("img", { name: "v = d/t" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Download Word file" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Download", exact: true })).toBeVisible();
   });
 
   await test.step("Edit opens the same editor", async () => {

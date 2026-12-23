@@ -75,6 +75,8 @@ test("signing out ends the session and removes what was typed", async ({ home: p
   await openSettings(page);
   await expect(page.getByText(/^student\d+@example\.com$/)).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
+  // Asked once, since the draft is lost.
+  await page.getByRole("button", { name: "Yes, sign out" }).click();
   await expect(page).toHaveURL("/sign-in");
 
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain("My private draft");

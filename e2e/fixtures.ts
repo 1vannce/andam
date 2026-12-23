@@ -128,6 +128,23 @@ export async function copyPrompt(page: Page) {
   await expect(page.getByLabel("The answer")).toBeVisible();
 }
 
+// Opens the ways to download, unless they are open, and picks one.
+export async function downloadAs(page: Page, kind: "Word" | "PDF") {
+  const open = page.getByRole("button", { name: "Download", exact: true });
+  if ((await open.getAttribute("aria-expanded")) !== "true") await open.click();
+  await page.getByRole("button", { name: `Download ${kind} file` }).click();
+}
+
+// Signs out, past the question about text that is not saved, if it is asked.
+export async function signOut(page: Page) {
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  const yes = page.getByRole("button", { name: "Yes, sign out" });
+  await expect(async () => {
+    if (await yes.isVisible()) await yes.click();
+    await expect(page).toHaveURL("/sign-in", { timeout: 1000 });
+  }).toPass();
+}
+
 // The study load's rows start folded. This opens them, to read or change their fields.
 export async function openRows(page: Page) {
   const closed = page.locator("details:not([open]) > summary").filter({ hasText: "Change" });

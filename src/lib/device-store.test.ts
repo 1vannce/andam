@@ -5,6 +5,7 @@ import {
   clearDrafts,
   draftKey,
   draftsCleared,
+  hasUnsaved,
   noteOpened,
   read,
   readRecent,
@@ -44,6 +45,19 @@ test("clearing drafts keeps everything else on the device", () => {
   storage.other = "x";
   clearDrafts();
   expect(Object.keys(storage)).toEqual([welcomeKey("ana"), "other"]);
+});
+
+test("only text that was typed or pasted counts as not saved", () => {
+  fakeStorage();
+  store(draftKey("ana", "lab", "space"), "biology");
+  store(draftKey("ana", "lab", "asked"), "1");
+  store(draftKey("ana", "lab", "details"), " ");
+  store(adultKey("ana"), "1");
+  store(welcomeKey("ana"), "1");
+  noteOpened("ana", "lab");
+  expect(hasUnsaved()).toBe(false);
+  store(draftKey("ana", "lab", "details"), "Make Activity 4");
+  expect(hasUnsaved()).toBe(true);
 });
 
 test("the last three formats opened are kept, each once, until sign-out", () => {

@@ -113,12 +113,17 @@ test("the greeting counts today's classes and what is due today", () => {
   expect(counts(2, today, tomorrow)).toContain("2 classes today, 1 task due.");
   expect(counts(1, today, today)).toContain("1 class today, 2 tasks due.");
   expect(counts(1)).toContain("1 class today, no tasks due.");
+  // Late ones are counted too.
+  expect(counts(2, today, "2026-01-02")).toContain("2 classes today, 1 task due, 1 late.");
+  expect(counts(1, "2026-01-01", "2026-01-02")).toContain("1 class today, no tasks due, 2 late.");
   expect(counts(2, today)).toContain("2 ka klase karon, 1 ka deadline.");
   expect(counts(2, today)).toContain("2 klase ngayon, 1 deadline.");
 });
 
 test("with no class times, the greeting does not say there are no classes", () => {
   expect(counts(0, "2026-01-05")).toContain("1 task due today.");
+  expect(counts(0, "2026-01-05", "2026-01-02")).toContain("1 task due today, 1 late.");
+  expect(counts(0, "2026-01-02")).toContain("1 late task.");
   expect(counts(0)).toContain("Andam na ka?");
   // A class on another day is a known time, so today has none.
   const tuesday = { ...subject("Two", "", null), schedule: [{ days: "T", time: "1:00-2:30 PM", room: "" }] };
@@ -132,8 +137,15 @@ test("with no class times, the greeting does not say there are no classes", () =
 });
 
 test("with no class times, the way to add them shows only once there are subjects", () => {
-  expect(renderToStaticMarkup(<TodayView subjects={[]} />)).toContain("Add class times");
-  const none = renderToStaticMarkup(<TodayView subjects={[]} hasSubjects={false} />);
+  const bare = (name: string) => ({ ...subject(name, "", null), id: name, schedule: [] });
+  // Each opens the form for that subject's class times.
+  const one = renderToStaticMarkup(<TodayView subjects={[bare("One")]} />);
+  expect(one).toMatch(/href="\/spaces\/One#times"[^>]*><span[^>]*>Add class times</);
+  const two = renderToStaticMarkup(<TodayView subjects={[bare("One"), bare("Two")]} />);
+  expect(two).toContain("No class times yet. Add them to:");
+  expect(two).toContain('href="/spaces/Two#times"');
+  const none = renderToStaticMarkup(<TodayView subjects={[]} />);
   expect(none).toContain("No class times yet.");
   expect(none).not.toContain("Add class times");
+  expect(none).not.toContain("#times");
 });

@@ -1,5 +1,15 @@
 import { PDFDocument, StandardFonts } from "pdf-lib";
-import { expect, formatCard, isWide, menu, openFormat, openFromMenu, openSettings, test } from "./fixtures";
+import {
+  expect,
+  formatCard,
+  isWide,
+  menu,
+  openFormat,
+  openFromMenu,
+  openSettings,
+  signOut,
+  test,
+} from "./fixtures";
 import { FIRST_NAME } from "./settings";
 
 test("a Space can be added, renamed, archived and restored", async ({ home: page }) => {
@@ -122,7 +132,10 @@ test("a task can be added, finished and deleted", async ({ home: page }) => {
   await expect(tick).toBeChecked();
   await tick.uncheck();
   await expect(page.getByText("Everything is done.")).toBeHidden();
-  await page.getByLabel("Status of Finish the worksheet").selectOption("Done");
+  // The status is in the form that edits it.
+  await page.getByRole("button", { name: "Edit Finish the worksheet" }).click();
+  await page.getByLabel("Status").selectOption("Done");
+  await page.locator("form").getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Everything is done.")).toBeVisible();
   await page.getByText("Done (1)").click();
 
@@ -427,7 +440,7 @@ test("she can make a format from the empty start, change it and delete it", asyn
   await expect(page.getByRole("button", { name: "Conclusion" })).toHaveCount(0);
   const details = page.getByRole("checkbox", { name: "Put my name and class details on top" });
   await details.check();
-  await expect(page.getByText("Filled from your saved details: Name of Student,")).toBeVisible();
+  await expect(page.getByText("Filled from My details: Name of Student,")).toBeVisible();
   const reminder = page.getByRole("button", { name: "Use simple English" });
   await reminder.click();
   await expect(reminder).toHaveAttribute("aria-pressed", "true");
@@ -513,7 +526,7 @@ test("a new format stays on the device until it is saved, or she signs out", asy
 
   await name.fill("My private format");
   await openSettings(page);
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await signOut(page);
   await expect(page).toHaveURL("/sign-in");
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain("My private format");
 });
@@ -525,7 +538,7 @@ test("a copy keeps its own header after a reload, and starts over with nothing h
   await page.getByRole("link", { name: /^Lab worksheet/ }).click();
   await expect(page.getByRole("textbox", { name: "Name of this format" })).toHaveValue(/\(my copy\)$/);
   const details = page.getByRole("checkbox", { name: "Put my name and class details on top" });
-  const filled = page.getByText(/^Filled from your saved details:/);
+  const filled = page.getByText(/^Filled from My details:/);
   const labels = await filled.first().innerText();
   await details.uncheck();
   await expect(filled.filter({ hasText: labels })).toHaveCount(0);
@@ -687,4 +700,44 @@ test("a PDF reader that does not download is not blamed on the file", async ({ h
     buffer: await studyLoadPdf(["IT 316 Signal Routing 3 MW 7:30-9:00 AM NGE 301"]),
   });
   await expect(page.getByText("The reader did not load")).toBeVisible({ timeout: 20_000 });
+});
+
+test("Use a format on a subject's page opens any format with that subject picked", async ({
+  home: page,
+}) => {
+  await page.goto("/spaces");
+  await page.getByRole("link", { name: "Sample Biology", exact: true }).click();
+  await page.getByRole("link", { name: "Use a format" }).click();
+  await expect(page.getByText("Pick a format for Sample Biology.")).toBeVisible();
+  await formatCard(page, /^Letter/).click();
+  await expect(page.getByLabel("Subject (optional)").locator("option:checked")).toHaveText(
+    "Sample Biology",
+  );
+});
+
+test("Add class times on Home opens the form for them", async ({ home: page }) => {
+  await expect(page.getByText("No class times yet. Add them to:")).toBeVisible();
+  await page.getByRole("region", { name: "Today" }).getByRole("link", { name: "Add class times to Sample Biology" }).click();
+  const days = page.getByRole("textbox", { name: "Days" });
+  await expect(days).toBeFocused();
+  await expect(days).toBeInViewport();
+  // Off the address, so a reload leaves the card closed.
+  await expect(page).toHaveURL(/\/spaces\/[^#]+$/);
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Sample Biology" })).toBeVisible();
+  await expect(days).toBeHidden();
+});
+
+test("signing out asks once when a draft is not saved", async ({ home: page }) => {
+  await openFormat(page, /^Letter/);
+  await page.getByLabel("What do you need made?").fill("A letter to the dean");
+  await openSettings(page);
+  const out = page.getByRole("button", { name: "Sign out", exact: true });
+  await out.click();
+  await expect(page.getByText("You have text here that is not saved.")).toBeVisible();
+  await page.getByRole("button", { name: "Stay signed in" }).click();
+  await expect(page.getByText("You have text here that is not saved.")).toBeHidden();
+  await out.click();
+  await page.getByRole("button", { name: "Yes, sign out" }).click();
+  await expect(page).toHaveURL("/sign-in");
 });

@@ -17,6 +17,7 @@ import {
   unsent,
   type DetailBox,
 } from "@/lib/detail-help";
+import { useDetailName } from "@/lib/use-detail-name";
 import { useSave } from "@/lib/use-save";
 import { cn } from "@/lib/utils";
 import { useText } from "@/lib/use-text";
@@ -57,6 +58,7 @@ export function SavedDetailsForm({
   const { pending, error, save } = useSave();
   const id = useId();
   const t = useText();
+  const nameOf = useDetailName();
   // The boxes as they are now, for when a save ends: more may be typed by then.
   const latest = useRef(typed);
   useLayoutEffect(() => {
@@ -87,7 +89,7 @@ export function SavedDetailsForm({
     return (
       <div key={label} className="flex flex-col gap-2">
         <label htmlFor={fieldId} className="block font-semibold">
-          {label}
+          {nameOf(label)}
         </label>
         {/* One line, the most useful one, so the form stays short. */}
         <p
@@ -98,9 +100,9 @@ export function SavedDetailsForm({
           )}
         >
           {differsFrom ? (
-            <Say k="details.differs" args={[differsFrom]} />
+            <Say k="details.differs" args={[nameOf(differsFrom)]} />
           ) : fills.length > 1 ? (
-            <Say k="details.alsoFills" args={[fills.slice(1).join(", ")]} />
+            <Say k="details.alsoFills" args={[fills.slice(1).map(nameOf).join(", ")]} />
           ) : known ? (
             <Say k={`details.help.${known}`} />
           ) : (
@@ -179,7 +181,7 @@ export function SavedDetailsForm({
         )}
         <ErrorText>{error}</ErrorText>
         <div className="flex flex-wrap items-center gap-4">
-          {/* The main button in Settings. On a subject's page that is Add task. */}
+          {/* The main button in Settings. On a subject's page that is "Use a format". */}
           <Button type="submit" variant={spaceId ? "outline" : "default"} disabled={pending}>
             <Say k={pending ? "common.saving" : "details.save"} />
           </Button>

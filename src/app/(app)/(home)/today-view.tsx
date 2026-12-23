@@ -7,6 +7,7 @@ import { Say } from "@/components/say";
 import { SubjectChip } from "@/components/subject-chip";
 import { buttonVariants, WRAPPING } from "@/components/ui/button";
 import { classesOn, isReadable, knowsFreeDays, weekOf } from "@/lib/class-times";
+import { TIMES_HASH } from "../spaces/[spaceId]/times-hash";
 import type { Meeting } from "@/lib/study-load";
 import { INK, paper, type SubjectColor } from "@/lib/subject-colors";
 import { useNow } from "@/lib/use-now";
@@ -20,14 +21,8 @@ const WEEK = "grid grid-cols-7 gap-1";
 const TITLE_ROW = "lg:flex lg:min-h-12 lg:items-center";
 
 // The week, with today picked at first, and the classes of the picked day.
-export function TodayView({
-  subjects,
-  hasSubjects = true,
-}: {
-  subjects: Subject[];
-  // With none yet, the way to add one is already on the page.
-  hasSubjects?: boolean;
-}) {
+// `subjects` are all she has now, also those with no class times.
+export function TodayView({ subjects }: { subjects: Subject[] }) {
   const now = useNow();
   const id = useId();
   // A date once a day was pressed. "today" follows the day past midnight.
@@ -125,12 +120,18 @@ export function TodayView({
         ) : unread.length > 0 ? null : (
           <div className="space-y-2">
             <p className="text-muted-foreground">
-              <Say k="today.noSchedule" />
+              <Say k={subjects.length > 1 ? "today.pickSubject" : "today.noSchedule"} />
             </p>
-            {hasSubjects && (
-              <Link href="/spaces" className={cn(buttonVariants({ variant: "gray" }), WRAPPING)}>
+            {/* With no subject yet, the way to add one is already on the page. */}
+            {subjects.length === 1 ? (
+              <Link
+                href={timesOf(subjects[0].id)}
+                className={cn(buttonVariants({ variant: "gray" }), WRAPPING)}
+              >
                 <Say k="today.addTimes" />
               </Link>
+            ) : (
+              <TimesLinks subjects={subjects} label="today.addTimesTo" />
             )}
           </div>
         )}
@@ -139,19 +140,34 @@ export function TodayView({
             <p className="text-muted-foreground">
               <Say k="today.unread" />
             </p>
-            <ul className="flex flex-wrap gap-2">
-              {unread.map((subject) => (
-                <li key={subject.id} className="max-w-full">
-                  <Link href={`/spaces/${subject.id}`} className={cn(buttonVariants({ variant: "gray" }), WRAPPING)}>
-                    {subject.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <TimesLinks subjects={unread} />
           </div>
         )}
       </div>
     </section>
+  );
+}
+
+// The form for a subject's class times, open. See ../spaces/[spaceId]/schedule-form.tsx.
+const timesOf = (id: string) => `/spaces/${id}${TIMES_HASH}`;
+
+// `label` says more than the name, for a screen reader: Home has a link with only that too.
+function TimesLinks({ subjects, label }: { subjects: Subject[]; label?: "today.addTimesTo" }) {
+  const t = useText();
+  return (
+    <ul className="flex flex-wrap gap-2 empty:hidden">
+      {subjects.map(({ id, name }) => (
+        <li key={id} className="max-w-full">
+          <Link
+            href={timesOf(id)}
+            aria-label={label && t(label, name)}
+            className={cn(buttonVariants({ variant: "gray" }), WRAPPING)}
+          >
+            {name}
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 

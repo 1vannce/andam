@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { copyPrompt, expect, openFormat, openSettings, test } from "./fixtures";
+import { copyPrompt, expect, openFormat, openSettings, signOut, test } from "./fixtures";
 
 const ask = (page: Page) => page.getByRole("button", { name: "No AI app? Get a draft here" });
 const age = (page: Page) => page.getByRole("checkbox", { name: "I am 18 or older" });
@@ -120,7 +120,7 @@ test("the built-in AI waits for the tick that says 18 or older, and nothing else
   const kept = () => page.evaluate(() => Object.keys(localStorage).join());
   expect(await kept()).toContain("ai:adult");
   await openSettings(page);
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await signOut(page);
   await expect(page).toHaveURL("/sign-in");
   expect(await kept()).not.toContain("ai:adult");
 });

@@ -24,6 +24,12 @@ test("a done task has its tick box ticked and its title crossed out", () => {
   const open = renderToStaticMarkup(<TaskList tasks={[{ ...task, status: "todo" }]} spaces={[]} />);
   expect(open).not.toMatch(/checked=""/);
   expect(open).not.toContain("line-through");
+  // The status is picked in the edit form. The row only says it when it is started.
+  expect(open).not.toContain("<select");
+  expect(open).not.toContain("Doing");
+  expect(
+    renderToStaticMarkup(<TaskList tasks={[{ ...task, status: "doing" }]} spaces={[]} />),
+  ).toContain("Doing");
 });
 
 test("a task has a dot in the color of its subject, and gray for one with no color", () => {

@@ -52,6 +52,16 @@ export function noteOpened(userId: string, templateId: string) {
   store(key, [templateId, ...others].slice(0, 3).join(","));
 }
 
+// Drafts that only remember a choice or what was done, so losing them loses no work.
+const NO_WORK = ["space", "asked", "recent", "adult"];
+
+// Whether this device keeps text that signing out would lose.
+export const hasUnsaved = () =>
+  allKeys().some(
+    (key) =>
+      key.startsWith(DRAFTS) && !NO_WORK.includes(key.split(":").at(-1)!) && Boolean(read(key)?.trim()),
+  );
+
 let clears = 0;
 // For an answer that comes back late: says if the drafts were removed since this was called.
 export function draftsCleared() {
@@ -68,13 +78,17 @@ export const clearDevice = () => clearKeys("andam:");
 function clearKeys(start: string) {
   clears++;
   dropDrivePass();
+  for (const key of allKeys()) if (key.startsWith(start)) store(key, null);
+}
+
+function allKeys(): string[] {
   const keys = [...fallback.keys()];
   try {
     keys.push(...Object.keys(localStorage));
   } catch {
     // Storage is blocked, so there is nothing in it.
   }
-  for (const key of keys) if (key.startsWith(start)) store(key, null);
+  return keys;
 }
 
 function subscribe(listener: () => void) {

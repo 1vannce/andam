@@ -7,15 +7,18 @@ import {
   NotePencilIcon,
   PlusIcon,
 } from "@phosphor-icons/react/ssr";
+import { and, eq, isNull } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { z } from "zod";
 import { EmptyState } from "@/components/empty-state";
 import { PageTitle } from "@/components/page-title";
 import { Say } from "@/components/say";
 import { Bone, FormatBones, SectionBones, Skeleton } from "@/components/skeleton";
 import { buttonVariants, WRAPPING } from "@/components/ui/button";
 import { queryAsUser } from "@/db";
+import { spaces } from "@/db/schema";
 import { getProfile } from "@/lib/profile";
 import { requireUser } from "@/lib/session";
 import { paperCorner, paperIcon, type SubjectColor } from "@/lib/subject-colors";
@@ -26,6 +29,7 @@ import { MODULES, moduleOf } from "@/modules";
 import { Tour, TourHint } from "../tour";
 import { OTHER } from "../course/limits";
 import { RequestPack } from "../course/request-pack";
+import { PickSubject } from "../spaces/[spaceId]/pick-subject";
 import { FormatGroups } from "./format-groups";
 import { listTemplates } from "./list-templates";
 
@@ -34,7 +38,7 @@ export const metadata: Metadata = { title: "Formats" };
 const GRID = "grid gap-3 md:grid-cols-2 xl:grid-cols-3";
 
 // Every format as a paper. Tapping one opens the page to fill it in.
-export default function FormatsPage() {
+export default function FormatsPage({ searchParams }: PageProps<"/formats">) {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -98,7 +102,7 @@ export default function FormatsPage() {
           </Skeleton>
         }
       >
-        <FormatList />
+        <FormatList searchParams={searchParams} />
       </Suspense>
       <Suspense>
         <AskForPack />
@@ -115,8 +119,21 @@ async function AskForPack() {
   return <RequestPack courseName={profile.courseName} asked={profile.packRequestedAt !== null} />;
 }
 
-async function FormatList() {
-  const [user, list] = await Promise.all([requireUser(), queryAsUser(listTemplates)]);
+async function FormatList({ searchParams }: Pick<PageProps<"/formats">, "searchParams">) {
+  // "Use a format" on a subject's page leads here with that subject picked.
+  const picked = z.uuid().safeParse((await searchParams).space);
+  const [user, { list, space }] = await Promise.all([
+    requireUser(),
+    queryAsUser(async (tx) => ({
+      list: await listTemplates(tx),
+      space: picked.success
+        ? await tx.query.spaces.findFirst({
+            columns: { id: true, name: true },
+            where: and(eq(spaces.id, picked.data), isNull(spaces.archivedAt)),
+          })
+        : undefined,
+    })),
+  ]);
 
   if (list.length === 0) {
     return (
@@ -158,7 +175,7 @@ async function FormatList() {
     },
   ].filter((group) => group.list.length > 0);
 
-  return (
+  const formats = (
     <FormatGroups
       userId={user.id}
       groups={groups.map(({ id, title, about, color, Icon, list }) => ({
@@ -194,6 +211,15 @@ async function FormatList() {
         })),
       }))}
     />
+  );
+  if (!space) return formats;
+  return (
+    <PickSubject userId={user.id} spaceId={space.id}>
+      <p className="font-semibold wrap-anywhere">
+        <Say k="formats.forSubject" args={[space.name]} />
+      </p>
+      {formats}
+    </PickSubject>
   );
 }
 

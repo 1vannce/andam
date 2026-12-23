@@ -32,6 +32,14 @@ const knownAt = (label: string) => KNOWN.findIndex((k) => keyOf(k.label) === key
 
 export const detailId = (label: string): DetailId | undefined => KNOWN[knownAt(label)]?.id;
 
+// The clearer name a form shows for a label, a line in src/lib/text. The label itself stays
+// in the saved details and on the printed papers.
+const RENAMED = ["academicYear", "semester", "course"] as const;
+export const detailNameKey = (label: string) => {
+  const id = RENAMED.find((id) => id === detailId(label));
+  return id && (`details.name.${id}` as const);
+};
+
 // Two labels that ask for the same thing. The first names the box when formats ask for
 // both. Each stays a key of its own in the saved details, so every format prints its own.
 const PAIRS = [

@@ -7,6 +7,7 @@ import {
   openFormat,
   openFromMenu,
   openSettings,
+  signOut,
   test,
 } from "./fixtures";
 
@@ -71,7 +72,7 @@ test("the last three formats opened are on top of Formats until sign-out", async
   const kept = () => page.evaluate(() => Object.keys(localStorage).join());
   expect(await kept()).toContain("formats:recent");
   await openSettings(page);
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await signOut(page);
   await expect(page).toHaveURL("/sign-in");
   expect(await kept()).not.toContain("formats:recent");
 });

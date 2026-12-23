@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 type DueTask = { id: string; title: string; dueDate: string; subject: string | null };
 
-// The next thing due, in the look's own color, and how many tasks are late. Shows
+// The next thing due, in the look's own color, and the late task that waited the longest. Shows
 // nothing when there is neither. `tasks` are the unfinished ones with a date.
 export function DueView({ tasks }: { tasks: DueTask[] }) {
   const now = useNow();
@@ -27,8 +27,11 @@ export function DueView({ tasks }: { tasks: DueTask[] }) {
     );
   }
   const next = dueSoon(tasks, now.date);
-  const late = tasks.filter(({ dueDate }) => dueDate < now.date).length;
-  if (!next && late === 0) return null;
+  // The one that waited the longest is named.
+  const late = tasks
+    .filter(({ dueDate }) => dueDate < now.date)
+    .toSorted((a, b) => a.dueDate.localeCompare(b.dueDate) || a.title.localeCompare(b.title));
+  if (!next && late.length === 0) return null;
 
   return (
     <div className="space-y-2">
@@ -72,12 +75,14 @@ export function DueView({ tasks }: { tasks: DueTask[] }) {
           <ClockCountdownIcon aria-hidden weight="duotone" className="size-8 shrink-0" />
         </section>
       )}
-      {late > 0 && (
+      {late.length > 0 && (
         <Link
           href="/tasks"
-          className={cn(buttonVariants({ variant: "gray" }), WRAPPING, "text-destructive")}
+          className={cn(buttonVariants({ variant: "gray" }), WRAPPING, "text-left text-destructive")}
         >
-          <Say k="today.late" args={[late]} />
+          <span className="min-w-0 wrap-anywhere">
+            <Say k="today.late" args={[late[0].title, late.length - 1]} />
+          </span>
         </Link>
       )}
     </div>

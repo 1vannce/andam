@@ -32,6 +32,9 @@ export const tl: Strings = {
   "delete.named": (label: string, name: string) => `${label}: ${name}`,
   "signOut.start": "Mag-sign out",
   "signOut.busy": "Nagsa-sign out...",
+  "signOut.unsaved": "May naisulat ka rito na hindi pa naka-save. Mabubura ito kapag nag-sign out ka.",
+  "signOut.yes": "Oo, mag-sign out",
+  "signOut.stay": "Manatili",
   "notHere.title": "Wala ang page na ito",
   "notHere.text": "Baka luma na ang link, o natanggal na ang item.",
   "notHere.home": "Bumalik sa Home",
@@ -89,12 +92,13 @@ export const tl: Strings = {
   "home.greeting": (name: string) =>
     name ? `Kumusta, ${name}!` : "Kumusta!",
   "home.question": "Handa ka na?",
-  "home.today": (classes: number, tasks: number) =>
-    `${classes ? `${classes} klase` : "Walang klase"} ngayon, ${tasks ? `${tasks} deadline` : "walang deadline"}.`,
-  "home.todayTasks": (tasks: number) => `${tasks} deadline ngayon.`,
+  "home.today": (classes: number, tasks: number, late: number) =>
+    `${classes ? `${classes} klase` : "Walang klase"} ngayon, ${tasks ? `${tasks} deadline` : "walang deadline"}${late ? `, ${late} ang late` : ""}.`,
+  "home.todayTasks": (tasks: number, late: number) =>
+    tasks ? `${tasks} deadline ngayon${late ? `, ${late} ang late` : ""}.` : `${late} na gawaing late na.`,
   "home.noTemplates": "Wala pang format",
   "home.noTemplatesText":
-    "Nagtatago ang format ng ayos ng isang uri ng gawain, gaya ng report na may 5 bahagi. Piliin ang kurso mo para makuha ang mga bagay dito.",
+    "Nagtatago ang format ng ayos ng isang uri ng gawain, gaya ng report na may 5 bahagi. Piliin ang program mo para makuha ang mga bagay dito.",
   "home.start": "Pumili ng format para magsimula",
   "home.subjects": "Iyong mga subject",
   "home.seeAll": "Tingnan lahat",
@@ -133,12 +137,14 @@ export const tl: Strings = {
   "spaces.all": "Lahat ng subjects",
   "spaces.noWork": "Wala pa. Magsulat ng note, o gumamit ng format at i-save ang sagot.",
   "spaces.formats": "Mga format para sa subject na ito",
+  "spaces.useFormat": "Gumamit ng format",
   "spaces.files": "Mga file",
-  "spaces.detailsText": "Guro, kurso at grupo, para sa subject na ito lang",
+  "spaces.detailsText": "Guro, subject code at grupo, para sa subject na ito lang",
 
   // Tasks
   "tasks.task": "Gawain",
   "tasks.dueOptional": "Deadline (kung gusto)",
+  "tasks.status": "Status",
   "tasks.add": "Magdagdag ng gawain",
   "tasks.empty": "Wala kang gawain ngayon",
   "tasks.emptyText": "Enjoy ang pahinga.",
@@ -156,7 +162,6 @@ export const tl: Strings = {
     `Ngayon: ${formatShortDay(date, today, DAYS)}`,
   "tasks.due": (date: string, today?: string) =>
     `Deadline ${formatShortDay(date, today, DAYS)}`,
-  "tasks.statusOf": (title: string) => `Status ng ${title}`,
   "tasks.edit": "Baguhin",
   "tasks.editNamed": (title: string) => `Baguhin ang ${title}`,
   "status.todo": "Gagawin",
@@ -184,7 +189,7 @@ export const tl: Strings = {
   "paper.a4": "A4",
   "paper.short": "Short (8.5 x 11 in)",
   "work.detailsKept":
-    "Ang mga bahagi gaya ng header ay gumagamit ng iyong saved details noong araw na sinave mo ito.",
+    "Ang mga bahagi gaya ng header ay gumagamit ng Details ko noong araw na sinave mo ito.",
   "work.notSaved": (labels: string) =>
     `Hindi pa naka-save: ${labels}. Dilaw na blangko ang lalabas.`,
   "work.addInSettings": "Idagdag sa Settings",
@@ -220,7 +225,6 @@ export const tl: Strings = {
     `Ipinapadala ang ${name}: ${percent < 100 ? `${percent}%` : "sine-save..."}`,
 
   // The user's own notes
-  "nav.notes": "Notes",
   "note.start": "Magsulat ng note",
   "note.new": "Bagong note",
   "note.editTitle": "Baguhin ang note",
@@ -257,7 +261,7 @@ export const tl: Strings = {
     count === 1 ? "1 file ang naidagdag." : `${count} file ang naidagdag.`,
 
   // Saved details
-  "details.title": "Saved details",
+  "details.title": "Details ko",
   "details.save": "I-save ang details",
   "details.saved": "Na-save na.",
   "details.fromSettings": (value: string) => `Settings: ${value}`,
@@ -266,7 +270,7 @@ export const tl: Strings = {
   "details.group.school": "Iyong paaralan",
   "details.group.subject": "Nag-iiba bawat subject",
   "details.group.formats": "Mula sa iyong mga format",
-  "details.subjectLine": "Ang teacher, course at grupo ay pinupunan sa page ng bawat subject.",
+  "details.subjectLine": "Ang teacher, subject code at grupo ay pinupunan sa page ng bawat subject.",
   "details.toSubjects": "Pumunta sa Subjects",
   "details.usedIn": (formats: string) => `Ginagamit sa: ${formats}`,
   "details.alsoFills": (label: string) => `Ito rin ang gagamitin sa: ${label}`,
@@ -277,7 +281,7 @@ export const tl: Strings = {
   "details.help.studentName": "Buo mong pangalan, na hinihingi sa header ng worksheet",
   "details.help.section": "Ang section ng klase mo",
   "details.help.yearSection": "Ang year level at section mo, magkasama",
-  "details.help.program": "Ang degree o kurso mo",
+  "details.help.program": "Ang degree program mo",
   "details.help.academicYear": "Ang school year, mula simula hanggang dulo",
   "details.help.semester": "Ang kasalukuyang semester o term",
   "details.help.letterhead": "Pangalan at address ng paaralan na naka-print sa itaas ng page",
@@ -285,7 +289,7 @@ export const tl: Strings = {
   "details.help.subject": "Pangalan ng subject, gaya ng dapat makita sa gawa mo",
   "details.help.teacher": "Pangalan ng teacher sa subject na ito",
   "details.help.instructor": "Pangalan ng instructor, na hinihingi sa header ng worksheet",
-  "details.help.course": "Course code o pamagat ng subject",
+  "details.help.course": "Code o pamagat ng subject",
   "details.help.groupNumber": "Numero ng grupo mo, para sa group work",
   "details.help.members": "Mga pangalan ng lahat sa grupo mo",
   "details.example.name": "Sample Student",
@@ -303,19 +307,22 @@ export const tl: Strings = {
   "details.example.course": "SAMPLE 101",
   "details.example.groupNumber": "3",
   "details.example.members": "Sample Member One, Sample Member Two",
+  "details.name.academicYear": "School year",
+  "details.name.semester": "Semester",
+  "details.name.course": "Subject code",
   "details.text": "Ipi-print ito ng Andam sa mga gawa mo, kaya isang beses mo lang ita-type. Puwedeng may sarili ang isang subject.",
 
   // Settings
-  "course.title": "Kurso mo",
-  "course.question": "Ano ang kurso mo?",
+  "course.title": "Program mo",
+  "course.question": "Ano ang program mo?",
   "course.text": "Makukuha mo ang mga format na bagay dito. Mababago mo ito anumang oras sa Settings.",
-  "course.other": "Wala rito ang kurso ko",
-  "course.otherName": "Pangalan ng kurso mo",
+  "course.other": "Wala rito ang program ko",
+  "course.otherName": "Pangalan ng program mo",
   "course.otherNote":
-    "Makukuha mo ang mga format na bagay sa kahit anong kurso, tulad ng notes at reviewer. Puwede ka ring gumawa ng sarili mo.",
+    "Makukuha mo ang mga format na bagay sa kahit anong program, tulad ng notes at reviewer. Puwede ka ring gumawa ng sarili mo.",
   "course.keeps":
     "Kapag binago mo ito, madaragdagan ang mga format. Mananatili ang mga nasa iyo ngayon.",
-  "course.pick": "Piliin ang kurso mo",
+  "course.pick": "Piliin ang program mo",
   "course.none": "Wala pang napili",
   "settings.guide": "Paano gamitin ang Andam",
   "settings.account": "Account",
@@ -377,7 +384,7 @@ export const tl: Strings = {
   "help.ai": "Ano ang nakikita ng built-in na AI",
   "help.aiJobs": "May maliit na libreng AI ang Andam, ang Groq. Nakakatanggap lang ito ng text kapag tinap mo ang Hanapin ang mga bahagi, Kumuha ng draft, Gumawa ng flashcards o Gumawa ng quiz.",
   "help.aiSees": "Nakikita nito ang text para sa isang trabahong iyon: ang instructions na na-paste mo, ang gawaing na-type mo, o ang naka-save na work o note na binuksan mo, kasama ang pamagat nito. Maliban sa instructions, kasama ang format, ang pangalan ng subject at ang wika mo.",
-  "help.aiNever": "Hindi nito kailanman nakikita ang mga file, litrato, saved details o listahan ng gawain mo, at hindi nakikita ng draft ang mga note na tsinekan mo. Huwag i-type ang pangalan o grado ng ibang tao. Puwede itong magkamali, kaya tingnan ang ginawa nito.",
+  "help.aiNever": "Hindi nito kailanman nakikita ang mga file, litrato, Details ko o listahan ng gawain mo, at hindi nakikita ng draft ang mga note na tsinekan mo. Huwag i-type ang pangalan o grado ng ibang tao. Puwede itong magkamali, kaya tingnan ang ginawa nito.",
   "help.aiAge": "Para ito sa mga 18 taong gulang pataas, dahil hinihingi ito ng Groq. Isang beses nagtatanong ang Andam pagkatapos mong mag-sign in, at hindi nito ito tinitingnan. Nasa device na ito lang ang tick mo hanggang mag-sign out ka.",
 
   // Google Drive (src/lib/drive.ts)
@@ -406,7 +413,7 @@ export const tl: Strings = {
   "deleteAccount.title": "Burahin ang account ko",
   "deleteAccount.text": "Buburahin nito agad ang account mo at lahat ng laman nito. Hindi na ito maibabalik.",
   "deleteAccount.goes": "Ano ang mawawala",
-  "deleteAccount.goesWork": "Ang mga subject, gawain, notes, naka-save na work at saved details mo",
+  "deleteAccount.goesWork": "Ang mga subject, gawain, notes, naka-save na work at Details ko",
   "deleteAccount.goesFiles": "Ang mga file na in-upload mo",
   "deleteAccount.goesFormats": "Ang mga format mo, kasama ang mga binago mo",
   "deleteAccount.goesProfile": "Ang settings mo, at ang pangalan at email address mo sa Andam",
@@ -420,6 +427,7 @@ export const tl: Strings = {
   "formats.edit": "Baguhin ang format na ito",
   "formats.more": "Iba pang paraan para makakuha ng format",
   "formats.recent": "Kamakailang ginamit",
+  "formats.forSubject": (subject: string) => `Pumili ng format para sa ${subject}.`,
   "formats.edited": "Hindi na kapareho ng panimulang format.",
   "formats.keep": "Huwag, panatilihin",
   "formats.name": "Pangalan ng format na ito",
@@ -456,7 +464,7 @@ export const tl: Strings = {
   "own.byAi": "Ang AI ang susulat",
   "own.byResult": "Sarili kong resulta, kokopyahin nang eksakto",
   "own.byFile": "Ako ang magdadagdag ng mga litrato ko mamaya",
-  "own.savedNote": (labels: string) => `Pupunan mula sa iyong naka-save na detalye: ${labels}.`,
+  "own.savedNote": (labels: string) => `Pupunan mula sa Details ko: ${labels}.`,
   "own.remove": "Alisin",
   "own.removeSure": "Oo, alisin",
   "own.moveUpNamed": (n: number) => `Iakyat: bahagi ${n}`,
@@ -481,7 +489,7 @@ export const tl: Strings = {
   "own.exampleResult": "Halimbawa: Table ng mga reading ko sa bawat trial",
   "own.exampleFile": "Halimbawa: Litrato ng setup ko",
   "own.header": "Ilagay sa itaas ang pangalan ko at mga detalye ng klase",
-  "own.headerNote": (labels: string) => `Mula sa iyong saved details: ${labels}. Hindi ipapadala sa AI ang na-save mo.`,
+  "own.headerNote": (labels: string) => `Mula sa Details ko: ${labels}. Hindi ipapadala sa AI ang na-save mo.`,
   "own.ready": "Magdagdag ng handang bahagi",
   "own.readyIntro": "Introduction",
   "own.readyIntroText": "3 hanggang 5 pangungusap kung ano ang paksa at bakit ito mahalaga, sa simpleng salita.",
@@ -561,8 +569,8 @@ export const tl: Strings = {
   "sample.replaceSure": "Oo, gamitin ang mga bago",
   "request.title": (course: string) =>
     `Mga format para sa ${course}`,
-  "request.text": "Wala pang format ang kurso mo. Humiling, at makikita ng gumawa ng Andam kung ilan ang may gusto.",
-  "request.ask": "Hilingin para sa kurso ko",
+  "request.text": "Wala pang format ang program mo. Humiling, at makikita ng gumawa ng Andam kung ilan ang may gusto.",
+  "request.ask": "Hilingin para sa program ko",
   "request.done": "Nahiling na. Salamat.",
 
   // Exam review and portfolio (src/app/(app)/shelf/)
@@ -587,7 +595,7 @@ export const tl: Strings = {
   "shelf.noneBest": "Wala pang gawang minarkahan bilang pinakamaganda.",
   "shelf.formats": "Mga format para sa trabaho",
   "shelf.formatsText": "Ang isinusulat sa trabaho ng mga tao sa larangan mo. Sundin muna ang sa pinagtatrabahuhan mo.",
-  "shelf.noFormats": "Pumili ng kurso sa listahan para makita ang mga format para sa trabaho nito.",
+  "shelf.noFormats": "Pumili ng program sa listahan para makita ang mga format para sa trabaho nito.",
   "shelf.addFormats": "Idagdag ang mga ito sa mga format ko",
   "shelf.best": "Isa sa pinakamaganda kong gawa, para sa portfolio ko",
   "shelf.tagNote": "I-tick ang mga topic sa exam na matutulungan ng gawang ito.",
@@ -626,7 +634,7 @@ export const tl: Strings = {
   "read.forSubjects": "Idagdag ang mga ito sa page ng subject",
   "read.save": (count: number) => `I-save ang ${count} detalye`,
   "read.close": "Isara nang hindi nagse-save",
-  "read.alsoTitle": "Punan din ang iyong saved details",
+  "read.alsoTitle": "Punan din ang Details ko",
   "read.alsoText": "Nasa study load mo rin ang mga ito. Ilalagay ng Andam sa Settings ang mga lalagyan mo ng tsek.",
   "read.savedInSettings": "Naka-save na sa Settings ang iyong details.",
   "load.title": "I-set up mula sa iyong study load",
@@ -675,9 +683,12 @@ export const tl: Strings = {
   "today.noClasses": "Walang klase ngayon.",
   "today.noSchedule": "Wala pang oras ng klase.",
   "today.addTimes": "Ilagay ang oras ng klase",
+  "today.addTimesTo": (subject: string) => `Ilagay ang oras ng klase sa ${subject}`,
+  "today.pickSubject": "Wala pang oras ng klase. Idagdag sa:",
   "today.due": "Deadline ngayon",
   "due.tomorrow": "Deadline bukas",
-  "today.late": (count: number) => `${count} na gawaing late na`,
+  "today.late": (title: string, more: number) =>
+    `Late na: ${title}${more ? ` at ${more} pa` : ""}`,
   "today.seeTasks": "Tingnan ang iyong mga gawain",
   "schedule.title": "Oras ng klase",
   "schedule.note": "Araw tulad ng MWF, TTh o Sat. Oras tulad ng 7:30-9:00 AM.",
@@ -714,7 +725,7 @@ export const tl: Strings = {
   "fill.unticked": (names: string) => `Inalis ang tick dahil nagbago ang subject: ${names}.`,
   "fill.parts": "Mga bahagi ng format na ito",
   "fill.blankSaved":
-    "Dito pupunta ang iyong saved details. Hindi ito isusulat ng AI, kaya hindi mo na kailangang i-type.",
+    "Dito pupunta ang na-save mo sa Details ko. Hindi ito isusulat ng AI, kaya hindi mo na kailangang i-type.",
   "fill.blankFile":
     "Dito pupunta ang sarili mong mga litrato. Iiwan itong blangko ng AI.",
   "fill.blankResult":
@@ -832,7 +843,7 @@ export const tl: Strings = {
   "check.aiWrites": "Isusulat ng AI",
   "check.left": "Para sa iyo",
   "check.leftSaved":
-    "Dito pupunta ang iyong saved details. Ang Andam ang maglalagay nito, hindi ang AI.",
+    "Dito pupunta ang na-save mo sa Details ko. Ang Andam ang maglalagay nito, hindi ang AI.",
   "check.leftFile": "Dito pupunta mamaya ang sarili mong mga litrato. Hindi ito kailangan sa chat.",
   "check.leftResult":
     "Sarili mong resulta. Kung handa na, i-attach ang litrato nito, at kokopyahin ito ng AI.",
@@ -887,9 +898,9 @@ export const tl: Strings = {
     "Hindi nagawa ang PDF. Tingnan ang iyong connection at subukan ulit.",
 
   // Messages from the server
-  "msg.pickCourse": "Pumili ng kurso.",
-  "msg.courseName": "I-type ang pangalan ng kurso mo.",
-  "msg.courseNameLength": "Gumamit ng pangalan ng kurso na 80 letra o mas maikli.",
+  "msg.pickCourse": "Pumili ng program.",
+  "msg.courseName": "I-type ang pangalan ng program mo.",
+  "msg.courseNameLength": "Gumamit ng pangalan ng program na 80 letra o mas maikli.",
   "msg.formatName": "I-type ang pangalan ng format.",
   "msg.partInstructions": "Sabihin kung ano ang laman ng bawat bahagi.",
   "msg.partLength": "Gumamit ng 2000 letra o mas maikli sa bawat bahagi.",

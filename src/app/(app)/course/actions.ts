@@ -11,14 +11,14 @@ import { MAX_COURSE_NAME, OTHER } from "./limits";
 
 const courseSchema = z
   .object({
-    course: z.enum([...COURSES.map(({ id }) => id), OTHER], "Pick a course."),
+    course: z.enum([...COURSES.map(({ id }) => id), OTHER], "Pick a program."),
     courseName: z
       .string()
       .trim()
-      .max(MAX_COURSE_NAME, "Use a course name of 80 characters or fewer."),
+      .max(MAX_COURSE_NAME, "Use a program name of 80 characters or fewer."),
   })
   .refine(({ course, courseName }) => course !== OTHER || courseName !== "", {
-    message: "Type the name of your course.",
+    message: "Type the name of your program.",
   })
   // A name typed before picking a listed course is not kept.
   .transform(({ course, courseName }) => ({

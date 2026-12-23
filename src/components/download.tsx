@@ -1,6 +1,6 @@
 "use client";
 
-import { FileDocIcon, FilePdfIcon } from "@phosphor-icons/react/ssr";
+import { CaretDownIcon, DownloadSimpleIcon, FileDocIcon, FilePdfIcon } from "@phosphor-icons/react/ssr";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { FinishStamp } from "@/components/finish-stamp";
@@ -36,6 +36,7 @@ export function Download({
   quiet?: boolean;
 }) {
   const paper: Paper = useStored(PAPER_KEY) === "short" ? "short" : "a4";
+  const [open, setOpen] = useState(false);
   const [making, setMaking] = useState<Kind>();
   const [error, setError] = useState<string>();
   const [missing, setMissing] = useState<string[]>([]);
@@ -49,6 +50,7 @@ export function Download({
   // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
   useLayoutEffect(
     () => () => {
+      setOpen(false);
       setError(undefined);
       setMissing([]);
       setPhotosFailed(0);
@@ -105,7 +107,18 @@ export function Download({
 
   return (
     <section aria-label={t("download.label")} className="space-y-3">
-      <div className="flex flex-wrap items-end gap-2">
+      <Button
+        // One main button: once this is open, that is the PDF, which gets handed in.
+        variant={open || quiet ? "outline" : "default"}
+        aria-expanded={open}
+        aria-controls={`${id}-ways`}
+        onClick={() => setOpen(!open)}
+      >
+        <DownloadSimpleIcon aria-hidden data-icon="inline-start" />
+        <Say k="download.label" />
+        <CaretDownIcon aria-hidden data-icon="inline-end" className={open ? "rotate-180" : undefined} />
+      </Button>
+      <div id={`${id}-ways`} hidden={!open} className="flex flex-wrap items-end gap-2 [&[hidden]]:hidden">
         <div className="space-y-2 max-sm:w-full">
           <label htmlFor={`${id}-paper`} className="block font-semibold">
             <Say k="download.paper" />
@@ -128,7 +141,6 @@ export function Download({
           return (
             <Button
               key={kind}
-              // One main button: PDF is what gets handed in.
               variant={kind === "pdf" && !quiet ? "default" : "outline"}
               className="max-sm:flex-1"
               disabled={making !== undefined}

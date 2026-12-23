@@ -12,10 +12,8 @@ export type Task = {
   status: TaskStatus;
 };
 
-// Opens the form for a new task on the Tasks page: the end of its address when coming
-// from another page, or an event on the window when already there.
+// The end of the address that opens the form for a new task on the Tasks page.
 export const ADD_TASK_HASH = "#add";
-export const ADD_TASK = "andam-add-task";
 
 export const isOverdue = (task: Task, today: string) =>
   task.status !== "done" && task.dueDate !== null && task.dueDate < today;

@@ -20,7 +20,7 @@ test("the check says who fills each part, with a way back to each", () => {
     />,
   );
   const parts = html.split("<li").slice(1);
-  expect(parts[0]).toContain("Filled from your saved details: Name, Date.");
+  expect(parts[0]).toContain("Filled from My details: Name, Date.");
   expect(parts[1]).toContain("The AI writes this.");
   expect(parts[1]).not.toContain("border-dashed");
   expect(parts[2]).toContain("the AI copies them exactly.");

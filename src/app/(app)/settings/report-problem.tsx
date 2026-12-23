@@ -14,7 +14,6 @@ import { cn } from "@/lib/utils";
 const PAGES = [
   "nav.home",
   "nav.spaces",
-  "nav.notes",
   "study.pageTitle",
   "nav.tasks",
   "nav.formats",
