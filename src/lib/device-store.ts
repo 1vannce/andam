@@ -10,6 +10,9 @@ export const draftKey = (userId: string, templateId: string, field: string) =>
 export const welcomeKey = (userId: string) => `andam:welcome-seen:${userId}`;
 // The page tours (src/lib/tour.ts), as JSON. Not private, so sign-out keeps it.
 export const tourKey = (userId: string) => `andam:tour:${userId}`;
+// The formats opened last, for "Used lately" on Formats. Named as a draft, so sign-out
+// removes it.
+export const recentKey = (userId: string) => draftKey(userId, "formats", "recent");
 // The paper size picked last for a download.
 export const PAPER_KEY = "andam:paper";
 
@@ -35,6 +38,15 @@ export function store(key: string, value: string | null) {
     if (value !== null) fallback.set(key, value);
   }
   listeners.forEach((listener) => listener());
+}
+
+// The IDs of the last formats opened, the newest first.
+export const readRecent = (stored: string | null | undefined) =>
+  stored ? stored.split(",") : [];
+export function noteOpened(userId: string, templateId: string) {
+  const key = recentKey(userId);
+  const others = readRecent(read(key)).filter((id) => id !== templateId);
+  store(key, [templateId, ...others].slice(0, 3).join(","));
 }
 
 let clears = 0;

@@ -25,7 +25,7 @@ import { readCards } from "@/modules/study/cards";
 import { readQuiz } from "@/modules/study/quiz";
 import { FileKindIcon } from "../files/file-rows";
 import { groupStudy, listStudy, type StudyItem } from "./list-study";
-import { FewCards, StudyGroups } from "./study-groups";
+import { StudyGroups } from "./study-groups";
 
 export const metadata: Metadata = { title: "Study" };
 
@@ -56,7 +56,8 @@ export default function StudyPage() {
       <Suspense
         fallback={
           <Skeleton>
-            {/* One row for the chips, then the first subject. */}
+            {/* The search box, one row for the chips, then the first subject. */}
+            <Bone className="h-13 max-w-xl rounded-lg" />
             <div className="flex gap-2 overflow-hidden">
               {["w-14", "w-32", "w-24"].map((width, i) => (
                 <Bone key={i} className={cn("h-12 shrink-0 rounded-lg", width)} />
@@ -132,45 +133,35 @@ async function StudyList() {
   }
   return (
     <StudyGroups
-      groups={groups.map(({ spaceId, name, color, archived, toRead, toPractice }) => {
-        const parts = [
+      columns={COLUMNS}
+      groups={groups.map(({ spaceId, name, color, archived, toRead, toPractice }) => ({
+        id: spaceId ?? "none",
+        name,
+        heading: (
+          <div className="flex items-center gap-3">
+            {name !== null && <SubjectChip name={name} color={color} />}
+            <h2 className="min-w-0 text-2xl font-semibold wrap-anywhere">
+              {name ?? <Say k="space.none" />}
+            </h2>
+            {archived && (
+              <span className="shrink-0 rounded-sm bg-muted px-2 py-1 text-sm font-semibold text-muted-foreground">
+                <Say k="common.archived" />
+              </span>
+            )}
+          </div>
+        ),
+        parts: [
           { title: "study.toRead" as const, list: toRead },
           { title: "study.toPractice" as const, list: toPractice },
-        ].filter(({ list }) => list.length > 0);
-        return {
-          id: spaceId ?? "none",
-          name,
-          section: (
-            <section className="space-y-4">
-              <div className="flex items-center gap-3">
-                {name !== null && <SubjectChip name={name} color={color} />}
-                <h2 className="min-w-0 text-2xl font-semibold wrap-anywhere">
-                  {name ?? <Say k="space.none" />}
-                </h2>
-                {archived && (
-                  <span className="shrink-0 rounded-sm bg-muted px-2 py-1 text-sm font-semibold text-muted-foreground">
-                    <Say k="common.archived" />
-                  </span>
-                )}
-              </div>
-              <div className={cn("grid gap-6", parts.length > 1 && "lg:grid-cols-2 lg:gap-8")}>
-                {parts.map(({ title, list }) => (
-                  <FewCards
-                    key={title}
-                    title={title}
-                    subject={name}
-                    className={parts.length > 1 ? "grid-cols-2" : COLUMNS}
-                    cards={list.map((item) => ({
-                      id: item.id,
-                      card: <StudyCard item={item} color={color} />,
-                    }))}
-                  />
-                ))}
-              </div>
-            </section>
-          ),
-        };
-      })}
+        ].map(({ title, list }) => ({
+          title,
+          cards: list.map((item) => ({
+            id: item.id,
+            title: item.title,
+            card: <StudyCard item={item} color={color} />,
+          })),
+        })),
+      }))}
     />
   );
 }

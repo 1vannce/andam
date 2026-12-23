@@ -17,6 +17,7 @@ import { Bone, FormatBones, SectionBones, Skeleton } from "@/components/skeleton
 import { buttonVariants, WRAPPING } from "@/components/ui/button";
 import { queryAsUser } from "@/db";
 import { getProfile } from "@/lib/profile";
+import { requireUser } from "@/lib/session";
 import { paperCorner, paperIcon, type SubjectColor } from "@/lib/subject-colors";
 import { isStarter, OWN_KIND } from "@/lib/template-sections";
 import type { PlainKey } from "@/lib/text";
@@ -84,7 +85,8 @@ export default function FormatsPage() {
       <Suspense
         fallback={
           <Skeleton>
-            {/* One row for the buttons of the groups, then the first group. */}
+            {/* The search box, one row for the buttons of the groups, then the first group. */}
+            <Bone className="h-13 max-w-xl rounded-lg" />
             <div className="flex gap-2 overflow-hidden">
               {["w-14", "w-20", "w-24", "w-24"].map((width, i) => (
                 <Bone key={i} className={cn("h-12 shrink-0 rounded-lg", width)} />
@@ -114,7 +116,7 @@ async function AskForPack() {
 }
 
 async function FormatList() {
-  const list = await queryAsUser(listTemplates);
+  const [user, list] = await Promise.all([requireUser(), queryAsUser(listTemplates)]);
 
   if (list.length === 0) {
     return (
@@ -158,35 +160,38 @@ async function FormatList() {
 
   return (
     <FormatGroups
+      userId={user.id}
       groups={groups.map(({ id, title, about, color, Icon, list }) => ({
         id,
         title,
-        list: (
-          <section className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-              <div className="min-w-0 space-y-1">
-                <h2 className="text-2xl font-semibold">
-                  <Say k={title} />
-                </h2>
-                {about && (
-                  <p className="text-muted-foreground">
-                    <Say k={about} />
-                  </p>
-                )}
-              </div>
-              {id === "study" && (
-                <Link
-                  href="/study"
-                  className={cn(buttonVariants({ variant: "gray" }), WRAPPING)}
-                >
-                  <CardsIcon aria-hidden data-icon="inline-start" />
-                  <Say k="study.open" />
-                </Link>
+        heading: (
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+            <div className="min-w-0 space-y-1">
+              <h2 className="text-2xl font-semibold">
+                <Say k={title} />
+              </h2>
+              {about && (
+                <p className="text-muted-foreground">
+                  <Say k={about} />
+                </p>
               )}
             </div>
-            <FormatCards list={list} color={color} Icon={Icon} />
-          </section>
+            {id === "study" && (
+              <Link
+                href="/study"
+                className={cn(buttonVariants({ variant: "gray" }), WRAPPING)}
+              >
+                <CardsIcon aria-hidden data-icon="inline-start" />
+                <Say k="study.open" />
+              </Link>
+            )}
+          </div>
         ),
+        cards: list.map((template) => ({
+          id: template.id,
+          name: template.name,
+          card: <FormatCard template={template} color={color} Icon={Icon} />,
+        })),
       }))}
     />
   );
@@ -194,43 +199,37 @@ async function FormatList() {
 
 // A format is a paper, so its card has a folded corner. The color is only there and behind
 // the icon: a full colored card means a subject.
-function FormatCards({
-  list,
+function FormatCard({
+  template,
   color,
   Icon,
 }: {
-  list: Awaited<ReturnType<typeof listTemplates>>;
+  template: Awaited<ReturnType<typeof listTemplates>>[number];
   color: SubjectColor | null;
   Icon: Icon;
 }) {
   return (
-    <ul className={GRID}>
-      {list.map((template) => (
-        <li key={template.id} className="min-w-0">
-          <Link
-            href={`/fill/${template.id}`}
-            className={cn(
-              paperCorner(color),
-              "flex h-full items-center gap-4 rounded-xl border border-border bg-card p-4 pr-8 outline-none hover:border-input focus-visible:ring-3 focus-visible:ring-ring active:bg-muted",
-            )}
-          >
-            <span aria-hidden className={paperIcon(color)}>
-              <Icon weight="duotone" className="size-7" />
-            </span>
-            <span className="min-w-0 space-y-1">
-              <span className="block font-semibold break-words">{template.name}</span>
-              <span className="line-clamp-3 text-sm text-muted-foreground">
-                {template.sections.map((section) => section.title).join(", ")}
-              </span>
-              {isStarter(template.kind) && (
-                <span className="inline-block rounded-sm border border-border px-2 py-1 text-xs">
-                  <Say k="module.starterMark" />
-                </span>
-              )}
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <Link
+      href={`/fill/${template.id}`}
+      className={cn(
+        paperCorner(color),
+        "flex h-full items-center gap-4 rounded-xl border border-border bg-card p-4 pr-8 outline-none hover:border-input focus-visible:ring-3 focus-visible:ring-ring active:bg-muted",
+      )}
+    >
+      <span aria-hidden className={paperIcon(color)}>
+        <Icon weight="duotone" className="size-7" />
+      </span>
+      <span className="min-w-0 space-y-1">
+        <span className="block font-semibold break-words">{template.name}</span>
+        <span className="line-clamp-3 text-sm text-muted-foreground">
+          {template.sections.map((section) => section.title).join(", ")}
+        </span>
+        {isStarter(template.kind) && (
+          <span className="inline-block rounded-sm border border-border px-2 py-1 text-xs">
+            <Say k="module.starterMark" />
+          </span>
+        )}
+      </span>
+    </Link>
   );
 }

@@ -10,7 +10,7 @@ import { Say, SayMessage } from "@/components/say";
 import { Button, buttonVariants, WRAPPING } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
-import { draftKey, store, useStored } from "@/lib/device-store";
+import { draftKey, noteOpened, store, useStored } from "@/lib/device-store";
 import type { AiShare } from "@/db/ai-turns";
 import { whyNoDraft } from "@/lib/ai/draft";
 import type { LanguageChoice } from "@/lib/language";
@@ -96,6 +96,9 @@ export function FillForm({
   const wasSending = useRef(false);
   const id = useId();
   const t = useText();
+
+  // For "Used lately" on Formats. Runs again when a page kept in memory is opened again.
+  useEffect(() => noteOpened(userId, template.id), [userId, template.id]);
 
   // The focus goes back to the button that opened it.
   useEffect(() => {

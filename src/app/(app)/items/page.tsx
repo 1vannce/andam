@@ -4,12 +4,13 @@ import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { PageTitle } from "@/components/page-title";
 import { Say } from "@/components/say";
-import { Skeleton, WorkBones } from "@/components/skeleton";
+import { SearchList } from "@/components/search-box";
+import { Bone, Skeleton, WorkBones } from "@/components/skeleton";
 import { buttonVariants } from "@/components/ui/button";
 import { queryAsUser } from "@/db";
 import { cn } from "@/lib/utils";
 import { TourHint } from "../tour";
-import { WorkCards, listWork } from "./work-cards";
+import { WorkCard, listWork } from "./work-cards";
 
 export const metadata: Metadata = { title: "Saved work" };
 
@@ -25,6 +26,7 @@ export default function ItemsPage() {
       <Suspense
         fallback={
           <Skeleton>
+            <Bone className="h-13 max-w-xl rounded-lg" />
             <WorkBones className={COLUMNS} />
           </Skeleton>
         }
@@ -48,6 +50,14 @@ async function AllWork() {
       </Link>
     </EmptyState>
   ) : (
-    <WorkCards rows={rows} className={COLUMNS} />
+    <SearchList
+      label="search.work"
+      className={COLUMNS}
+      cards={rows.map((work) => ({
+        id: work.id,
+        title: work.title,
+        card: <WorkCard work={work} />,
+      }))}
+    />
   );
 }

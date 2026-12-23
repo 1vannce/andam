@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { copyPrompt, expect, openFormat, signIn, test, openRows } from "./fixtures";
+import { copyPrompt, expect, formatCard, openFormat, signIn, test, openRows } from "./fixtures";
 import { WELCOME } from "./settings";
 
 // Sets its own sizes, so it runs in one project only. See playwright.config.ts.
@@ -105,7 +105,7 @@ test("no screen scrolls sideways at any width", async ({ home: page, context }) 
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const work = await fillIn(page);
   await page.goto("/formats");
-  const template = await page.getByRole("link", { name: /^Lab worksheet/ }).getAttribute("href");
+  const template = await formatCard(page, /^Lab worksheet/).getAttribute("href");
   const format = template!.replace("/fill/", "/formats/");
   await page.goto("/spaces");
   const space = await page

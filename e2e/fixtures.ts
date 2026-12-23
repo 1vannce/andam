@@ -112,8 +112,12 @@ export const openSettings = (page: Page) =>
 // before stay in the page, hidden.
 export async function openFormat(page: Page, name: RegExp) {
   await page.goto("/formats");
-  await page.getByRole("link", { name }).click();
+  await formatCard(page, name).click();
 }
+
+// A format's own card. One opened before is a link in "Used lately" too.
+export const formatCard = (page: Page, name: RegExp) =>
+  page.locator('[data-tour="formats-list"] li').getByRole("link", { name });
 
 // With a task typed: copies the prompt from "What you will send", then goes on to the place
 // for the answer. Where copying is blocked, that place is still there.
