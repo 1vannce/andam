@@ -132,7 +132,7 @@ async function Shelf() {
           </p>
         </div>
         {best > 0 ? (
-          <Link href="/shelf/portfolio" className={cn(buttonVariants(), WRAPPING)}>
+          <Link href="/items/download?best=1" className={cn(buttonVariants(), WRAPPING)}>
             <Say k="shelf.makePortfolio" />
           </Link>
         ) : (
