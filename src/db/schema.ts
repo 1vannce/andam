@@ -49,18 +49,26 @@ const timestamps = {
     .$onUpdate(() => new Date()),
 };
 
-// Row level security: a signed-in user reaches only rows they own, for every operation.
+// Anyone with a Google account can sign in to Supabase Auth and call the database's API
+// directly, past the app and its allowlist. Only the app adds a profile, after that check, so
+// saving anything needs one, as the uploads bucket does.
+const letIn = sql`exists (select 1 from "public"."profiles" where "profiles"."owner_id" = ${authUid})`;
+
+// Row level security: a signed-in user reaches only rows they own, for every operation, and
+// adds or changes them only with a profile.
 const ownerPolicies = (table: string, owner: AnyPgColumn) => {
   const owns = sql`${owner} = ${authUid}`;
+  // The rules of `profiles` cannot read `profiles`. Nobody has the grant to add one.
+  const saves = table === "profiles" ? owns : sql`${owns} and ${letIn}`;
   const to = authenticatedRole;
   return [
     pgPolicy(`${table}_select_own`, { for: "select", to, using: owns }),
-    pgPolicy(`${table}_insert_own`, { for: "insert", to, withCheck: owns }),
+    pgPolicy(`${table}_insert_own`, { for: "insert", to, withCheck: saves }),
     pgPolicy(`${table}_update_own`, {
       for: "update",
       to,
       using: owns,
-      withCheck: owns,
+      withCheck: saves,
     }),
     pgPolicy(`${table}_delete_own`, { for: "delete", to, using: owns }),
   ];
@@ -376,7 +384,11 @@ export const classPacks = pgTable(
         sql`jsonb_typeof(${t.formats}) = 'array' and jsonb_array_length(${t.formats}) between 1 and 20`,
       ),
       pgPolicy("class_packs_select_own", { for: "select", to, using: owns }),
-      pgPolicy("class_packs_insert_own", { for: "insert", to, withCheck: owns }),
+      pgPolicy("class_packs_insert_own", {
+        for: "insert",
+        to,
+        withCheck: sql`${owns} and ${letIn}`,
+      }),
       pgPolicy("class_packs_delete_own", { for: "delete", to, using: owns }),
     ];
   },

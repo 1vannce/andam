@@ -29,6 +29,7 @@ afterAll(() => close());
 beforeEach(async () => {
   ana = await addUser(db, "ana@example.com");
   ben = await addUser(db, "ben@example.com");
+  await db.insert(profiles).values([{ ownerId: ana.id }, { ownerId: ben.id }]);
   vi.mocked(requireUser).mockResolvedValue(ana);
   vi.mocked(queryAsUser).mockImplementation((query) => asUser(db, ana.id, query));
 });
@@ -52,7 +53,7 @@ test("another user's work cannot be changed", async () => {
 });
 
 test("work formats are added once, and only for a course on the list", async () => {
-  await db.insert(profiles).values({ ownerId: ana.id, course: "other" });
+  await db.update(profiles).set({ course: "other" }).where(eq(profiles.ownerId, ana.id));
   expect(await addWorkFormats()).toEqual(REFUSED);
   await db.update(profiles).set({ course: "it" }).where(eq(profiles.ownerId, ana.id));
   expect(await addWorkFormats()).toEqual({});

@@ -42,6 +42,7 @@ beforeEach(async () => {
   await db.delete(profiles);
   ana = await addUser(db, "ana@example.com");
   ben = await addUser(db, "ben@example.com");
+  await db.insert(profiles).values([{ ownerId: ana.id }, { ownerId: ben.id }]);
   vi.mocked(readClassPack).mockImplementation((code) => findClassPack(db, code));
   vi.mocked(countClassPackJoin).mockImplementation((code) => countJoin(db, code));
   signInAs(ana);
@@ -136,7 +137,6 @@ test("users reach only their own codes, and cannot change one", async () => {
 });
 
 test("typed courses are counted together, and a request is for one course", async () => {
-  await db.insert(profiles).values([{ ownerId: ana.id }, { ownerId: ben.id }]);
   const pick = (user: User, courseName: string | null, course = "other") =>
     asUser(db, user.id, (tx) => startCourse(tx, user.id, { course, courseName }));
   await pick(ana, "BS  Tourism");
