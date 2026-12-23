@@ -44,6 +44,7 @@ export default defineConfig({
         ALLOWED_EMAILS: STUDENTS.join(","),
         CONTACT_EMAIL: CONTACT,
         OPEN_PLACES: "", // off, as it is until the owner turns it on
+        GROQ_API_KEY: "", // off, so no run ever uses a real key from .env.local
         // Made up. The tests stand in for Google (e2e/drive.spec.ts), so none is ever sent to it.
         NEXT_PUBLIC_GOOGLE_CLIENT_ID: "test-client",
         NEXT_PUBLIC_GOOGLE_API_KEY: "test-key",
