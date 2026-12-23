@@ -822,6 +822,7 @@ export const ceb: Strings = {
     `${step} sa ${total}`,
   "sets.back": "Balik",
   "sets.next": "Sunod",
+  "sets.whole": "Tanan niini, sama sa na-save",
   "sets.done": "Human na",
   "sets.openFile": "Ablihi ang file",
   "sets.makeTitle": "Paghimo pa og practice",
@@ -953,6 +954,7 @@ export const ceb: Strings = {
 
   // Messages from the server
   "msg.setName": "I-type ang ngalan sa study set.",
+  "msg.notInSet": "Na-save na, pero wala sa study set, kay puno na o wala na kini.",
   "msg.setFull": "40 ra ka butang ang masulod sa usa ka study set. Paghimo og lain.",
   "msg.pickCourse": "Pili og program.",
   "msg.courseName": "I-type ang ngalan sa imong program.",

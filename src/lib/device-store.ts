@@ -55,7 +55,7 @@ export function noteOpened(userId: string, templateId: string) {
 }
 
 // Drafts that only remember a choice or what was done, so losing them loses no work.
-const NO_WORK = ["space", "asked", "recent", "adult", "used", "step"];
+const NO_WORK = ["space", "asked", "recent", "adult", "used", "step", "send"];
 
 // The task on a format's page stays there after its answer is saved, to change and send
 // again. "used" keeps the text that was saved for, so it does not count as unfinished.

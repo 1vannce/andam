@@ -10,7 +10,7 @@ import { Say, SayMessage } from "@/components/say";
 import { Button, buttonVariants, WRAPPING } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
-import { draftKey, hasStarted, markUsed, noteOpened, store, useStored } from "@/lib/device-store";
+import { draftKey, hasStarted, markUsed, noteOpened, read, store, useStored } from "@/lib/device-store";
 import type { AiShare } from "@/db/ai-turns";
 import { whyNoDraft } from "@/lib/ai/draft";
 import type { NeededHeading } from "@/lib/check-answer";
@@ -49,7 +49,7 @@ type Props = {
   // The user's own notes, newest first.
   notes: NoteChoice[];
   // A study set the user came from, whose notes and files start ticked.
-  set?: { title: string; spaceId: string | null; notes: NoteChoice[]; files: SendFile[] };
+  set?: { id: string; title: string; spaceId: string | null; notes: NoteChoice[]; files: SendFile[] };
   // The built-in AI and what the user has left today, or null when it is off.
   ai: AiShare | null;
 };
@@ -113,21 +113,23 @@ export function FillForm({
   // For "Used lately" on Formats. Runs again when a page kept in memory is opened again.
   useEffect(() => noteOpened(userId, template.id), [userId, template.id]);
 
-  // From a study set, "What you will send" opens by itself, once. The page needs a task, so
-  // one is typed, unless one is not finished. It is not the user's own, so signing out loses nothing.
-  const cameFromSet = useRef(false);
+  // After a tap on a study set's link (src/components/send-set-link.tsx), "What you will send"
+  // opens by itself, once. The page needs a task, so one is typed, unless one is not finished.
+  // It is not the user's own, so signing out loses nothing.
   const openForSet = useEffectEvent(() => {
-    if (!set || cameFromSet.current || sending.on) return;
-    cameFromSet.current = true;
+    if (!set) return;
+    const tapped = draftKey(userId, set.id, "send");
+    if (!read(tapped)) return;
+    store(tapped, null);
     if (!hasStarted(userId, template.id)) {
       const task = t("sets.task", set.title);
       store(detailsKey, task);
       markUsed(userId, template.id, task);
+      store(spaceKey, spaces.some(({ id }) => id === set.spaceId) ? set.spaceId : null);
     }
-    if (spaces.some(({ id }) => id === set.spaceId)) store(spaceKey, set.spaceId);
-    sending.toggle();
+    if (!sending.on) sending.toggle();
   });
-  // Once the browser has this page's address.
+  // Once the browser has this page's address. It runs again each time the page is shown.
   useEffect(() => {
     const timer = setTimeout(openForSet);
     return () => clearTimeout(timer);

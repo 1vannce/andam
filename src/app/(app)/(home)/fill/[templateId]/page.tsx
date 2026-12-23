@@ -183,9 +183,11 @@ async function Fill({ params, searchParams }: Props) {
 
   return (
     <FillForm
-      key={`${template.id} ${set?.id}`}
+      // New ticks when the set has other things in it.
+      key={[template.id, set?.id, ...inSet.map(({ id }) => id)].join(" ")}
       set={
         set && {
+          id: set.id,
           title: set.title,
           spaceId: set.spaceId,
           notes: inSet.filter(({ isFile }) => !isFile).map(({ id, title, spaceId }) => ({ id, title, spaceId })),

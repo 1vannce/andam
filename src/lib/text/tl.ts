@@ -823,6 +823,7 @@ export const tl: Strings = {
     `${step} sa ${total}`,
   "sets.back": "Bumalik",
   "sets.next": "Susunod",
+  "sets.whole": "Lahat nito, gaya ng naka-save",
   "sets.done": "Tapos na",
   "sets.openFile": "Buksan ang file",
   "sets.makeTitle": "Gumawa pa ng practice",
@@ -955,6 +956,7 @@ export const tl: Strings = {
 
   // Messages from the server
   "msg.setName": "I-type ang pangalan ng study set.",
+  "msg.notInSet": "Naka-save na, pero wala sa study set, dahil puno na o wala na ito.",
   "msg.setFull": "40 bagay lang ang kasya sa isang study set. Gumawa ng isa pa.",
   "msg.pickCourse": "Pumili ng program.",
   "msg.courseName": "I-type ang pangalan ng program mo.",

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { z } from "zod";
 import { BackLink } from "@/components/back-link";
 import { DocumentView } from "@/components/document-view";
+import { FoldCard } from "@/components/fold-card";
 import { Say } from "@/components/say";
 import { ButtonBone, PaperBones, Skeleton, TitleBones } from "@/components/skeleton";
 import { buttonVariants } from "@/components/ui/button";
@@ -84,8 +85,17 @@ async function Load({ params }: Pick<Props, "params">) {
             title: item.title,
             kind: <KindName {...item} />,
             view: piece ? (
-              // Cards or questions that could not be read show as the paper.
-              (practice ?? <DocumentView blocks={joinWorks([piece])} formulas={formulas} />)
+              practice ? (
+                // Cards or questions that could not be read are only in the whole work.
+                <div className="space-y-6">
+                  {practice}
+                  <FoldCard title={<Say k="sets.whole" />}>
+                    <DocumentView blocks={joinWorks([piece])} formulas={formulas} />
+                  </FoldCard>
+                </div>
+              ) : (
+                <DocumentView blocks={joinWorks([piece])} formulas={formulas} />
+              )
             ) : (
               <a
                 href={`/files/${item.id}`}

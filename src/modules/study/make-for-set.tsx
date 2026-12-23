@@ -1,11 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useId, useState } from "react";
 import { Say } from "@/components/say";
-import { buttonVariants, WRAPPING } from "@/components/ui/button";
+import { SendSetLink } from "@/components/send-set-link";
 import type { AiShare } from "@/db/ai-turns";
-import { cn } from "@/lib/utils";
 import { MAX_SOURCE } from "./make";
 import { MakeFromWork } from "./make-from-work";
 
@@ -70,13 +68,9 @@ export function MakeForSet({
               const href = chat[kind];
               return (
                 href && (
-                  <Link
-                    key={kind}
-                    href={href}
-                    className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}
-                  >
+                  <SendSetLink key={kind} userId={userId} setId={setId} href={href}>
                     <Say k={kind === "quiz" ? "sets.quizInChat" : "sets.cardsInChat"} />
-                  </Link>
+                  </SendSetLink>
                 )
               );
             })}

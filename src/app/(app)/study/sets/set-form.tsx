@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { DeleteButton } from "@/components/delete-button";
 import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
@@ -26,6 +26,18 @@ export function SetForm({
   const [examDate, setExamDate] = useState(set.examDate ?? "");
   const [spaceId, setSpaceId] = useState(set.spaceId);
   const { pending, error, save } = useSave();
+  // Next.js keeps the page of a new set in memory after leaving it. The next one starts empty.
+  const isMade = useRef(false);
+  useLayoutEffect(
+    () => () => {
+      if (!isMade.current) return;
+      isMade.current = false;
+      setTitle("");
+      setExamDate("");
+      setSpaceId(null);
+    },
+    [],
+  );
   const id = useId();
   const t = useText();
   return (
@@ -34,7 +46,13 @@ export function SetForm({
       onSubmit={(event) => {
         event.preventDefault();
         const fields = { title, spaceId, examDate: examDate || null };
-        save(() => (setId ? editSet({ setId, ...fields }) : addSet(fields)));
+        save(async () => {
+          if (setId) return editSet({ setId, ...fields });
+          isMade.current = true;
+          const result = await addSet(fields);
+          if (result?.error) isMade.current = false;
+          return result;
+        });
       }}
     >
       <div className="space-y-2">

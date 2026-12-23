@@ -221,8 +221,15 @@ test("makes one from several notes of a study set, and puts it in the set", asyn
     await db.select({ id: studySetItems.itemId }).from(studySetItems).where(eq(studySetItems.setId, set.id)),
   ).toEqual([{ id: result.id }]);
 
+  // A set deleted while the AI writes: the work is still saved.
+  answer.mockImplementationOnce(async () => {
+    await db.delete(studySets).where(eq(studySets.id, set.id));
+    return { status: "ok", text: "1. A", cut: false };
+  });
+  const late = await makeFromWork({ ...input, setId: set.id });
+  expect(late).toEqual({ id: expect.any(String), cut: false, error: expect.stringContaining("It is saved") });
+
   // A set that is gone stops it before the AI is asked.
-  await db.delete(studySets).where(eq(studySets.id, set.id));
   answer.mockClear();
   expect((await makeFromWork({ ...input, setId: set.id })).error).toBeTruthy();
   expect(answer).not.toHaveBeenCalled();

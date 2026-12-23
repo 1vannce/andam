@@ -3,7 +3,10 @@ import type { Tx } from "@/db/as-user";
 import { spaces, studySetItems, studySets } from "@/db/schema";
 import { isToPractice, listStudy } from "../list-study";
 
-// The user's study sets, the next exam first, then those with no exam day.
+const isOver = sql`coalesce(${studySets.examDate} < (now() at time zone 'UTC' - interval '12 hours')::date, false)`;
+
+// The user's study sets: the next exam first, then those with no exam day, then those whose
+// day is over everywhere, the last one first.
 export const listSets = (tx: Tx) =>
   tx
     .select({
@@ -16,7 +19,12 @@ export const listSets = (tx: Tx) =>
     })
     .from(studySets)
     .leftJoin(spaces, eq(studySets.spaceId, spaces.id))
-    .orderBy(sql`${studySets.examDate} asc nulls last`, desc(studySets.createdAt));
+    .orderBy(
+      sql`${isOver} asc`,
+      sql`case when not ${isOver} then ${studySets.examDate} end asc nulls last`,
+      sql`${studySets.examDate} desc nulls last`,
+      desc(studySets.createdAt),
+    );
 
 // One set with what is in it, in the order it is studied: to read, then flashcards, then
 // quizzes, each in the order they were added. `rest` can still be added.

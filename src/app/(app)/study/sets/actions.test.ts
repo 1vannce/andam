@@ -80,6 +80,13 @@ test("a new set opens, and can be changed and deleted without what is in it", as
   expect(await db.$count(items, eq(items.id, note))).toBe(1);
 });
 
+test("the next exam comes first, and one that is over last", async () => {
+  const days = ["2020-01-01", null, "2090-02-01", "2090-01-01", "2021-01-01"];
+  for (const day of days) await addSet({ title: day ?? "none", spaceId: null, examDate: day });
+  const sets = await asUser(db, ana.id, listSets);
+  expect(sets.map(({ title }) => title)).toEqual(["2090-01-01", "2090-02-01", "none", "2021-01-01", "2020-01-01"]);
+});
+
 test("a set needs a name and a real day", async () => {
   expect(await addSet({ ...NEW, title: "  " })).toEqual({ error: "Type a name for the study set." });
   expect((await addSet({ ...NEW, examDate: "soon" })).error).toBeTruthy();
@@ -105,7 +112,9 @@ test("a set holds no more than its limit", async () => {
   const set = await makeSet();
   const works = await addWork(Array.from({ length: MAX_IN_SET + 1 }, () => "reviewer"));
   expect(await addToSet({ setId: set.id, itemIds: works.slice(0, MAX_IN_SET) })).toEqual({});
-  expect((await addToSet({ setId: set.id, itemIds: works.slice(-1) })).error).toContain("40 things");
+  for (const itemIds of [works, works.slice(-1)]) {
+    expect((await addToSet({ setId: set.id, itemIds })).error).toContain("40 things");
+  }
   // One that is in it already still fits.
   expect(await addToSet({ setId: set.id, itemIds: works.slice(0, 1) })).toEqual({});
 });

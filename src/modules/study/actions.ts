@@ -32,6 +32,7 @@ const MESSAGES = {
   failed: "The free AI did not answer this time. Try again.",
   gone: "This is no longer here. Reload the page.",
   setFull: "A study set holds 40 things at most. Make another one.",
+  notInSet: "It is saved, but not in the study set, which is full or gone.",
   noFormat: "This format is not in your formats yet.",
 };
 
@@ -158,6 +159,7 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
   }
 
   const id = randomUUID();
+  let isAdded = true as boolean;
   try {
     await queryAsUser(async (tx) => {
       await tx.insert(items).values({
@@ -175,8 +177,20 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
         },
       });
       if (setId) {
-        const next = sql<number>`(select coalesce(max(position), -1) + 1 from study_set_items where set_id = ${setId})`;
-        await tx.insert(studySetItems).values({ ownerId: user.id, setId, itemId: id, position: next });
+        // The set can be full or gone since the AI was asked. Locked, as in `addToSet`.
+        const [open] = await tx
+          .update(studySets)
+          .set({ updatedAt: new Date() })
+          .where(eq(studySets.id, setId))
+          .returning({ id: studySets.id });
+        const inside = await tx.$count(studySetItems, eq(studySetItems.setId, setId));
+        isAdded = open !== undefined && inside < MAX_IN_SET;
+        if (isAdded) {
+          const next = sql<number>`(select coalesce(max(position), -1) + 1 from study_set_items where set_id = ${setId})`;
+          await tx
+            .insert(studySetItems)
+            .values({ ownerId: user.id, setId, itemId: id, position: next });
+        }
       }
     });
   } catch (error) {
@@ -192,5 +206,5 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
     return { error: "Not saved. Please try again." };
   }
   showChange();
-  return { id, cut: result.cut };
+  return { id, cut: result.cut, ...(!isAdded && { error: MESSAGES.notInSet }) };
 }

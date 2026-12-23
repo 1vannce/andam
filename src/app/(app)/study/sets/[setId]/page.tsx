@@ -9,6 +9,7 @@ import { FoldCard } from "@/components/fold-card";
 import { PageTitle } from "@/components/page-title";
 import { Say } from "@/components/say";
 import { ButtonBone, RowBones, Skeleton, TitleBones } from "@/components/skeleton";
+import { SendSetLink } from "@/components/send-set-link";
 import { SubjectChip } from "@/components/subject-chip";
 import { buttonVariants, WRAPPING } from "@/components/ui/button";
 import { queryAsUser } from "@/db";
@@ -138,9 +139,9 @@ async function Load({ params }: Pick<Props, "params">) {
         <Part title={<Say k="study.toRead" />}>
           <SetItems setId={set.id} rows={rows(toRead)} />
           {toChat && (
-            <Link href={toChat} className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}>
+            <SendSetLink userId={user.id} setId={set.id} href={toChat}>
               <Say k="sets.toChat" />
-            </Link>
+            </SendSetLink>
           )}
         </Part>
       )}
@@ -179,8 +180,6 @@ async function Load({ params }: Pick<Props, "params">) {
         </FoldCard>
         <FoldCard title={<Say k="sets.change" />}>
           <SetForm
-            // Fresh boxes once saved.
-            key={JSON.stringify(set)}
             set={set}
             spaces={found.spaces.map(({ id, name, archivedAt }) => ({
               id,

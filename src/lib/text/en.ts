@@ -817,6 +817,7 @@ export const en = {
     `${step} of ${total}`,
   "sets.back": "Back",
   "sets.next": "Next",
+  "sets.whole": "All of it, as saved",
   "sets.done": "Done",
   "sets.openFile": "Open the file",
   "sets.makeTitle": "Make more to practice with",
@@ -950,6 +951,7 @@ export const en = {
   // Messages from the server, in English there. translateMessage finds them by their text,
   // so each must match the message word for word.
   "msg.setName": "Type a name for the study set.",
+  "msg.notInSet": "It is saved, but not in the study set, which is full or gone.",
   "msg.setFull": "A study set holds 40 things at most. Make another one.",
   "msg.pickCourse": "Pick a program.",
   "msg.courseName": "Type the name of your program.",

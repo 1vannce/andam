@@ -21,6 +21,7 @@ const fields = z.object({
   spaceId: z.uuid().nullable(),
 });
 const setId = z.uuid();
+const FULL = "A study set holds 40 things at most. Make another one.";
 const changed = { id: studySets.id };
 
 export async function addSet(input: SetFields): Promise<ChangeResult> {
@@ -51,7 +52,7 @@ export async function deleteSet(input: { setId: string }): Promise<ChangeResult>
 export async function addToSet(input: { setId: string; itemIds: string[] }): Promise<ChangeResult> {
   let full = false;
   const result = await changeAsUser(
-    z.object({ setId, itemIds: z.array(z.uuid()).min(1).max(MAX_IN_SET) }),
+    z.object({ setId, itemIds: z.array(z.uuid()).min(1).max(MAX_IN_SET, FULL) }),
     input,
     async (tx, { setId, itemIds }, ownerId) => {
       // Locks the set, so two adds at the same moment cannot pass the most it holds.
@@ -78,7 +79,7 @@ export async function addToSet(input: { setId: string; itemIds: string[] }): Pro
       return [set];
     },
   );
-  return full ? { error: "A study set holds 40 things at most. Make another one." } : result;
+  return full ? { error: FULL } : result;
 }
 
 export async function takeFromSet(input: { setId: string; itemId: string }) {

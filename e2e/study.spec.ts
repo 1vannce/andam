@@ -223,6 +223,11 @@ test("a study set holds notes and practice, and is gone through one at a time", 
   await expect(page.getByText(/The cell wall protects a plant cell/).filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByText(/Help me study for Biology midterm/).filter({ visible: true }).first()).toBeVisible();
 
+  // Not again after a reload, which a phone does when coming back from another app.
+  await page.reload();
+  await expect(page.getByLabel("What do you need made?")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What you will send" })).toHaveCount(0);
+
   // Taken out and deleted, the things themselves stay.
   await page.goto("/study");
   await expect(page.getByRole("link", { name: /^Biology midterm/ })).toBeVisible();
