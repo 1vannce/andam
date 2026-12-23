@@ -146,19 +146,32 @@ test("each photo fills one blank", () => {
 });
 
 test("an answer in one code block is read", () => {
-  const text = "```markdown\n## Key ideas\n\nx\n\n## Examples\n\n[BLANK: y]\n```";
+  const text = "Here it is:\n\n```markdown\n## Key ideas\n\nx\n\n## Examples\n\n[BLANK: y]\n```";
   expect(checkAnswer(text, [{ heading: "Key ideas" }, { heading: "Examples" }])).toEqual({ missing: [], order: [], blanks: ["y"] });
 });
 
 test("what a user writes about a part decides whether it is needed", () => {
   const of = (instructions: string) => headings([{ title: "Intro", instructions }]);
   expect(of("Use no heading for this.")).toEqual([]);
-  expect(of("Include this part only if I ask.")).toEqual([{ heading: "Intro", optional: true }]);
+  for (const text of ["Include this part only if I ask.", "Leave this out if there is none.", "Optional. Extra notes."]) {
+    expect(of(text)).toEqual([{ heading: "Intro", optional: true }]);
+  }
   for (const text of ["Include this part even if it is short.", "Do not skip this part if you can."]) {
     expect(of(text)).toEqual([{ heading: "Intro" }]);
   }
   const edited = [{ title: "Key ideas", instructions: "Give five short bullets." }];
   expect(neededHeadings(edited, isStartingPart("simple-notes"))).toEqual([{ heading: "Key ideas" }]);
+});
+
+test("lines under a list, and labels with text after them, are found", () => {
+  const text = "Key ideas:\n- a\n- b\nExamples:\n- c\nQuick check:\n1. d";
+  expect(checkAnswer(text, needed).missing).toEqual([]);
+  expect(missing("Key ideas: x\n\nExamples: y", "Key ideas", "Examples")).toEqual([]);
+  expect(missing("## Problem-solving skills\n\nx", "Problem")).toEqual(["Problem"]);
+});
+
+test("a blank in a formula counts, and inline code does not", () => {
+  expect(checkAnswer("$x = [BLANK: x]$\n\nUse `board[blank]` here.", []).blanks).toEqual(["x"]);
 });
 
 test("one heading counts for one part", () => {
@@ -220,8 +233,11 @@ test("an edited starting format still has the app's own parts", () => {
     { heading: "Body", optional: true },
   ]);
   // Also when a whole letter was copied to an own format and its words changed there.
-  const letter = starting("letter").map((part) => ({ ...part, instructions: "Keep it short." }));
-  expect(headings(letter).filter(({ optional }) => !optional)).toEqual([]);
+  const copy = (kind: string) =>
+    starting(kind).map((part) => ({ ...part, instructions: "Keep it short." }));
+  for (const kind of ["letter", "client-email"]) {
+    expect(headings(copy(kind)).filter(({ optional }) => !optional)).toEqual([]);
+  }
   expect(headings(edited)).toEqual([{ heading: "Body" }]);
 });
 

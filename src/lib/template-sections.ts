@@ -184,8 +184,8 @@ const sameSection = (a: TemplateSection, b: TemplateSection) =>
 
 // Whether a part of a format of this kind is one of the app's own. Any part of a starting
 // format is, since its parts stay when it is edited. A part of an own format is when it was
-// copied from one: it still holds those instructions, or its format has most parts of one
-// that has no headings, as a letter, in other words.
+// copied from one: it still holds those instructions, or its starting part names no heading, as
+// in a letter, and most parts of that format are here too.
 export const isStartingPart =
   (kind: string | undefined) =>
   (part: TemplateSection, all: TemplateSection[] = [part]) =>
@@ -201,7 +201,7 @@ export const isStartingPart =
       if (!same) return false;
       if (part.instructions.includes(same.instructions)) return true;
       const copied = sections.filter(({ title }) => all.some((one) => one.title === title));
-      return /\bno heading\b/i.test(same.instructions) && copied.length * 2 > sections.length;
+      return !names.test(same.instructions) && copied.length * 2 > sections.length;
     });
 
 // Saving an edit stores every part in today's shape, so an old part is only in a

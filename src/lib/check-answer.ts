@@ -24,7 +24,8 @@ export type AnswerCheck = {
 const NAMED_HEADING = /(?:^|[.!?]\s+)Use the heading ["“]([^"“”]+)["”]/i;
 
 const MAY_SKIP = /\b(?:write|include|add) (?:it|them|this) (?:only )?if\b|\bskip this\b/i;
-const MAY_SKIP_THIS = /(?<!not |n['’]t )\b(?:write|include|add|skip) this part (?:only )?if\b/i;
+const MAY_SKIP_THIS =
+  /(?<!not |n['’]t )\b(?:write|include|add|skip|leave) this (?:part |section )?(?:out |only )?(?:if|when)\b|^optional\b/i;
 
 // `isKnown` says that a part came with the app as it is. Those say which heading to use, or
 // have none, as in a letter. For a part the user wrote, its title is the heading.
@@ -58,8 +59,8 @@ export function checkAnswer(
   hasPhotos: string[] = [],
 ): AnswerCheck {
   // Some AI chats put the whole answer in one code block.
-  const [, fenced] = /^\s*```(?:markdown|md)\s*\n([\s\S]*?)\n```\s*$/i.exec(text) ?? [];
-  const marks = readDocument(fenced ?? text).flatMap((block) => marksOf(block));
+  const open = text.replace(/^```+(?:markdown|md)[ \t]*\n([\s\S]*)\n```+[ \t]*$/im, "$1");
+  const marks = readDocument(open).flatMap((block) => marksOf(block));
   const names = needed.map(({ heading }) => readName(heading));
   // Plain items of a numbered list are the parts only when that finds more of them. A list of
   // one item, as "6. Documentation:", is a line of its own.
@@ -141,17 +142,11 @@ function findPlaces(lines: (Reading[] | undefined)[], names: Name[]): number[][]
   return places;
 }
 
-// Whether every part has a place after the one before it. An answer with several problems
-// names each part more than once, and may leave out a step in the first.
-function isInOrder(places: number[][]) {
-  let last = -1;
-  return places.every((at) => {
-    const next = at.find((place) => place > last);
-    if (next === undefined) return false;
-    last = next;
-    return true;
-  });
-}
+// An answer with several problems names a part more than once, and may leave out a step in one
+// of them, or say the formula once for all. So the order says nothing there.
+const isInOrder = (places: number[][]) =>
+  places.some((at) => at.length > 1) ||
+  places.every(([at], i) => i === 0 || at > places[i - 1][0]);
 
 // One way to read a line. `open`: it can say more than the name, as in "Key ideas (Lesson 1)"
 // or "Problem: late orders". `names`: "1. I. Objectives" has two numbers, so two names.
@@ -188,6 +183,8 @@ function marksOf(block: Block): Mark[] {
             reads: [
               ...(bold.length > 0 && isLabel ? [read(plainText(bold), true)] : []),
               read(plainText(runs), false),
+              // "Examples: a leaf."
+              read(/^[^:]*(?=:\s)/.exec(plainText(runs))?.[0] ?? "", false),
             ],
           };
         }),
@@ -201,11 +198,13 @@ function marksOf(block: Block): Mark[] {
           marksOf(inner).flatMap(({ reads, blank }, at): Mark[] => {
             if (blank !== undefined) return [{ blank }];
             if (ticked !== undefined || i > 0 || !reads) return [];
+            // Text right under a list, with no empty line between, is read as part of its last item.
+            if (at > 0) return [{ reads }];
             // "- Key ideas" is an item. "- **Key ideas:** ..." is a label.
             const isLabel = reads.some(({ open }) => open);
             if (!isNumbered) return isLabel ? [{ reads: reads.filter(({ open }) => open) }] : [];
             const numbered = reads.map(({ names, open }) => ({
-              names: names.map((name) => ({ ...name, number: name.number ?? (at === 0 ? number : undefined) })),
+              names: names.map((name) => ({ ...name, number: name.number ?? number })),
               open,
             }));
             return [{ reads: numbered, inList: !isLabel && block.items.length > 1 }];
@@ -235,7 +234,13 @@ function linesOf(runs: Run[]): Run[][] {
 
 // Read over all runs, since bold text or a formula inside a blank splits it.
 function blanksOf(runs: Run[]): Mark[] {
-  const text = runs.map(({ text, math }) => (math ? text.replace(/[[\]]/g, " ") : text)).join("");
+  const text = runs
+    .map(({ text, math, code }) => {
+      // `board[blank]` in inline code is no mark, but "[BLANK: name]" is.
+      if (code) return /^\[BLANK:/.test(text) ? text : text.replace(/[[\]]/g, " ");
+      return math ? text.replace(/(\[BLANK\b[^\]]*\])|[[\]]/gi, (_, mark) => mark ?? " ") : text;
+    })
+    .join("");
   return [...text.matchAll(/\[BLANK\b\s*:?([^\]]*)\]/gi)].map(([, name]) => ({
     blank: name.trim().slice(0, MAX_BLANK),
   }));
@@ -285,6 +290,6 @@ const matches = ({ names, open }: Reading, wanted: Name, start = false) =>
       (start &&
         open &&
         rest.startsWith(wanted.rest) &&
-        /^\s*[(:,–—-]/.test(rest.slice(wanted.rest.length)))
+        /^(?:\s*[(:,–—]|\s+-)/.test(rest.slice(wanted.rest.length)))
     );
   });
