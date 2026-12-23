@@ -14,12 +14,13 @@ const inputSchema = z.object({
   sample: z
     .string()
     .trim()
-    .min(1, "Add the text of the sample first.")
+    .min(1, "Paste text or pick a file first.")
     .max(MAX_SAMPLE, "Use 10,000 characters or fewer for AI help, or copy the prompt."),
 });
 
-// Asks the built-in AI for the format of a sample. Only the text the user checked on the page
-// is sent, never the file. Nothing is saved: the answer goes back to the page.
+// Asks the built-in AI for the format in a teacher's instructions or sample. Only the text
+// the user checked on the page is sent, never the file. Nothing is saved: the answer goes
+// back to the page.
 export async function formatFromSample(input: { sample: string }): Promise<SampleResult> {
   await requireUser();
   const settings = aiSettings();

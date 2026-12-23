@@ -62,7 +62,6 @@ export default function FormatsPage() {
         <ul className="mt-2 max-w-md">
           {(
             [
-              ["/formats/sample", "sample.title"],
               ["/formats/join", "join.title"],
               ["/formats/share", "share.title"],
             ] as const

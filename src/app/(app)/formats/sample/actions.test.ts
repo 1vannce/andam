@@ -79,7 +79,7 @@ test.each([
 });
 
 test.each([
-  ["   ", "Add the text of the sample first."],
+  ["   ", "Paste text or pick a file first."],
   ["x".repeat(MAX_SAMPLE + 1), "10,000 characters"],
 ])("refuses bad input before it takes a turn", async (sample, message) => {
   expect(await ask(sample)).toEqual({ error: expect.stringContaining(message) });

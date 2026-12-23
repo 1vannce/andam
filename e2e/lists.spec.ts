@@ -399,16 +399,11 @@ test("a format can be edited, and reset to the starting format", async ({ home: 
 test("she can make a format from the empty start, change it and delete it", async ({ home: page }) => {
   await page.goto("/formats");
   await page.getByRole("link", { name: "Make your own format" }).click();
+  await page.getByRole("link", { name: /^Start with an empty format/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "New format" })).toBeVisible();
   const name = page.getByRole("textbox", { name: "Name of this format" });
   const heading = page.getByRole("textbox", { name: "Heading on your paper" });
 
-  // A copy starts with the other format's parts and a name that says it is a copy.
-  await page.getByRole("combobox", { name: "Start from" }).selectOption({ label: "A copy of Simple notes" });
-  await page.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(name).toHaveValue(/\(my copy\)$/);
-  await page.getByRole("combobox", { name: "Start from" }).selectOption({ label: "A blank page" });
-  await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(name).toHaveValue("");
 
   await name.fill("Book report");
@@ -471,14 +466,35 @@ test("she can make a format from the empty start, change it and delete it", asyn
   await expect(page.getByRole("link", { name: /^Book review/ })).toBeHidden();
 
   // The saved draft is gone, so the next new format starts empty.
-  await page.goto("/formats/new");
+  await page.goto("/formats/new/empty");
   await expect(name).toHaveValue("");
+});
+
+test("she can make a format from an example, and the example stays as it was", async ({ home: page }) => {
+  await page.goto("/formats");
+  await page.getByRole("link", { name: "Make your own format" }).click();
+  await page.getByRole("link", { name: /^Copy an example/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Copy an example" })).toBeVisible();
+  await page.getByRole("link", { name: /^Simple notes/ }).click();
+  const name = page.getByRole("textbox", { name: "Name of this format" });
+  await expect(name).toHaveValue("Simple notes (my copy)");
+  await name.fill("Notes for Friday");
+  await page.reload();
+  await expect(name).toHaveValue("Notes for Friday");
+  await page.getByRole("button", { name: "See how it will look" }).click();
+  await page.getByRole("button", { name: "Save and use it" }).click();
+  await expect(page).toHaveURL(/\/fill\//);
+  await expect(page.getByRole("heading", { level: 1, name: "Notes for Friday" })).toBeVisible();
+
+  await page.goto("/formats");
+  await expect(page.getByRole("link", { name: /^Notes for Friday/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Simple notes/ })).toBeVisible();
 });
 
 test("a new format stays on the device until it is saved, or she signs out", async ({ home: page }) => {
   const name = page.getByRole("textbox", { name: "Name of this format" });
   const heading = page.getByRole("textbox", { name: "Heading on your paper" });
-  await page.goto("/formats/new");
+  await page.goto("/formats/new/empty");
   await name.fill("My private format");
   await page.getByRole("button", { name: "Steps" }).click();
   await page.reload();
@@ -506,9 +522,8 @@ test("a new format stays on the device until it is saved, or she signs out", asy
 test("a copy keeps its own header after a reload, and starts over with nothing half removed", async ({
   home: page,
 }) => {
-  await page.goto("/formats/new");
-  await page.getByRole("combobox", { name: "Start from" }).selectOption({ label: "A copy of Lab worksheet" });
-  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.goto("/formats/new/copy");
+  await page.getByRole("link", { name: /^Lab worksheet/ }).click();
   await expect(page.getByRole("textbox", { name: "Name of this format" })).toHaveValue(/\(my copy\)$/);
   const details = page.getByRole("checkbox", { name: "Put my name and class details on top" });
   const filled = page.getByText(/^Filled from your saved details:/);
