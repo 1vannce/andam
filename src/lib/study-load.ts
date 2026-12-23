@@ -232,9 +232,6 @@ export type StudyLoadReading = {
 // anything is saved.
 export const parseStudyLoad = (text: string): StudyLoadSubject[] => readStudyLoad(text).subjects;
 
-// Whether a line has units or a class time of its own.
-const isSchedule = (line: string) => OWN_UNITS.test(line) || line.search(TIMES) >= 0;
-
 export function readStudyLoad(text: string): StudyLoadReading {
   const rows: StudyLoadSubject[] = [];
   const unread: string[] = [];
@@ -257,12 +254,13 @@ export function readStudyLoad(text: string): StudyLoadReading {
       last = undefined;
       continue;
     }
-    const hasOwn = isSchedule(line);
+    const hasOwn = OWN_UNITS.test(line) || line.search(TIMES) >= 0;
     // Unless the rest of the row is on the next line, as in "Physics 1" above "Mechanics 3.00".
+    // A line with a time and no units is a second class time of the subject above.
     const next = lines.slice(n + 1).find(Boolean) ?? "";
     const isOwnCode =
       /^[A-Za-z]/.test(next) &&
-      isSchedule(next) &&
+      OWN_UNITS.test(next) &&
       !NOT_A_NAME.test(next) &&
       !readLine(next, pattern);
     const isWrapped = !!last?.name && WRAPPED_NAME.test(line) && !isOwnCode;

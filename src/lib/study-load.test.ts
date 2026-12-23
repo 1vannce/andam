@@ -499,4 +499,11 @@ test("a code alone on its line is not joined to the subject above when its row g
   // A total below a wrapped name is not the rest of a row.
   const wrapped = ["AB 101 Sample Kites and 3.00", "Design 1", "Total Units 8.00"].join("\n");
   expect(parseStudyLoad(wrapped).map(({ name }) => name)).toEqual(["Sample Kites and Design 1"]);
+  // Nor is a second class time.
+  const twice = [
+    "AB 101 Sample Kites and 3.00 8:00-9:00 AM MW R1",
+    "Design 1",
+    "TTh 1:00-2:00 PM R2",
+  ].join("\n");
+  expect(parseStudyLoad(twice).map(({ name }) => name)).toEqual(["Sample Kites and Design 1"]);
 });
