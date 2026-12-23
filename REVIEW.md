@@ -43,9 +43,9 @@ Access and data:
 
 - The user ID comes from the session, never from input
 - The plain database connection, which skips row level security, is used only in
-  `src/db/` and `scripts/`. `src/db/index.ts` offers app code seven ways in:
-  `queryAsUser`, `prepareAccount` and `joinWithCode` for the sign-in callback, and three
-  for the daily AI limit: `aiShare` and `takeAiTurn`, which count everyone's turns and
+  `src/db/` and `scripts/`. `src/db/index.ts` offers app code ten ways in:
+  `queryAsUser`; `prepareAccount`, `joinWithCode` and `joinOpenly` for the sign-in callback;
+  `readClassPack` and `countClassPackJoin`, which need a whole class pack code; and three for the daily AI limit: `aiShare` and `takeAiTurn`, which count everyone's turns and
   give back numbers only, never whose they are, and `releaseAiTurn`, which gives one back.
   The last is `deleteOwnAccount`, which deletes the account of the session. `src/db/joined.ts`
   has one more, `hasJoined`, for `checkAccess` only. Flag any new one

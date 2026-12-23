@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { title: "Privacy" };
 
 // Change this with every change to the text below.
-const LAST_CHANGED = "December 22, 2026";
+const LAST_CHANGED = "December 23, 2026";
 
 // Public, so it reads no session and no user's rows. In plain English, like the sign-in
 // page. Every line says what the code does today: a change to what Andam keeps, sends or
@@ -170,10 +170,11 @@ export default function PrivacyPage() {
         </p>
         <p>
           To delete your whole account, open Settings, then &quot;Delete my account&quot;. Your
-          files, your work, your profile and your sign-in record are deleted right away. Only the
-          times of your last AI answers may stay, with nothing that says they were yours, to keep the
-          daily total right. If you cannot sign in, ask the maker of Andam. See Contact
-          below.
+          files, your work, your profile and your sign-in record are deleted right away. Two things
+          may stay. One is the times of your last AI answers, with nothing that says they were
+          yours, to keep the daily total right. The other is Supabase&apos;s own log of sign-ins,
+          which can hold your email address and IP address. If you cannot sign in, ask the maker of
+          Andam. See Contact below.
         </p>
         <p>
           The maker may also hold backup copies of the database and of uploaded files, such as
