@@ -377,6 +377,7 @@ export const ceb: Strings = {
   "drive.opening": "Giablihan ang Google Drive...",
   "drive.note": "Ang file sa Google Drive magpabilin sa imong Drive. Ang mga file ra nga imong gipili ang maabot sa Andam.",
   "drive.stays": "Naa sa imong Google Drive. Link ra kini.",
+  "drive.close": "Sirad-i ang Google Drive",
   "drive.closed": "Nasirad-an ang Google Drive sa wala pa nahuman. Walay nausab.",
   "drive.tapAgain": "Wala naabli ang Google Drive. I-tap pag-usab ang button.",
   "drive.failed": "Wala mogana ang Google Drive. Tan-awa ang imong connection ug sulayi pag-usab.",

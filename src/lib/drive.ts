@@ -117,8 +117,19 @@ async function getToken(): Promise<string> {
   });
 }
 
-// Opens Google's own file picker. Empty when the user closes it.
-export async function pickDriveFiles(): Promise<DriveFile[]> {
+// The room above Google's window for Andam's own close button. As in src/app/globals.css.
+const CLOSE_ROOM = 56;
+
+// Opens Google's own file picker. Empty when the user closes it, there or with `signal`.
+// `onOpen` runs once it shows. A browser that blocks Google's cookies on other sites gets a
+// sign-in page in it, with no close button of its own, and a pick made after that never arrives.
+export async function pickDriveFiles({
+  signal,
+  onOpen,
+}: {
+  signal: AbortSignal;
+  onOpen(): void;
+}): Promise<DriveFile[]> {
   const token = await getToken();
   await loadScript("https://apis.google.com/js/api.js");
   await new Promise<void>((resolve, reject) => {
@@ -137,21 +148,27 @@ export async function pickDriveFiles(): Promise<DriveFile[]> {
     .setMaxItems(MAX_PICKED)
     // As big as the screen allows, less the window's border. Google stops at 1051 by 650,
     // and its own size is smaller.
-    .setSize(window.innerWidth - 2, window.innerHeight - 2)
+    .setSize(window.innerWidth - 2, window.innerHeight - 2 - CLOSE_ROOM)
     // Without the project's number, `drive.file` does not reach the picked files.
     .setAppId(PROJECT_NUMBER)
     .setDeveloperKey(API_KEY)
     .setOAuthToken(token);
+  if (signal.aborted) return [];
   return new Promise((resolve) => {
-    builder
+    const shown = builder
       .setCallback(({ action, docs = [] }) => {
         if (action === picker.Action.CANCEL) resolve([]);
         if (action === picker.Action.PICKED) {
           resolve(docs.map(({ id, name, mimeType }) => ({ id, name, type: mimeType })));
         }
       })
-      .build()
-      .setVisible(true);
+      .build();
+    signal.addEventListener("abort", () => {
+      shown.setVisible(false);
+      resolve([]);
+    });
+    shown.setVisible(true);
+    onOpen();
   });
 }
 

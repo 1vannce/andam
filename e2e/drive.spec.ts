@@ -30,7 +30,8 @@ const PICKER = `
       setAppId(id) { this.app = id; return this; }
       setOAuthToken(token) { this.token = token; return this; }
       setCallback(callback) { this.callback = callback; return this; }
-      build() { return { setVisible: () => {
+      build() { return { setVisible: (on) => {
+        if (!on) return document.querySelector(".picker").remove();
         if (this.app !== "123" || this.token !== "pass") throw new Error("Wrong set-up");
         const { picks, stays } = window.google_test;
         this.callback({ action: "loaded" });
@@ -136,13 +137,29 @@ test("Google's file window opens on the screen, and the page does not jump", asy
   const { width, height } = page.viewportSize()!;
   const size = (await box.boundingBox())!;
   expect(size.width).toBeGreaterThanOrEqual(Math.min(width, 1051) - 3);
-  expect(size.height).toBeGreaterThanOrEqual(Math.min(height, 650) - 3);
+  expect(size.height).toBeGreaterThanOrEqual(Math.min(height - 56, 650) - 3);
   // A phone turned on its side: the window stays on the screen, and scrolls.
   await page.setViewportSize({ width: 800, height: 360 });
   await expect(box).toBeInViewport({ ratio: 0.98 });
   expect(await box.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
   await box.getByRole("button", { name: "Close" }).click();
   await expect(button).toBeEnabled();
+
+  // Andam's own way out, for when Google's window shows a sign-in page with none.
+  const close = page.getByRole("button", { name: "Close Google Drive" });
+  await expect(close).toHaveCount(0);
+  await button.click();
+  await expect(box).toBeVisible();
+  await close.click();
+  await expect(box).toHaveCount(0);
+  await expect(close).toHaveCount(0);
+  await expect(button).toBeEnabled();
+
+  // Leaving the page closes it too.
+  await button.click();
+  await expect(box).toBeVisible();
+  await page.goBack();
+  await expect(box).toHaveCount(0);
 });
 
 test("closing Google's windows or a blocked one changes nothing", async ({ home: page }) => {
