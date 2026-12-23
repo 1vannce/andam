@@ -778,6 +778,7 @@ export const tl: Strings = {
   "send.pdfSavedCopied":
     "Na-save ang PDF at nakopya ang teksto. Sa iyong AI chat, i-attach ang PDF, saka i-paste.",
   "send.noPdf": "Walang PDF na na-save.",
+  "send.textCopied": "Nakopya ang teksto.",
   "send.pdfFailed": (count: number) =>
     count === 1
       ? "1 file ang hindi nag-load o hindi mabasa, kaya hindi ito kasama."

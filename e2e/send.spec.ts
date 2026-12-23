@@ -4,13 +4,13 @@ import { expect, openFormat, test } from "./fixtures";
 const file = (name: string, buffer: Buffer) => ({ name, mimeType: "application/pdf", buffer });
 
 // Puts one PDF in Sample Biology and opens a format with that subject picked.
-async function withFile(page: Page) {
+async function withFile(page: Page, bytes?: Buffer) {
   const { PDFDocument } = await import("pdf-lib");
   const doc = await PDFDocument.create();
   doc.addPage();
   await page.goto("/spaces");
   await page.getByRole("link", { name: "Sample Biology", exact: true }).click();
-  await page.getByLabel("Add files").setInputFiles(file("Module 1.pdf", Buffer.from(await doc.save())));
+  await page.getByLabel("Add files").setInputFiles(file("Module 1.pdf", bytes ?? Buffer.from(await doc.save())));
   await expect(page.getByText("1 file added.")).toBeVisible();
   await openFormat(page, /^Simple notes/);
   await page.getByLabel("Subject (optional)").selectOption("Sample Biology");
@@ -48,6 +48,11 @@ test("the one PDF copies the prompt, and Copy prompt names the files it leaves",
     expect(await copied(page)).toContain("Summarize the module");
     expect(await copied(page)).toContain("These files go with this message: Module 1.pdf.");
     await expect(leftBehind(page)).toHaveCount(0);
+  });
+
+  await test.step("a changed task takes the message away, since the copy is old", async () => {
+    await task(page).fill("Summarize the module in five lines");
+    await expect(page.getByText("PDF saved and text copied.")).toHaveCount(0);
   });
 
   await test.step("Copy prompt names the ticked file", async () => {
@@ -90,4 +95,16 @@ test("when copying is blocked, the one PDF leaves the prompt selected", async ({
   await expect(page.getByText("Your browser blocked copying.")).toBeVisible();
   await expect(page.getByLabel("Your prompt")).toBeFocused();
   await expect(leftBehind(page)).toHaveCount(0);
+});
+
+test("with nothing in the PDF, it still says the text was copied", async ({
+  home: page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await withFile(page, Buffer.from("not a PDF"));
+  await task(page).fill("Summarize the module");
+  await tick(page).check();
+  await page.getByRole("button", { name: "Save as one PDF" }).click();
+  await expect(page.getByText("No PDF was saved. The text was copied.")).toBeVisible();
 });

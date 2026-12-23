@@ -769,6 +769,7 @@ export const en = {
   "send.pdfSavedCopied":
     "PDF saved and text copied. In your AI chat, attach the PDF, then paste.",
   "send.noPdf": "No PDF was saved.",
+  "send.textCopied": "The text was copied.",
   "send.pdfFailed": (count: number) =>
     count === 1
       ? "1 file did not load or could not be read, so it is not in it."

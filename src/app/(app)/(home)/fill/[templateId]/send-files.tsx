@@ -57,6 +57,8 @@ export function SendFiles({
   const [ready, setReady] = useState<{ ids: string; files: File[] }>();
   const [busy, setBusy] = useState<"send" | "pdf">();
   const [note, setNote] = useState<string>();
+  // What "Save as one PDF" did, with the prompt it copied.
+  const [pdfNote, setPdfNote] = useState<{ text: string; prompt: string }>();
   const [error, setError] = useState<string>();
   // Drive links whose file Google no longer gives.
   const [gone, setGone] = useState<SendFile[]>([]);
@@ -73,6 +75,7 @@ export function SendFiles({
   useLayoutEffect(
     () => () => {
       setNote(undefined);
+      setPdfNote(undefined);
       setError(undefined);
       setGone([]);
       setFinished(0);
@@ -80,12 +83,15 @@ export function SendFiles({
     [],
   );
 
+  // Once the prompt changes, the copied text is old, so it must not say to paste it.
+  if (pdfNote && pdfNote.prompt !== prompt) setPdfNote(undefined);
   const ids = chosen.map(({ id }) => id).join();
   const notInPdf = chosen.filter(({ extension }) => !fitsInPdf(extension));
 
   function pick(id: string, on: boolean) {
     onPick(id, on);
     setNote(undefined);
+    setPdfNote(undefined);
     setError(undefined);
     setGone([]);
     setFinished(0);
@@ -101,6 +107,7 @@ export function SendFiles({
   async function send() {
     if (sharing.current) return;
     setNote(undefined);
+    setPdfNote(undefined);
     setError(undefined);
     setGone([]);
     setFinished(0);
@@ -157,6 +164,7 @@ export function SendFiles({
 
   async function savePdf() {
     setNote(undefined);
+    setPdfNote(undefined);
     setError(undefined);
     setGone([]);
     setFinished(0);
@@ -171,18 +179,19 @@ export function SendFiles({
       }
       const copied = await copying;
       setGone(pdf.gone);
-      setNote(
-        [
-          t(pdf.pages === 0 ? "send.noPdf" : copied ? "send.pdfSavedCopied" : "send.pdfSaved"),
-          pdf.failed > 0 && t("send.pdfFailed", pdf.failed),
-          notInPdf.length > 0 &&
-            t("send.attachYourself", notInPdf.map((file) => file.title).join(", ")),
-        ]
-          .filter(Boolean)
-          .join(" "),
-      );
+      const text = [
+        t(pdf.pages === 0 ? "send.noPdf" : copied ? "send.pdfSavedCopied" : "send.pdfSaved"),
+        pdf.pages === 0 && copied && t("send.textCopied"),
+        pdf.failed > 0 && t("send.pdfFailed", pdf.failed),
+        notInPdf.length > 0 &&
+          t("send.attachYourself", notInPdf.map((file) => file.title).join(", ")),
+      ]
+        .filter(Boolean)
+        .join(" ");
+      setPdfNote({ text, prompt });
     } catch (error) {
       sayWhy(error, t("send.pdfNotMade"));
+      if (await copying) setPdfNote({ text: t("send.textCopied"), prompt });
     }
     setBusy(undefined);
   }
@@ -263,7 +272,7 @@ export function SendFiles({
         </div>
       )}
       <p role="status" className="text-muted-foreground empty:hidden">
-        {note}
+        {[note, pdfNote?.text].filter(Boolean).join(" ")}
       </p>
     </fieldset>
   );

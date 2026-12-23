@@ -777,6 +777,7 @@ export const ceb: Strings = {
   "send.pdfSavedCopied":
     "Na-save ang PDF ug nakopya ang teksto. Sa imong AI chat, i-attach ang PDF, unya i-paste.",
   "send.noPdf": "Walay PDF nga na-save.",
+  "send.textCopied": "Nakopya ang teksto.",
   "send.pdfFailed": (count: number) =>
     count === 1
       ? "1 ka file ang wala na-load o wala mabasa, busa wala kini apil."
