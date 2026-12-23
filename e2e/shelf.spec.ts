@@ -18,14 +18,14 @@ test("work tagged with an exam topic shows in the plan, and the best goes in a p
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Cash notes" })).toBeVisible();
 
-  await page.locator("summary", { hasText: "School to work" }).click();
+  await page.locator("summary", { hasText: "Exam review and portfolio" }).click();
   await page.getByRole("checkbox", { name: "One of my best works" }).check();
   await page.getByRole("checkbox", { name: "Cash and other financial assets" }).check();
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
 
   await page.goto("/study");
-  await page.getByRole("link", { name: "School to work" }).click();
+  await page.getByRole("link", { name: /^Exam review and portfolio/ }).click();
   await expect(page.getByText(/^1 of \d+ topics have your work$/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Cash notes" })).toBeVisible();
   await page.getByRole("button", { name: "Add these to my formats" }).click();

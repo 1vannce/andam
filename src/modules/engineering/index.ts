@@ -13,7 +13,7 @@ export const engineering: ModuleManifest = {
     "engineering-lab-report",
     "design-report",
     "plates-list",
-    // For work after school. Added on the School to work page.
+    // For work after school. Added on the Exam review page.
     "computation-sheet",
     "site-report",
   ],

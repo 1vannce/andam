@@ -81,7 +81,8 @@ test("a saved quiz has the color of its subject, and gray without one", async ({
     const saved = page.waitForResponse(
       (response) => response.request().method() === "POST" && response.ok(),
     );
-    await page.getByText(color, { exact: true }).click();
+    await page.locator("summary", { hasText: "Color" }).click();
+    await page.locator("label", { hasText: color }).click();
     await saved;
   };
   await save(page, /^Quiz with answer key/, "Cells quiz", quiz, "Sample Biology");

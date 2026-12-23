@@ -21,6 +21,7 @@ export const en = {
   "common.back": "Back",
   "delete.start": "Delete",
   "delete.sure": "Yes, delete it",
+  "delete.keep": "Keep it",
   "delete.busy": "Deleting...",
   "delete.named": (label: string, name: string) => `${label}: ${name}`,
   "signOut.start": "Sign out",
@@ -63,7 +64,7 @@ export const en = {
   "tour.tasks.tick": "Tick it when done.",
   "tour.hint.fill": "Pick a format, and the fill page tour starts.",
   "tour.hint.item": "Open a saved work, and its tour starts.",
-  "tour.settingsText": "Each page shows a short tour the first time you open it. Show one again here.",
+  "tour.settingsText": "Each page shows a short tour the first time you open it.",
   "tour.page.home": "Home",
   "tour.page.subjects": "Subjects",
   "tour.page.formats": "Formats",
@@ -75,7 +76,8 @@ export const en = {
   "tour.status.new": "Not seen yet",
   "tour.again": "Show again",
   "tour.againNamed": (page: string) => `Show the ${page} tour again`,
-  "tour.allAgain": "Show all again",
+  "tour.allAgain": "Show the tours again",
+  "tour.pickPage": "Pick one page",
 
   // Home
   // One line with the name, so a screen reader reads it with no gap.
@@ -114,17 +116,16 @@ export const en = {
   "spaces.rename": "Rename",
   "spaces.renameNamed": (name: string) => `Rename ${name}`,
   "spaces.archive": "Archive",
+  "spaces.renameOrArchive": "Rename or archive",
   "spaces.archiveNamed": (name: string) => `Archive ${name}`,
   "spaces.restore": "Restore",
   "spaces.restoreNamed": (name: string) => `Restore ${name}`,
   "spaces.newNameFor": (name: string) => `New name for ${name}`,
   "spaces.all": "All subjects",
-  "spaces.noWork":
-    "None yet. Pick this subject when you fill in a format, then save the answer.",
+  "spaces.noWork": "Nothing yet. Write a note, or use a format and save the answer.",
   "spaces.formats": "Formats for this subject",
   "spaces.files": "Files",
-  "spaces.detailsText":
-    "For work in this subject only. Leave one empty to use the one in Settings.",
+  "spaces.detailsText": "Teacher, course and group, for this subject only",
 
   // Tasks
   "tasks.task": "Task",
@@ -132,8 +133,7 @@ export const en = {
   "tasks.add": "Add task",
   "tasks.empty": "Wala kay buluhaton karon",
   "tasks.emptyText": "Enjoy the break.",
-  "tasks.emptySubject": "No tasks in this subject",
-  "tasks.emptySubjectText": "Tasks you add here show on this page.",
+  "tasks.emptySubject": "No tasks in this subject yet.",
   "tasks.show": "Show",
   "tasks.filter.all": "All",
   "tasks.filter.week": "Next 7 days",
@@ -261,7 +261,6 @@ export const en = {
   "details.group.formats": "From your formats",
   "details.subjectLine": "Teacher, course and group are filled on each subject's page.",
   "details.toSubjects": "Go to Subjects",
-  "details.settingsNote": "Andam uses Settings for these, unless you fill one here.",
   "details.usedIn": (formats: string) => `Used in: ${formats}`,
   "details.alsoFills": (label: string) => `Also fills: ${label}`,
   "details.differs": (label: string) =>
@@ -297,8 +296,7 @@ export const en = {
   "details.example.course": "SAMPLE 101",
   "details.example.groupNumber": "3",
   "details.example.members": "Sample Member One, Sample Member Two",
-  "details.text":
-    "Andam puts these in your saved work, such as in a header, so you never type them in a task. A subject can have its own. The date is added for you.",
+  "details.text": "Andam prints these on your work, so you type them once. A subject can have its own.",
 
   // Settings
   "course.title": "Your course",
@@ -352,11 +350,11 @@ export const en = {
 
   // Report a problem, and the link to the privacy page, in Settings, Help
   "report.title": "Report a problem",
-  "report.text": "Is something wrong or confusing? This opens your mail app with the page name filled in. Write what happened and send it to the maker of Andam.",
+  "report.text": "Tell the maker of Andam what is wrong or confusing. This opens your mail app.",
   "report.page": "Which page?",
   "report.anyPage": "Not sure, or more than one",
   "report.write": "Write the email",
-  "report.noApp": "No mail app on this device? Write to this address:",
+  "report.noApp": "No mail app? Write to:",
   "report.copy": "Copy the address",
   "report.copied": "Address copied.",
   "report.blocked": "Your browser blocked copying. The address is selected above, so copy it by hand.",
@@ -370,8 +368,8 @@ export const en = {
   // Google Drive (src/lib/drive.ts)
   "drive.add": "Add from Google Drive",
   "drive.opening": "Opening Google Drive...",
-  "drive.note": "The file stays in your Drive and does not use your Andam storage. Andam reaches only the files you pick.",
-  "drive.stays": "In your Google Drive. Deleting it here removes only the link.",
+  "drive.note": "A Google Drive file stays in your Drive. Andam reaches only the files you pick.",
+  "drive.stays": "In your Google Drive. This is only a link.",
   "drive.closed": "Google Drive was closed before it was done. Nothing changed.",
   "drive.tapAgain": "Google Drive did not open. Tap the button once more.",
   "drive.failed": "Google Drive did not work. Check your connection and try again.",
@@ -504,15 +502,18 @@ export const en = {
   "request.ask": "Ask for my course",
   "request.done": "Asked. Thank you.",
 
-  // School to work (src/app/(app)/shelf/)
-  "shelf.title": "School to work",
-  "shelf.text": "Review for your exam from your own work, keep your best, and get formats for the job.",
-  "shelf.review": "Review plan",
-  "shelf.reviewText": "The topics of your exam, with your notes and work for each. Open a saved work to add it to a topic.",
-  "shelf.checkTopics": "Check the topics against the exam board's own list. These come from public sources and can be old.",
+  // Exam review and portfolio (src/app/(app)/shelf/)
+  "shelf.title": "Exam review and portfolio",
+  "shelf.text": "Topics for your exam, your best work in one file, and formats for the job.",
+  "shelf.review": "Review for your exam",
+  "shelf.reviewText": "See which exam topics your saved work already covers.",
+  "shelf.step1": "Open a saved work or a note.",
+  "shelf.step2": "Under Exam review and portfolio, tick the topics it covers.",
+  "shelf.step3": "Come back here to see what is left.",
+  "shelf.checkTopics": "Check these against the exam board's own list. They come from public sources and can be old.",
   "shelf.covered": (done: number, all: number) =>
     `${done} of ${all} topics have your work`,
-  "shelf.nothing": "Nothing yet",
+  "shelf.nothing": "Not covered yet",
   "shelf.portfolio": "Portfolio",
   "shelf.portfolioText": (count: number) =>
     count === 0 ? "Open a saved work and mark it as one of your best. Then download them all as one file." : `${count} ${count === 1 ? "work" : "works"} marked as your best.`,
@@ -522,7 +523,7 @@ export const en = {
   "shelf.portfolioIntro": "Tick your best works in the order they go, then download them as one file. Take out other people's names first.",
   "shelf.noneBest": "No work is marked as your best yet.",
   "shelf.formats": "Formats for work",
-  "shelf.formatsText": "What people in your field write on the job. They are starters, so follow your workplace's own first.",
+  "shelf.formatsText": "What people in your field write on the job. Follow your workplace's own first.",
   "shelf.noFormats": "Pick a course on the list to see the formats for its job.",
   "shelf.addFormats": "Add these to my formats",
   "shelf.best": "One of my best works, for my portfolio",
@@ -542,7 +543,7 @@ export const en = {
   "color.pink": "Pink",
   "read.file": "Fill these from a file",
   "read.pick": "Choose a PDF or photos",
-  "read.note": "Pick your study load, or an old worksheet or lesson plan, as a PDF or up to 3 photos. Andam reads it on your device, and you check each detail before it is saved. The file itself is never kept. Only the first 3 pages of a scanned PDF are read.",
+  "read.note": "Your study load, or an old worksheet or lesson plan: one PDF or up to 3 photos. It is read on your device and never kept, and you check each detail before it is saved. Only the first 3 pages of a scanned PDF are read.",
   "read.reading": "Reading the file...",
   "read.readingPhotos": "Reading the photo on your device. This can take a minute, and the first time also downloads about 5 MB.",
   "read.notReadable": "Pick a PDF or a photo.",
@@ -615,11 +616,12 @@ export const en = {
   "today.late": (count: number) => `${count} late ${count === 1 ? "task" : "tasks"}`,
   "today.seeTasks": "See your tasks",
   "schedule.title": "Class times",
-  "schedule.note": "Write the days like MWF, TTh or Sat, and the time like 7:30-9:00 AM. Home shows each class on its days.",
-  "schedule.none": "No class times yet.",
+  "schedule.note": "Days like MWF, TTh or Sat. Time like 7:30-9:00 AM.",
+  "schedule.none": "None yet. Add them to see your classes on Home.",
   // `days` is the day numbers run together, Sunday as 0, such as "135".
   "schedule.reads": (days: string) =>
     `Read as ${[...days].map((d) => WEEK[Number(d)]).filter(Boolean).join(", ")}`,
+  "schedule.unread": "Some of these cannot be read. Fix them here.",
   "schedule.unreadable": "These days cannot be read yet.",
   "schedule.timeUnreadable": "This time cannot be read yet.",
   "today.unread": "Some class times cannot be read, so they are not shown. Fix them here:",
@@ -718,7 +720,6 @@ export const en = {
   "make.quiz": "Make a quiz",
   "make.making": "Making...",
   "study.pageTitle": "Study",
-  "study.pageText": "Your saved quizzes and flashcards, newest first.",
   "study.open": "Open Study, your quizzes and flashcards",
   "study.quizzes": "Quizzes",
   "study.flashcardSets": "Flashcards",

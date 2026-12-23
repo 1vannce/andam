@@ -1,10 +1,12 @@
 "use client";
 
+import { CaretDownIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import { type ReactNode, useId, useLayoutEffect, useState } from "react";
+import { type ChangeEvent, type ReactNode, useId, useLayoutEffect, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
 import { Button, buttonVariants, WRAPPING } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
   detailBoxes,
@@ -24,6 +26,9 @@ import { FillFromFile } from "./fill-from-file";
 // The same as in src/lib/saved-details.ts, which the server checks. Not imported, so
 // zod stays out of the page.
 const MAX_DETAIL_LENGTH = 2000;
+
+// These can take more than one line. So can a label of the user's own.
+const LONG = ["letterhead", "footer", "members", undefined];
 
 // The saved details the user's templates need, for Settings or for one Space. In a
 // Space, an empty detail uses the one in Settings, shown as its placeholder. Two labels
@@ -70,54 +75,52 @@ export function SavedDetailsForm({
     const formats = [...new Set(fills.flatMap((label) => usedIn[label] ?? []))].join(", ");
     // The box's place in the list, which is the same in every group.
     const fieldId = `${id}-${boxes.indexOf(box)}`;
+    const value = typed[label] ?? joined[label] ?? "";
+    // A one-line field would drop the line breaks of a value saved before.
+    const Field = LONG.includes(known) || (joined[label] ?? "").includes("\n") ? Textarea : Input;
     return (
       <div key={label} className="flex flex-col gap-2">
         <label htmlFor={fieldId} className="block font-semibold">
           {label}
         </label>
-        <div id={`${fieldId}-help`} className="space-y-1 text-sm text-muted-foreground">
-          {known && (
-            <p>
-              <Say k={`details.help.${known}`} />
-            </p>
+        {/* One line, the most useful one, so the form stays short. */}
+        <p
+          id={`${fieldId}-help`}
+          className={cn(
+            "text-sm text-muted-foreground empty:hidden",
+            differsFrom && "font-semibold text-foreground",
           )}
-          {fills.length > 1 && (
-            <p>
-              <Say k="details.alsoFills" args={[fills.slice(1).join(", ")]} />
-            </p>
+        >
+          {differsFrom ? (
+            <Say k="details.differs" args={[differsFrom]} />
+          ) : fills.length > 1 ? (
+            <Say k="details.alsoFills" args={[fills.slice(1).join(", ")]} />
+          ) : known ? (
+            <Say k={`details.help.${known}`} />
+          ) : (
+            formats && <Say k="details.usedIn" args={[formats]} />
           )}
-          {differsFrom && (
-            <p className="font-semibold text-foreground">
-              <Say k="details.differs" args={[differsFrom]} />
-            </p>
-          )}
-          {formats && (
-            <p className="text-xs">
-              <Say k="details.usedIn" args={[formats]} />
-            </p>
-          )}
-        </div>
-        <Textarea
+        </p>
+        <Field
           id={fieldId}
           aria-describedby={`${fieldId}-help`}
-          value={typed[label] ?? joined[label] ?? ""}
-          onChange={(event) => {
+          value={value}
+          onChange={(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
             const { value } = event.target;
             setTyped({ ...typed, ...Object.fromEntries(writes.map((label) => [label, value])) });
             setDone(false);
           }}
           placeholder={placeholderOf(box)}
           maxLength={MAX_DETAIL_LENGTH}
-          rows={1}
           autoComplete="off"
-          className="mt-auto min-h-12 bg-card"
+          className="mt-auto min-h-13 bg-card"
         />
       </div>
     );
   };
 
   return (
-    <div className="space-y-4">
+    <div className="@container space-y-4">
       <FillFromFile place={{ labels, saved, spaceId, fromSettings }} />
       <form
         className="space-y-4"
@@ -153,18 +156,14 @@ export function SavedDetailsForm({
               )}
             </SubjectLine>
           ) : (
-            <details key={group} open={open}>
-              <summary className="min-h-12 cursor-pointer rounded-lg py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring">
-                <h3 className="inline font-semibold">
+            <details key={group} open={open} className="group/details">
+              <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                <h3 className="font-semibold">
                   <Say k={`details.group.${group}`} />
                 </h3>
-                {!open && (
-                  <span className="block text-sm text-muted-foreground">
-                    <Say k="details.settingsNote" />
-                  </span>
-                )}
+                <CaretDownIcon aria-hidden className="size-5 shrink-0 group-open/details:rotate-180" />
               </summary>
-              <div className="grid gap-4 pt-2 lg:grid-cols-2">
+              <div className="grid gap-4 pt-2 @2xl:grid-cols-2">
                 {labels.map((label) => field(boxes.find((box) => box.label === label)!))}
               </div>
             </details>
@@ -196,10 +195,10 @@ function SubjectLine({ children }: { children: ReactNode[] }) {
       <p>
         <Say k="details.subjectLine" />
       </p>
-      <Link href="/spaces" className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}>
+      <Link href="/spaces" className={cn(buttonVariants({ variant: "gray" }), WRAPPING)}>
         <Say k="details.toSubjects" />
       </Link>
-      {children.length > 0 && <div className="grid gap-4 pt-2 lg:grid-cols-2">{children}</div>}
+      {children.length > 0 && <div className="grid gap-4 pt-2 @2xl:grid-cols-2">{children}</div>}
     </div>
   );
 }

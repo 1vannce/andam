@@ -201,7 +201,7 @@ export const items = pgTable(
     // Or the ID of a file in the user's Google Drive, which stays there. Its type is in
     // `content`, as `readDriveType` in src/lib/drive-types.ts reads it.
     driveId: text("drive_id"),
-    // For the School to work page: the exam topics this work helps with, by their IDs in
+    // For the Exam review page: the exam topics this work helps with, by their IDs in
     // seed/packs/, and whether it is one of the user's best.
     reviewTopics: text("review_topics").array().notNull().default(sql`'{}'::text[]`),
     inPortfolio: boolean("in_portfolio").notNull().default(false),
