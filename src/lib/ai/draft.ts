@@ -20,9 +20,9 @@ export function whyNoDraft({
   }
 }
 
-// "Work only from the module the user attaches", but not "... attaches, or names as the topic":
-// a typed topic is enough for that one.
+// "Work only from the module the user attaches", but not "... attaches or pastes", nor "... or
+// names as the topic": what is typed is enough for those.
 function needsFile(line: string): boolean {
   const source = /\bonly from\b[^.]*/i.exec(line)?.[0] ?? "";
-  return /\battach/i.test(source) && !/\btopic\b/i.test(source);
+  return /\battach/i.test(source) && !/\b(pastes?|topic)\b/i.test(source);
 }

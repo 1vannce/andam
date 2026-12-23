@@ -69,14 +69,11 @@ test("a day that is used up says so, and turns the button off", async ({ home: p
   await expect(page.getByRole("button", { name: "Get a draft", exact: true })).toBeDisabled();
 });
 
-for (const [format, why] of [
-  [/^Lab worksheet/, "This format needs your own results"],
-  [/^Simple notes/, "This format works from your file"],
-] as const) {
-  test(`no draft, and one line that says why: ${why}`, async ({ home: page }) => {
-    await turnAiOn(page);
-    await openFormat(page, format);
-    await expect(page.getByText(why)).toBeVisible();
-    await expect(ask(page)).toHaveCount(0);
-  });
-}
+test("a format that needs the student's own results has no draft, and says why", async ({
+  home: page,
+}) => {
+  await turnAiOn(page);
+  await openFormat(page, /^Lab worksheet/);
+  await expect(page.getByText("This format needs your own results")).toBeVisible();
+  await expect(ask(page)).toHaveCount(0);
+});

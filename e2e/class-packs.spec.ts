@@ -60,7 +60,9 @@ test("a teacher's instructions become a format with an AI chat, and the user che
   await expect(prompt).toBeDisabled();
   await expect(prompt).toHaveAccessibleDescription("Paste text or pick a file first.");
   const given = page.getByRole("textbox", { name: "What your teacher gave you" });
-  await expect(given).toHaveAccessibleDescription("Take out names and scores. This text goes to the AI.");
+  await expect(given).toHaveAccessibleDescription(
+    "Take out names and scores. This text goes to the AI. Do not type classmates' or pupils' names or grades.",
+  );
   await given.fill("I. Title\nII. Results");
   await expect(prompt).toBeEnabled();
   await expect(page.getByText("Paste text or pick a file first.")).toHaveCount(0);

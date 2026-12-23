@@ -4,7 +4,7 @@ import type { ModuleManifest, WorkViewProps } from "../types";
 import { readCards } from "./cards";
 import { Flashcards } from "./flashcards";
 import { drawLines } from "./lines";
-import { MAKE_FROM } from "./make";
+import { MAKE_FROM, MAX_SOURCE } from "./make";
 import { MakeFromWork } from "./make-from-work";
 import { MakeLeft } from "./make-left";
 import { readQuiz } from "./quiz";
@@ -57,10 +57,14 @@ export const study: ModuleManifest = {
             workId={work.id}
             text={work.text}
             aiOn={work.aiOn}
+            // Counted only where it shows.
             left={
-              <Suspense>
-                <MakeLeft />
-              </Suspense>
+              work.aiOn &&
+              work.text.trim().length <= MAX_SOURCE && (
+                <Suspense>
+                  <MakeLeft />
+                </Suspense>
+              )
             }
           />
         ),

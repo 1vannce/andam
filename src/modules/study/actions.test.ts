@@ -150,6 +150,7 @@ test("says so when the user has no format of that kind", async () => {
 test("a failed answer saves nothing and gives the turn back", async () => {
   answer.mockResolvedValue({ status: "busy" });
   expect(await makeFromWork({ workId, kind: "flashcards", savedOn: DAY })).toEqual({
+    share: { left: 2, limit: 2, sharedUsedUp: false },
     error: expect.stringContaining("busy right now"),
   });
   expect(await db.$count(items, eq(items.ownerId, ana.id))).toBe(1);
@@ -159,6 +160,7 @@ test("a failed answer saves nothing and gives the turn back", async () => {
 test("the AI's own limit of a day says today, never a minute", async () => {
   answer.mockResolvedValue({ status: "day-used-up" });
   expect(await makeFromWork({ workId, kind: "quiz", savedOn: DAY })).toEqual({
+    share: { left: 0, limit: 2, sharedUsedUp: true },
     error: "The free AI is used up for today. Try again tomorrow.",
   });
   expect(await db.$count(aiRequests)).toBe(0);
@@ -177,6 +179,7 @@ test("stops at the daily limit", async () => {
   await makeFromWork({ workId, kind: "quiz", savedOn: DAY });
   await makeFromWork({ workId, kind: "quiz", savedOn: DAY });
   expect(await makeFromWork({ workId, kind: "quiz", savedOn: DAY })).toEqual({
+    share: { left: 0, limit: 2, sharedUsedUp: false },
     error: expect.stringContaining("none left today"),
   });
   expect(answer).toHaveBeenCalledTimes(2);

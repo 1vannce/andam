@@ -5,6 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 import { queryAsUser, releaseAiTurn } from "@/db";
+import type { AiShare } from "@/db/ai-turns";
 import { describeError } from "@/db/describe-error";
 import { items, spaces, templates } from "@/db/schema";
 import { aiProvider, aiSettings } from "@/lib/ai";
@@ -18,7 +19,8 @@ import { readWork } from "@/lib/work";
 import { MAKE_FROM, MAKE_KINDS, MAX_SOURCE } from "./make";
 
 // `id` is the new saved work. `error` is a sentence to show, written as a "msg." line.
-export type MakeResult = { id?: string; cut?: boolean; error?: string };
+// `share` is what the user has left today, when a try gave no answer.
+export type MakeResult = { id?: string; cut?: boolean; error?: string; share?: AiShare };
 
 const MESSAGES = {
   off: "The built-in AI is off for now.",
@@ -108,6 +110,7 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
   const result = await askWithTurn({ settings, provider, prompt });
   if (result.status !== "ok") {
     return {
+      ...(result.share && { share: result.share }),
       error: {
         "used-up": MESSAGES.usedUp,
         "shared-used-up": MESSAGES.sharedUsedUp,

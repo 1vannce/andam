@@ -10,12 +10,12 @@ test.each(["lab-worksheet", "networking-lab", "class-record"])(
   (kind) => expect(why(kind)).toBe(en["msg.noDraftResults"]),
 );
 
-test.each(["simple-notes", "reviewer"])(
-  "no draft for %s, which works only from an attached file",
-  (kind) => expect(why(kind)).toBe(en["msg.noDraftFile"]),
-);
+test("no draft for a format that works only from an attached file", () => {
+  const rules = ["Work only from the module the user attaches."];
+  expect(whyNoDraft({ sections: [], rules })).toBe(en["msg.noDraftFile"]);
+});
 
-// A typed topic is enough for these, and photos are added later.
-test.each(["quiz", "flashcards", "letter", "plates-list"])("a draft for %s", (kind) =>
+// A pasted module or a typed topic is enough for these, and photos are added later.
+test.each(["simple-notes", "reviewer", "quiz", "flashcards", "letter", "plates-list"])("a draft for %s", (kind) =>
   expect(why(kind)).toBeUndefined(),
 );

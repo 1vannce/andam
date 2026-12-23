@@ -7,6 +7,7 @@ import { ErrorText } from "@/components/error-text";
 import { today } from "@/lib/day";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
+import type { AiShare } from "@/db/ai-turns";
 import { useSlowCall } from "@/lib/use-slow-call";
 import { makeFromWork } from "./actions";
 import { MAX_SOURCE, type MakeKind } from "./make";
@@ -27,6 +28,8 @@ export function MakeFromWork({
 }) {
   const [making, setMaking] = useState<MakeKind>();
   const [error, setError] = useState<string>();
+  // What is left after a try with no answer. It is newer than `leftToday`.
+  const [share, setShare] = useState<AiShare>();
   // A new work whose answer stopped before the end, to check before using it.
   const [cutId, setCutId] = useState<string>();
   // A new work that was ready only after the user left the page.
@@ -41,6 +44,7 @@ export function MakeFromWork({
   useLayoutEffect(
     () => () => {
       setError(undefined);
+      setShare(undefined);
       setCutId(undefined);
       setReadyId(undefined);
       setOpening(false);
@@ -50,9 +54,11 @@ export function MakeFromWork({
   if (!aiOn) return null;
   const tooLong = text.trim().length > MAX_SOURCE;
   const busy = pending || opening;
+  const isUsedUp = share !== undefined && share.left <= 0;
 
   const make = (kind: MakeKind) => {
     setError(undefined);
+    setShare(undefined);
     setCutId(undefined);
     setReadyId(undefined);
     setMaking(kind);
@@ -73,6 +79,7 @@ export function MakeFromWork({
           return;
         }
         setError(result.error);
+        setShare(result.share);
       } catch {
         if (!left()) {
           setError(
@@ -96,7 +103,7 @@ export function MakeFromWork({
           <div className="flex flex-wrap gap-3">
             <Button
               variant="outline"
-              disabled={busy}
+              disabled={busy || isUsedUp}
               aria-describedby={`${id}-note`}
               onClick={() => make("flashcards")}
             >
@@ -104,14 +111,18 @@ export function MakeFromWork({
             </Button>
             <Button
               variant="outline"
-              disabled={busy}
+              disabled={busy || isUsedUp}
               aria-describedby={`${id}-note`}
               onClick={() => make("quiz")}
             >
               <Say k={busy && making === "quiz" ? "make.making" : "make.quiz"} />
             </Button>
           </div>
-          <p className="text-sm text-muted-foreground empty:hidden">{leftToday}</p>
+          <p className="text-sm text-muted-foreground empty:hidden">
+            {share
+              ? !share.sharedUsedUp && <Say k="fill.aiLeft" args={[share.left, share.limit]} />
+              : leftToday}
+          </p>
         </>
       )}
       <ErrorText>{error}</ErrorText>
