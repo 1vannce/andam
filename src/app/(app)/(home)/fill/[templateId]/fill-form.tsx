@@ -149,6 +149,7 @@ export function FillForm({
     ...((space && files[space.id]) ?? []).filter(({ id }) => !ofSet(id)),
   ];
 
+  const [isForSet, setIsForSet] = useState(false);
   // After a tap on a study set's link (src/components/send-set-link.tsx), "What you will send"
   // opens by itself, once. The page needs a task, so one is typed, unless one is not finished.
   // It is not the user's own, so signing out loses nothing.
@@ -160,19 +161,34 @@ export function FillForm({
     // All of the set, also what was taken out on an earlier visit.
     setFileIds((ids) => [...new Set([...ids, ...set.files.map(({ id }) => id)])]);
     picked.add(set.notes.map(({ id }) => id));
-    if (!details.trim() || !hasStarted(userId, template.id)) {
+    // A task that was sent for already goes too, also when its answer is not saved yet. That
+    // answer keeps its subject.
+    const isDone = details === read(draftKey(userId, template.id, "used"));
+    if (!details.trim() || isDone) {
       const task = t("sets.task", set.title);
       store(detailsKey, task);
       markUsed(userId, template.id, task);
-      store(spaceKey, spaces.some(({ id }) => id === set.spaceId) ? set.spaceId : null);
+      if (!hasStarted(userId, template.id)) store(spaceKey, spaces.some(({ id }) => id === set.spaceId) ? set.spaceId : null);
     }
-    if (!sending.on) sending.toggle();
+    if (!sending.on) setIsForSet(true);
+  });
+  const openSending = useEffectEvent(() => {
+    setIsForSet(false);
+    // The form says which note did not load.
+    if (!picked.failed && !sending.on) sending.toggle();
   });
   // Once the browser has this page's address. It runs again each time the page is shown.
   useEffect(() => {
     const timer = setTimeout(openForSet);
     return () => clearTimeout(timer);
   }, []);
+  // Once the notes have loaded.
+  const canOpen = isForSet && !picked.loading;
+  useEffect(() => {
+    if (!canOpen) return;
+    const timer = setTimeout(openSending);
+    return () => clearTimeout(timer);
+  }, [canOpen]);
   const chosenFiles = spaceFiles.filter(({ id }) => fileIds.includes(id));
   const fileNames = chosenFiles.map(({ title }) => title);
   const pieces = promptPieces({

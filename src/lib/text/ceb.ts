@@ -830,7 +830,7 @@ export const ceb: Strings = {
   "sets.makeFrom": "Himoa gikan sa",
   "sets.length": (count: number, max: number) =>
     `${count.toLocaleString("en-US")} sa ${max.toLocaleString("en-US")} ka character`,
-  "sets.tooLong": "Taas ra kaayo kung tiponon. Kuhai og tsek ang uban, o gamita ang imong kaugalingong AI chat, nga makadawat og mas taas.",
+  "sets.tooLong": "Taas ra kaayo kung tiponon. Kuhai og tsek ang uban, o gamita ang imong kaugalingong AI chat, nga makadawat og mas taas ug makakuha sa tibuok set.",
   "sets.cardsInChat": "Flashcards sa akong AI chat",
   "sets.quizInChat": "Quiz sa akong AI chat",
   "make.title": "Tun-i gikan niini",

@@ -825,7 +825,7 @@ export const en = {
   "sets.makeFrom": "Make it from",
   "sets.length": (count: number, max: number) =>
     `${count.toLocaleString("en-US")} of ${max.toLocaleString("en-US")} characters`,
-  "sets.tooLong": "Too long together. Untick some, or use your own AI chat, which can take more.",
+  "sets.tooLong": "Too long together. Untick some, or use your own AI chat, which can take more and gets the whole set.",
   "sets.cardsInChat": "Flashcards in my AI chat",
   "sets.quizInChat": "Quiz in my AI chat",
   "make.title": "Study from this",

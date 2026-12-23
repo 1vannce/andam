@@ -831,7 +831,7 @@ export const tl: Strings = {
   "sets.makeFrom": "Gawin mula sa",
   "sets.length": (count: number, max: number) =>
     `${count.toLocaleString("en-US")} sa ${max.toLocaleString("en-US")} character`,
-  "sets.tooLong": "Masyadong mahaba kapag pinagsama. Alisan ng tsek ang iba, o gamitin ang sarili mong AI chat, na kayang tumanggap ng mas mahaba.",
+  "sets.tooLong": "Masyadong mahaba kapag pinagsama. Alisan ng tsek ang iba, o gamitin ang sarili mong AI chat, na kayang tumanggap ng mas mahaba at makakakuha ng buong set.",
   "sets.cardsInChat": "Flashcards sa AI chat ko",
   "sets.quizInChat": "Quiz sa AI chat ko",
   "make.title": "Mag-aral mula rito",

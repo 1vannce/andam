@@ -223,6 +223,18 @@ test("a study set holds notes and practice, and is gone through one at a time", 
   await expect(page.getByText(/The cell wall protects a plant cell/).filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByText(/Help me study for Biology midterm/).filter({ visible: true }).first()).toBeVisible();
 
+  // A note that does not load leaves the form open, with the reason.
+  await page.goto("/study");
+  await page.getByRole("link", { name: /^Biology midterm/ }).click();
+  await expect(page.getByRole("link", { name: "Send all of this to my AI chat" })).toBeVisible();
+  await page.route(/\/fill\//, (route) =>
+    route.request().method() === "POST" ? route.abort() : route.continue(),
+  );
+  await page.getByRole("link", { name: "Send all of this to my AI chat" }).click();
+  await expect(page.getByText(/did not load/).filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What you will send" })).toHaveCount(0);
+  await page.unroute(/\/fill\//);
+
   // Not again after a reload, which a phone does when coming back from another app.
   await page.reload();
   await expect(page.getByLabel("What do you need made?")).toBeVisible();
