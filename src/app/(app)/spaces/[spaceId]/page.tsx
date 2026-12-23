@@ -24,6 +24,7 @@ import { items, spaces, tasks, templates } from "@/db/schema";
 import { readDetails } from "@/lib/saved-details";
 import { requireUser } from "@/lib/session";
 import { suggestedFormats } from "@/lib/subject-formats";
+import { isReadable } from "@/lib/class-times";
 import type { PlainKey } from "@/lib/text";
 import { readSavedLabels } from "@/lib/saved-labels";
 import { describeMeeting, readSchedule } from "@/lib/study-load";
@@ -112,6 +113,8 @@ async function Space({ params }: Pick<Props, "params">) {
 
   const { labels, usedIn } = details;
   const schedule = readSchedule(space.schedule);
+  // Home sends the user here to fix these, so the card must not hide them.
+  const unread = schedule.some((meeting) => !isReadable(meeting));
   const suggested = space.archivedAt ? [] : suggestedFormats(space.name, formats);
   return (
     <div key={spaceId} className="space-y-8">
@@ -195,7 +198,10 @@ async function Space({ params }: Pick<Props, "params">) {
             <>
               <FoldCard
                 title={<Say k="schedule.title" />}
-                value={schedule.length === 0 && <Say k="schedule.none" />}
+                open={unread}
+                value={
+                  unread ? <Say k="schedule.unread" /> : schedule.length === 0 && <Say k="schedule.none" />
+                }
               >
                 <ScheduleForm key={spaceId} spaceId={spaceId} schedule={schedule} />
               </FoldCard>

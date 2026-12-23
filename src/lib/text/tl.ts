@@ -551,7 +551,7 @@ export const tl: Strings = {
   "color.pink": "Rosas",
   "read.file": "Punan ito mula sa file",
   "read.pick": "Pumili ng PDF o litrato",
-  "read.note": "Ang iyong study load, o isang lumang worksheet o lesson plan: isang PDF o hanggang 3 litrato. Babasahin ito sa iyong device at hindi kailanman itatago, at susuriin mo ang bawat detalye bago ma-save.",
+  "read.note": "Ang iyong study load, o isang lumang worksheet o lesson plan: isang PDF o hanggang 3 litrato. Babasahin ito sa iyong device at hindi kailanman itatago, at susuriin mo ang bawat detalye bago ma-save. Sa na-scan na PDF, ang unang 3 page lang ang babasahin.",
   "read.reading": "Binabasa ang file...",
   "read.readingPhotos": "Binabasa ang litrato sa iyong device. Maaaring abutin ng isang minuto, at sa unang beses ay magda-download din ng mga 5 MB.",
   "read.notReadable": "Pumili ng PDF o litrato.",
@@ -627,6 +627,7 @@ export const tl: Strings = {
   "schedule.none": "Wala pa. Idagdag ang mga ito para makita ang mga klase mo sa Home.",
   "schedule.reads": (days: string) =>
     `Nabasa bilang ${[...days].map((d) => DAYS.days[Number(d)]).filter(Boolean).join(", ")}`,
+  "schedule.unread": "May ilang hindi mabasa. Ayusin dito.",
   "schedule.unreadable": "Hindi pa mabasa ang mga araw na ito.",
   "schedule.timeUnreadable": "Hindi pa mabasa ang oras na ito.",
   "today.unread": "May mga oras ng klase na hindi mabasa, kaya hindi ipinapakita. Ayusin dito:",

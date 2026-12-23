@@ -300,7 +300,7 @@ export const ceb: Strings = {
   "details.example.course": "SAMPLE 101",
   "details.example.groupNumber": "3",
   "details.example.members": "Sample Member One, Sample Member Two",
-  "details.text": "I-print kini sa Andam sa imong mga buhat, busa kausa ra nimo i-type. Ang usa ka subject mahimong adunay kaugalingon.",
+  "details.text": "Ang Andam ang mo-print niini sa imong mga buhat, busa kausa ra nimo i-type. Ang usa ka subject mahimong adunay kaugalingon.",
 
   // Settings
   "course.title": "Imong kurso",
@@ -520,7 +520,7 @@ export const ceb: Strings = {
   "shelf.checkTopics": "Itandi kini sa kaugalingong lista sa board. Gikan kini sa publikong mga source ug mahimong karaan na.",
   "shelf.covered": (done: number, all: number) =>
     `${done} sa ${all} ka topic ang naa nay imong buhat`,
-  "shelf.nothing": "Wala pa makuha",
+  "shelf.nothing": "Wala pa masakop",
   "shelf.portfolio": "Portfolio",
   "shelf.portfolioText": (count: number) =>
     count === 0 ? "Ablihi ang usa ka na-save nga buhat ug markahi nga usa sa imong pinakamaayo. Unya i-download silang tanan sa usa ka file." : `${count} ka buhat ang gimarkahan nga imong pinakamaayo.`,
@@ -550,7 +550,7 @@ export const ceb: Strings = {
   "color.pink": "Pink",
   "read.file": "Sulati kini gikan sa file",
   "read.pick": "Pili og PDF o litrato",
-  "read.note": "Ang imong study load, o usa ka karaan nga worksheet o lesson plan: usa ka PDF o hangtod 3 ka litrato. Basahon kini sa imong device ug dili gyud tipigan, ug susihon nimo ang matag detalye sa dili pa ma-save.",
+  "read.note": "Ang imong study load, o usa ka karaan nga worksheet o lesson plan: usa ka PDF o hangtod 3 ka litrato. Basahon kini sa imong device ug dili gyud tipigan, ug susihon nimo ang matag detalye sa dili pa ma-save. Sa gi-scan nga PDF, ang unang 3 ka page ra ang basahon.",
   "read.reading": "Ginabasa ang file...",
   "read.readingPhotos": "Ginabasa ang litrato diha sa imong device. Mahimong moabot og usa ka minuto, ug sa unang higayon mo-download sab og mga 5 MB.",
   "read.notReadable": "Pilia ang usa ka PDF o litrato.",
@@ -626,6 +626,7 @@ export const ceb: Strings = {
   "schedule.none": "Wala pa. Idugang kini aron makita ang imong mga klase sa Home.",
   "schedule.reads": (days: string) =>
     `Nabasa nga ${[...days].map((d) => DAYS.days[Number(d)]).filter(Boolean).join(", ")}`,
+  "schedule.unread": "Ang uban niini dili mabasa. Ayoha dinhi.",
   "schedule.unreadable": "Dili pa mabasa kini nga mga adlaw.",
   "schedule.timeUnreadable": "Dili pa mabasa kini nga oras.",
   "today.unread": "Naay oras sa klase nga dili mabasa, mao nga wala gipakita. Ayuha diri:",

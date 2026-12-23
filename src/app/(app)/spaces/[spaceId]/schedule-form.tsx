@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { readDays, readTime } from "@/lib/class-times";
 import { MAX_MEETINGS, type Meeting } from "@/lib/study-load";
+import { cn } from "@/lib/utils";
 import { useSave } from "@/lib/use-save";
 import { useText } from "@/lib/use-text";
 import { setSpaceSchedule } from "../actions";
@@ -65,9 +66,10 @@ export function ScheduleForm({ spaceId, schedule }: { spaceId: string; schedule:
           };
           return (
             <li key={i} className="py-4 first:pt-0 last:pb-0">
-              <div className="grid grid-cols-2 items-start gap-3">
+              <div className="grid grid-cols-[1fr_auto] items-start gap-3">
                 {PARTS.map((part) => (
-                  <div key={part} className="space-y-1">
+                  // The bin is beside the days. A time and a room need the whole line.
+                  <div key={part} className={cn("space-y-1", part !== "days" && "col-span-2")}>
                     <label htmlFor={`${id}-${i}-${part}`} className="block text-sm font-semibold">
                       <Say k={`load.${part}`} />
                     </label>
@@ -100,7 +102,7 @@ export function ScheduleForm({ spaceId, schedule }: { spaceId: string; schedule:
                 ))}
                 <Button
                   variant="ghost"
-                  className="mt-6 size-13 justify-self-end p-0 text-muted-foreground"
+                  className="col-start-2 row-start-1 mt-6 size-13 p-0 text-muted-foreground"
                   aria-label={t("load.removeTimeNamed", i + 1)}
                   onClick={() => {
                     setRows(rows.filter((_, n) => n !== i));

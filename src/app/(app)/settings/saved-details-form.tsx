@@ -112,7 +112,6 @@ export function SavedDetailsForm({
           }}
           placeholder={placeholderOf(box)}
           maxLength={MAX_DETAIL_LENGTH}
-          {...(Field === Textarea && { rows: 1 })}
           autoComplete="off"
           className="mt-auto min-h-13 bg-card"
         />

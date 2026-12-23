@@ -102,7 +102,10 @@ async function Shelf() {
                   </li>
                 ))}
               </ol>
-              <Link href="/items" className={cn(buttonVariants(), WRAPPING)}>
+              <Link
+                href="/items"
+                className={cn(buttonVariants({ variant: best > 0 ? "gray" : "default" }), WRAPPING)}
+              >
                 <Say k="shelf.pickBest" />
               </Link>
             </div>
@@ -135,7 +138,7 @@ async function Shelf() {
         ) : (
           // The steps above already lead there.
           (exams.length === 0 || tagged.length > 0) && (
-            <Link href="/items" className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}>
+            <Link href="/items" className={cn(buttonVariants({ variant: "gray" }), WRAPPING)}>
               <Say k="shelf.pickBest" />
             </Link>
           )

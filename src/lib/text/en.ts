@@ -543,7 +543,7 @@ export const en = {
   "color.pink": "Pink",
   "read.file": "Fill these from a file",
   "read.pick": "Choose a PDF or photos",
-  "read.note": "Your study load, or an old worksheet or lesson plan: one PDF or up to 3 photos. It is read on your device and never kept, and you check each detail before it is saved.",
+  "read.note": "Your study load, or an old worksheet or lesson plan: one PDF or up to 3 photos. It is read on your device and never kept, and you check each detail before it is saved. Only the first 3 pages of a scanned PDF are read.",
   "read.reading": "Reading the file...",
   "read.readingPhotos": "Reading the photo on your device. This can take a minute, and the first time also downloads about 5 MB.",
   "read.notReadable": "Pick a PDF or a photo.",
@@ -621,6 +621,7 @@ export const en = {
   // `days` is the day numbers run together, Sunday as 0, such as "135".
   "schedule.reads": (days: string) =>
     `Read as ${[...days].map((d) => WEEK[Number(d)]).filter(Boolean).join(", ")}`,
+  "schedule.unread": "Some of these cannot be read. Fix them here.",
   "schedule.unreadable": "These days cannot be read yet.",
   "schedule.timeUnreadable": "This time cannot be read yet.",
   "today.unread": "Some class times cannot be read, so they are not shown. Fix them here:",
