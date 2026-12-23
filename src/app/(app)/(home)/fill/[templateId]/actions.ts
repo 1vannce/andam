@@ -13,7 +13,7 @@ import { buildPrompt } from "@/lib/prompt";
 import { requireUser } from "@/lib/session";
 import { readSections } from "@/lib/template-sections";
 
-// The task can be longer for Copy prompt. Groq's free plan reads about 8,000 tokens
+// The task can be longer in the user's own AI chat. Groq's free plan reads about 8,000 tokens
 // a minute, prompt and answer together.
 const MAX_TASK = 12_000;
 
@@ -46,7 +46,7 @@ const MESSAGES = {
   gone: "This is no longer here. Reload the page.",
 };
 
-// Builds the same prompt as "Copy prompt" on the server, from the user's own format,
+// Builds the same kind of prompt as the fill page on the server, from the user's own format,
 // subject and settings, and sends it to the AI as text only. Nothing from the
 // browser goes to the AI but the typed task.
 export async function writeWithAi(input: unknown): Promise<AiHelpResult> {

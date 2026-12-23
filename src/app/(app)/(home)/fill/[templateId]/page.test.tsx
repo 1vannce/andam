@@ -64,11 +64,11 @@ test("shows what is left of today's AI help", async () => {
   expect(html).toContain("7 of 10 AI answers left today.");
 });
 
-test("still opens with Copy prompt, and no AI help, when the count fails", async () => {
+test("still opens with Check and send, and no AI help, when the count fails", async () => {
   vi.mocked(aiShare).mockRejectedValue(new Error("count failed"));
   const { html, errors } = await open();
   expect(errors).toEqual([]);
-  expect(html).toContain("Copy prompt");
+  expect(html).toContain("Check and send");
   expect(html).not.toContain("Write it here");
   expect(log).toHaveBeenCalledWith("AI help could not count today's turns.", expect.anything());
 });

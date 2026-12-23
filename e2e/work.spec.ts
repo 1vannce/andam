@@ -1,12 +1,12 @@
 import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
-import { expect, menu, openFormat, openSettings, signIn, test } from "./fixtures";
+import { copyPrompt, expect, menu, openFormat, openSettings, signIn, test } from "./fixtures";
 
 async function saveAnswer(page: Page, title: string, answer: string) {
   await openFormat(page, /^Lab worksheet/);
   await page.getByLabel("Subject (optional)").selectOption("Sample Biology");
-  await page.getByLabel("What is the task?").fill("Osmosis in potato strips");
-  await page.getByRole("button", { name: "Copy prompt" }).click();
+  await page.getByLabel("What do you need made?").fill("Osmosis in potato strips");
+  await copyPrompt(page);
   await page.getByLabel("Title").fill(title);
   await page.getByLabel("The answer").fill(answer);
   // The lab worksheet's data tables are the user's own results: Save waits for a check.
@@ -33,8 +33,8 @@ test("a template becomes a prompt, and the answer is saved and downloaded", asyn
 
   await test.step("an empty task is not copied", async () => {
     await openFormat(page, /^Lab worksheet/);
-    await page.getByRole("button", { name: "Copy prompt" }).click();
-    await expect(page.getByText("Type what the task is first.")).toBeVisible();
+    await page.getByRole("button", { name: "Check and send" }).click();
+    await expect(page.getByText("Type what you need made first.")).toBeVisible();
   });
 
   await saveAnswer(
@@ -264,8 +264,8 @@ test("saved works in a subject are put together in one file", async ({ home: pag
   ]) {
     await openFormat(page, /^Calculations/);
     await page.getByLabel("Subject (optional)").selectOption("Sample Biology");
-    await page.getByLabel("What is the task?").fill("Group report");
-    await page.getByRole("button", { name: "Copy prompt" }).click();
+    await page.getByLabel("What do you need made?").fill("Group report");
+    await copyPrompt(page);
     await page.getByLabel("Title").fill(title);
     await page.getByLabel("The answer").fill(answer);
     await page.getByRole("button", { name: "Save", exact: true }).click();
@@ -300,8 +300,8 @@ test("saved works in a subject are put together in one file", async ({ home: pag
 
 test("a saved quiz can be answered on the page and checked", async ({ home: page }) => {
   await openFormat(page, /^Quiz with answer key/);
-  await page.getByLabel("What is the task?").fill("Cells");
-  await page.getByRole("button", { name: "Copy prompt" }).click();
+  await page.getByLabel("What do you need made?").fill("Cells");
+  await copyPrompt(page);
   await page.getByLabel("Title").fill("Cells quiz");
   await page
     .getByLabel("The answer")
@@ -330,8 +330,8 @@ test("the Study page lists saved quizzes and flashcards", async ({ home: page })
   await expect(page.getByText("No quizzes or flashcards yet")).toBeVisible();
 
   await openFormat(page, /^Quiz with answer key/);
-  await page.getByLabel("What is the task?").fill("Cells");
-  await page.getByRole("button", { name: "Copy prompt" }).click();
+  await page.getByLabel("What do you need made?").fill("Cells");
+  await copyPrompt(page);
   await page.getByLabel("Title").fill("Cells quiz");
   await page.getByLabel("The answer").fill("## Test items\n1. Cells are alive.\n\n## Answer key\n1. True");
   await page.getByRole("button", { name: "Save", exact: true }).click();
@@ -346,8 +346,8 @@ test("the Study page lists saved quizzes and flashcards", async ({ home: page })
   await expect(page.getByRole("heading", { level: 1, name: "Cells quiz" })).toBeVisible();
 
   await openFormat(page, /^Flashcards/);
-  await page.getByLabel("What is the task?").fill("Parts");
-  await page.getByRole("button", { name: "Copy prompt" }).click();
+  await page.getByLabel("What do you need made?").fill("Parts");
+  await copyPrompt(page);
   await page.getByLabel("Title").fill("Cell parts");
   await page
     .getByLabel("The answer")

@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, greeting, isWide, menu, openFromMenu, openSettings, test } from "./fixtures";
+import { copyPrompt, expect, greeting, isWide, menu, openFromMenu, openSettings, test } from "./fixtures";
 
 const more = (page: Page) =>
   page.getByRole("navigation", { name: "Main" }).getByRole("button", { name: "More" });
@@ -91,8 +91,8 @@ test("work that is not a note is not in Notes", async ({ home: page, context }) 
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/formats");
   await page.getByRole("link", { name: /^Simple notes/ }).click();
-  await page.getByLabel("What is the task?").fill("Cells");
-  await page.getByRole("button", { name: "Copy prompt" }).click();
+  await page.getByLabel("What do you need made?").fill("Cells");
+  await copyPrompt(page);
   await page.getByLabel("Title").fill("From the AI");
   await page.getByLabel("The answer").fill("# Cells\n\nPlants store energy.");
   await page.getByRole("button", { name: "Save", exact: true }).click();

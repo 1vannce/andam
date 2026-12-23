@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, openFormat, signIn, test, openRows } from "./fixtures";
+import { copyPrompt, expect, openFormat, signIn, test, openRows } from "./fixtures";
 import { WELCOME } from "./settings";
 
 // Sets its own sizes, so it runs in one project only. See playwright.config.ts.
@@ -52,8 +52,8 @@ async function fillIn(page: Page): Promise<string> {
   for (const { format, title } of saves) {
     await openFormat(page, format);
     await page.getByLabel("Subject (optional)").selectOption("Sample Biology");
-    await page.getByLabel("What is the task?").fill("Cells and energy");
-    await page.getByRole("button", { name: "Copy prompt" }).click();
+    await page.getByLabel("What do you need made?").fill("Cells and energy");
+    await copyPrompt(page);
     await page.getByLabel("Title").fill(title);
     await page.getByLabel("The answer").fill(`# ${title}\n\nChloroplastsandmitochondriaworktogether.`);
     await page.getByRole("button", { name: "Save", exact: true }).click();

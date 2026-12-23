@@ -78,13 +78,13 @@ test("a subject's name suggests formats, which open with the subject picked", as
 
   // A draft started for another subject keeps that subject.
   await page.getByLabel("Subject (optional)").selectOption("Sample Biology");
-  await page.getByLabel("What is the task?").fill("Solve problems 1 to 5");
+  await page.getByLabel("What do you need made?").fill("Solve problems 1 to 5");
   await page.goto("/spaces");
   await page.getByRole("link", { name: "Sample Physics" }).click();
   const link = page.getByRole("link", { name: "Calculations", exact: true });
   expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(48);
   await link.click();
-  await expect(page.getByLabel("What is the task?")).toHaveValue("Solve problems 1 to 5");
+  await expect(page.getByLabel("What do you need made?")).toHaveValue("Solve problems 1 to 5");
   await expect(page.getByLabel("Subject (optional)").locator("option:checked")).toHaveText(
     "Sample Biology",
   );
@@ -349,7 +349,7 @@ test("the tabs lead to Formats, and a format opens from there", async ({ home: p
   await expect(page.getByRole("heading", { level: 1, name: "Formats" })).toBeVisible();
   await page.getByRole("link", { name: /^Lab worksheet/ }).click();
   await expect(page).toHaveURL(/\/fill\//);
-  await expect(page.getByLabel("What is the task?")).toBeVisible();
+  await expect(page.getByLabel("What do you need made?")).toBeVisible();
   const current = isWide(page) ? menu(page, "Formats") : nav.getByRole("button", { name: "More" });
   await expect(current).toHaveAttribute("aria-current", "true");
 });

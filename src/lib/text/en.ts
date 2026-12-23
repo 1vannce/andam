@@ -54,7 +54,8 @@ export const en = {
   "tour.formats.own": "No match? Make your own.",
   "tour.fill.subject": "Pick the subject.",
   "tour.fill.task": "Type what the task is.",
-  "tour.fill.copy": "Copy the prompt into your AI chat. The place to paste the answer back appears after.",
+  "tour.fill.copy":
+    "See what goes to your AI chat, then send it. The place to paste the answer back appears after.",
   "tour.fill.ai": "Or let Andam write it here.",
   "tour.item.blank": "Fill in the parts marked BLANK yourself.",
   "tour.item.download": "Download as Word or PDF.",
@@ -167,11 +168,9 @@ export const en = {
     `The PDF cannot show ${characters} and has a box there. Use the Word file for those.`,
   "download.photosFailed": (count: number) =>
     `${count === 1 ? "1 photo" : `${count} photos`} did not load and ${count === 1 ? "has" : "have"} a yellow mark in the file. Check your connection and download again.`,
-  // The "Andam na!" moment, on a finished download or a full Send to AI.
+  // The "Andam na!" moment, on a finished download.
   "finish.download": (title: string, kind: string) =>
     `Andam na! ${title} is ready as a ${kind} file.`,
-  "finish.sent":
-    "Andam na! Your files are sent to the AI app. The prompt is copied too, so paste it if the app left it out.",
   "paper.a4": "A4",
   "paper.short": "Short (8.5 x 11 in)",
   "work.detailsKept":
@@ -666,13 +665,13 @@ export const en = {
   "schedule.save": "Save class times",
   "schedule.saved": "Class times saved.",
   "fill.back": "All formats",
-  "fill.task": "What is the task?",
+  "fill.task": "What do you need made?",
   "fill.clear": "Clear",
   "fill.undoClear": "Undo clear",
   "fill.taskExample":
     "Example: Make Activity 4 from the photo I attach. Answer every question in simple English.",
   "fill.kept": "Kept only on this device, until you clear it or sign out.",
-  "fill.typeTask": "Type what the task is first.",
+  "fill.typeTask": "Type what you need made first.",
   "fill.notes": "Your notes (optional)",
   "fill.notesText": "Tick a note to put its text in the prompt.",
   "fill.notesLoading": "Getting your notes...",
@@ -680,16 +679,10 @@ export const en = {
   "fill.filesTitle": (template: string) => `${template} files`,
   "fill.copy": "Copy prompt",
   "fill.copied": "Andam na! Copied. Now paste it in your AI chat.",
-  "fill.blocked":
-    "Your browser blocked copying. The prompt is selected below, so copy it by hand.",
+  "fill.blocked": "Your browser blocked copying. The text is selected below, so copy it by hand.",
   "fill.leftFiles": (names: string) =>
     `Not copied, so attach in your AI chat: ${names}.`,
   "fill.unticked": (names: string) => `Unticked, since the subject changed: ${names}.`,
-  "fill.attachResults": (parts: string) =>
-    `If your results for ${parts} are ready, attach a photo of them too.`,
-  "fill.photosNotNeeded": (parts: string) =>
-    `Your photos for ${parts} are not needed in the chat.`,
-  "fill.prompt": "Your prompt",
   "fill.parts": "Parts in this format",
   "fill.blankSaved":
     "Your saved details go here. The AI leaves it out, so you never type them.",
@@ -705,7 +698,7 @@ export const en = {
   "fill.aiLeft": (left: number, limit: number) =>
     `${left} of ${limit} AI answers left today.`,
   "fill.aiSharedUsedUp":
-    "The AI help everyone shares is used up for today. Use Copy prompt instead, or try again tomorrow.",
+    "The AI help everyone shares is used up for today. Use your own AI chat instead, or try again tomorrow.",
   "fill.aiNote": "Sends your task, the format, the subject's name and the language to Groq, a free AI service. Your files, photos and notes are not sent.",
   "fill.aiNoResults": (parts: string) => `It cannot see your files, so ${parts} stay blank.`,
   "fill.aiDone": "Done. The answer is below. Check it, then save it.",
@@ -781,24 +774,62 @@ export const en = {
   "answer.titleExample": "Example: Activity 4",
   "answer.checked": (parts: string) =>
     `I checked ${parts}: every value matches my own results, or is still a blank.`,
+  // The screen "What you will send", before anything leaves the device.
+  "check.open": "Check and send",
+  "check.title": "What you will send",
+  "check.back": "Back",
+  "check.message": (words: number) => `1 message, about ${words} words`,
+  "check.files": (count: number) =>
+    count === 0
+      ? "No files go with it"
+      : count === 1
+        ? "1 file goes with it"
+        : `${count} files go with it`,
+  "check.marked": "What you typed is highlighted.",
+  "check.change": "Change",
+  "check.task": "Your task",
+  "check.notes": "Your notes, sent as text",
+  "check.aiWrites": "The AI will write",
+  "check.left": "Left for you",
+  "check.leftSaved": "Your saved details go here. Andam adds them, not the AI.",
+  "check.leftFile": "Your own photos go here later. They are not needed in the chat.",
+  "check.leftResult":
+    "Your own results. If they are ready, attach a photo of them, and the AI copies them.",
+  "check.filesGo": "Files that go",
+  "check.attach": "Attach these yourself",
+  "check.attachSome": "Your browser cannot share these.",
+  "check.attachAll": "Your browser cannot share files, so attach them in the chat.",
+  "check.attachOver": (most: number) =>
+    `Your browser shares ${most} files at a time. Make one PDF, or attach these in the chat.`,
+  "check.noFiles": "No files. Attach your professor's sheet in the chat.",
+  "check.noFilesTitle": "Files",
+  "check.fullText": "The full text",
+  "check.manyFiles": (count: number) =>
+    `You ticked ${count} files. Free AI plans can limit uploads, so one PDF may be easier.`,
+  "check.notInPdf": (names: string) => `One PDF cannot hold: ${names}.`,
+  "check.alsoCopies": "Sharing copies the text too, in case the app leaves it out.",
+  "check.pasteAnswer": "Paste the answer here",
+  "send.copy": "Copy text only",
+  "send.copyAgain": "Copy text again",
+  "send.askText": "Is the text in the chat?",
+  "send.askFiles": "Is the text in the chat? Are your files there?",
+  "send.askNote": "Andam cannot see the other app.",
+  "send.askCopied": "The text is copied too, so paste it if it is missing.",
   "send.title": "Files to send (optional)",
   "send.fromSpace": "From this subject. Add more on its page.",
-  "send.toApp": "Send to AI app",
+  "send.toApp": "Share to AI app",
   "send.getting": "Getting files ready...",
-  "send.onePdf": "Save as one PDF",
+  "send.onePdf": "Make one PDF",
   "send.notLoaded": (names: string) =>
     `These did not load: ${names}. Check your connection and try again.`,
   "send.filesFailed":
     "Your files did not load. Check your connection and try again.",
   "send.attachYourself": (names: string) =>
     `Attach these in the chat yourself: ${names}.`,
-  "send.sent":
-    "Sent. The prompt is copied too, so paste it if the app left it out.",
-  "send.onlyPrompt":
-    "Only the prompt was sent, since this phone cannot share these files.",
-  "send.tapAgain": "Your files are ready. Tap Send to AI app once more.",
-  "send.failed":
-    "Sending did not work. Copy the prompt and attach your files in the chat.",
+  "send.tapAgain": "Your files are ready. Tap Share to AI app once more.",
+  "send.tooBig":
+    "These files are too big to share together. Make one PDF, or copy the text and attach your files in the chat.",
+  "send.failed": "Sharing did not work. Copy the text and attach your files in the chat.",
   "send.pdfSaved": "Saved. Attach the PDF in your AI chat.",
   "send.pdfSavedCopied":
     "PDF saved and text copied. In your AI chat, attach the PDF, then paste.",
@@ -920,6 +951,4 @@ export const enPlain: Partial<Strings> = {
   "fill.copied": "Ready! Copied. Now paste it in your AI chat.",
   "finish.download": (title: string, kind: string) =>
     `Ready! ${title} is ready as a ${kind} file.`,
-  "finish.sent":
-    "Ready! Your files are sent to the AI app. The prompt is copied too, so paste it if the app left it out.",
 };
