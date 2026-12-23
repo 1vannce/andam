@@ -362,12 +362,12 @@
         },
         {
           "title": "Check of totals",
-          "instructions": "Use the heading \"Check of totals\". Say if the debits equal the credits in each of the five pairs of columns, and show that the net income or loss is the same in the last two pairs."
+          "instructions": "Use the heading \"Check of totals\". Say if the debits equal the credits in the Trial, Adj. and Adjusted columns. For the Income and Balance columns, show the difference before the net income or loss, that it is the same in both, and that both balance once it is added."
         }
       ],
       "rules": [
         "Put revenues and expenses in the Income columns, and assets, liabilities, equity and drawings in the Balance columns.",
-        "If a pair of columns does not balance, say so and name the difference. Never change an amount to make it balance.",
+        "If a pair of columns does not balance, or the last two pairs do not balance after the net income or loss, say so and name the difference. Never change an amount to make it balance.",
         "Use only the amounts the problem gives or that come from them. Where one is missing, write [BLANK: what is missing] instead of picking one.",
         "Write amounts as plain numbers with commas, such as 12,500, never as formulas."
       ]
@@ -415,6 +415,7 @@
       ],
       "rules": [
         "Start each statement with three lines: the name of the business, the name of the statement, and the period or the date it covers.",
+        "Use the accounting standard the problem names. PFRS 18 takes the place of PAS 1 for years that start in 2027 or later, so if the problem names none for such a year, tell the user to ask which one to follow.",
         "Write each statement as a table with one column for the items and one or two for the amounts. Say the currency once at the top.",
         "Use only the amounts the problem gives or that come from them. Where one is missing, write [BLANK: what is missing] instead of picking one.",
         "If the totals are not equal, say so and name the difference. Never change an amount to make them equal.",
@@ -496,19 +497,19 @@
         },
         {
           "title": "Gross income",
-          "instructions": "Use the heading \"Gross income\". Write a table that starts with the sales or receipts, takes away the cost of sales or services, and adds other taxable income. List apart any income that is exempt or has a final tax, with the reason."
+          "instructions": "Use the heading \"Gross income\". Write a table that starts with the sales or receipts, takes away the cost of sales or services, and adds other taxable income. For a person who also earns a salary, show the taxable salary apart from the business income. List apart any income that is exempt or has a final tax, with the reason."
         },
         {
           "title": "Deductions",
-          "instructions": "Use the heading \"Deductions\". Write a table of the deductions allowed, with the working of each limit. List each item that is not allowed, with the reason."
+          "instructions": "Use the heading \"Deductions\". Write a table of the deductions allowed, with the working of each limit, and any net operating loss carried over from earlier years. A person takes the optional standard deduction on the sales or receipts, with no cost of sales taken away. A corporation takes it on the gross income. List each item that is not allowed, with the reason."
         },
         {
           "title": "Taxable income",
-          "instructions": "Use the heading \"Taxable income\". Show the gross income less the deductions."
+          "instructions": "Use the heading \"Taxable income\". Show the gross income less the deductions. For a quarterly return, add the taxable income of the earlier quarters."
         },
         {
           "title": "Tax due",
-          "instructions": "Use the heading \"Tax due\". Show the rate or the row of the tax table used, then the working. For a corporation, compare the regular tax with the minimum tax if the problem calls for it."
+          "instructions": "Use the heading \"Tax due\". Show the rate or the row of the tax table used, then the working. If a person uses the 8% rate, leave out the cost of sales and the deductions: tax the sales or receipts and other income that is not from operations, less the reduction the problem gives, which does not apply to someone who also earns a salary. For a corporation, compare the regular tax with the minimum tax if the problem calls for it."
         },
         {
           "title": "Tax still payable",

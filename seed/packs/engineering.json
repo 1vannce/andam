@@ -483,7 +483,9 @@
         "Number each problem. Each problem uses these labeled steps, in order: Given, Required, Assumptions, Formula, Solution, Answer.",
         "Keep units in every step, in the unit system of the problem. Round only the final answer.",
         "If a value, a table or a code is needed and the problem does not give it, write [BLANK: what is missing] instead of picking one.",
+        "Beside each value that the user took from a table, a code or a book, say which one.",
         "Never draw or describe a diagram the user did not give. Name the one the problem needs, so the user can draw it.",
+        "Name that diagram right after Given, so there is room to draw it before the solution.",
         "It may be copied by hand, so keep the layout easy to copy."
       ]
     },

@@ -446,7 +446,9 @@ Solved problems for any engineering subject with numbers. It follows the steps o
 - Number each problem. Each problem uses these labeled steps, in order: Given, Required, Assumptions, Formula, Solution, Answer.
 - Keep units in every step, in the unit system of the problem. Round only the final answer.
 - If a value, a table or a code is needed and the problem does not give it, write [BLANK: what is missing] instead of picking one.
+- Beside each value that the user took from a table, a code or a book, say which one.
 - Never draw or describe a diagram the user did not give. Name the one the problem needs, so the user can draw it.
+- Name that diagram right after Given, so there is room to draw it before the solution.
 - It may be copied by hand, so keep the layout easy to copy.
 
 ## 29. Engineering laboratory report
@@ -524,9 +526,9 @@ A 10-column worksheet with the T-accounts and the adjustments behind it. A page 
 - **T-accounts:** use the heading "T-accounts". For each account, write its title in bold, then a table with the columns Debit and Credit. Label each amount with its date or letter, and end with the balance on its normal side.
 - **Adjustments:** use the heading "Adjustments". List the adjusting entries with letters, such as (a) and (b), with the computation, the accounts and the amounts of each one.
 - **Worksheet:** use the heading "Worksheet". Start with three lines: the name of the business, Worksheet, and the period covered. Then write three tables that list the same accounts in the same order. The first has the columns Account, Trial Dr, Trial Cr, Adj. Dr and Adj. Cr. The second has the columns Account, Adjusted Dr, Adjusted Cr, Income Dr and Income Cr. The third has the columns Account, Balance Dr and Balance Cr. Put the letter of the adjustment beside its amount. End with rows for the totals, the net income or loss and the final totals.
-- **Check of totals:** use the heading "Check of totals". Say if the debits equal the credits in each of the five pairs of columns, and show that the net income or loss is the same in the last two pairs.
+- **Check of totals:** use the heading "Check of totals". Say if the debits equal the credits in the Trial, Adj. and Adjusted columns. For the Income and Balance columns, show the difference before the net income or loss, that it is the same in both, and that both balance once it is added.
 - Put revenues and expenses in the Income columns, and assets, liabilities, equity and drawings in the Balance columns.
-- If a pair of columns does not balance, say so and name the difference. Never change an amount to make it balance.
+- If a pair of columns does not balance, or the last two pairs do not balance after the net income or loss, say so and name the difference. Never change an amount to make it balance.
 - Use only the amounts the problem gives or that come from them. Where one is missing, write [BLANK: what is missing] instead of picking one.
 - Write amounts as plain numbers with commas, such as 12,500, never as formulas.
 
@@ -542,6 +544,7 @@ A set of financial statements made from a trial balance or a worksheet.
 - **Notes:** use the heading "Notes". Write the notes the problem asks for, with the working behind each combined amount.
 - **Check of totals:** use the heading "Check of totals". Show that the net income, the ending equity and the ending cash are the same in every statement that uses them, and that the assets equal the liabilities and equity.
 - Start each statement with three lines: the name of the business, the name of the statement, and the period or the date it covers.
+- Use the accounting standard the problem names. PFRS 18 takes the place of PAS 1 for years that start in 2027 or later, so if the problem names none for such a year, tell the user to ask which one to follow.
 - Write each statement as a table with one column for the items and one or two for the amounts. Say the currency once at the top.
 - Use only the amounts the problem gives or that come from them. Where one is missing, write [BLANK: what is missing] instead of picking one.
 - If the totals are not equal, say so and name the difference. Never change an amount to make them equal.
@@ -571,10 +574,10 @@ The income tax of a person or a corporation, worked out step by step for a schoo
 
 - **Header:** above the title, two columns, no visible borders: Name of Student, Course, Year & Section, Date. The app draws it from the user's saved details.
 - **Taxpayer:** use the heading "Taxpayer". Give the kind of taxpayer, the taxable year and the kind of deduction or rate the problem uses, such as itemized or optional standard deduction.
-- **Gross income:** use the heading "Gross income". Write a table that starts with the sales or receipts, takes away the cost of sales or services, and adds other taxable income. List apart any income that is exempt or has a final tax, with the reason.
-- **Deductions:** use the heading "Deductions". Write a table of the deductions allowed, with the working of each limit. List each item that is not allowed, with the reason.
-- **Taxable income:** use the heading "Taxable income". Show the gross income less the deductions.
-- **Tax due:** use the heading "Tax due". Show the rate or the row of the tax table used, then the working. For a corporation, compare the regular tax with the minimum tax if the problem calls for it.
+- **Gross income:** use the heading "Gross income". Write a table that starts with the sales or receipts, takes away the cost of sales or services, and adds other taxable income. For a person who also earns a salary, show the taxable salary apart from the business income. List apart any income that is exempt or has a final tax, with the reason.
+- **Deductions:** use the heading "Deductions". Write a table of the deductions allowed, with the working of each limit, and any net operating loss carried over from earlier years. A person takes the optional standard deduction on the sales or receipts, with no cost of sales taken away. A corporation takes it on the gross income. List each item that is not allowed, with the reason.
+- **Taxable income:** use the heading "Taxable income". Show the gross income less the deductions. For a quarterly return, add the taxable income of the earlier quarters.
+- **Tax due:** use the heading "Tax due". Show the rate or the row of the tax table used, then the working. If a person uses the 8% rate, leave out the cost of sales and the deductions: tax the sales or receipts and other income that is not from operations, less the reduction the problem gives, which does not apply to someone who also earns a salary. For a corporation, compare the regular tax with the minimum tax if the problem calls for it.
 - **Tax still payable:** use the heading "Tax still payable". Take away the tax credits the problem gives, such as tax withheld and quarterly payments, and end with the tax payable or overpaid in bold.
 - **Rules used:** use the heading "Rules used". List each tax rule used and where it comes from, for the user to check.
 - Tax rates and limits change. Use the rates, limits and tables the user or the problem gives. If one is missing, write [BLANK: tax rate or limit to use] instead of using one from memory.
@@ -609,8 +612,8 @@ A plan to market a product or a service, for a real business or one the class ma
 - **Business and product:** use the heading "Business and product". Describe the business, its mission and the product or service, using only what the user gives.
 - **Market research:** the user's own survey results, interviews and market numbers, with where each one comes from. Copy every value exactly from what the user attaches.
 - **Situation analysis:** use the heading "Situation analysis". Describe the market, the customers and the competitors, then write the strengths, weaknesses, opportunities and threats as two tables of two columns each.
-- **Target market:** use the heading "Target market". Describe the group of customers the plan is for and why they were chosen, and say in one sentence how the product should stand out to them.
 - **Objectives:** use the heading "Objectives". List the objectives. Make each one specific, measurable, realistic and with a date.
+- **Target market:** use the heading "Target market". Describe the group of customers the plan is for and why they were chosen, and say in one sentence how the product should stand out to them.
 - **Marketing mix:** use the heading "Marketing mix". Give the plan for the product, the price, the place and the promotion. For a service, add the people, the process and the physical evidence.
 - **Action plan:** use the heading "Action plan". Write a table with the columns Activity, Who, When and Cost.
 - **Budget:** use the heading "Budget". Write a table with the columns Item and Cost, with the total. It must match the action plan.
@@ -631,7 +634,7 @@ A business plan or a feasibility study, which share the same main studies: marke
 - **Market study:** use the heading "Market study". Describe the customers, the demand, the competitors, the price and the promotion, based on the survey results and the sources.
 - **Technical study:** use the heading "Technical study". Describe how the product is made or the service is given, step by step, with the place, the equipment, the materials and the people it needs.
 - **Management study:** use the heading "Management study". Give the form of the business, the positions with the duties of each one, and the permits to ask about.
-- **Financial study:** use the heading "Financial study". Start with a table of the assumptions the user gives, such as prices, costs and units sold. From these, show the starting capital, the projected income, the cash flow, the financial position and the break-even point.
+- **Financial study:** use the heading "Financial study". Start with a table of the assumptions the user gives, such as prices, costs and units sold. From these, show the starting capital and where it comes from, with any loan and how it is paid back, the projected income, the cash flow, the financial position, the break-even point, and the return on the investment or how long it takes to earn it back.
 - **Effects on the community:** use the heading "Effects on the community". Say how the business would affect jobs, the community and the environment, good and bad.
 - **Conclusion:** use the heading "Conclusion". Say if the business is feasible in each study and as a whole, and what must be true for it to work.
 - **Attachments:** the user's own photos, floor plan, organizational chart and permits, with captions.

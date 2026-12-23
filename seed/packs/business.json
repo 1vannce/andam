@@ -139,12 +139,12 @@
           "instructions": "Use the heading \"Situation analysis\". Describe the market, the customers and the competitors, then write the strengths, weaknesses, opportunities and threats as two tables of two columns each."
         },
         {
-          "title": "Target market",
-          "instructions": "Use the heading \"Target market\". Describe the group of customers the plan is for and why they were chosen, and say in one sentence how the product should stand out to them."
-        },
-        {
           "title": "Objectives",
           "instructions": "Use the heading \"Objectives\". List the objectives. Make each one specific, measurable, realistic and with a date."
+        },
+        {
+          "title": "Target market",
+          "instructions": "Use the heading \"Target market\". Describe the group of customers the plan is for and why they were chosen, and say in one sentence how the product should stand out to them."
         },
         {
           "title": "Marketing mix",
@@ -218,7 +218,7 @@
         },
         {
           "title": "Financial study",
-          "instructions": "Use the heading \"Financial study\". Start with a table of the assumptions the user gives, such as prices, costs and units sold. From these, show the starting capital, the projected income, the cash flow, the financial position and the break-even point."
+          "instructions": "Use the heading \"Financial study\". Start with a table of the assumptions the user gives, such as prices, costs and units sold. From these, show the starting capital and where it comes from, with any loan and how it is paid back, the projected income, the cash flow, the financial position, the break-even point, and the return on the investment or how long it takes to earn it back."
         },
         {
           "title": "Effects on the community",
