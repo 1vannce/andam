@@ -121,6 +121,8 @@ test("one heading counts for one part", () => {
   expect(missing("## 1. Activity\n\nx\n\n## 2. Activity\n\ny", ...parts)).toEqual([]);
   const one = checkAnswer("## Reading: Part two\n\nx", [{ heading: "Reading" }, { heading: "Reading: Part two" }]);
   expect(one).toEqual({ missing: ["Reading"], order: [], blanks: [] });
+  const part = checkAnswer("## Part I: Reading\n\nx", [{ heading: "Part I" }, { heading: "Part I: Reading" }]);
+  expect(part).toEqual({ missing: ["Part I"], order: [], blanks: [] });
 });
 
 test("a blank with a formula or bold text in it counts", () => {
@@ -132,12 +134,16 @@ test("a blank with a formula or bold text in it counts", () => {
 
 test("a part that has its photo needs no heading and no photo", () => {
   const parts = [{ heading: "Photos" }, { heading: "Notes" }];
-  const text = "## Photos\n\n[BLANK: photo of the setup]\n\n## Notes\n\n[BLANK: photo of the graph]";
+  const text = "## Photos\n\n[BLANK: litrato sa setup]\n\n## Notes\n\n[BLANK: photo of the graph]";
   expect(checkAnswer(text, parts, ["Photos"]).blanks).toEqual(["photo of the graph"]);
   expect(checkAnswer("## Notes\n\nx", parts, ["Photos"]).missing).toEqual([]);
+  // Also when the parts are one numbered list.
+  const list = "1. Photos\n   [BLANK: photo of a]\n2. Notes\n   [BLANK: photo of b]";
+  expect(checkAnswer(list, parts, ["Photos"]).blanks).toEqual(["photo of b"]);
 });
 
 test("a numbered list is not the parts of a format", () => {
+  expect(missing("## Key ideas\n\nx\n\n## References\n\n1. Examples", "Examples", "Key ideas")).toEqual(["Examples"]);
   expect(missing("Intro\n\n1. apples\n2. pears", "Part 1", "Step 2")).toEqual(["Part 1", "Step 2"]);
 });
 
@@ -156,9 +162,10 @@ test("a part the user wrote is needed, also with a common title or another part'
     headings([
       { title: "Summary", instructions: "Sum up the results." },
       { title: "Given", instructions: "List what is given." },
+      { title: "Body", instructions: "Argue in three paragraphs." },
       { title: "Answers", instructions: 'Answer each item under the heading "Questions".' },
     ]),
-  ).toEqual([{ heading: "Summary" }, { heading: "Given" }, { heading: "Answers" }]);
+  ).toEqual([{ heading: "Summary" }, { heading: "Given" }, { heading: "Body" }, { heading: "Answers" }]);
 });
 
 test("an edited starting format still has the app's own parts", () => {
@@ -166,8 +173,10 @@ test("an edited starting format still has the app's own parts", () => {
   expect(neededHeadings(edited, isStartingPart("lab-worksheet"))).toEqual([
     { heading: "Body", optional: true },
   ]);
-  // Also when it was copied to an own format and changed there.
-  expect(headings(edited)).toEqual([{ heading: "Body", optional: true }]);
+  // Also when a whole letter was copied to an own format and its words changed there.
+  const letter = starting("letter").map((part) => ({ ...part, instructions: "Keep it short." }));
+  expect(headings(letter).filter(({ optional }) => !optional)).toEqual([]);
+  expect(headings(edited)).toEqual([{ heading: "Body" }]);
 });
 
 test("a part the user wrote is found by its title", () => {

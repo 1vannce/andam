@@ -25,7 +25,7 @@ const NAMED_HEADING = /(?:^|[.!?]\s+)Use the heading ["“]([^"“”]+)["”]/i
 // have none, as in a letter. For a part the user wrote, its title is the heading.
 export function neededHeadings(
   sections: TemplateSection[],
-  isKnown: (section: TemplateSection) => boolean,
+  isKnown: (section: TemplateSection, sections: TemplateSection[]) => boolean,
 ): NeededHeading[] {
   return sections.flatMap((section): NeededHeading[] => {
     // The app draws these itself.
@@ -37,7 +37,7 @@ export function neededHeadings(
     if (/\b(?:write|include|add) (?:it|them|this) (?:only )?if\b|\bskip this\b/i.test(instructions)) {
       return [{ heading, optional: true }];
     }
-    return [named || section.blank || !isKnown(section) ? { heading } : { heading, optional: true }];
+    return [named || section.blank || !isKnown(section, sections) ? { heading } : { heading, optional: true }];
   });
 }
 
@@ -45,54 +45,27 @@ export function neededHeadings(
 const MAX_BLANK = 80;
 
 // `hasPhotos`: the headings of the parts that have a photo. The app adds their heading, and
-// their photo is no longer a blank.
+// nothing under it is a blank any more.
 export function checkAnswer(
   text: string,
   needed: NeededHeading[],
   hasPhotos: string[] = [],
 ): AnswerCheck {
-  const blocks = readDocument(text);
-  const lines = blocks.flatMap((block, at) =>
-    headingLines(block).map((reads) => ({ block: at, reads })),
-  );
+  const marks = readDocument(text).flatMap((block) => marksOf(block));
   const names = needed.map(({ heading }) => readName(heading));
-  const isSame = (a: Name, b: Name) =>
-    a.rest === b.rest && (a.rest !== "" || (a.number === b.number && a.word === b.word));
-  // The part each line is the exact name of, if any. It is not the start of another one then.
-  const exact = (reads: Reading[]) => names.filter((name) => reads.some((r) => matches(r, name)));
-  const placesOf = (name: Name) => {
-    const shared = names.filter((one) => isSame(one, name)).length > 1;
-    return lines.flatMap(({ reads }, at) => {
-      const own = exact(reads);
-      const hit = own.length > 0 ? own.some((one) => isSame(one, name)) : reads.some((r) => matches(r, name, true));
-      return hit && (!shared || reads.some((r) => r.names.some(({ number }) => number === name.number)))
-        ? [at]
-        : [];
-    });
-  };
-  const places = names.map(placesOf);
-  // "A. Activity" and "B. Activity", both written as "Activity", or as "1. Activity" and
-  // "2. Activity": the lines that no part has yet go to the parts with none, one each.
-  names.forEach((name, i) => {
-    if (places[i].length > 0) return;
-    const free = lines.findIndex(
-      ({ reads }, at) =>
-        names.filter((one) => isSame(one, name)).length > 1 &&
-        !places.some((taken) => taken.includes(at)) &&
-        reads.some((r) => matches(r, name, exact(reads).length === 0)),
-    );
-    if (free >= 0) places[i] = [free];
-  });
+  // Plain items of a numbered list are the parts only when nothing else is.
+  const outside = findPlaces(marks.map((mark) => (mark.inList ? undefined : mark.reads)), names);
+  const places = outside.some((at) => at.length > 0)
+    ? outside
+    : findPlaces(marks.map(({ reads }) => reads), names);
 
   const found = needed.map(({ heading, optional }, i) => ({ heading, optional, at: places[i] }));
   const present = found.filter(({ at }) => at.length > 0);
-  // The blocks under the heading of a part that has a photo, up to the next part.
-  const withPhoto = (block: number) => {
-    const last = present
-      .flatMap(({ heading, at }) => at.map((one) => ({ heading, block: lines[one].block })))
-      .filter((one) => one.block <= block)
-      .sort((a, b) => b.block - a.block)[0];
-    return last !== undefined && hasPhotos.includes(last.heading);
+  const partAt = (place: number) => {
+    for (let at = place; at >= 0; at--) {
+      const part = present.find((one) => one.at.includes(at));
+      if (part) return part.heading;
+    }
   };
   return {
     missing: found
@@ -101,10 +74,45 @@ export function checkAnswer(
     order: isInOrder(present.map(({ at }) => at))
       ? []
       : [...present].sort((a, b) => a.at[0] - b.at[0]).map(({ heading }) => heading),
-    blanks: blocks.flatMap((block, at) =>
-      blanksOf(block).filter((name) => !(/\bphoto/i.test(name) && withPhoto(at))),
+    blanks: marks.flatMap(({ blank }, at) =>
+      blank === undefined || hasPhotos.includes(partAt(at) ?? "") ? [] : [blank],
     ),
   };
+}
+
+// The lines that name each part. A line is for one part only: the one with the longest name
+// that fits it.
+function findPlaces(lines: (Reading[] | undefined)[], names: Name[]): number[][] {
+  const isShared = (name: Name) =>
+    name.rest !== "" && names.filter(({ rest }) => rest === name.rest).length > 1;
+  const best = lines.map((reads) => {
+    const fits = (start: boolean) =>
+      names
+        .filter((name) => reads?.some((read) => matches(read, name, start)))
+        .sort((a, b) => b.rest.length - a.rest.length)[0];
+    return fits(false)?.rest ? fits(false) : fits(true);
+  });
+  const isFor = (name: Name, at: number) =>
+    best[at] === name || (isShared(name) && best[at]?.rest === name.rest);
+  const places = names.map((name) =>
+    lines.flatMap((reads, at) =>
+      isFor(name, at) &&
+      (!isShared(name) ||
+        reads?.some((read) => read.names.some(({ number }) => number === name.number)))
+        ? [at]
+        : [],
+    ),
+  );
+  // "A. Activity" and "B. Activity", both written as "Activity", or as "1. Activity" and
+  // "2. Activity": the lines that no part has yet go to the parts with none, one each.
+  names.forEach((name, i) => {
+    if (places[i].length > 0 || !isShared(name)) return;
+    const free = lines.findIndex(
+      (_, at) => isFor(name, at) && !places.some((taken) => taken.includes(at)),
+    );
+    if (free >= 0) places[i] = [free];
+  });
+  return places;
 }
 
 // Whether every part has a place after the one before it. An answer with several problems
@@ -123,39 +131,54 @@ function isInOrder(places: number[][]) {
 // or "Problem: late orders". `names`: "1. I. Objectives" has two numbers, so two names.
 type Reading = { names: Name[]; open: boolean };
 
-// The lines that can name a part, each with the ways to read it: a heading, a line of its
-// own, a start in bold, or the start of an item in a numbered list. A code block names none.
-function headingLines(block: Block): Reading[][] {
+// What the check looks at, in the order of the answer: a line that can name a part, with the
+// ways to read it, or a blank, with what it asks for. `inList`: a plain item of a list.
+type Mark = { reads?: Reading[]; inList?: boolean; blank?: string };
+
+// A heading, a line of its own, a start in bold, and the start of an item in a numbered list
+// can name a part. A code block has no names and no blanks.
+function marksOf(block: Block): Mark[] {
   const read = (text: string, open: boolean) => ({ names: readNames(text), open });
   switch (block.type) {
     case "heading":
-      return [[read(plainText(block.runs), true)]];
+      return [{ reads: [read(plainText(block.runs), true)] }, ...blanksOf(block.runs)];
     case "paragraph":
-      return linesOf(block.runs).map((runs) => {
-        // An emoji can stand before the bold.
-        const from = Math.max(runs.findIndex(({ text }) => /[\p{L}\p{N}]/u.test(text)), 0);
-        const rest = runs.slice(from);
-        const end = rest.findIndex(({ bold }) => !bold);
-        const bold = end < 0 ? rest : rest.slice(0, end);
-        return [
-          ...(bold.length > 0 ? [read(plainText(bold), true)] : []),
-          read(plainText(runs), false),
-        ];
-      });
+      return [
+        ...linesOf(block.runs).map((runs) => {
+          // An emoji can stand before the bold.
+          const from = Math.max(runs.findIndex(({ text }) => /[\p{L}\p{N}]/u.test(text)), 0);
+          const rest = runs.slice(from);
+          const end = rest.findIndex(({ bold }) => !bold);
+          const bold = end < 0 ? rest : rest.slice(0, end);
+          return {
+            reads: [
+              ...(bold.length > 0 ? [read(plainText(bold), true)] : []),
+              read(plainText(runs), false),
+            ],
+          };
+        }),
+        ...blanksOf(block.runs),
+      ];
     case "list":
-      return block.items.flatMap(({ label, ticked, blocks: [first] }) =>
-        ticked === undefined && /[\p{L}\p{N}]/u.test(label) && first
-          ? headingLines(first).map((reads, i) =>
-              reads.map(({ names, open }) => ({
-                names: names.map((name) => ({
-                  ...name,
-                  number: name.number ?? (i === 0 ? readName(`${label} x`).number : undefined),
-                })),
-                open,
-              })),
-            )
-          : [],
-      );
+      return block.items.flatMap(({ label, ticked, blocks }) => {
+        const isNumbered = ticked === undefined && /[\p{L}\p{N}]/u.test(label);
+        const { number } = readName(`${label} x`);
+        return blocks.flatMap((inner, i) =>
+          marksOf(inner).flatMap(({ reads, blank }, at): Mark[] => {
+            if (blank !== undefined) return [{ blank }];
+            if (!isNumbered || i > 0 || !reads) return [];
+            const numbered = reads.map(({ names, open }) => ({
+              names: names.map((name) => ({ ...name, number: name.number ?? (at === 0 ? number : undefined) })),
+              open,
+            }));
+            return [{ reads: numbered, inList: !reads.some(({ open }) => open) }];
+          }),
+        );
+      });
+    case "quote":
+      return block.blocks.flatMap(marksOf).filter(({ blank }) => blank !== undefined);
+    case "table":
+      return [...(block.header ?? []), ...block.rows.flat()].flatMap(blanksOf);
     default:
       return [];
   }
@@ -173,30 +196,12 @@ function linesOf(runs: Run[]): Run[][] {
   return lines;
 }
 
-// What each blank under a block asks for. Read over all runs, since bold text or a formula
-// inside a blank splits it. A code block has none.
-function blanksOf(block: Block): string[] {
-  const read = (runs: Run[]) => {
-    const text = runs
-      .map(({ text, math }) => (math ? text.replace(/[[\]]/g, " ") : text))
-      .join("");
-    return [...text.matchAll(/\[BLANK\b\s*:?([^\]]*)\]/gi)].map(([, name]) =>
-      name.trim().slice(0, MAX_BLANK),
-    );
-  };
-  switch (block.type) {
-    case "heading":
-    case "paragraph":
-      return read(block.runs);
-    case "list":
-      return block.items.flatMap(({ blocks }) => blocks.flatMap(blanksOf));
-    case "quote":
-      return block.blocks.flatMap(blanksOf);
-    case "table":
-      return [...(block.header ?? []), ...block.rows.flat()].flatMap(read);
-    default:
-      return [];
-  }
+// Read over all runs, since bold text or a formula inside a blank splits it.
+function blanksOf(runs: Run[]): Mark[] {
+  const text = runs.map(({ text, math }) => (math ? text.replace(/[[\]]/g, " ") : text)).join("");
+  return [...text.matchAll(/\[BLANK\b\s*:?([^\]]*)\]/gi)].map(([, name]) => ({
+    blank: name.trim().slice(0, MAX_BLANK),
+  }));
 }
 
 // "## 8. Data tables:", "VIII – Data Tables" and "**Data tables** ✅" all read "data tables",
