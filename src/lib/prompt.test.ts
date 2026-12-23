@@ -72,8 +72,9 @@ describe.each(STARTING_FORMATS.map((t) => [t.name, t] as const))(
       );
     });
 
-    test("asks for the attached files", () => {
-      expect(prompt).toContain("I attach my photos or files");
+    test("does not say files are attached when none are ticked", () => {
+      expect(prompt).toContain("## Files\nI picked no files to go with this message.");
+      expect(prompt).not.toMatch(/I attach my|These files go with/);
     });
   },
 );
@@ -218,4 +219,19 @@ describe("the user's own notes", () => {
     expect(buildPrompt({ template, details: DETAILS, notes: [] })).toBe(plain);
     expect(plain).not.toContain("## My notes");
   });
+});
+
+test("names the ticked files, and only when they can go", () => {
+  const [template] = STARTING_FORMATS;
+  const attached = ["Module 1.pdf", "data-table.jpg"];
+  expect(buildPrompt({ template, details: DETAILS, attached })).toContain(
+    "## Files\nThese files go with this message: Module 1.pdf, data-table.jpg.",
+  );
+  // The built-in AI gets text only.
+  const own = buildPrompt({ template, details: DETAILS, attached, filesAttached: false });
+  expect(own).not.toContain("Module 1.pdf");
+});
+
+test("no pack tells the AI about a tool or a file type it cannot use", () => {
+  expect(JSON.stringify(STARTING_FORMATS)).not.toMatch(/unslop|\.docx/i);
 });

@@ -76,8 +76,12 @@ export function FillForm({
   const asked = useStored(askedKey);
   const answer = useStored(answerKey);
 
-  // What the last tap on "Copy prompt" did. Typing again makes it old news.
-  const [copy, setCopy] = useState<"copied" | "blocked">();
+  // What the last copy did. Typing again makes it old news. "pdfBlocked" is a blocked
+  // copy from "Save as one PDF", whose files are in the PDF and not left behind.
+  const [copy, setCopy] = useState<"copied" | "blocked" | "pdfBlocked">();
+  const [fileIds, setFileIds] = useState<string[]>([]);
+  // What changing the subject unticked, by name.
+  const [unticked, setUnticked] = useState<string[]>([]);
   const [showPrompt, setShowPrompt] = useState(false);
   // The prompt's text is folded away unless she opens it, or copying fails.
   const [promptOpen, setPromptOpen] = useState(false);
@@ -101,6 +105,7 @@ export function FillForm({
       setCopy(undefined);
       setError(undefined);
       setCleared(undefined);
+      setUnticked([]);
     },
     [],
   );
@@ -110,11 +115,15 @@ export function FillForm({
     ...notes.filter(({ spaceId }) => space && spaceId === space.id),
     ...notes.filter(({ spaceId }) => spaceId === null),
   ]);
+  const spaceFiles = (space && files[space.id]) ?? [];
+  const chosenFiles = spaceFiles.filter(({ id }) => fileIds.includes(id));
+  const fileNames = chosenFiles.map(({ title }) => title);
   const prompt = buildPrompt({
     template,
     spaceName: space?.name,
     details,
     notes: picked.loaded,
+    attached: fileNames,
     language,
   });
   // Parts the AI copies from the user's own data, checked before saving.
@@ -124,12 +133,34 @@ export function FillForm({
   // The user's own photos go in later, so they stay out of the chat.
   const photos = titles("file");
   const missing = missingDetails[space?.id ?? ""] ?? [];
+  // Only Copy prompt leaves the ticked files behind.
+  const leftBehind = copy === "copied" || copy === "blocked" ? fileNames : [];
 
   function change(key: string, value: string) {
     store(key, value || null);
     setCopy(undefined);
     setError(undefined);
     setCleared(undefined);
+    setUnticked([]);
+  }
+
+  // A tick on a note or a file changes the prompt.
+  function onTick() {
+    setCopy(undefined);
+    setError(undefined);
+    setUnticked([]);
+  }
+
+  // Another subject has other files and notes, so say which ticks it takes away.
+  // Notes with no subject stay.
+  function changeSpace(next: string) {
+    const gone = picked.notes.filter(
+      ({ id, spaceId }) => picked.ids.includes(id) && spaceId !== null && spaceId !== next,
+    );
+    change(spaceKey, next);
+    setUnticked([...fileNames, ...gone.map(({ title }) => title)]);
+    setFileIds([]);
+    picked.drop(gone.map(({ id }) => id));
   }
 
   // The task must be typed before the prompt is copied or sent.
@@ -140,34 +171,50 @@ export function FillForm({
     return false;
   }
 
+  // Puts the prompt on the page and copies it. False when copying is blocked, and then
+  // the prompt is open and selected, ready to copy by hand.
+  async function copyText(blocked: "blocked" | "pdfBlocked") {
+    // On the page now, so it can be selected if copying fails.
+    flushSync(() => setShowPrompt(true));
+    store(askedKey, "1");
+    try {
+      await navigator.clipboard.writeText(prompt);
+      return true;
+    } catch {
+      // Blocked, or the page is not on https. At once, since a field in a closed box
+      // cannot take the focus.
+      flushSync(() => {
+        setCopy(blocked);
+        setPromptOpen(true);
+      });
+      promptField.current?.focus();
+      promptField.current?.select();
+      return false;
+    }
+  }
+
   // Before sending files: the prompt is copied too, since some apps leave it out. Not
   // waited for, so the share sheet still opens within the tap.
   function beforeSend() {
     if (!ready()) return false;
+    setCopy(undefined);
     setShowPrompt(true);
     store(askedKey, "1");
     navigator.clipboard.writeText(prompt).catch(() => {});
     return true;
   }
 
+  // Before making the one PDF: the prompt is copied, to paste where the PDF is attached.
+  // Undefined when the task is not typed yet.
+  function beforePdf() {
+    if (!ready()) return;
+    setCopy(undefined);
+    return copyText("pdfBlocked");
+  }
+
   async function copyPrompt() {
     if (!ready()) return;
-    // Put the prompt on the page now, so it can be selected if copying fails.
-    flushSync(() => setShowPrompt(true));
-    store(askedKey, "1");
-    try {
-      await navigator.clipboard.writeText(prompt);
-      setCopy("copied");
-    } catch {
-      // Blocked, or the page is not on https. Open and select it, ready to copy by hand.
-      // At once, since a field in a closed box cannot take the focus.
-      flushSync(() => {
-        setCopy("blocked");
-        setPromptOpen(true);
-      });
-      promptField.current?.focus();
-      promptField.current?.select();
-    }
+    if (await copyText("blocked")) setCopy("copied");
   }
 
   return (
@@ -190,7 +237,7 @@ export function FillForm({
             id={`${id}-space`}
             className="w-full bg-card sm:w-72"
             value={space?.id ?? ""}
-            onChange={(event) => change(spaceKey, event.target.value)}
+            onChange={(event) => changeSpace(event.target.value)}
           >
             <NativeSelectOption value="">{t("space.none")}</NativeSelectOption>
             {spaces.map(({ id, name }) => (
@@ -199,6 +246,9 @@ export function FillForm({
               </NativeSelectOption>
             ))}
           </NativeSelect>
+          <p role="status" className="wrap-anywhere text-muted-foreground empty:hidden">
+            {unticked.length > 0 && <Say k="fill.unticked" args={[unticked.join(", ")]} />}
+          </p>
         </div>
       )}
 
@@ -246,23 +296,23 @@ export function FillForm({
         <ErrorText>{error}</ErrorText>
       </div>
 
-      <PickNotes
-        picked={picked}
-        onPick={() => {
-          setCopy(undefined);
-          setError(undefined);
-        }}
-      />
+      <PickNotes picked={picked} onPick={onTick} />
 
       {(space || picked.loaded.length > 0) && (
         <SendFiles
           key={space?.id}
-          files={(space && files[space.id]) ?? []}
+          files={spaceFiles}
+          chosen={chosenFiles}
+          onPick={(id, on) => {
+            onTick();
+            setFileIds((ids) => (on ? [...ids, id] : ids.filter((other) => other !== id)));
+          }}
           hasNotes={picked.loaded.length > 0}
           waiting={picked.loading}
           prompt={prompt}
           title={t("fill.filesTitle", template.name)}
           onSend={beforeSend}
+          onPdf={beforePdf}
         />
       )}
 
@@ -286,28 +336,30 @@ export function FillForm({
                 <Say k="fill.copied" />
               </p>
             )}
-            {copy === "blocked" && (
+            {(copy === "blocked" || copy === "pdfBlocked") && (
               <p className="text-base font-semibold">
                 <Say k="fill.blocked" />
               </p>
             )}
           </div>
-          {showPrompt && (
-            <p className="rounded-xl bg-accent p-4 text-accent-foreground">
-              <Say k="fill.attach" />
+          {showPrompt && (leftBehind.length > 0 || results.length > 0 || photos.length > 0) && (
+            <div className="space-y-1 rounded-xl bg-accent p-4 wrap-anywhere text-accent-foreground">
+              {leftBehind.length > 0 && (
+                <p>
+                  <Say k="fill.leftFiles" args={[leftBehind.join(", ")]} />
+                </p>
+              )}
               {results.length > 0 && (
-                <>
-                  {" "}
+                <p>
                   <Say k="fill.attachResults" args={[results.join(", ")]} />
-                </>
+                </p>
               )}
               {photos.length > 0 && (
-                <>
-                  {" "}
+                <p>
                   <Say k="fill.photosNotNeeded" args={[photos.join(", ")]} />
-                </>
+                </p>
               )}
-            </p>
+            </div>
           )}
         </div>
 

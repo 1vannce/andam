@@ -70,7 +70,6 @@ Each part the AI must not write has one of three kinds (`blank` in `seed/packs/`
 
 ## 1. Lab worksheet
 
-- **Output:** Word file (`.docx`), A4 or short bond paper. It is printed, the activity is done at home, and it is turned in with documentation.
 - **Header:** above the worksheet title, two columns, no visible borders. The app draws it from the user's saved details:
 
   | Left | Right |
@@ -88,7 +87,6 @@ Each part the AI must not write has one of three kinds (`blank` in `seed/packs/`
 - **Safety precautions:** include them if the rubric grades them.
 - **Documentation:** the user's own photos or screenshots, with captions.
 - **Sources:** listed on the last page.
-- **Last step:** run "unslop" on the text (an editing pass that removes AI-sounding writing).
 
 ## 2. Calculations
 
