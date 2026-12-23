@@ -27,13 +27,19 @@ const noChange = () => () => {};
 // the photos and PDFs are saved as one PDF to attach in the chat.
 export function SendFiles({
   files,
+  chosen,
+  onPick,
   hasNotes,
   waiting,
   prompt,
   title,
   onSend,
+  onPdf,
 }: {
   files: SendFile[];
+  // The ticked ones, kept by the page, since they are named in the prompt.
+  chosen: SendFile[];
+  onPick: (id: string, on: boolean) => void;
   hasNotes: boolean;
   // The prompt is not ready yet, since a ticked note is still loading.
   waiting: boolean;
@@ -43,8 +49,10 @@ export function SendFiles({
   // Checks the task and starts copying the prompt. False when the task is not typed
   // yet. It must not wait, or the share sheet may no longer count as opened by the tap.
   onSend: () => boolean;
+  // Checks the task and copies the prompt, and resolves to whether it was copied.
+  // Undefined when the task is not typed yet.
+  onPdf: () => Promise<boolean> | undefined;
 }) {
-  const [picked, setPicked] = useState<string[]>([]);
   // Files already loaded, by the IDs they were loaded for.
   const [ready, setReady] = useState<{ ids: string; files: File[] }>();
   const [busy, setBusy] = useState<"send" | "pdf">();
@@ -72,12 +80,11 @@ export function SendFiles({
     [],
   );
 
-  const chosen = files.filter(({ id }) => picked.includes(id));
   const ids = chosen.map(({ id }) => id).join();
   const notInPdf = chosen.filter(({ extension }) => !fitsInPdf(extension));
 
   function pick(id: string, on: boolean) {
-    setPicked(on ? [...picked, id] : picked.filter((other) => other !== id));
+    onPick(id, on);
     setNote(undefined);
     setError(undefined);
     setGone([]);
@@ -153,6 +160,8 @@ export function SendFiles({
     setError(undefined);
     setGone([]);
     setFinished(0);
+    const copying = onPdf();
+    if (!copying) return;
     setBusy("pdf");
     try {
       const { makeOnePdf } = await import("@/lib/send-files");
@@ -160,10 +169,11 @@ export function SendFiles({
       if (pdf.pages > 0) {
         saveToDevice(new Blob([pdf.bytes], { type: "application/pdf" }), fileName(title, "pdf"));
       }
+      const copied = await copying;
       setGone(pdf.gone);
       setNote(
         [
-          t(pdf.pages > 0 ? "send.pdfSaved" : "send.noPdf"),
+          t(pdf.pages === 0 ? "send.noPdf" : copied ? "send.pdfSavedCopied" : "send.pdfSaved"),
           pdf.failed > 0 && t("send.pdfFailed", pdf.failed),
           notInPdf.length > 0 &&
             t("send.attachYourself", notInPdf.map((file) => file.title).join(", ")),
@@ -194,7 +204,7 @@ export function SendFiles({
             <label className="flex min-h-12 min-w-0 items-center gap-3 wrap-anywhere">
               <input
                 type="checkbox"
-                checked={picked.includes(id)}
+                checked={chosen.some((file) => file.id === id)}
                 onChange={(event) => pick(id, event.target.checked)}
                 className="size-5 shrink-0 accent-primary"
               />
@@ -243,7 +253,7 @@ export function SendFiles({
                   id={id}
                   title={title}
                   onRemoved={() => {
-                    setPicked((list) => list.filter((other) => other !== id));
+                    onPick(id, false);
                     setGone((list) => list.filter((file) => file.id !== id));
                   }}
                 />

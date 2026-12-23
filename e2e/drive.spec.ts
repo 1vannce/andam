@@ -200,6 +200,7 @@ test("a Drive file goes into the one PDF, and one that is gone can be removed", 
 
   await openFormat(page, /^Simple notes/);
   await page.getByLabel("Subject (optional)").selectOption("Sample Biology");
+  await page.getByLabel("What is the task?").fill("Summarize these");
   await page.getByRole("checkbox", { name: /Group essay/ }).check();
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Save as one PDF" }).click();

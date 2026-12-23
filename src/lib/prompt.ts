@@ -9,6 +9,8 @@ export type PromptInput = {
   notes?: { title: string; text: string }[];
   // The language the AI writes and explains in. English when left out.
   language?: LanguageChoice;
+  // The names of the ticked files, which the user attaches or shares with the prompt.
+  attached?: string[];
   // False when Andam sends the prompt to its own AI help, which takes text only.
   filesAttached?: boolean;
 };
@@ -60,6 +62,7 @@ export function buildPrompt({
   details,
   notes = [],
   language,
+  attached = [],
   filesAttached = true,
 }: PromptInput): string {
   const { name, sections, rules } = template;
@@ -131,7 +134,9 @@ export function buildPrompt({
     !filesAttached &&
       "## Files\nNo photos or files come with this prompt. Do not ask for any. Leave every part that needs one blank, as above.",
     filesAttached && [
-      "## Files\nI attach my photos or files in this chat. If one is missing or you cannot read it, ask me before you start.",
+      attached.length > 0
+        ? `## Files\nThese files go with this message: ${attached.join(", ")}. They may come one by one or joined into one PDF. If one is missing or you cannot read it, ask me before you start.`
+        : "## Files\nI picked no files to go with this message. If I attach any, use them. If the task needs one that is not here, ask me before you start.",
       files.length > 0 &&
         `I add the photos for ${files.join(", ")} myself, so they are not attached here. Do not ask for them.`,
       results.length > 0 &&

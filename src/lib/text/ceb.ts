@@ -654,8 +654,9 @@ export const ceb: Strings = {
   "fill.copied": "Andam na! Nakopya na. I-paste na sa imong AI chat.",
   "fill.blocked":
     "Gibabagan sa imong browser ang pagkopya. Napili na ang prompt sa ubos, busa kopyaha kini nimo.",
-  "fill.attach":
-    "I-attach pud sa chat ang imong mga litrato o file. Dili sila apil sa prompt.",
+  "fill.leftFiles": (names: string) =>
+    `Wala makopya, busa i-attach sa imong AI chat: ${names}.`,
+  "fill.unticked": (names: string) => `Gikuha ang tick kay giilisan ang subject: ${names}.`,
   "fill.attachResults": (parts: string) =>
     `Kung andam na ang imong resulta para sa ${parts}, i-attach pud ang litrato niini.`,
   "fill.photosNotNeeded": (parts: string) =>
@@ -773,6 +774,8 @@ export const ceb: Strings = {
   "send.failed":
     "Wala nahuman ang pagpadala. Kopyaha ang prompt ug i-attach ang imong mga file sa chat.",
   "send.pdfSaved": "Na-save na. I-attach ang PDF sa imong AI chat.",
+  "send.pdfSavedCopied":
+    "Na-save ang PDF ug nakopya ang teksto. Sa imong AI chat, i-attach ang PDF, unya i-paste.",
   "send.noPdf": "Walay PDF nga na-save.",
   "send.pdfFailed": (count: number) =>
     count === 1
