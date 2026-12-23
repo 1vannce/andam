@@ -123,6 +123,7 @@ export function TaskRow({
             <Button
               variant="ghost"
               className="px-3"
+              data-edit={task.id}
               aria-label={t("tasks.editNamed", task.title)}
               aria-expanded={beside ? editing : undefined}
               onClick={onEdit}

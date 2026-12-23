@@ -1,5 +1,6 @@
 "use client";
 
+import { PlusIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { useId, useLayoutEffect, useState, type ReactNode } from "react";
 import { ErrorText } from "@/components/error-text";
@@ -9,6 +10,7 @@ import { Button, buttonVariants, WRAPPING } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
+import { isReadable } from "@/lib/class-times";
 import { findDetails, type Found } from "@/lib/details-reader";
 import { reviewDetails } from "@/lib/details-review";
 import { itemsToLines, type Piece } from "@/lib/page-lines";
@@ -38,9 +40,19 @@ type Row = {
   meetings: Meeting[];
   // The name as read, when it is in capitals and can be in Title Case instead.
   caps?: string;
+  // Its fields show. They start open when something needs a look.
+  open: boolean;
 };
 
+// A row with no name, or with a class time that would show on no day.
+const needsLook = (name: string, meetings: Meeting[]) =>
+  !name.trim() || meetings.some((meeting) => !isReadable(meeting));
+
 const EMPTY_MEETING: Meeting = { days: "", time: "", room: "" };
+
+// "MW 7:30-9:00 AM, NGE 301"
+const timeLine = ({ days, time, room }: Meeting) =>
+  [`${days} ${time}`.trim(), room.trim()].filter(Boolean).join(", ");
 
 // A pasted list, one line under the other, as a page would have it.
 const asPage = (text: string): Piece[] =>
@@ -107,6 +119,7 @@ export function StudyLoadForm({
           name: title,
           color,
           meetings: subject.meetings,
+          open: needsLook(title, subject.meetings),
           // A code standing in for a name stays as it is.
           caps: subject.name && titleCase(title) !== title ? title : undefined,
         };
@@ -177,7 +190,11 @@ export function StudyLoadForm({
         <p className="text-xl font-semibold">
           <Say k="load.done" args={[done]} />
         </p>
-        <Link href="/spaces" className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}>
+        {/* The main step, unless the details below are still to be checked. */}
+        <Link
+          href="/spaces"
+          className={cn(buttonVariants({ variant: found ? "outline" : "default" }), WRAPPING)}
+        >
           <Say k="load.seeSubjects" />
         </Link>
       </div>,
@@ -310,100 +327,139 @@ export function StudyLoadForm({
                 )}
               >
                 <legend className="sr-only">{row.name}</legend>
-                <label className="flex min-h-12 items-center gap-3 font-semibold">
-                  <input
-                    type="checkbox"
-                    checked={row.keep}
-                    onChange={(event) => change(i, { keep: event.target.checked })}
-                    className="size-5 accent-primary"
-                  />
-                  <Say k="load.keep" />
-                </label>
-                <div className="space-y-2">
-                  <label htmlFor={`${id}-name-${i}`} className="block font-semibold">
-                    <Say k="load.name" />
+                <div>
+                  <label className="flex min-h-12 min-w-0 items-center gap-3 font-semibold">
+                    <input
+                      type="checkbox"
+                      checked={row.keep}
+                      onChange={(event) => change(i, { keep: event.target.checked })}
+                      className="size-5 shrink-0 accent-primary"
+                    />
+                    {row.color && (
+                      <span
+                        aria-hidden
+                        className={cn("size-3 shrink-0 rounded-full", DOT[row.color])}
+                      />
+                    )}
+                    <span className="min-w-0 wrap-anywhere">
+                      <span className="sr-only">
+                        <Say k="load.keep" />{" "}
+                      </span>
+                      {row.name}
+                    </span>
                   </label>
-                  <Input
-                    id={`${id}-name-${i}`}
-                    value={row.name}
-                    onChange={(event) => change(i, { name: event.target.value })}
-                    maxLength={80}
-                    required={row.keep}
-                    autoComplete="off"
-                    className="bg-background"
-                  />
-                  {match && (
-                    <p className="text-muted-foreground">
-                      <Say k="load.updates" />
-                    </p>
-                  )}
+                  <p className="pl-8 text-sm text-muted-foreground wrap-anywhere">
+                    {row.meetings.map(timeLine).filter(Boolean).join("; ") || (
+                      <Say k="load.noTime" />
+                    )}
+                  </p>
                 </div>
-                {!match?.color && (
-                  <div className="space-y-2">
-                    <label
-                      htmlFor={`${id}-color-${i}`}
-                      className="flex items-center gap-2 font-semibold"
-                    >
-                      {row.color && (
-                        <span aria-hidden className={cn("size-3 rounded-full", DOT[row.color])} />
-                      )}
-                      <Say k="color.title" />
-                    </label>
-                    <NativeSelect
-                      id={`${id}-color-${i}`}
-                      value={row.color ?? ""}
-                      onChange={(event) =>
-                        change(i, { color: (event.target.value || null) as SubjectColor | null })
-                      }
-                      className="w-full bg-background sm:w-56"
-                    >
-                      {SUBJECT_COLORS.map((color) => (
-                        <NativeSelectOption key={color} value={color}>
-                          {t(`color.${color}`)}
-                        </NativeSelectOption>
-                      ))}
-                    </NativeSelect>
-                  </div>
+                {match && (
+                  <p className="text-muted-foreground">
+                    <Say k="load.updates" />
+                  </p>
                 )}
-                {row.meetings.map((meeting, m) => (
-                  <div key={m} className="grid items-end gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
-                    {(["days", "time", "room"] as const).map((part) => (
-                      <div key={part} className="space-y-1">
+                <details
+                  open={row.open}
+                  onToggle={(event) => {
+                    const { open } = event.currentTarget;
+                    // By the newest rows, since several can open at once.
+                    setRows((now) => now?.map((other, j) => (j === i ? { ...other, open } : other)));
+                  }}
+                >
+                  <summary className="min-h-12 cursor-pointer rounded-lg py-3 font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring">
+                    <Say k="load.change" />
+                    <span className="sr-only">: {row.name}</span>
+                  </summary>
+                  <div className="space-y-3">
+                    <div className="space-y-2">
+                      <label htmlFor={`${id}-name-${i}`} className="block font-semibold">
+                        <Say k="load.name" />
+                      </label>
+                      <Input
+                        id={`${id}-name-${i}`}
+                        value={row.name}
+                        onChange={(event) => change(i, { name: event.target.value })}
+                        maxLength={80}
+                        required={row.keep}
+                        // A closed box would keep the browser from pointing at it.
+                        onInvalid={(event) => {
+                          const fold = event.currentTarget.closest("details");
+                          if (fold) fold.open = true;
+                        }}
+                        autoComplete="off"
+                        className="bg-background"
+                      />
+                    </div>
+                    {!match?.color && (
+                      <div className="space-y-2">
                         <label
-                          htmlFor={`${id}-${i}-${m}-${part}`}
-                          className="block text-sm font-semibold"
+                          htmlFor={`${id}-color-${i}`}
+                          className="flex items-center gap-2 font-semibold"
                         >
-                          <Say k={`load.${part}`} />
+                          {row.color && (
+                            <span aria-hidden className={cn("size-3 rounded-full", DOT[row.color])} />
+                          )}
+                          <Say k="color.title" />
                         </label>
-                        <Input
-                          id={`${id}-${i}-${m}-${part}`}
-                          value={meeting[part]}
-                          onChange={(event) => changeMeeting(i, m, { [part]: event.target.value })}
-                          maxLength={40}
-                          autoComplete="off"
-                          className="bg-background"
-                        />
+                        <NativeSelect
+                          id={`${id}-color-${i}`}
+                          value={row.color ?? ""}
+                          onChange={(event) =>
+                            change(i, { color: (event.target.value || null) as SubjectColor | null })
+                          }
+                          className="w-full bg-background sm:w-56"
+                        >
+                          {SUBJECT_COLORS.map((color) => (
+                            <NativeSelectOption key={color} value={color}>
+                              {t(`color.${color}`)}
+                            </NativeSelectOption>
+                          ))}
+                        </NativeSelect>
+                      </div>
+                    )}
+                    {row.meetings.map((meeting, m) => (
+                      <div key={m} className="grid items-end gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
+                        {(["days", "time", "room"] as const).map((part) => (
+                          <div key={part} className="space-y-1">
+                            <label
+                              htmlFor={`${id}-${i}-${m}-${part}`}
+                              className="block text-sm font-semibold"
+                            >
+                              <Say k={`load.${part}`} />
+                            </label>
+                            <Input
+                              id={`${id}-${i}-${m}-${part}`}
+                              value={meeting[part]}
+                              onChange={(event) => changeMeeting(i, m, { [part]: event.target.value })}
+                              maxLength={40}
+                              autoComplete="off"
+                              className="bg-background"
+                            />
+                          </div>
+                        ))}
+                        <Button
+                          variant="ghost"
+                          aria-label={t("load.removeTimeNamed", m + 1)}
+                          onClick={() =>
+                            change(i, { meetings: row.meetings.filter((_, n) => n !== m) })
+                          }
+                        >
+                          <Say k="load.removeTime" />
+                        </Button>
                       </div>
                     ))}
-                    <Button
-                      variant="ghost"
-                      aria-label={t("load.removeTimeNamed", m + 1)}
-                      onClick={() =>
-                        change(i, { meetings: row.meetings.filter((_, n) => n !== m) })
-                      }
-                    >
-                      <Say k="load.removeTime" />
-                    </Button>
+                    {row.meetings.length < MAX_MEETINGS && (
+                      <Button
+                        variant="gray"
+                        onClick={() => change(i, { meetings: [...row.meetings, EMPTY_MEETING] })}
+                      >
+                        <PlusIcon aria-hidden data-icon="inline-start" />
+                        <Say k="load.addTime" />
+                      </Button>
+                    )}
                   </div>
-                ))}
-                {row.meetings.length < MAX_MEETINGS && (
-                  <Button
-                    variant="outline"
-                    onClick={() => change(i, { meetings: [...row.meetings, EMPTY_MEETING] })}
-                  >
-                    <Say k="load.addTime" />
-                  </Button>
-                )}
+                </details>
               </fieldset>
             </li>
           );
@@ -423,6 +479,7 @@ export function StudyLoadForm({
                   ...rows.map(({ color }) => color),
                 ]),
                 meetings: [EMPTY_MEETING],
+                open: true,
               },
             ])
           }

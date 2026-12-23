@@ -6,11 +6,13 @@ test("a format shared by a code reaches a classmate, who reads it first", async 
   nextStudent,
 }) => {
   await page.goto("/formats");
+  await page.getByText("More ways to get formats").click();
   await page.getByRole("link", { name: "Share formats" }).click();
   await page.getByRole("textbox", { name: "Name of what you share" }).fill("Chem 101");
   await page.getByRole("checkbox", { name: "Simple notes" }).check();
   await page.getByRole("button", { name: "Make a code" }).click();
   await expect(page.getByText("Your code is ready")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What you share now" })).toBeFocused();
   const code = (await page.getByText(/^[A-Z0-9]{5}-[A-Z0-9]{5}$/).textContent())!;
 
   const context = await browser.newContext();

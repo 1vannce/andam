@@ -191,7 +191,7 @@ export function SendFiles({
       <ul className="space-y-1 empty:hidden">
         {files.map(({ id, title }) => (
           <li key={id}>
-            <label className="flex min-h-12 items-center gap-3 break-all">
+            <label className="flex min-h-12 min-w-0 items-center gap-3 wrap-anywhere">
               <input
                 type="checkbox"
                 checked={picked.includes(id)}

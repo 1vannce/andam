@@ -20,3 +20,10 @@ test("says a work is too long instead of offering the buttons", () => {
   expect(html).toContain("too long for AI help");
   expect(html).not.toContain("Make a quiz");
 });
+
+test("starts folded, with what goes to the AI said above its buttons", () => {
+  const html = renderToStaticMarkup(<MakeFromWork workId="w" text="Notes" aiOn />);
+  expect(html).toMatch(/<details><summary[^>]*>/);
+  expect(html.indexOf("to Groq, a free AI service")).toBeGreaterThan(0);
+  expect(html.indexOf("to Groq, a free AI service")).toBeLessThan(html.indexOf("Make flashcards"));
+});

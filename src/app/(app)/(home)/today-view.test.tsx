@@ -130,3 +130,10 @@ test("with no class times, the greeting does not say there are no classes", () =
   const both = renderToStaticMarkup(<TodayCounts subjects={[tuesday, unread]} dueDates={[]} />);
   expect(both).toContain("Andam na ka?");
 });
+
+test("with no class times, the way to add them shows only once there are subjects", () => {
+  expect(renderToStaticMarkup(<TodayView subjects={[]} />)).toContain("Add class times");
+  const none = renderToStaticMarkup(<TodayView subjects={[]} hasSubjects={false} />);
+  expect(none).toContain("No class times yet.");
+  expect(none).not.toContain("Add class times");
+});

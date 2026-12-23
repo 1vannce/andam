@@ -22,14 +22,9 @@ export default function NotesPage() {
   return (
     <div className="space-y-8">
       <div className="space-y-4">
-        <div className="space-y-2">
-          <PageTitle>
-            <Say k="nav.notes" />
-          </PageTitle>
-          <p className="text-muted-foreground">
-            <Say k="notes.pageText" />
-          </p>
-        </div>
+        <PageTitle>
+          <Say k="nav.notes" />
+        </PageTitle>
         <Link href="/items/new" className={cn(buttonVariants(), WRAPPING)}>
           <NotePencilIcon aria-hidden data-icon="inline-start" />
           <Say k="note.start" />

@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { PDFDocument, StandardFonts } from "pdf-lib";
-import { expect, menu, openSettings, test } from "./fixtures";
+import { expect, menu, openSettings, test, openRows } from "./fixtures";
 
 // Made-up documents only.
 const LOAD = [
@@ -239,7 +239,8 @@ test("a photo and a scan of a study load are read on the device", async ({ home:
   await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toHaveCount(0);
   await pick();
   const names = page.getByRole("textbox", { name: "Subject name" });
-  await expect(names).toHaveCount(3, { timeout: 60_000 });
+  await openRows(page);
+  await expect(names).toHaveCount(3);
   await expect(names.nth(1)).toHaveValue("Understanding the Self");
   await expect(page.getByRole("textbox", { name: "Time" }).first()).toHaveValue("7:30-9:00 AM");
   await expect(box(page, "New value for Name")).toHaveValue("SAMPLE, PERSON A.");

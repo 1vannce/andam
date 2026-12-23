@@ -89,6 +89,8 @@ export function OwnFormatForm({
   const [rules, setRules] = useState(format.rules.join("\n"));
   const [done, setDone] = useState(false);
   const { pending, error, save } = useSave();
+  // The part whose Remove was tapped once, when it has text to lose.
+  const [removing, setRemoving] = useState<number>();
 
   const [start, setStart] = useState(from ?? "");
   // Where focus goes after a part moves or is removed, so it is not lost.
@@ -112,8 +114,18 @@ export function OwnFormatForm({
   }
 
   // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
-  useLayoutEffect(() => () => setDone(false), []);
-  const typed = () => setDone(false);
+  useLayoutEffect(
+    () => () => {
+      setDone(false);
+      setRemoving(undefined);
+    },
+    [],
+  );
+  // Any change is a no to removing.
+  const typed = () => {
+    setDone(false);
+    setRemoving(undefined);
+  };
   // A new format is saved and opened, so the next visit starts over.
   const startOver = () => {
     setName(firstName);
@@ -136,6 +148,8 @@ export function OwnFormatForm({
     focusNext.current = `${fieldId}-${part.key}-${end ? other : button}`;
   };
   const remove = (i: number) => {
+    const { key, title, instructions } = parts[i];
+    if ((title.trim() || instructions.trim()) && removing !== key) return setRemoving(key);
     const next = parts.filter((_, n) => n !== i);
     setParts(next);
     typed();
@@ -313,37 +327,39 @@ export function OwnFormatForm({
                       </div>
                     </>
                   )}
-                  <div className="-ml-3 flex flex-wrap">
+                  <div className="-ml-3 flex flex-wrap items-center">
                     <Button
                       variant="ghost"
-                      className="px-3"
+                      className="size-12 p-0"
                       disabled={i === 0}
                       id={`${at}-up`}
                       aria-label={t("own.moveUpNamed", i + 1)}
                       onClick={() => move(i, i - 1, "up")}
                     >
-                      <ArrowUpIcon aria-hidden data-icon="inline-start" />
-                      <Say k="own.moveUp" />
+                      <ArrowUpIcon aria-hidden />
                     </Button>
                     <Button
                       variant="ghost"
-                      className="px-3"
+                      className="size-12 p-0"
                       disabled={i === parts.length - 1}
                       id={`${at}-down`}
                       aria-label={t("own.moveDownNamed", i + 1)}
                       onClick={() => move(i, i + 1, "down")}
                     >
-                      <ArrowDownIcon aria-hidden data-icon="inline-start" />
-                      <Say k="own.moveDown" />
+                      <ArrowDownIcon aria-hidden />
                     </Button>
+                    {/* Away from the arrows, so a missed tap does not remove the part. */}
                     <Button
-                      variant="ghost"
-                      className="px-3"
+                      variant={removing === part.key ? "destructive" : "ghost"}
+                      className="ml-auto px-3"
                       disabled={parts.length === 1}
-                      aria-label={t("own.removeNamed", i + 1)}
+                      aria-label={t(
+                        removing === part.key ? "own.removeSureNamed" : "own.removeNamed",
+                        i + 1,
+                      )}
                       onClick={() => remove(i)}
                     >
-                      <Say k="own.remove" />
+                      <Say k={removing === part.key ? "own.removeSure" : "own.remove"} />
                     </Button>
                   </div>
                 </li>
@@ -394,7 +410,7 @@ export function OwnFormatForm({
           {id && (
             <Link
               href={`/fill/${id}`}
-              className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}
+              className={cn(buttonVariants({ variant: "gray" }), WRAPPING)}
             >
               <Say k="formats.use" />
             </Link>

@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { PDFDocument } from "pdf-lib";
-import { expect, test } from "./fixtures";
+import { expect, test, openRows } from "./fixtures";
 
 // Made-up study loads only.
 
@@ -51,7 +51,8 @@ test("a scan with codes in letters is split into its subjects, in Title Case if 
   const file = page.getByLabel("Study load (PDF or photos)");
   await expect(file).toBeEnabled();
   await file.setInputFiles({ name: "scan.pdf", mimeType: "application/pdf", buffer });
-  await expect(names(page)).toHaveCount(4, { timeout: 60_000 });
+  await openRows(page);
+  await expect(names(page)).toHaveCount(4);
   const read = [
     "KITE MAKING FOR BAKERS",
     "PAPER BOATS II",
@@ -100,6 +101,16 @@ test("the check step says what was not read, and keeps those lines on the device
   await expect(page.getByText("#? Hidden Knitting 2 F 1:15-3:15 PM LAB 78")).toBeVisible();
   await expect(page.getByText("This file could not be split into subjects.")).toHaveCount(0);
   await expect(page.getByRole("checkbox", { name: /Title Case/ })).toHaveCount(0);
+  // A row that reads well stays folded. A name taken out opens it again on saving.
+  const fold = page.locator("details").filter({ hasText: "Change" });
+  await expect(fold).not.toHaveAttribute("open");
+  await openRows(page);
+  await names(page).fill("");
+  await fold.locator("summary").click();
+  await expect(names(page)).toBeHidden();
+  await page.getByRole("button", { name: "Set up 1 subject" }).click();
+  await expect(names(page)).toBeFocused();
+  await names(page).fill("Kite Making");
   await page.getByRole("button", { name: "Set up 1 subject" }).click();
   await expect(page.getByText("1 subject is set up.")).toBeVisible();
   expect(sent.join("\n")).toContain("Kite Making");

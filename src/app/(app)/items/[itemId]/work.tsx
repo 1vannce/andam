@@ -60,53 +60,77 @@ export function Work({
   saved,
   missingDetails,
   formulas,
+  view,
+  practice = false,
   children,
-}: Props & PhotoProps & SavedProps & { children: ReactNode }) {
+}: Props &
+  PhotoProps &
+  SavedProps & {
+    // A module's way to use this work, such as flashcards to flip.
+    view?: ReactNode;
+    // It is for practice, so its view comes first, and the files are the second step.
+    practice?: boolean;
+    children: ReactNode;
+  }) {
   const [editing, setEditing] = useState(false);
   // The photos as they are on the page now, captions being typed included.
   const [current, setCurrent] = useState(photos);
   // Its keyboard makes this page shorter (`viewport` in ./page.tsx), for captions too.
   useKeyboard();
+  const editButton = useRef<HTMLButtonElement>(null);
   if (editing) {
     return (
       <WorkForm
         work={work}
         spaces={spaces}
         isNote={isNote}
-        onClose={() => setEditing(false)}
+        onClose={() => {
+          setEditing(false);
+          // After the button shows again.
+          requestAnimationFrame(() => editButton.current?.focus());
+        }}
       />
     );
   }
 
   const space = spaces.find(({ id }) => id === work.spaceId);
+  const download = (
+    <div data-tour="item-download">
+      <Download
+        title={work.title}
+        quiet={practice}
+        pieces={[
+          {
+            text: work.text,
+            templateKind: work.templateKind,
+            parts,
+            photos: current.filter(({ fileId }) => !missing.includes(fileId)),
+            saved,
+          },
+        ]}
+        formulas={formulas}
+      />
+    </div>
+  );
   return (
     <article className="space-y-6">
       <div className="space-y-2 break-words">
         <PageTitle>{work.title}</PageTitle>
-        {space && (
-          <Link
-            href={`/spaces/${space.id}`}
-            className={cn(buttonVariants({ variant: "gray" }), WRAPPING, "min-h-12")}
-          >
-            <span className="min-w-0">{space.name}</span>
-          </Link>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {space && (
+            <Link
+              href={`/spaces/${space.id}`}
+              className={cn(buttonVariants({ variant: "gray" }), WRAPPING, "min-h-12")}
+            >
+              <span className="min-w-0">{space.name}</span>
+            </Link>
+          )}
+          <Button ref={editButton} variant="outline" onClick={() => setEditing(true)}>
+            <Say k="tasks.edit" />
+          </Button>
+        </div>
       </div>
-      <div data-tour="item-download">
-        <Download
-          title={work.title}
-          pieces={[
-            {
-              text: work.text,
-              templateKind: work.templateKind,
-              parts,
-              photos: current.filter(({ fileId }) => !missing.includes(fileId)),
-              saved,
-            },
-          ]}
-          formulas={formulas}
-        />
-      </div>
+      {!practice && download}
       {missingDetails && (
         <p className="text-muted-foreground">
           {missingDetails.length === 0 ? (
@@ -130,6 +154,8 @@ export function Work({
           )}
         </p>
       )}
+      {view}
+      {practice && download}
       {/* The saved work on its paper (src/components/document-view.tsx). */}
       {children}
       {parts.some((part) => part.photos) && (
@@ -144,9 +170,6 @@ export function Work({
         />
       )}
       <div className="flex flex-wrap gap-2">
-        <Button variant="outline" onClick={() => setEditing(true)}>
-          <Say k="tasks.edit" />
-        </Button>
         <DeleteButton action={() => deleteWork({ id: work.id })} />
       </div>
     </article>
@@ -189,6 +212,7 @@ function WorkForm({ work, spaces, isNote, onClose }: Props & { onClose: () => vo
           onChange={(event) => setTitle(event.target.value)}
           required
           maxLength={200}
+          autoFocus
           autoComplete="off"
           className="bg-card"
         />

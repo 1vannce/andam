@@ -187,7 +187,7 @@ export function EditFormatForm({
           </Button>
           <Link
             href={`/fill/${template.id}`}
-            className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}
+            className={cn(buttonVariants({ variant: "gray" }), WRAPPING)}
           >
             <Say k="formats.use" />
           </Link>
@@ -218,7 +218,7 @@ function ResetButton({ id, onReset }: { id: string; onReset: () => void }) {
       </p>
       <div className="flex flex-wrap gap-3">
         <Button
-          variant="outline"
+          variant={asking ? "destructive" : "outline"}
           disabled={pending}
           onClick={() =>
             asking ? save(() => resetFormat({ id }), { onSaved: onReset }) : setAsking(true)

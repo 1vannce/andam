@@ -91,6 +91,7 @@ function NameBox({ onCancel }: { onCancel: () => void }) {
   const { pending, error, save } = useSave();
   const id = useId();
   const field = useRef<HTMLInputElement>(null);
+  const [added, setAdded] = useState<string>();
 
   return (
     <form
@@ -98,8 +99,10 @@ function NameBox({ onCancel }: { onCancel: () => void }) {
       onSubmit={(event) => {
         event.preventDefault();
         // The box stays open for the next one, since subjects are often added in a row.
+        setAdded(undefined);
         save(() => addSpace({ name }), {
           onSaved: () => {
+            setAdded(name.trim());
             setName("");
             field.current?.focus();
           },
@@ -123,6 +126,9 @@ function NameBox({ onCancel }: { onCancel: () => void }) {
         />
       </div>
       <ErrorText>{error}</ErrorText>
+      <p role="status" className="text-muted-foreground wrap-anywhere empty:hidden">
+        {added && <Say k="spaces.added" args={[added]} />}
+      </p>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={pending}>
           <Say k={pending ? "common.adding" : "spaces.add"} />

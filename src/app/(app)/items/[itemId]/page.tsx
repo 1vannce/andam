@@ -174,9 +174,9 @@ async function Item({ params }: Pick<Props, "params">) {
         saved={saved}
         missingDetails={hasSaved ? missingDetails(sections, details) : null}
         formulas={formulas}
+        view={workViewFor(templateKind)?.({ id: item.id, text, aiOn: aiSettings().enabled })}
+        practice={templateKind === "quiz" || templateKind === "flashcards"}
       >
-        {/* A module's way to use this work, such as flashcards to flip. */}
-        {workViewFor(templateKind)?.({ id: item.id, text, aiOn: aiSettings().enabled })}
         <FullScreenReader title={item.title}>
           <div data-tour="item-paper">
             <DocumentView blocks={blocks} formulas={formulas} />

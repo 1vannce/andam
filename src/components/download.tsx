@@ -27,10 +27,13 @@ export function Download({
   title,
   pieces,
   formulas,
+  quiet = false,
 }: {
   title: string;
   pieces: DownloadPiece[];
   formulas: Formulas;
+  // Where something else on the page is the main thing to do.
+  quiet?: boolean;
 }) {
   const paper: Paper = useStored(PAPER_KEY) === "short" ? "short" : "a4";
   const [making, setMaking] = useState<Kind>();
@@ -126,7 +129,7 @@ export function Download({
             <Button
               key={kind}
               // One main button: PDF is what gets handed in.
-              variant={kind === "pdf" ? "default" : "outline"}
+              variant={kind === "pdf" && !quiet ? "default" : "outline"}
               className="max-sm:flex-1"
               disabled={making !== undefined}
               aria-label={t("download.kind", KINDS[kind])}

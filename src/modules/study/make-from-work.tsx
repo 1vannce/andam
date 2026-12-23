@@ -65,22 +65,29 @@ export function MakeFromWork({
 
   return (
     <section aria-labelledby={`${id}-title`} className="space-y-3">
-      <h2 id={`${id}-title`} className="text-xl font-semibold">
-        <Say k="make.title" />
-      </h2>
-      <p className="text-muted-foreground">
-        <Say k={tooLong ? "make.tooLong" : "make.note"} />
-      </p>
-      {!tooLong && (
-        <div className="flex flex-wrap gap-3">
-          <Button variant="outline" disabled={pending} onClick={() => make("flashcards")}>
-            <Say k={pending && making === "flashcards" ? "make.making" : "make.flashcards"} />
-          </Button>
-          <Button variant="outline" disabled={pending} onClick={() => make("quiz")}>
-            <Say k={pending && making === "quiz" ? "make.making" : "make.quiz"} />
-          </Button>
+      <details>
+        <summary
+          id={`${id}-title`}
+          className="min-h-12 cursor-pointer rounded-lg py-3 text-xl font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring"
+        >
+          <Say k="make.title" />
+        </summary>
+        <div className="space-y-3">
+          <p className="text-muted-foreground">
+            <Say k={tooLong ? "make.tooLong" : "make.note"} />
+          </p>
+          {!tooLong && (
+            <div className="flex flex-wrap gap-3">
+              <Button variant="outline" disabled={pending} onClick={() => make("flashcards")}>
+                <Say k={pending && making === "flashcards" ? "make.making" : "make.flashcards"} />
+              </Button>
+              <Button variant="outline" disabled={pending} onClick={() => make("quiz")}>
+                <Say k={pending && making === "quiz" ? "make.making" : "make.quiz"} />
+              </Button>
+            </div>
+          )}
         </div>
-      )}
+      </details>
       <ErrorText>{error}</ErrorText>
       <p role="status" className="empty:hidden">
         {cutId && (

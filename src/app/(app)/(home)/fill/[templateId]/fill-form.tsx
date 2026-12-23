@@ -79,6 +79,8 @@ export function FillForm({
   // What the last tap on "Copy prompt" did. Typing again makes it old news.
   const [copy, setCopy] = useState<"copied" | "blocked">();
   const [showPrompt, setShowPrompt] = useState(false);
+  // The prompt's text is folded away unless she opens it, or copying fails.
+  const [promptOpen, setPromptOpen] = useState(false);
   const [error, setError] = useState<string>();
   const [cleared, setCleared] = useState<string>();
   const detailsField = useRef<HTMLTextAreaElement>(null);
@@ -156,8 +158,12 @@ export function FillForm({
       await navigator.clipboard.writeText(prompt);
       setCopy("copied");
     } catch {
-      // Blocked, or the page is not on https. Select it, ready to copy by hand.
-      setCopy("blocked");
+      // Blocked, or the page is not on https. Open and select it, ready to copy by hand.
+      // At once, since a field in a closed box cannot take the focus.
+      flushSync(() => {
+        setCopy("blocked");
+        setPromptOpen(true);
+      });
       promptField.current?.focus();
       promptField.current?.select();
     }
@@ -305,18 +311,24 @@ export function FillForm({
         </div>
 
         {showPrompt && (
-          <div className="space-y-2">
-            <label htmlFor={`${id}-prompt`} className="block font-semibold">
-              <Say k="fill.prompt" />
-            </label>
-            <Textarea
+          <details
+            open={promptOpen}
+            onToggle={(event) => setPromptOpen(event.currentTarget.open)}
+          >
+            <summary
               id={`${id}-prompt`}
+              className="min-h-12 cursor-pointer rounded-lg py-3 font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring"
+            >
+              <Say k="fill.prompt" />
+            </summary>
+            <Textarea
+              aria-labelledby={`${id}-prompt`}
               ref={promptField}
               readOnly
               value={prompt}
               className="field-sizing-fixed h-72 bg-card leading-relaxed"
             />
-          </div>
+          </details>
         )}
       </div>
 
@@ -382,7 +394,7 @@ export function FillForm({
         </Paper>
         <Link
           href={`/formats/${template.id}`}
-          className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}
+          className={cn(buttonVariants({ variant: "gray" }), WRAPPING)}
         >
           <Say k="formats.edit" />
         </Link>
