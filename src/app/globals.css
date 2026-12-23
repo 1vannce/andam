@@ -688,13 +688,17 @@
  * Google's file picker (src/lib/drive.ts), pinned to the middle of the screen. Its script
  * focuses the window before Google's own styles have loaded. Without this it is then at the
  * end of the page, so the browser scrolls there and leaves the window far above the screen.
+ * It scrolls when it is taller than the screen, as on a phone turned on its side.
  */
 .picker[role="dialog"] {
   position: fixed !important;
   inset: 0 !important;
   width: fit-content !important;
+  max-width: 100% !important;
   height: fit-content !important;
+  max-height: 100% !important;
   margin: auto !important;
+  overflow: auto !important;
 }
 .picker-dialog-bg {
   position: fixed !important;

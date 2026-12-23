@@ -135,8 +135,12 @@ test("Google's file window opens on the screen, and the page does not jump", asy
   // Nearly the whole width of a phone.
   const { width, height } = page.viewportSize()!;
   const size = (await box.boundingBox())!;
-  expect(size.width).toBeGreaterThanOrEqual(Math.min(width, 1051) - 1);
-  expect(size.height).toBeGreaterThanOrEqual(Math.min(height, 650) - 1);
+  expect(size.width).toBeGreaterThanOrEqual(Math.min(width, 1051) - 3);
+  expect(size.height).toBeGreaterThanOrEqual(Math.min(height, 650) - 3);
+  // A phone turned on its side: the window stays on the screen, and scrolls.
+  await page.setViewportSize({ width: 800, height: 360 });
+  await expect(box).toBeInViewport({ ratio: 0.98 });
+  expect(await box.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
   await box.getByRole("button", { name: "Close" }).click();
   await expect(button).toBeEnabled();
 });

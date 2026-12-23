@@ -137,8 +137,9 @@ export async function pickDriveFiles(): Promise<DriveFile[]> {
     .addView(view)
     .enableFeature(picker.Feature.MULTISELECT_ENABLED)
     .setMaxItems(MAX_PICKED)
-    // As big as the screen allows. Google stops at 1051 by 650, and its own size is smaller.
-    .setSize(window.innerWidth, window.innerHeight)
+    // As big as the screen allows, less the window's border. Google stops at 1051 by 650,
+    // and its own size is smaller.
+    .setSize(window.innerWidth - 2, window.innerHeight - 2)
     // Without the project's number, `drive.file` does not reach the picked files.
     .setAppId(PROJECT_NUMBER)
     .setDeveloperKey(API_KEY)
