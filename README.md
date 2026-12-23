@@ -22,7 +22,7 @@ School tasks such as lab worksheets and lesson plans have strict format rules. A
 ## Key features
 
 - **Formats.** 40 starting formats, such as a lab worksheet, a lesson plan and a quiz, plus 13 for the job after school, and you can make your own.
-- **One prompt.** Copy it into any AI chat, share it with your files, or use the built-in AI help.
+- **One prompt.** Copy it into any AI chat, share it with your files, or get a draft from the built-in AI.
 - **Saved work.** Paste the answer back, then download it as Word or PDF, with formulas drawn as real math.
 - **Study.** Flip through saved flashcards and answer saved quizzes in the app.
 - **Study load reader.** Reads a class schedule from a PDF or photos on your device and makes your subjects.
@@ -44,7 +44,7 @@ School tasks such as lab worksheets and lesson plans have strict format rules. A
 ## Full docs
 
 - [All features](docs/features.md)
-- [Maintainer notes](docs/setup.md): [database](docs/setup.md#database), [invite people](docs/setup.md#invite-people), [remove someone](docs/setup.md#remove-someone), [AI help](docs/setup.md#ai-help) and [backups](docs/setup.md#back-up-the-data)
+- [Maintainer notes](docs/setup.md): [database](docs/setup.md#database), [invite people](docs/setup.md#invite-people), [remove someone](docs/setup.md#remove-someone), [built-in AI](docs/setup.md#built-in-ai) and [backups](docs/setup.md#back-up-the-data)
 - [Format rules](docs/formats.md)
 - [Browser tests](e2e/README.md)
 

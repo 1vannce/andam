@@ -36,12 +36,12 @@ test("each button that is off says why", () => {
 
 test("with no AI answers left, the button says so and not that text is missing", () => {
   const html = draw({ left: 0, limit: 20, sharedUsedUp: false });
-  expect(button(html, "Find the parts").why).toContain("You used all of today");
+  expect(button(html, "Find the parts").why).toContain("You have none left today");
 });
 
 test("when the AI answers everyone shares are used up, the button is described by that line", () => {
   const html = draw({ left: 0, limit: 20, sharedUsedUp: true });
-  expect(button(html, "Find the parts").why).toContain("The AI help everyone shares is used up");
+  expect(button(html, "Find the parts").why).toContain("The free AI is used up for today");
 });
 
 test("with the built-in AI off, only the way through her own AI chat shows", () => {

@@ -1,10 +1,12 @@
 import { CardsIcon } from "@phosphor-icons/react/ssr";
+import { Suspense } from "react";
 import type { ModuleManifest, WorkViewProps } from "../types";
 import { readCards } from "./cards";
 import { Flashcards } from "./flashcards";
 import { drawLines } from "./lines";
 import { MAKE_FROM } from "./make";
 import { MakeFromWork } from "./make-from-work";
+import { MakeLeft } from "./make-left";
 import { readQuiz } from "./quiz";
 import { QuizView } from "./quiz-view";
 
@@ -46,12 +48,21 @@ export const study: ModuleManifest = {
       }));
       return <QuizView key={text} items={items} drawn={drawn} />;
     },
-    // Flashcards and a quiz made from notes or a reviewer, by AI help.
+    // Flashcards and a quiz made from notes, the user's own too, or a reviewer, by the AI.
     ...Object.fromEntries(
       MAKE_FROM.map((kind) => [
         kind,
         (work: WorkViewProps) => (
-          <MakeFromWork workId={work.id} text={work.text} aiOn={work.aiOn} />
+          <MakeFromWork
+            workId={work.id}
+            text={work.text}
+            aiOn={work.aiOn}
+            left={
+              <Suspense>
+                <MakeLeft />
+              </Suspense>
+            }
+          />
         ),
       ]),
     ),

@@ -8,6 +8,7 @@ import type { AiShare } from "@/db/ai-turns";
 import { describeError } from "@/db/describe-error";
 import { spaces, templates } from "@/db/schema";
 import { aiProvider, aiSettings } from "@/lib/ai";
+import { whyNoDraft } from "@/lib/ai/draft";
 import { askWithTurn } from "@/lib/ai/turn";
 import { buildPrompt } from "@/lib/prompt";
 import { requireUser } from "@/lib/session";
@@ -24,12 +25,12 @@ const inputSchema = z.object({
     .string()
     .trim()
     .min(1, "Type what the task is.")
-    .max(MAX_TASK, "Use 12,000 characters or fewer for AI help."),
+    .max(MAX_TASK, "Use 12,000 characters or fewer for a draft here."),
 });
 
 // `answer` is the AI's text, for the user to check and save. `share` is what they have
 // left today. `error` is a sentence to show, written as a "msg." line. There is none when
-// the app's total is used up: the page then says so for as long as `share` does.
+// the free AI is used up for today: the page then says so for as long as `share` does.
 export type AiHelpResult = {
   answer?: string;
   cut?: boolean;
@@ -38,11 +39,11 @@ export type AiHelpResult = {
 };
 
 const MESSAGES = {
-  off: "AI help is off for now. Copy the prompt and paste it in your AI chat.",
-  usedUp: "You used all of today's AI help. Copy the prompt and paste it in your AI chat.",
-  busy: "The free AI is busy right now. Try again in a minute, or copy the prompt.",
-  tooLong: "This task is too long for AI help. Make it shorter, or copy the prompt.",
-  failed: "AI help did not work this time. Try again, or copy the prompt.",
+  off: "The built-in AI is off for now. Use your own AI chat instead.",
+  usedUp: "You have none left today. Use your own AI chat instead, or try again tomorrow.",
+  busy: "The free AI is busy right now. Try again in a minute, or use your own AI chat.",
+  tooLong: "This task is too long for a draft here. Make it shorter, or use your own AI chat.",
+  failed: "The free AI did not answer this time. Try again, or use your own AI chat.",
   gone: "This is no longer here. Reload the page.",
 };
 
@@ -78,18 +79,19 @@ export async function writeWithAi(input: unknown): Promise<AiHelpResult> {
     }));
   } catch (error) {
     unstable_rethrow(error);
-    console.error("AI help could not read the format.", describeError(error));
+    console.error("A draft could not read the format.", describeError(error));
     return { error: MESSAGES.failed };
   }
   const { template, space, profile } = loaded;
   if (!template || (spaceId && !space)) return { error: MESSAGES.gone };
 
+  const { name, rules } = template;
+  const sections = readSections(template.kind, template.sections);
+  const noDraft = whyNoDraft({ sections, rules });
+  if (noDraft) return { error: noDraft };
+
   const prompt = buildPrompt({
-    template: {
-      name: template.name,
-      sections: readSections(template.kind, template.sections),
-      rules: template.rules,
-    },
+    template: { name, sections, rules },
     spaceName: space?.name,
     details,
     language: {

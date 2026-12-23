@@ -145,7 +145,7 @@ test("the instructions, the answer and the changed parts stay until she starts o
 });
 
 // The test servers have no AI key, so the page is told that the built-in AI is on, and its
-// answer is put in place of "AI help is off". Opened by a link, so nothing is drawn twice.
+// answer is put in place of "The built-in AI is off". Opened by a link, so nothing is drawn twice.
 async function openWithAi(page: Page) {
   const calls: (() => void)[] = [];
   await page.route(/\/formats\/sample/, async (route) => {
@@ -155,7 +155,7 @@ async function openWithAi(page: Page) {
     const share = '{"left":5,"limit":20,"sharedUsedUp":false}';
     const body = (await response.text())
       .replace('"initialShare":null', `"initialShare":${share}`)
-      .replace(/\{"error":"AI help is off[^}]*\}/, `{"answer":${JSON.stringify(ANSWER)},"share":${share}}`);
+      .replace(/\{"error":"The built-in AI is off[^}]*\}/, `{"answer":${JSON.stringify(ANSWER)},"share":${share}}`);
     await route.fulfill({ response, body });
   });
   await page.goto("/formats/new");

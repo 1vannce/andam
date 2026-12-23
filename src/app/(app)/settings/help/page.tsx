@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Bone, ButtonBone, FieldBones, SectionBones, Skeleton } from "@/components/skeleton";
 import { Say } from "@/components/say";
 import { buttonVariants } from "@/components/ui/button";
+import { aiSettings } from "@/lib/ai";
 import { contactEmail } from "@/lib/contact";
 import { requireUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
@@ -50,6 +51,18 @@ export default function HelpPage() {
       >
         <Report />
       </Suspense>
+      <Suspense
+        fallback={
+          <Skeleton>
+            <SectionBones>
+              <Bone className="w-4/5" />
+              <Bone className="w-3/5" />
+            </SectionBones>
+          </Skeleton>
+        }
+      >
+        <BuiltInAi />
+      </Suspense>
       {/* Already installed: nothing to explain. */}
       <section className="space-y-3 [@media(display-mode:standalone)]:hidden">
         <h2 className="text-2xl font-semibold">
@@ -85,6 +98,28 @@ export default function HelpPage() {
 async function Tours() {
   const user = await requireUser();
   return <TourReplay userId={user.id} />;
+}
+
+// Nothing to explain while it is off.
+async function BuiltInAi() {
+  await requireUser();
+  if (!aiSettings().enabled) return null;
+  return (
+    <section className="space-y-3">
+      <h2 className="text-2xl font-semibold">
+        <Say k="help.ai" />
+      </h2>
+      <p>
+        <Say k="help.aiJobs" />
+      </p>
+      <p>
+        <Say k="help.aiSees" />
+      </p>
+      <p>
+        <Say k="help.aiNever" />
+      </p>
+    </section>
+  );
 }
 
 // With no address set, there is nobody to write to, so it is left out.

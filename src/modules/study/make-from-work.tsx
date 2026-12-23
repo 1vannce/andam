@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useLayoutEffect, useState } from "react";
+import { useId, useLayoutEffect, useState, type ReactNode } from "react";
 import { ErrorText } from "@/components/error-text";
 import { today } from "@/lib/day";
 import { Say } from "@/components/say";
@@ -11,16 +11,19 @@ import { useSlowCall } from "@/lib/use-slow-call";
 import { makeFromWork } from "./actions";
 import { MAX_SOURCE, type MakeKind } from "./make";
 
-// Buttons on saved notes or a reviewer that make flashcards or a quiz from its text,
+// Buttons on notes, the user's own too, or a reviewer that make flashcards or a quiz from its text,
 // saved as a new work that opens next. Only the text goes to the AI.
 export function MakeFromWork({
   workId,
   text,
   aiOn,
+  left: leftToday,
 }: {
   workId: string;
   text: string;
   aiOn: boolean;
+  // How many the user has left today.
+  left?: ReactNode;
 }) {
   const [making, setMaking] = useState<MakeKind>();
   const [error, setError] = useState<string>();
@@ -82,28 +85,35 @@ export function MakeFromWork({
 
   return (
     <section aria-labelledby={`${id}-title`} className="space-y-3">
-      <details>
-        <summary className="min-h-12 cursor-pointer rounded-lg py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring">
-          <h2 id={`${id}-title`} className="inline text-xl font-semibold">
-            <Say k="make.title" />
-          </h2>
-        </summary>
-        <div className="space-y-3">
-          <p className="text-muted-foreground">
-            <Say k={tooLong ? "make.tooLong" : "make.note"} />
-          </p>
-          {!tooLong && (
-            <div className="flex flex-wrap gap-3">
-              <Button variant="outline" disabled={busy} onClick={() => make("flashcards")}>
-                <Say k={busy && making === "flashcards" ? "make.making" : "make.flashcards"} />
-              </Button>
-              <Button variant="outline" disabled={busy} onClick={() => make("quiz")}>
-                <Say k={busy && making === "quiz" ? "make.making" : "make.quiz"} />
-              </Button>
-            </div>
-          )}
-        </div>
-      </details>
+      <h2 id={`${id}-title`} className="text-xl font-semibold">
+        <Say k="make.title" />
+      </h2>
+      <p id={`${id}-note`} className="text-muted-foreground">
+        <Say k={tooLong ? "make.tooLong" : "make.note"} />
+      </p>
+      {!tooLong && (
+        <>
+          <div className="flex flex-wrap gap-3">
+            <Button
+              variant="outline"
+              disabled={busy}
+              aria-describedby={`${id}-note`}
+              onClick={() => make("flashcards")}
+            >
+              <Say k={busy && making === "flashcards" ? "make.making" : "make.flashcards"} />
+            </Button>
+            <Button
+              variant="outline"
+              disabled={busy}
+              aria-describedby={`${id}-note`}
+              onClick={() => make("quiz")}
+            >
+              <Say k={busy && making === "quiz" ? "make.making" : "make.quiz"} />
+            </Button>
+          </div>
+          <p className="text-sm text-muted-foreground empty:hidden">{leftToday}</p>
+        </>
+      )}
       <ErrorText>{error}</ErrorText>
       <p role="status" className="empty:hidden">
         {(cutId ?? readyId) && (

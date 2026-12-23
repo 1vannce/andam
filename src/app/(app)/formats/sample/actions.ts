@@ -15,7 +15,7 @@ const inputSchema = z.object({
     .string()
     .trim()
     .min(1, "Paste text or pick a file first.")
-    .max(MAX_SAMPLE, "Use 10,000 characters or fewer for AI help, or copy the prompt."),
+    .max(MAX_SAMPLE, "Use 10,000 characters or fewer here, or copy the prompt."),
 });
 
 // Asks the built-in AI for the format in a teacher's instructions or sample. Only the text
@@ -26,7 +26,7 @@ export async function formatFromSample(input: { sample: string }): Promise<Sampl
   const settings = aiSettings();
   const provider = aiProvider();
   if (!provider) {
-    return { error: "AI help is off for now. Copy the prompt and paste it in your AI chat." };
+    return { error: "The built-in AI is off for now. Use your own AI chat instead." };
   }
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
@@ -39,10 +39,10 @@ export async function formatFromSample(input: { sample: string }): Promise<Sampl
   if (result.status === "ok") return { answer: result.text, share: result.share };
   if (result.status === "shared-used-up") return { share: result.share };
   const error = {
-    "used-up": "You used all of today's AI help. Copy the prompt and paste it in your AI chat.",
-    busy: "The free AI is busy right now. Try again in a minute, or copy the prompt.",
-    "too-long": "Use 10,000 characters or fewer for AI help, or copy the prompt.",
-    failed: "AI help did not work this time. Try again, or copy the prompt.",
+    "used-up": "You have none left today. Use your own AI chat instead, or try again tomorrow.",
+    busy: "The free AI is busy right now. Try again in a minute, or use your own AI chat.",
+    "too-long": "Use 10,000 characters or fewer here, or copy the prompt.",
+    failed: "The free AI did not answer this time. Try again, or use your own AI chat.",
   }[result.status];
   return result.share ? { error, share: result.share } : { error };
 }

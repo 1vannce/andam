@@ -47,6 +47,8 @@ test("study formats have their own way to use saved work", () => {
   // Notes and a reviewer can be made into flashcards or a quiz.
   expect(workViewFor("reviewer")).toBeDefined();
   expect(workViewFor("simple-notes")).toBeDefined();
+  // So can a note the user wrote, which has a kind but no format.
+  expect(workViewFor(NOTE_KIND)).toBeDefined();
   expect(workViewFor("letter")).toBeUndefined();
   expect(workViewFor(undefined)).toBeUndefined();
 });
