@@ -648,8 +648,9 @@ export const en = {
   "fill.copied": "Andam na! Copied. Now paste it in your AI chat.",
   "fill.blocked":
     "Your browser blocked copying. The prompt is selected below, so copy it by hand.",
-  "fill.attach":
-    "Attach your photos or files in the chat too. They are not part of the prompt.",
+  "fill.leftFiles": (names: string) =>
+    `Not copied, so attach in your AI chat: ${names}.`,
+  "fill.unticked": (names: string) => `Unticked, since the subject changed: ${names}.`,
   "fill.attachResults": (parts: string) =>
     `If your results for ${parts} are ready, attach a photo of them too.`,
   "fill.photosNotNeeded": (parts: string) =>
@@ -765,7 +766,10 @@ export const en = {
   "send.failed":
     "Sending did not work. Copy the prompt and attach your files in the chat.",
   "send.pdfSaved": "Saved. Attach the PDF in your AI chat.",
+  "send.pdfSavedCopied":
+    "PDF saved and text copied. In your AI chat, attach the PDF, then paste.",
   "send.noPdf": "No PDF was saved.",
+  "send.textCopied": "The text was copied.",
   "send.pdfFailed": (count: number) =>
     count === 1
       ? "1 file did not load or could not be read, so it is not in it."

@@ -58,6 +58,10 @@ export function usePickedNotes(notes: NoteChoice[]) {
     loaded: ticked.flatMap(({ id, title }) =>
       texts[id] === undefined ? [] : [{ title, text: texts[id] }],
     ),
+    drop(dropped: string[]) {
+      setFailed(false);
+      setIds((ids) => ids.filter((id) => !dropped.includes(id)));
+    },
     pick(id: string, on: boolean) {
       setFailed(false);
       setIds(on ? [...ids, id] : ids.filter((other) => other !== id));

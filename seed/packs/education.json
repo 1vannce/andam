@@ -224,10 +224,7 @@
         }
       ],
       "rules": [
-        "Never make up lab readings, observations or results. Mark a blank for the user to fill.",
-        "Word file (.docx), A4 or short bond paper.",
-        "It is printed, the activity is done at home, and it is turned in with documentation.",
-        "Run \"unslop\" on the text (an editing pass that removes AI-sounding writing)."
+        "Never make up lab readings, observations or results. Mark a blank for the user to fill."
       ]
     },
     {

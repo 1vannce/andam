@@ -655,8 +655,9 @@ export const tl: Strings = {
   "fill.copied": "Andam na! Nakopya na. I-paste na sa iyong AI chat.",
   "fill.blocked":
     "Hinarang ng iyong browser ang pagkopya. Napili na ang prompt sa ibaba, kaya kopyahin mo ito nang mano-mano.",
-  "fill.attach":
-    "I-attach din sa chat ang iyong mga litrato o file. Hindi sila kasama sa prompt.",
+  "fill.leftFiles": (names: string) =>
+    `Hindi nakopya, kaya i-attach sa iyong AI chat: ${names}.`,
+  "fill.unticked": (names: string) => `Inalis ang tick dahil nagbago ang subject: ${names}.`,
   "fill.attachResults": (parts: string) =>
     `Kung handa na ang resulta mo para sa ${parts}, i-attach din ang litrato nito.`,
   "fill.photosNotNeeded": (parts: string) =>
@@ -774,7 +775,10 @@ export const tl: Strings = {
   "send.failed":
     "Hindi natuloy ang pagpapadala. Kopyahin ang prompt at i-attach ang iyong mga file sa chat.",
   "send.pdfSaved": "Na-save na. I-attach ang PDF sa iyong AI chat.",
+  "send.pdfSavedCopied":
+    "Na-save ang PDF at nakopya ang teksto. Sa iyong AI chat, i-attach ang PDF, saka i-paste.",
   "send.noPdf": "Walang PDF na na-save.",
+  "send.textCopied": "Nakopya ang teksto.",
   "send.pdfFailed": (count: number) =>
     count === 1
       ? "1 file ang hindi nag-load o hindi mabasa, kaya hindi ito kasama."
