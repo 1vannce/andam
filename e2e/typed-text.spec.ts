@@ -93,7 +93,7 @@ test("an answer typed while another is being saved stays in the box", async ({ h
 test("a format changed during its save keeps the newer text", async ({ home: page }) => {
   await openFormat(page, /^Lab worksheet/);
   await page.getByRole("link", { name: "Edit this format" }).click();
-  const name = page.getByRole("textbox", { name: "Name", exact: true });
+  const name = page.getByRole("textbox", { name: "Name of this format" });
   await name.fill("Sent name");
   const release = await holdSaves(page);
   await page.getByRole("button", { name: "Save format" }).click();

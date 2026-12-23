@@ -22,9 +22,18 @@ async function fillIn(page: Page): Promise<string> {
 
   // A format of her own with a long name, for the list of formats.
   await page.goto("/formats/new");
-  await page.getByRole("textbox", { name: "Name", exact: true }).fill(`${LONG_TITLE}format`);
-  await page.getByRole("textbox", { name: "Title" }).fill("Notes");
-  await page.getByRole("textbox", { name: "What goes in this part" }).fill("Write the notes.");
+  await page.getByRole("textbox", { name: "Name of this format" }).fill(`${LONG_TITLE}format`);
+  await page.getByRole("textbox", { name: "Heading on your paper" }).fill(LONG_TITLE);
+  await page.getByRole("textbox", { name: "What should the AI write here?" }).fill("Write the notes.");
+  await page.getByRole("button", { name: "See how it will look" }).click();
+  await expect(page.getByRole("heading", { name: "Check your format" })).toBeVisible();
+  // The check has no address of its own, so it is measured here.
+  const screen = page.viewportSize()!;
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await sideways(page), `the check of a format at ${width}`).toEqual([]);
+  }
+  await page.setViewportSize(screen);
   await page.getByRole("button", { name: "Save and use it" }).click();
   await expect(page).toHaveURL(/\/fill\//);
 
