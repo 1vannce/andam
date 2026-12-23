@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { draftKey, markUsed, noteOpened, store, useStored } from "@/lib/device-store";
 import type { AiShare } from "@/db/ai-turns";
 import { whyNoDraft } from "@/lib/ai/draft";
+import type { NeededHeading } from "@/lib/check-answer";
 import type { LanguageChoice } from "@/lib/language";
 import { promptPieces, type PromptInput } from "@/lib/prompt";
 import type { BlankKind } from "@/lib/template-sections";
@@ -38,6 +39,8 @@ type Props = {
   starter?: boolean;
   // What to have ready and a task to go by, for a starting format.
   guide?: { ready: string; example: string };
+  // What to look for in the answer once it is pasted.
+  headings: NeededHeading[];
   spaces: { id: string; name: string }[];
   // Saved details the template needs that have no value yet, by Space ("" for none).
   missingDetails: Record<string, string[]>;
@@ -62,6 +65,7 @@ export function FillForm({
   template,
   starter = false,
   guide,
+  headings,
   spaces,
   missingDetails,
   files,
@@ -374,6 +378,7 @@ export function FillForm({
               templateKind={template.kind}
               templateId={template.id}
               results={results}
+              headings={headings}
               spaceId={space?.id ?? null}
               writing={writing}
               onSaved={() => {

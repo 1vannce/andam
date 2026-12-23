@@ -182,6 +182,12 @@ const sameSection = (a: TemplateSection, b: TemplateSection) =>
   JSON.stringify("fields" in a ? a.fields : null) ===
     JSON.stringify("fields" in b ? b.fields : null);
 
+// Whether a part of a format of this kind is one of the app's own: any part of a starting
+// format, since its parts stay when it is edited, and one copied as it was to an own format.
+export const isStartingPart = (kind: string | undefined) => (part: TemplateSection) =>
+  STARTING_FORMATS.some((format) => format.kind === kind) ||
+  STARTING_FORMATS.some(({ sections }) => sections.some((section) => sameSection(section, part)));
+
 // Saving an edit stores every part in today's shape, so an old part is only in a
 // row the user never edited. An old part of a starter kind is then an older copy of
 // the starter part with the same title, and reads as that part. Any other old part

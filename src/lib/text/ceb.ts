@@ -825,6 +825,15 @@ export const ceb: Strings = {
   "answer.titleExample": "Pananglitan: Activity 4",
   "answer.checked": (parts: string) =>
     `Gi-check nako ang ${parts}: ang matag value parehas sa akong kaugalingong resulta, o blangko pa.`,
+  // Plain code that compares an answer with its format. Never says that all is good.
+  "checkAnswer.title": "Tan-awa kung unsa ang kulang",
+  "checkAnswer.count": (count: number) => `${count} ka butang nga angay tan-awon`,
+  "checkAnswer.missing": (headings: string) => `Walay nakit-an nga heading para sa: ${headings}.`,
+  "checkAnswer.order": (headings: string) => `Lahi ang han-ay sa mga bahin kaysa sa format. Ang imoha: ${headings}.`,
+  "checkAnswer.blanks": (count: number, what: string) =>
+    `${count} pa ka blank ang pun-on${what ? `, sama sa: ${what}` : ""}.`,
+  "checkAnswer.canMiss": "Mga heading ug blank ra ang gitan-aw niini, busa naa siyay dili makita. Basaha gihapon ang imong gibuhat.",
+  "checkAnswer.none": "Walay nakit-an nga kulang nga heading o blank. Naa siyay dili makita, busa basaha gihapon ang imong gibuhat.",
   "answer.sayAi": "Basin mangayo ang imong eskwelahan nga isulti nimo nga migamit kag AI. Mahimo nimong kopyahon kini nga linya:",
   "answer.sayAiLine": "I used an AI tool to help make this work.",
   "answer.sayAiCopy": "Kopyaha kini nga linya",

@@ -373,3 +373,35 @@ test("the Study page lists saved quizzes and flashcards", async ({ home: page })
   await page.goto("/study");
   await expect(page.getByRole("link", { name: /^Cell parts/ })).toContainText("2 cards");
 });
+
+test("what is missing in an answer shows after pasting it and on the saved work", async ({
+  home: page,
+}) => {
+  await openFormat(page, /^Simple notes/);
+  await page.getByLabel("What do you need made?").fill("Cells");
+  await copyPrompt(page);
+  await page.getByLabel("Title").fill("Cell notes");
+  const answer = page.getByLabel("The answer");
+  await answer.fill("# Cells\n\n## Examples\n\nA leaf.\n\n## Key ideas\n\n[BLANK: my own example]");
+  await expect(page.getByText("No heading found for: Explained simply, Quick check.")).toBeVisible();
+  await expect(page.getByText("Yours: Examples, Key ideas.")).toBeVisible();
+  await expect(page.getByText("1 blank still to fill, such as: my own example.")).toBeVisible();
+  await expect(answer).toHaveValue(/^# Cells/);
+
+  // It never stops a save.
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Cell notes" })).toBeVisible();
+  const card = page.locator("details").filter({ hasText: "Check what's missing" });
+  await expect(card).toContainText("4 things to look at", { useInnerText: true });
+  await card.locator("summary").click();
+  await expect(card).toContainText("it can miss things", { useInnerText: true });
+
+  // Once fixed, there is nothing to show.
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await page
+    .getByRole("textbox", { name: "Text" })
+    .fill("# Cells\n\n## Key ideas\n\na\n\n## Explained simply\n\nb\n\n## Examples\n\nc\n\n## Quick check\n\nd");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Cell notes" })).toBeVisible();
+  await expect(card).toHaveCount(0);
+});

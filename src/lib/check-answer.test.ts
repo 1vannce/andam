@@ -1,0 +1,79 @@
+import { expect, test } from "vitest";
+import { checkAnswer, neededHeadings } from "./check-answer";
+import { isStartingPart, STARTING_FORMATS, type TemplateSection } from "./template-sections";
+
+const needed = [{ heading: "Key ideas" }, { heading: "Examples" }, { heading: "Quick check" }];
+
+test("headings are found however the AI wrote them", () => {
+  for (const [ideas, examples, check] of [
+    ["## Key ideas", "## Examples", "## Quick check"],
+    ["# 1. Key Ideas:", "**Examples**", "III. Quick check"],
+    ["2. Key ideas", "**Examples:** a leaf.", "### Quick check (5 items)"],
+  ]) {
+    expect(checkAnswer(`${ideas}\n\nText.\n\n${examples}\n\nText.\n\n${check}\n\nText.`, needed)).toEqual({
+      missing: [],
+      order: [],
+      blanks: [],
+    });
+  }
+});
+
+test("a missing heading is named, and a word in a sentence is not a heading", () => {
+  const { missing } = checkAnswer("## Key ideas\n\nExamples are below, in the quick check.", needed);
+  expect(missing).toEqual(["Examples", "Quick check"]);
+  expect(checkAnswer("## Key ideas and more\n\n## Examples", needed).missing).toContain("Key ideas");
+});
+
+test("another order shows the order of the answer", () => {
+  const { order, missing } = checkAnswer("## Examples\n\na\n\n## Key ideas\n\nb", needed);
+  expect(order).toEqual(["Examples", "Key ideas"]);
+  expect(missing).toEqual(["Quick check"]);
+});
+
+test("each blank is listed, also in a table", () => {
+  const text = "## Key ideas\n\n[BLANK: my name] and [BLANK]\n\n| a |\n|---|\n| [blank: volume] |";
+  expect(checkAnswer(text, []).blanks).toEqual(["my name", "", "volume"]);
+});
+
+test("the text decides nothing: an empty answer and one with no parts are fine", () => {
+  expect(checkAnswer("", [])).toEqual({ missing: [], order: [], blanks: [] });
+});
+
+const headings = (sections: TemplateSection[]) => neededHeadings(sections, isStartingPart("own"));
+const starting = (kind: string) => STARTING_FORMATS.find((format) => format.kind === kind)!.sections;
+
+test("a starting format asks only for the headings its parts name", () => {
+  expect(headings(starting("letter"))).toEqual([]);
+  expect(headings(starting("simple-notes"))).toEqual([
+    { heading: "Topic", optional: true },
+    { heading: "Key ideas" },
+    { heading: "Explained simply" },
+    { heading: "Examples" },
+    { heading: "Quick check" },
+  ]);
+  // The heading is not always the name of the part.
+  expect(headings(starting("bank-reconciliation"))).toContainEqual({ heading: "Balance per bank" });
+  expect(headings(starting("financial-statements"))).toContainEqual({
+    heading: "Statement of cash flows",
+    optional: true,
+  });
+  // The user's own results and photos keep their heading, and the app draws the header.
+  const lab = headings(starting("lab-worksheet"));
+  expect(lab).toContainEqual({ heading: "Data tables" });
+  expect(lab).toContainEqual({ heading: "Body", optional: true });
+  expect(lab.map(({ heading }) => heading)).not.toContain("Header");
+});
+
+test("an edited starting format still has the app's own parts", () => {
+  const edited = [{ title: "Body", instructions: "Only answer part A." }];
+  expect(neededHeadings(edited, isStartingPart("lab-worksheet"))).toEqual([
+    { heading: "Body", optional: true },
+  ]);
+  expect(headings(edited)).toEqual([{ heading: "Body" }]);
+});
+
+test("a part the user wrote is found by its title", () => {
+  expect(headings([{ title: "My part", instructions: "Say it simply." }])).toEqual([
+    { heading: "My part" },
+  ]);
+});
