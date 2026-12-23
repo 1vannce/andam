@@ -18,6 +18,80 @@ async function writeNote(page: Page, title: string) {
   await page.getByRole("textbox", { name: "Note", exact: true }).fill("First line");
 }
 
+// Holds the page's scripts that `match` picks until the test lets them go.
+async function holdScripts(page: Page, match: (code: string) => boolean = () => true) {
+  let release!: () => void;
+  const held = new Promise<void>((done) => (release = done));
+  await page.route("**/_next/static/**/*.js", async (route) => {
+    const response = await route.fetch();
+    if (match(await response.text())) await held;
+    await route.fulfill({ response });
+  });
+  return release;
+}
+
+test("a new note takes no text before the page can keep it", async ({ home: page }) => {
+  const release = await holdScripts(page);
+  await page.goto("/items/new", { waitUntil: "commit" });
+  const title = page.getByLabel("Title");
+  const note = page.getByRole("textbox", { name: "Note", exact: true });
+  // Shown by the server, with no script yet to hear what is typed.
+  await expect(title).not.toBeEditable();
+  await expect(note).not.toBeEditable();
+  release();
+  await title.fill("Early note");
+  await note.fill("First line");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Early note" })).toBeVisible();
+  await expect(page.getByText("First line")).toBeVisible();
+});
+
+test("text typed before the editor loads is still there after it", async ({ home: page }) => {
+  // The editor's own code, so the page runs with the plain text box.
+  const release = await holdScripts(page, (code) => code.includes("cm-placeholder"));
+  await page.goto("/items/new");
+  const note = page.getByRole("textbox", { name: "Note", exact: true });
+  await note.pressSequentially("First");
+  release();
+  await expect(page.getByRole("button", { name: "Bold", exact: true })).toBeEnabled();
+  await expect(note).toBeFocused();
+  await page.keyboard.type(" line");
+  await expect(note).toHaveText("First line");
+});
+
+// Taps the note's box in the very moment the editor is put on the page.
+const tapAsEditorOpens = (page: Page) =>
+  page.evaluate(() => {
+    new MutationObserver((_, observer) => {
+      const editor = document.querySelector<HTMLElement>(".cm-content");
+      if (!editor) return;
+      observer.disconnect();
+      // The plain box, if it is still there.
+      (editor.closest("form")!.querySelector("textarea") ?? editor).focus();
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+
+test("a note's box tapped as the editor takes over keeps what is typed", async ({ home: page }) => {
+  const note = page.locator(".cm-content").filter({ visible: true });
+  const loaded = page.getByRole("button", { name: "Bold", exact: true });
+
+  await tapAsEditorOpens(page);
+  await page.getByRole("link", { name: "Write a note" }).click();
+  await expect(loaded).toBeEnabled();
+  await page.keyboard.type("First line");
+  await expect(note).toHaveText("First line");
+  await page.getByLabel("Title").fill("Swapped note");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Swapped note" })).toBeVisible();
+
+  // Changing a saved note opens the editor the same way.
+  await tapAsEditorOpens(page);
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await expect(loaded).toBeEnabled();
+  await page.keyboard.type("Again ");
+  await expect(note).toContainText("Again ");
+});
+
 test("a new note keeps its subject after a reload", async ({ home: page }) => {
   await writeNote(page, "Kept subject");
   await page.getByLabel("Subject (optional)").selectOption("Sample Biology");

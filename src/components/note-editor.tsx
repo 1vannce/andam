@@ -12,6 +12,7 @@ import {
   TextItalicIcon,
 } from "@phosphor-icons/react/ssr";
 import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { FULL_SCREEN, FULL_SCREEN_BAR, FullScreenButton } from "@/components/full-screen";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -19,6 +20,7 @@ import type { NoteMark } from "@/lib/note-marks";
 import type { PlainKey } from "@/lib/text";
 import { useFullScreen } from "@/lib/use-full-screen";
 import { useKeyboard } from "@/lib/use-keyboard";
+import { useReady } from "@/lib/use-ready";
 import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
 
@@ -59,6 +61,7 @@ export function NoteEditor({
   const plain = useRef<HTMLTextAreaElement>(null);
   const id = useId();
   const t = useText();
+  const ready = useReady();
   // On a phone, the buttons sit on top of the keyboard while the note is typed.
   const keyboard = useKeyboard();
   const edge = typing ? keyboard : null;
@@ -85,13 +88,17 @@ export function NoteEditor({
       view.focus();
       view.dispatch({ selection: { anchor: Math.min(cursor, view.state.doc.length) } });
     }
-    setEditor({
-      view,
-      press(mark) {
-        load.pressMark(mark)(view);
-        view.focus();
-      },
-    });
+    // Takes the plain box away at once. Left for React's next turn, a tap or a key could
+    // still land in it, and what was typed would go with the box.
+    flushSync(() =>
+      setEditor({
+        view,
+        press(mark) {
+          load.pressMark(mark)(view);
+          view.focus();
+        },
+      }),
+    );
     return view;
   });
 
@@ -184,6 +191,8 @@ export function NoteEditor({
             id={`${id}-plain`}
             ref={plain}
             value={value}
+            // Text typed before the page's script runs is never heard, so it would be lost.
+            readOnly={!ready}
             onChange={(event) => onChange(event.target.value)}
             placeholder={t("note.example")}
             aria-describedby={hintId}

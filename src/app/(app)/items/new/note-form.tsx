@@ -9,6 +9,7 @@ import { SpaceSelect, type SpaceChoice } from "@/components/space-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { draftKey, read, store, useStored } from "@/lib/device-store";
+import { useReady } from "@/lib/use-ready";
 import { useSave } from "@/lib/use-save";
 import { NOTE_KIND } from "@/lib/work-limits";
 import { saveNote } from "../actions";
@@ -43,6 +44,8 @@ export function NoteForm({
   const { pending, error, save } = useSave();
   const router = useRouter();
   const id = useId();
+  // The title takes no text before the page can keep it, as the note's box.
+  const ready = useReady();
   // The editor reads its text when it opens. Typed in another tab, it opens again.
   const [otherTab, setOtherTab] = useState(0);
   useEffect(() => {
@@ -83,6 +86,7 @@ export function NoteForm({
         <Input
           id={`${id}-title`}
           value={title}
+          readOnly={!ready}
           onChange={(event) => store(titleKey, event.target.value || null)}
           required
           maxLength={200}
