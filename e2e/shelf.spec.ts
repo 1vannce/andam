@@ -11,6 +11,19 @@ test("work tagged with an exam topic shows in the plan, and the best goes in a p
   await expect(page.getByRole("link", { name: /^Audit memo/ })).toHaveCount(0);
 
   await openFormat(page, /^Simple notes/);
+  await page.getByLabel("What do you need made?").fill("Audit");
+  await copyPrompt(page);
+  await page.getByLabel("Title").fill("Audit notes");
+  await page.getByLabel("The answer").fill("# Cash\n\nCash is an asset.");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Audit notes" })).toBeVisible();
+
+  await page.locator("summary", { hasText: "Exam review and portfolio" }).click();
+  await page.getByRole("checkbox", { name: "Cash and other financial assets" }).check();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
+
+  await openFormat(page, /^Simple notes/);
   await page.getByLabel("What do you need made?").fill("Cash");
   await copyPrompt(page);
   await page.getByLabel("Title").fill("Cash notes");
@@ -37,4 +50,15 @@ test("work tagged with an exam topic shows in the plan, and the best goes in a p
   const download = page.waitForEvent("download");
   await downloadAs(page, "PDF");
   expect((await download).suggestedFilename()).toBe("Portfolio.pdf");
+
+  // The browser keeps this page after a visit. A work marked since then is in the file too.
+  await page.goBack();
+  await page.getByRole("link", { name: "Audit notes" }).click();
+  await page.locator("summary", { hasText: "Exam review and portfolio" }).click();
+  await page.getByRole("checkbox", { name: "One of my best works" }).check();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
+  await page.goBack();
+  await page.getByRole("link", { name: "Make my portfolio" }).click();
+  await expect(page.getByText("In your file: 2")).toBeVisible();
 });

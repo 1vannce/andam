@@ -104,7 +104,8 @@ async function Load({ searchParams }: Pick<Props, "searchParams">) {
         </EmptyState>
       ) : (
         <DownloadSeveral
-          key={spaceId ?? String(best)}
+          // Next.js keeps this page after a visit, so other works to start with start it again.
+          key={[spaceId ?? best, ...picked.works.map(({ id }) => id).sort()].join(" ")}
           name={best ? "Portfolio" : (subject?.name ?? "Saved work")}
           best={best}
           works={pieces.map((work, i) => ({
