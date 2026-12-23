@@ -255,7 +255,7 @@ test("someone whose course is not listed can ask for it", async ({ home: page })
   await page.getByRole("radio", { name: "My program isn't here" }).check();
   await page.getByRole("textbox", { name: "Name of your program" }).fill("BS Tourism");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page).toHaveURL("/formats");
+  await expect(page).toHaveURL("/formats?try=1");
   await page.getByRole("button", { name: "Ask for my program" }).click();
   await expect(page.getByText("Asked. Thank you.")).toBeVisible();
   await page.reload();
