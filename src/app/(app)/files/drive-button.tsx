@@ -47,6 +47,8 @@ export function DriveButton({ spaceId }: { spaceId: string }) {
       const { pickDriveFiles } = await import("@/lib/drive");
       const files = await pickDriveFiles({ signal, onOpen: () => setOpen(true) });
       setOpen(false);
+      // Closed now, so leaving the page has nothing to close.
+      picking.current = undefined;
       if (files.length > 0) {
         const result = await addDriveFiles({ spaceId, files });
         if (result.error) setError(result.error);
