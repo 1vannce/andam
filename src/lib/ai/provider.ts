@@ -3,8 +3,10 @@
 export type AiAnswer =
   // `cut` is true when the service stopped before the end of the answer.
   | { status: "ok"; text: string; cut: boolean }
-  // The service's own rate limit, shared by every user of the app.
+  // The service's own limits, shared by every user of the app: the one of a minute, and the
+  // one of a day.
   | { status: "busy" }
+  | { status: "day-used-up" }
   | { status: "too-long" }
   | { status: "failed" };
 

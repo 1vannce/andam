@@ -1,6 +1,6 @@
 # Maintainer notes
 
-For the owner of Andam: how to run it, and how to look after its database, people, AI help and backups. Nobody else may run or deploy it without written permission. See [LICENSE](../LICENSE).
+For the owner of Andam: how to run it, and how to look after its database, people, built-in AI and backups. Nobody else may run or deploy it without written permission. See [LICENSE](../LICENSE).
 
 ## Run it
 
@@ -132,13 +132,13 @@ To remove their data yourself:
 3. Delete their row in `starter_data` by hand, if the seed had data for them.
 4. Delete older copies that hold their data: files in `andam-exports`, and any copy of the `uploads` bucket you downloaded.
 
-## AI help
+## Built-in AI
 
 Set these in `.env.local`, and in Vercel for the deployed app:
 
-- `GROQ_API_KEY`: from the Groq console. Empty turns AI help off.
-- `AI_DAILY_LIMIT`: the most answers one user may get a day, counted in the `ai_requests` table. `0` turns AI help off. Empty means 20.
-- `AI_DAILY_TOTAL`: answers the whole app may give a day. `0` turns AI help off. Empty means 100, about what Groq's free plan allows. It is split among the people who used AI help in the last 7 days: each gets at least 3 and at most `AI_DAILY_LIMIT`, until the total is used up. Both take a whole number from 0 to 1000, and anything else counts as empty.
+- `GROQ_API_KEY`: from the Groq console. Empty turns it off.
+- `AI_DAILY_LIMIT`: the most answers one user may get a day, counted in the `ai_requests` table. `0` turns it off. Empty means 20.
+- `AI_DAILY_TOTAL`: answers the whole app may give a day. `0` turns it off. Empty means 50. Groq's [limits page](https://console.groq.com/docs/rate-limits) lists 200,000 tokens a day for the default model, and a full answer takes about 3,500, so about 57 fit. Both are estimates: check the limits page of your own account. It is split among the people who used it in the last 7 days: each gets at least 3 and at most `AI_DAILY_LIMIT`, until the total is used up. Both take a whole number from 0 to 1000, and anything else counts as empty.
 - `AI_MODEL` and `AI_TIME_ZONE`: optional. Empty means `openai/gpt-oss-120b` and `Asia/Manila`.
 
 In Groq, turn on Zero Data Retention in Settings > Data Controls. The code that talks to Groq is in `src/lib/ai/`, behind one small interface, so another service can take its place.
