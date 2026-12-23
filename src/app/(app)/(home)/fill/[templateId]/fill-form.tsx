@@ -113,28 +113,6 @@ export function FillForm({
   // For "Used lately" on Formats. Runs again when a page kept in memory is opened again.
   useEffect(() => noteOpened(userId, template.id), [userId, template.id]);
 
-  // After a tap on a study set's link (src/components/send-set-link.tsx), "What you will send"
-  // opens by itself, once. The page needs a task, so one is typed, unless one is not finished.
-  // It is not the user's own, so signing out loses nothing.
-  const openForSet = useEffectEvent(() => {
-    if (!set) return;
-    const tapped = draftKey(userId, set.id, "send");
-    if (!read(tapped)) return;
-    store(tapped, null);
-    if (!hasStarted(userId, template.id)) {
-      const task = t("sets.task", set.title);
-      store(detailsKey, task);
-      markUsed(userId, template.id, task);
-      store(spaceKey, spaces.some(({ id }) => id === set.spaceId) ? set.spaceId : null);
-    }
-    if (!sending.on) sending.toggle();
-  });
-  // Once the browser has this page's address. It runs again each time the page is shown.
-  useEffect(() => {
-    const timer = setTimeout(openForSet);
-    return () => clearTimeout(timer);
-  }, []);
-
   // The focus goes back to the button that opened it.
   useEffect(() => {
     if (wasSending.current && !sending.on && !goingTo.current) {
@@ -170,6 +148,31 @@ export function FillForm({
     ...(set?.files ?? []),
     ...((space && files[space.id]) ?? []).filter(({ id }) => !ofSet(id)),
   ];
+
+  // After a tap on a study set's link (src/components/send-set-link.tsx), "What you will send"
+  // opens by itself, once. The page needs a task, so one is typed, unless one is not finished.
+  // It is not the user's own, so signing out loses nothing.
+  const openForSet = useEffectEvent(() => {
+    if (!set) return;
+    const tapped = draftKey(userId, set.id, "send");
+    if (!read(tapped)) return;
+    store(tapped, null);
+    // All of the set, also what was taken out on an earlier visit.
+    setFileIds((ids) => [...new Set([...ids, ...set.files.map(({ id }) => id)])]);
+    picked.add(set.notes.map(({ id }) => id));
+    if (!details.trim() || !hasStarted(userId, template.id)) {
+      const task = t("sets.task", set.title);
+      store(detailsKey, task);
+      markUsed(userId, template.id, task);
+      store(spaceKey, spaces.some(({ id }) => id === set.spaceId) ? set.spaceId : null);
+    }
+    if (!sending.on) sending.toggle();
+  });
+  // Once the browser has this page's address. It runs again each time the page is shown.
+  useEffect(() => {
+    const timer = setTimeout(openForSet);
+    return () => clearTimeout(timer);
+  }, []);
   const chosenFiles = spaceFiles.filter(({ id }) => fileIds.includes(id));
   const fileNames = chosenFiles.map(({ title }) => title);
   const pieces = promptPieces({

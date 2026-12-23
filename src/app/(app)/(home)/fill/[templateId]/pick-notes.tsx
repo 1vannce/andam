@@ -62,6 +62,10 @@ export function usePickedNotes(notes: NoteChoice[], first: string[] = []) {
       setFailed(false);
       setIds((ids) => ids.filter((id) => !dropped.includes(id)));
     },
+    add(added: string[]) {
+      setFailed(false);
+      setIds((ids) => [...new Set([...ids, ...added])]);
+    },
     pick(id: string, on: boolean) {
       setFailed(false);
       setIds(on ? [...ids, id] : ids.filter((other) => other !== id));

@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { DeleteButton } from "@/components/delete-button";
 import { ErrorText } from "@/components/error-text";
@@ -49,9 +50,16 @@ export function SetForm({
         save(async () => {
           if (setId) return editSet({ setId, ...fields });
           isMade.current = true;
-          const result = await addSet(fields);
-          if (result?.error) isMade.current = false;
-          return result;
+          try {
+            const result = await addSet(fields);
+            if (result?.error) isMade.current = false;
+            return result;
+          } catch (error) {
+            // A set that was made leaves this page by throwing too.
+            unstable_rethrow(error);
+            isMade.current = false;
+            throw error;
+          }
         });
       }}
     >

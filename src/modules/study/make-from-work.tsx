@@ -95,7 +95,10 @@ export function MakeFromWork({
         // After leaving the page, opening the new work would pull the user away from
         // where they are now. A link to it waits here for when they come back.
         if (left()) {
-          if (result.id) (result.cut ? setCutId : setReadyId)(result.id);
+          if (result.id) {
+            (result.cut ? setCutId : setReadyId)(result.id);
+            setError(result.error);
+          }
           return;
         }
         if (result.id && result.cut) {
