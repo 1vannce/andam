@@ -66,7 +66,7 @@ const packSchema = z.strictObject({
     z.strictObject({ words: z.array(text).min(1), formats: z.array(text).min(1) }),
   ),
   // The exams of the course, such as one board for each kind of engineer. Left out when
-  // it has none. Shown on the School to work page, src/app/(app)/shelf/.
+  // it has none. Shown on the Exam review page, src/app/(app)/shelf/.
   review: z.array(examSchema).min(1).optional(),
   formats: z.array(
     z.strictObject({

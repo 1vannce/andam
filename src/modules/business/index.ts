@@ -19,7 +19,7 @@ export const business: ModuleManifest = {
     "marketing-plan",
     "feasibility-plan",
     "practicum-report",
-    // For work after school. Added on the School to work page.
+    // For work after school. Added on the Exam review page.
     "bank-reconciliation",
     "audit-memo",
     "work-report",

@@ -40,7 +40,7 @@ export function FileRows({
                 )}
               </span>
             </a>
-            <DeleteButton name={title} action={() => deleteFile({ id })} />
+            <DeleteButton quiet name={title} action={() => deleteFile({ id })} />
           </li>
         );
       })}

@@ -213,7 +213,7 @@ export async function setWorkPhotos(input: { id: string; photos: WorkPhoto[] }) 
   );
 }
 
-// What the School to work page knows about a work: its exam topics, and if it is one of the
+// What the Exam review page knows about a work: its exam topics, and if it is one of the
 // user's best. The work itself does not change, so its date stays.
 export async function saveShelf(input: { id: string; topics: string[]; portfolio: boolean }) {
   return changeAsUser(

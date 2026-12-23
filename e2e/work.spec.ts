@@ -170,6 +170,7 @@ test("saved details are typed once and drawn in the work's header", async ({
     // Home lists the subjects too, so wait for the Subjects page before picking one.
     await expect(page).toHaveURL("/spaces");
     await page.getByRole("link", { name: "Sample Biology" }).click();
+    await page.locator("summary", { hasText: "Saved details" }).click();
     await page.getByRole("textbox", { name: "Teacher", exact: true }).fill("Sample Teacher");
     // The worksheet's own label for it has no box of its own.
     await expect(page.getByText("Also fills: Name of Instructor")).toBeVisible();
@@ -221,6 +222,7 @@ test("saved details are typed once and drawn in the work's header", async ({
     const work = page.url();
     await page.goto("/spaces");
     await page.getByRole("link", { name: "Sample Biology" }).click();
+    await page.locator("summary", { hasText: "Saved details" }).click();
     const teacher = page.getByRole("textbox", { name: "Teacher", exact: true });
     await expect(teacher).toHaveValue("Sample Teacher");
     await teacher.fill("");

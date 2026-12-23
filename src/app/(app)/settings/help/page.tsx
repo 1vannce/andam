@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Bone, ButtonBone, FieldBones, RowBones, SectionBones, Skeleton } from "@/components/skeleton";
+import { Bone, ButtonBone, FieldBones, SectionBones, Skeleton } from "@/components/skeleton";
 import { Say } from "@/components/say";
 import { buttonVariants } from "@/components/ui/button";
 import { contactEmail } from "@/lib/contact";
 import { requireUser } from "@/lib/session";
-import { TOUR_PAGES } from "@/lib/tour";
 import { cn } from "@/lib/utils";
 import { ReportProblem } from "../report-problem";
 import { SettingsPage } from "../settings-page";
@@ -29,7 +28,8 @@ export default function HelpPage() {
         <Suspense
           fallback={
             <Skeleton>
-              <RowBones count={TOUR_PAGES.length} sub end />
+              <ButtonBone />
+              <Bone className="h-14 rounded-xl" />
             </Skeleton>
           }
         >
@@ -74,7 +74,7 @@ export default function HelpPage() {
         <p className="text-muted-foreground">
           <Say k="privacy.text" />
         </p>
-        <Link href="/privacy" className={cn(buttonVariants({ variant: "outline" }))}>
+        <Link href="/privacy" className={cn(buttonVariants({ variant: "gray" }))}>
           <Say k="privacy.open" />
         </Link>
       </section>

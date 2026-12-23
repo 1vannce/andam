@@ -1,4 +1,4 @@
-import { CardsIcon, GraduationCapIcon, ListChecksIcon } from "@phosphor-icons/react/ssr";
+import { CardsIcon, CaretRightIcon, GraduationCapIcon, ListChecksIcon } from "@phosphor-icons/react/ssr";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -7,12 +7,12 @@ import { EmptyState } from "@/components/empty-state";
 import { PageTitle } from "@/components/page-title";
 import { SectionBones, Skeleton, TILES, WorkBones } from "@/components/skeleton";
 import { Say } from "@/components/say";
-import { buttonVariants, WRAPPING } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { queryAsUser } from "@/db";
 import type { Tx } from "@/db/as-user";
 import { items, spaces } from "@/db/schema";
 import { aiSettings } from "@/lib/ai";
-import { paperTop } from "@/lib/subject-colors";
+import { paperIcon, paperTop } from "@/lib/subject-colors";
 import { cn } from "@/lib/utils";
 import { readCards } from "@/modules/study/cards";
 import { readQuiz } from "@/modules/study/quiz";
@@ -42,21 +42,9 @@ const KINDS = [
 export default function StudyPage() {
   return (
     <div className="space-y-8">
-      <div className="space-y-2">
-        <PageTitle>
-          <Say k="study.pageTitle" />
-        </PageTitle>
-        <p className="text-muted-foreground">
-          <Say k="study.pageText" />
-        </p>
-        <Link
-          href="/shelf"
-          className={cn(buttonVariants({ variant: "outline" }), WRAPPING)}
-        >
-          <GraduationCapIcon aria-hidden data-icon="inline-start" />
-          <Say k="shelf.title" />
-        </Link>
-      </div>
+      <PageTitle>
+        <Say k="study.pageTitle" />
+      </PageTitle>
       <Suspense
         fallback={
           <Skeleton>
@@ -68,6 +56,24 @@ export default function StudyPage() {
       >
         <StudyList />
       </Suspense>
+      {/* A way to another page, so it is a card that says what is there, not a button. */}
+      <Link
+        href="/shelf"
+        className="flex max-w-3xl items-center gap-4 rounded-xl border border-border bg-card p-4 outline-none hover:border-input focus-visible:ring-3 focus-visible:ring-ring active:bg-muted"
+      >
+        <span aria-hidden className={paperIcon("orange")}>
+          <GraduationCapIcon weight="duotone" className="size-7" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-xl font-semibold">
+            <Say k="shelf.title" />
+          </span>
+          <span className="block text-sm text-muted-foreground">
+            <Say k="shelf.text" />
+          </span>
+        </span>
+        <CaretRightIcon aria-hidden className="size-5 shrink-0" />
+      </Link>
     </div>
   );
 }

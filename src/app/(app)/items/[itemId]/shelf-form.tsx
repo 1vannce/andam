@@ -16,7 +16,7 @@ type Exam = { id: string; exam: string; topics: { id: string; name: string; leav
 const SUMMARY =
   "flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-lg font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring [&::-webkit-details-marker]:hidden";
 
-// Puts a saved work on the School to work page: as one of the best, and under the exam topics
+// Puts a saved work on the Exam review page: as one of the best, and under the exam topics
 // it helps with. Closed at first, since most days it is not needed.
 export function ShelfForm({
   id,

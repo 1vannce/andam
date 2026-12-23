@@ -15,7 +15,7 @@ export const it: ModuleManifest = {
     "use-case-document",
     "system-flow",
     "test-checklist",
-    // For work after school. Added on the School to work page.
+    // For work after school. Added on the Exam review page.
     "readme-file",
     "pull-request",
     "work-ticket",
