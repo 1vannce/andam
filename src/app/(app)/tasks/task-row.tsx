@@ -8,7 +8,7 @@ import type { SpaceChoice } from "@/components/space-select";
 import { TickBox } from "@/components/tick-box";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { TASK_STATUSES } from "@/db/schema";
+import { TASK_STATUSES } from "@/lib/choices";
 import { DOT, type SubjectColor } from "@/lib/subject-colors";
 import { isOverdue, type Task, type TaskStatus } from "@/lib/tasks";
 import { useSave } from "@/lib/use-save";

@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
@@ -5,12 +7,21 @@ import { queryAsUser } from "@/db";
 import { asUser, type Db } from "@/db/as-user";
 import { items, profiles, spaces, tasks, templates } from "@/db/schema";
 import { addUser, createTestDb } from "@/db/test-db";
+import { THEMES } from "@/lib/choices";
 import { requireUser } from "@/lib/session";
+import { SUBJECT_COLORS } from "@/lib/subject-colors";
+import * as studyActions from "@/modules/study/actions";
+import * as aiActions from "./(home)/fill/[templateId]/actions";
+import * as courseActions from "./course/actions";
 import * as fileActions from "./files/actions";
 import * as formatActions from "./formats/actions";
+import * as sampleActions from "./formats/sample/actions";
+import * as shareActions from "./formats/share/actions";
 import * as itemActions from "./items/actions";
 import { listWork } from "./items/work-cards";
 import * as settingsActions from "./settings/actions";
+import * as deleteActions from "./settings/delete/actions";
+import * as shelfActions from "./shelf/actions";
 import * as spaceActions from "./spaces/actions";
 import * as studyLoadActions from "./spaces/study-load/actions";
 import * as taskActions from "./tasks/actions";
@@ -58,19 +69,40 @@ const REDIRECT = Object.assign(new Error("NEXT_REDIRECT"), {
 const GONE = { error: expect.stringContaining("no longer here") };
 const REFUSED = { error: expect.any(String) };
 
+// Every "use server" file that needs a signed-in user, by its path under src/.
+const ACTIONS = {
+  "app/(app)/(home)/fill/[templateId]/actions.ts": aiActions,
+  "app/(app)/course/actions.ts": courseActions,
+  "app/(app)/files/actions.ts": fileActions,
+  "app/(app)/formats/actions.ts": formatActions,
+  "app/(app)/formats/sample/actions.ts": sampleActions,
+  "app/(app)/formats/share/actions.ts": shareActions,
+  "app/(app)/items/actions.ts": itemActions,
+  "app/(app)/settings/actions.ts": settingsActions,
+  "app/(app)/settings/delete/actions.ts": deleteActions,
+  "app/(app)/shelf/actions.ts": shelfActions,
+  "app/(app)/spaces/actions.ts": spaceActions,
+  "app/(app)/spaces/study-load/actions.ts": studyLoadActions,
+  "app/(app)/tasks/actions.ts": taskActions,
+  "modules/study/actions.ts": studyActions,
+};
+
+test("the list above has every file of server actions", () => {
+  const src = fileURLToPath(new URL("../../", import.meta.url));
+  const found = readdirSync(src, { recursive: true, encoding: "utf8" })
+    .filter((path) => /\.tsx?$/.test(path) && !path.includes(".test."))
+    .filter((path) => /^["']use server["']/m.test(readFileSync(src + path, "utf8")))
+    .map((path) => path.replaceAll("\\", "/"));
+  // Signing in and out is for someone who is not signed in too.
+  expect(found.sort()).toEqual([...Object.keys(ACTIONS), "app/auth/actions.ts"].sort());
+});
+
 test("every action stops when nobody is signed in, before it reads the input", async () => {
   vi.mocked(requireUser).mockRejectedValue(REDIRECT);
-  const actions = {
-    ...fileActions,
-    ...formatActions,
-    ...itemActions,
-    ...settingsActions,
-    ...spaceActions,
-    ...studyLoadActions,
-    ...taskActions,
-  };
-  for (const action of Object.values(actions)) {
-    await expect(action({} as never)).rejects.toBe(REDIRECT);
+  for (const actions of Object.values(ACTIONS)) {
+    for (const action of Object.values(actions)) {
+      await expect(action({} as never)).rejects.toBe(REDIRECT);
+    }
   }
   expect(queryAsUser).not.toHaveBeenCalled();
 });
@@ -189,6 +221,12 @@ describe("theme", () => {
     expect(await saveLook({ theme: "pink", mode: "dark" })).toEqual({});
     expect(await lookOf(ana)).toEqual({ theme: "pink", mode: "dark" });
     expect(await lookOf(ben)).toEqual({ theme: "black-and-white", mode: "system" });
+  });
+
+  // A theme added to the list without its migration fails here.
+  test.each(THEMES)("the database accepts %s", async (theme) => {
+    expect(await saveLook({ theme, mode: "light" })).toEqual({});
+    expect((await lookOf(ana)).theme).toBe(theme);
   });
 
   test("must be one of the known ones", async () => {
@@ -330,6 +368,11 @@ describe("Spaces", () => {
     expect(await setSpaceColor({ id, color: null })).toEqual({});
     expect(await spacesOf(ana)).toMatchObject([{ color: null }]);
     expect(await setSpaceColor({ id, color: "#ff0000" })).toEqual(REFUSED);
+  });
+
+  test.each(SUBJECT_COLORS)("the database accepts the color %s", async (color) => {
+    const { id } = await addFor(ana, "Biology");
+    expect(await setSpaceColor({ id, color })).toEqual({});
   });
 
   test("another user's Space color cannot be changed", async () => {

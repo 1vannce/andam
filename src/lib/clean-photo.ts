@@ -90,7 +90,7 @@ export function tiltOf(ink: Uint8Array, width: number, height: number): number {
 // Takes out straight lines much longer than any word's stroke, such as a table's
 // borders. A line can be a little bent or blurry, so a point counts when one beside it,
 // across the line, is dark.
-export function withoutLines(ink: Uint8Array, width: number, height: number): Uint8Array {
+function withoutLines(ink: Uint8Array, width: number, height: number): Uint8Array {
   const clean = ink.slice();
   const long = Math.round(width / 16);
   const thick = Math.max(4, Math.round(width / 200));

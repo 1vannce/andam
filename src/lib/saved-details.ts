@@ -13,12 +13,12 @@ import type { TemplateSection } from "./template-sections";
 export type Details = Record<string, string>;
 
 // Filled with the day the work was saved, never typed.
-export const DATE_LABEL = "Date";
+const DATE_LABEL = "Date";
 // Drawn as they are, without the label: a letterhead at the top, a footer at the end.
 const LETTERHEAD = "letterhead";
 const FOOTER = "footer";
 
-export const MAX_LABEL_LENGTH = 80;
+const MAX_LABEL_LENGTH = 80;
 export const MAX_DETAIL_LENGTH = 2000;
 const MAX_LABELS = 60;
 

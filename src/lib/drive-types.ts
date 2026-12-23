@@ -5,7 +5,7 @@ import { EXTENSIONS, FILE_TYPES, type Extension } from "./files";
 // name and its type. The code that talks to Google is in ./drive.ts, in the browser only.
 
 // Google's own files have no bytes to download. Google gives them as a PDF.
-export const GOOGLE_TYPES = [
+const GOOGLE_TYPES = [
   "application/vnd.google-apps.document",
   "application/vnd.google-apps.presentation",
   "application/vnd.google-apps.spreadsheet",
@@ -24,6 +24,8 @@ export const driveExtension = (type: string): Extension | null =>
 
 export const driveIdSchema = z.string().regex(/^[A-Za-z0-9_-]{1,200}$/);
 export type DriveFile = { id: string; name: string; type: string };
+// The most files picked and added at once.
+export const MAX_PICKED = 20;
 
 const storedType = z.object({ driveType: z.string() });
 export const readDriveType = (content: unknown): string =>

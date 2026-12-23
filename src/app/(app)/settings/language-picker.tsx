@@ -8,7 +8,7 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
-import { LANGUAGES } from "@/db/schema";
+import { LANGUAGES } from "@/lib/choices";
 import {
   LANGUAGE_NAMES,
   showLanguage,

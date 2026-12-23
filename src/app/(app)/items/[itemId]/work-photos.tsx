@@ -10,7 +10,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { FILE_TYPES, extensionOf } from "@/lib/files";
 import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
-import { MAX_CAPTION_LENGTH, PHOTO_EXTENSIONS, type WorkPhoto } from "@/lib/work";
+import { MAX_CAPTION_LENGTH, PHOTO_EXTENSIONS, type WorkPhoto } from "@/lib/work-limits";
 import { uploadFile } from "../../files/upload-file";
 import { setWorkPhotos } from "../actions";
 

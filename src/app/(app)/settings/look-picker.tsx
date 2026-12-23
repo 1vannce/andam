@@ -5,13 +5,11 @@ import { useId, useRef, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { SaveStatus } from "@/components/save-status";
 import { Say } from "@/components/say";
+import { MODES, THEMES } from "@/lib/choices";
 import {
-  MODE_NAMES,
-  THEME_NAMES,
   showLook,
   type Look,
   type Mode,
-  type Theme,
 } from "@/lib/look";
 import { useSave } from "@/lib/use-save";
 import { saveLook } from "./actions";
@@ -59,7 +57,7 @@ export function LookPicker({ saved }: { saved: Look }) {
           </h2>
         </legend>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {(Object.keys(THEME_NAMES) as Theme[]).map((theme) => (
+          {THEMES.map((theme) => (
             // `data-theme` draws each choice in its own colors.
             <label
               key={theme}
@@ -95,7 +93,7 @@ export function LookPicker({ saved }: { saved: Look }) {
           </h2>
         </legend>
         <div className="grid grid-cols-3 gap-2">
-          {(Object.keys(MODE_NAMES) as Mode[]).map((mode) => {
+          {MODES.map((mode) => {
             const Icon = MODE_ICONS[mode];
             const picked = look.mode === mode;
             return (
