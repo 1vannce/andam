@@ -61,7 +61,7 @@ export function SheetBuddy({ pose, className }: { pose: keyof typeof POSES; clas
         <path d={eyes} strokeWidth="6" />
         <path d="M47 73q10 11 20 0" strokeWidth="4.5" />
       </g>
-      <g stroke="none" className="fill-paper-pink">
+      <g stroke="none" className="fill-cheek">
         <circle cx="35" cy="71" r="5" />
         <circle cx="79" cy="71" r="5" />
       </g>

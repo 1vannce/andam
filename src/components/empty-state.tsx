@@ -17,7 +17,7 @@ export function EmptyState({
     <div
       className={cn(
         BUDDY_CARD,
-        "flex flex-col items-center gap-4 bg-paper-teal px-6 py-8 text-center",
+        "flex flex-col items-center gap-4 bg-buddy-empty px-6 py-8 text-center",
       )}
     >
       <SheetBuddy pose="rest" className="size-44" />

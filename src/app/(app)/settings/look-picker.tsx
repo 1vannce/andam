@@ -68,6 +68,7 @@ export function LookPicker({ saved }: { saved: Look }) {
             >
               <span aria-hidden className="flex h-12 gap-2">
                 <span className="flex-1 rounded-sm bg-primary" />
+                <span className="w-1/4 rounded-sm bg-buddy-greeting" />
                 <span className="w-1/4 rounded-sm bg-accent" />
               </span>
               <span className="mt-auto flex items-center justify-between gap-2">

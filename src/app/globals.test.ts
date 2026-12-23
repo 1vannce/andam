@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { THEME_NAMES } from "@/lib/look";
 import { SUBJECT_COLORS } from "@/lib/subject-colors";
 
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readFileSync("src/app/globals.css", "utf8").replaceAll("\r\n", "\n");
 
 type Color = [red: number, green: number, blue: number];
 
@@ -248,11 +248,22 @@ describe.each(looks)("%s, %s", (_theme, mode, selector) => {
   });
 });
 
-// Colored paper is the same in every look too, so it is checked once.
-describe("the colored papers", () => {
-  const papers = Object.entries(colorsOf("@theme inline"))
-    .filter(([name]) => name.startsWith("color-paper-"))
-    .map(([name, value]) => [name.replace("color-paper-", ""), value] as const);
+// The papers of a theme: each is mixed with some of the theme's tint, and with none of it in
+// black and white, which has no color of its own.
+const themes = Object.keys(THEME_NAMES);
+const kept = [...css.matchAll(/--paper-keep: (\d+)%/g)].map(([, share]) => Number(share) / 100);
+const tintOf = (theme: string) => {
+  const rule = theme === "black-and-white" ? ':root:not([data-theme]),\n[data-theme="black-and-white"]' : `[data-theme="${theme}"]`;
+  return oklchOf(rule)["paper-tint"];
+};
+function papersOf(theme: string): [name: string, value: Color][] {
+  const share = theme === "black-and-white" ? kept[1] : kept[0];
+  const raw = css.matchAll(/--paper-(\w+): color-mix\(in oklab, oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)/g);
+  return [...raw].map(([, name, l, c, h]) => [name, mixLab([+l, +c, +h], tintOf(theme), share)]);
+}
+
+describe.each(themes)("the colored papers in %s", (theme) => {
+  const papers = papersOf(theme);
   const ink = colorsOf(".colored-paper");
   const share = (pattern: RegExp) => Number(css.match(pattern)![1]) / 100;
   const washes = [
@@ -260,11 +271,27 @@ describe("the colored papers", () => {
     share(/\.colored-paper:hover \{\s*--wash: color-mix\(in oklab, var\(--foreground\) (\d+)%/),
     share(/\.colored-paper:has\(a:active\) \{\s*--wash: color-mix\(in oklab, var\(--foreground\) (\d+)%/),
   ];
-  const faded = share(/--fade: color-mix\(in oklab, var\(--color-paper-gray\) (\d+)%/);
+  const faded = share(/--fade: color-mix\(in oklab, var\(--paper-gray\) (\d+)%/);
   const gray = papers.find(([name]) => name === "gray")![1];
+
+  // A new theme without one would show papers that clash with it.
+  test("the theme has a tint", () => {
+    expect(tintOf(theme)).toBeDefined();
+  });
 
   test("there is one for each subject color, and a gray one", () => {
     expect(papers.map(([name]) => name)).toEqual([...SUBJECT_COLORS, "gray"]);
+  });
+
+  // A tint that is too strong would make two subjects look the same.
+  test("no two papers look the same", () => {
+    const levels = (color: Color) => color.map((value) => encode(value) * 255);
+    for (const [i, [one, first]] of papers.entries()) {
+      for (const [two, second] of papers.slice(i + 1)) {
+        const [a, b] = [levels(first), levels(second)];
+        expect(Math.hypot(...a.map((v, n) => v - b[n])), `${one} and ${two}`).toBeGreaterThan(14);
+      }
+    }
   });
 
   // The tour ring is drawn outside the card, on the page, not on the paper.
@@ -274,12 +301,14 @@ describe("the colored papers", () => {
   });
 
   // Also under a hover or a press, and on a class that is over.
-  test.each(papers)("ink and side text are readable on %s", (_name, value) => {
-    for (const base of [value, over(gray, value, faded)]) {
-      for (const wash of washes) {
-        const surface = over(ink.foreground, base, wash);
-        expect(contrast(ink.foreground, surface)).toBeGreaterThanOrEqual(4.5);
-        expect(contrast(ink["muted-foreground"], surface)).toBeGreaterThanOrEqual(4.5);
+  test("ink and side text are readable on each", () => {
+    for (const [name, value] of papers) {
+      for (const base of [value, over(gray, value, faded)]) {
+        for (const wash of washes) {
+          const surface = over(ink.foreground, base, wash);
+          expect(contrast(ink.foreground, surface), name).toBeGreaterThanOrEqual(4.5);
+          expect(contrast(ink["muted-foreground"], surface), name).toBeGreaterThanOrEqual(4.5);
+        }
       }
     }
   });
@@ -289,20 +318,28 @@ describe("the colored papers", () => {
 // look's main color can be as light as the paper. See src/components/sheet-buddy.tsx.
 describe("the character's card", () => {
   const color = colorsOf(".buddy-card");
-  const ink = colorsOf(".colored-paper").foreground;
-  const papers = colorsOf("@theme inline");
-  // Every paper a component puts it on.
+  const ink = colorsOf(".colored-paper");
+  // Every place it is, and its paper in black and white. In other themes it is the tint.
   const used = [
-    ["app/(app)/(home)/page.tsx", "purple"],
-    ["components/empty-state.tsx", "teal"],
-    ["components/finish-stamp.tsx", "yellow"],
+    ["app/(app)/(home)/page.tsx", "greeting", "purple"],
+    ["components/empty-state.tsx", "empty", "teal"],
+    ["components/finish-stamp.tsx", "finish", "yellow"],
   ];
 
-  test.each(used)("in %s, buttons and the focus ring are clear on %s", (file, name) => {
-    expect(readFileSync(`src/${file}`, "utf8")).toContain(`bg-paper-${name}`);
-    const surface = papers[`color-paper-${name}`];
-    for (const line of ["primary", "input", "ring"]) {
-      expect(contrast(color[line], surface), line).toBeGreaterThanOrEqual(3);
+  test.each(used)("in %s, its words, buttons and focus ring are clear", (file, place, plain) => {
+    expect(readFileSync(`src/${file}`, "utf8")).toContain(`bg-buddy-${place}`);
+    expect(css).toContain(`--buddy-${place}: var(--paper-${plain});`);
+    for (const theme of themes) {
+      const surface =
+        theme === "black-and-white"
+          ? papersOf(theme).find(([name]) => name === plain)![1]
+          : toLinearRgb(...tintOf(theme));
+      for (const line of ["primary", "input", "ring"]) {
+        expect(contrast(color[line], surface), `${line} in ${theme}`).toBeGreaterThanOrEqual(3);
+      }
+      for (const words of ["foreground", "muted-foreground"]) {
+        expect(contrast(ink[words], surface), `${words} in ${theme}`).toBeGreaterThanOrEqual(4.5);
+      }
     }
   });
 
@@ -311,7 +348,7 @@ describe("the character's card", () => {
       expect(contrast(color["primary-foreground"], color[surface])).toBeGreaterThanOrEqual(4.5);
     }
     for (const surface of ["card", "muted"]) {
-      expect(contrast(ink, color[surface])).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(ink.foreground, color[surface])).toBeGreaterThanOrEqual(4.5);
     }
   });
 
