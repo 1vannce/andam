@@ -36,8 +36,7 @@ export const tl: Strings = {
   "notHere.text": "Baka luma na ang link, o natanggal na ang item.",
   "notHere.home": "Bumalik sa Home",
   "error.title": "Hindi ito nag-load",
-  "error.text":
-    "Tingnan ang iyong connection, saka subukan ulit. Nasa device pa ang tinype mo.",
+  "error.text": "Tingnan ang iyong connection, saka subukan ulit.",
   "error.retry": "Subukan ulit",
   "space.optional": "Subject (kung gusto)",
   "space.none": "Walang subject",
@@ -46,7 +45,7 @@ export const tl: Strings = {
   // Page tour (src/lib/tour.ts)
   "tour.label": "Tour ng page",
   "tour.inviteTitle": "Bago ka rito?",
-  "tour.inviteText": "Ipapakita ng Andam ang bawat page sa unang beses na buksan mo ito. Ilang tap lang bawat page.",
+  "tour.inviteText": "May maikling tour sa unang beses na buksan mo ang bawat page.",
   "tour.inviteYes": "Ipakita",
   "tour.step": (step: number, total: number) => `Hakbang ${step} sa ${total}`,
   "tour.skip": "Laktawan",
@@ -108,8 +107,6 @@ export const tl: Strings = {
   "common.archivedCount": (count: number) => `Naka-archive (${count})`,
 
   // Spaces
-  "spaces.intro":
-    "Isang subject sa bawat bagay na ginagawa mo, gaya ng klase o project.",
   "spaces.empty": "Wala pang subject",
   "spaces.emptyText":
     "Idagdag ang una mong subject para nasa iisang lugar ang mga file nito.",
@@ -117,6 +114,7 @@ export const tl: Strings = {
     count === 0 ? "Wala pang naka-save" : `${count} naka-save`,
   "spaces.newName": "Pangalan ng bagong subject",
   "spaces.add": "Magdagdag ng subject",
+  "spaces.added": (name: string) => `Naidagdag ang ${name}.`,
   "spaces.rename": "Palitan ang pangalan",
   "spaces.renameNamed": (name: string) => `Palitan ang pangalan ng ${name}`,
   "spaces.archive": "I-archive",
@@ -199,10 +197,10 @@ export const tl: Strings = {
   "work.addedToSpace": (file: string) =>
     `Naidagdag ang ${file} sa mga file ng subject. Piliin ito sa listahan.`,
   "photos.title": "Iyong mga litrato",
-  "photos.needSpace":
-    "Ilagay muna ang gawang ito sa isang subject, gamit ang Baguhin sa ibaba. Doon sa mga file nito itatago ang iyong mga litrato.",
+  "photos.needSpace": "Ilagay muna ito sa isang subject: i-tap ang Baguhin. Sa mga file ng subject na iyon itatago ang mga litrato mo.",
   "photos.intro":
     "Isinasama sila nang buo, sa dulo ng bawat bahagi, sa page, Word at PDF.",
+  "photos.add": "Magdagdag ng litrato",
   "photos.number": (n: number) => `litrato ${n}`,
   "photos.gone": "Nabura na ang litratong ito sa mga file ng subject.",
   "photos.captionFor": (name: string) => `Caption ng ${name}`,
@@ -218,7 +216,6 @@ export const tl: Strings = {
 
   // The user's own notes
   "nav.notes": "Notes",
-  "notes.pageText": "Ang mga note na ikaw mismo ang sumulat, ang huling binago muna.",
   "notes.empty": "Wala pang note",
   "notes.emptyText": "Isulat ang natutunan mo sa sarili mong salita, may subject man o wala.",
   "notes.all": "Lahat ng note",
@@ -227,7 +224,7 @@ export const tl: Strings = {
   "note.editTitle": "Baguhin ang note",
   "note.text": "Note",
   "note.example": "Magsulat dito...",
-  "note.hint": "Sine-save ito bilang Markdown na teksto. Isulat ang formula sa pagitan ng mga $, at iguguhit ito kapag na-save mo na.",
+  "note.hint": "Isulat ang formula sa pagitan ng mga $. Iguguhit ito kapag na-save mo.",
   "note.kept": "Sa device na ito lang itatago, hanggang i-save mo o mag-sign out ka.",
   "note.tools": "Pag-format",
   "note.bold": "Bold",
@@ -309,8 +306,7 @@ export const tl: Strings = {
   // Settings
   "course.title": "Kurso mo",
   "course.question": "Ano ang kurso mo?",
-  "course.text":
-    "Idaragdag ng Andam ang mga format na bagay dito, tulad ng lesson plan o lab report. Mababago mo ito mamaya sa Settings.",
+  "course.text": "Makukuha mo ang mga format na bagay dito. Mababago mo ito anumang oras sa Settings.",
   "course.other": "Wala rito ang kurso ko",
   "course.otherName": "Pangalan ng kurso mo",
   "course.otherNote":
@@ -414,6 +410,7 @@ export const tl: Strings = {
   // New prompt
   "formats.editTitle": "Baguhin ang format",
   "formats.edit": "Baguhin ang format na ito",
+  "formats.more": "Iba pang paraan para makakuha ng format",
   "formats.edited": "Hindi na kapareho ng panimulang format.",
   "formats.keep": "Huwag, panatilihin",
   "formats.name": "Pangalan",
@@ -449,12 +446,12 @@ export const tl: Strings = {
   "own.byFile": "Aking mga larawan o scan",
   "own.instructions": "Ano ang laman ng bahaging ito",
   "own.savedNote": (labels: string) => `Pupunan mula sa iyong naka-save na detalye: ${labels}.`,
-  "own.moveUp": "Iakyat",
-  "own.moveDown": "Ibaba",
   "own.remove": "Alisin",
+  "own.removeSure": "Oo, alisin",
   "own.moveUpNamed": (n: number) => `Iakyat: bahagi ${n}`,
   "own.moveDownNamed": (n: number) => `Ibaba: bahagi ${n}`,
   "own.removeNamed": (n: number) => `Alisin ang bahagi ${n}`,
+  "own.removeSureNamed": (n: number) => `Oo, alisin ang bahagi ${n}`,
   "own.addPart": "Magdagdag ng bahagi",
   "own.save": "I-save at gamitin",
   "own.saveChanges": "I-save ang format",
@@ -510,7 +507,7 @@ export const tl: Strings = {
   "sample.back": "Bumalik sa sample",
   "request.title": (course: string) =>
     `Mga format para sa ${course}`,
-  "request.text": "Wala pang sariling mga format ang kurso mo. Humiling, at makikita ng gumawa ng Andam kung ilan ang may gusto. Habang wala pa, sumali sa code ng kaklase o gumawa ng format mula sa sample.",
+  "request.text": "Wala pang format ang kurso mo. Humiling, at makikita ng gumawa ng Andam kung ilan ang may gusto.",
   "request.ask": "Hilingin para sa kurso ko",
   "request.done": "Nahiling na. Salamat.",
 
@@ -579,9 +576,9 @@ export const tl: Strings = {
   "read.alsoText": "Nasa study load mo rin ang mga ito. Ilalagay ng Andam sa Settings ang mga lalagyan mo ng tsek.",
   "read.savedInSettings": "Naka-save na sa Settings ang iyong details.",
   "load.title": "I-set up mula sa iyong study load",
-  "load.intro": "Piliin ang study load mula sa portal ng iyong paaralan, o kunan ito ng litrato. Babasahin ng Andam ang mga subject at ang schedule nila, at susuriin mo ang bawat linya bago may ma-save. Mananatili ang file sa iyong device, at hindi kailanman itatago ang iyong student ID at bayarin. Itatago lang ang iyong pangalan, program, section at semester kung lalagyan mo ng tsek.",
+  "load.intro": "Babasahin ng Andam ang mga subject at oras ng klase mo, at susuriin mo bago i-save. Mananatili ang file sa iyong device. Hindi kailanman itatago ang student ID at bayarin mo. Itatago lang ang pangalan, program, section at semester mo kung lalagyan mo ng tsek.",
   "load.file": "Study load (PDF o litrato)",
-  "load.fileNote": "Ang PDF mula sa portal ng iyong paaralan ang pinakamadaling basahin. Puwede rin ang hanggang 3 litrato, sunod-sunod ayon sa page. Sa na-scan na PDF, ang unang 3 page lang ang babasahin.",
+  "load.fileNote": "Pinakamalinaw basahin ang PDF mula sa portal ng paaralan mo. O gumamit ng hanggang 3 litrato o na-scan na page, sunod-sunod.",
   "load.noSubjects": "Walang nakitang subject. Tingnan kung study load mo ito, o i-paste ang listahan ng subject sa ibaba, isang subject bawat linya. Kung litrato, ilapag ang papel sa maliwanag na lugar at ituwid ang phone, na kita ang buong page.",
   "load.paste": "O i-paste ang listahan ng subject",
   "load.pasteNote": "Isang subject bawat linya, simula sa code nito, gaya ng: IT 316 Signal Routing 3 MW 7:30-9:00 AM NGE 301",
@@ -589,10 +586,12 @@ export const tl: Strings = {
   "load.check": "Suriin ang bawat subject. Ayusin ang pangalan o schedule na mali ang pagkabasa, at alisin ang tsek sa hindi mo kinuha.",
   "load.keep": "I-set up ang subject na ito",
   "load.name": "Pangalan ng subject",
+  "load.change": "Baguhin",
   "load.updates": "May subject ka na ganito ang pangalan. Makukuha nito ang schedule na ito, at kulay kung wala pa. Walang ibang magbabago.",
   "load.days": "Araw",
   "load.time": "Oras",
   "load.room": "Silid",
+  "load.noTime": "Walang oras ng klase",
   "load.setUp": (count: number) => `I-set up ang ${count} subject`,
   "load.pasteEmpty": "I-paste muna ang listahan ng subject.",
   "load.addTime": "Magdagdag ng oras ng klase",
@@ -620,8 +619,8 @@ export const tl: Strings = {
   "today.now": "Ngayon",
   "today.over": "Tapos na",
   "today.noClasses": "Walang klase ngayon.",
-  "today.noSchedule": "Ilagay ang oras ng klase sa iyong mga subject, at makikita rito ang mga klase ngayon.",
-  "today.addTimes": "Pumunta sa iyong mga subject",
+  "today.noSchedule": "Wala pang oras ng klase.",
+  "today.addTimes": "Ilagay ang oras ng klase",
   "today.due": "Deadline ngayon",
   "due.tomorrow": "Deadline bukas",
   "today.late": (count: number) => `${count} na gawaing late na`,
@@ -679,10 +678,8 @@ export const tl: Strings = {
     `${left} sa ${limit} na sagot ng AI ang natitira ngayong araw.`,
   "fill.aiSharedUsedUp":
     "Ubos na ngayong araw ang AI help na pinaghahatian ng lahat. Kopyahin na lang ang prompt, o subukan ulit bukas.",
-  "fill.aiNote":
-    "Ang iyong gawain, ang format, ang pangalan ng subject at ang wika ang ipinapadala sa Groq, isang libreng AI. Nandito lang ang iyong mga file, litrato at note.",
-  "fill.aiNoResults": (parts: string) =>
-    `Hindi nakikita ng AI help ang iyong mga file, kaya blangko ang ${parts}. Gamitin ang Send to AI o ang sarili mong AI chat para rito.`,
+  "fill.aiNote": "Ipinapadala ang gawain mo, ang format, ang pangalan ng subject at ang wika sa Groq, isang libreng AI. Hindi ipinapadala ang mga file, litrato at note mo.",
+  "fill.aiNoResults": (parts: string) => `Hindi nito nakikita ang mga file mo, kaya blangko ang ${parts}.`,
   "fill.aiDone": "Tapos na. Nasa ibaba ang sagot. Tingnan ito, saka i-save.",
   "fill.aiCut": "Huminto ang sagot bago matapos. Tingnan kung ano ang kulang, o subukan ang mas maikling gawain.",
   "fill.aiUndo": "Ibalik ang dati mong sagot",
@@ -693,15 +690,15 @@ export const tl: Strings = {
   "module.teaching": "Pagtuturo",
   "module.teachingAbout": "Mga test para sa iyong mga estudyante, may answer key at table of specifications.",
   "module.group": "Lider ng grupo",
-  "module.groupAbout": "Peer rating sheet. Para maipasa ang mga bahagi ng iyong grupo bilang isang file, gamitin ang Pagsamahin sa page ng subject.",
+  "module.groupAbout": "Peer rating sheet para sa group work.",
   "module.research": "Research at field study",
-  "module.researchAbout": "Mga research paper, liham at field work. Kinokopya nang eksakto ang sarili mong notes.",
+  "module.researchAbout": "Mga research paper, liham at field work.",
   "module.it": "IT at mga system",
-  "module.itAbout": "Networking lab, code exercise, at mga dokumento sa database, system at testing. Ikaw ang magdadagdag ng sarili mong resulta at screenshot.",
+  "module.itAbout": "Mga lab, code exercise at dokumento ng system.",
   "module.engineering": "Engineering",
-  "module.engineeringAbout": "Solusyon sa mga problem, laboratory at design report, at mga plate. Ikaw ang magdadagdag ng sarili mong reading at drawing.",
+  "module.engineeringAbout": "Solusyon sa mga problem, lab at design report, mga plate.",
   "module.business": "Accounting at negosyo",
-  "module.businessAbout": "Solusyon sa accounting, case analysis, business plan at practicum report. Sa iyo galing ang mga halaga at resulta ng survey.",
+  "module.businessAbout": "Mga solusyon, case analysis, plano at report.",
   // On a format made from public sources, until a real student confirms it.
   "module.starter": "Panimulang format. Ihambing ito sa format ng iyong instructor.",
   "module.starterMark": "Panimulang format",
@@ -726,13 +723,13 @@ export const tl: Strings = {
   "quiz.typed": "Ang na-type mo:",
   "quiz.key": "Ang sagot sa answer key:",
   "make.title": "Mag-aral mula rito",
-  "make.note": "Gagawa ang AI help ng flashcards o quiz mula sa tekstong ito at ise-save ito bilang bagong work. Gagamit ito ng isa sa mga sagot ngayong araw, at ang tekstong ito, ang pamagat nito at ang pangalan ng subject lang ang ipapadala.",
+  "make.note": "Gagamit ng isa sa mga sagot ng AI ngayong araw. Ipinapadala ang tekstong ito, ang pamagat nito, ang pangalan ng subject, ang format at ang wika mo sa Groq, isang libreng AI. Ise-save bilang bagong work.",
   "make.tooLong": "Masyadong mahaba ang work na ito para sa AI help. Gumawa ng flashcards o quiz mula sa work na 12,000 letra o mas maikli.",
   "make.flashcards": "Gumawa ng flashcards",
   "make.quiz": "Gumawa ng quiz",
   "make.making": "Ginagawa...",
   "study.pageTitle": "Pag-aaral",
-  "study.open": "Buksan ang Pag-aaral, ang mga quiz at flashcards mo",
+  "study.open": "Buksan ang Pag-aaral",
   "study.quizzes": "Mga quiz",
   "study.flashcardSets": "Flashcards",
   "study.empty": "Wala pang quiz o flashcards",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useLayoutEffect, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { useSave } from "@/lib/use-save";
 import { MAX_PACK_NAME } from "../limits";
 import { shareClassPack } from "./actions";
+import { SHARED_HEADING } from "./shared-packs";
 
 // Picks formats and makes a code for them.
 export function ShareForm({ formats }: { formats: { id: string; name: string }[] }) {
@@ -18,6 +19,15 @@ export function ShareForm({ formats }: { formats: { id: string; name: string }[]
   const id = useId();
   // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
   useLayoutEffect(() => () => setDone(false), []);
+  // Focus goes to the new code, above the form. The list with its heading can come a
+  // render after the save, so each render looks until it is there.
+  const toCode = useRef(false);
+  useEffect(() => {
+    const heading = toCode.current && document.getElementById(SHARED_HEADING);
+    if (!heading) return;
+    toCode.current = false;
+    heading.focus();
+  });
 
   return (
     <form
@@ -30,6 +40,7 @@ export function ShareForm({ formats }: { formats: { id: string; name: string }[]
             setName("");
             setPicked([]);
             setDone(true);
+            toCode.current = true;
           },
         });
       }}

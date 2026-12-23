@@ -231,9 +231,10 @@ export function WorkPhotos({
                 )}
               >
                 <CameraIcon aria-hidden data-icon="inline-start" />
-                <Say k="photos.addTo" args={[part]} />
+                <Say k="photos.add" />
                 <input
                   type="file"
+                  aria-label={t("photos.addTo", part)}
                   multiple
                   accept={ACCEPT}
                   disabled={Boolean(sending)}

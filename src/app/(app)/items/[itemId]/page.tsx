@@ -155,6 +155,7 @@ async function Item({ params }: Pick<Props, "params">) {
   const blocks = withSavedParts(placePhotos(readDocument(text, textKind), parts, photos), saved);
   const formulas = drawFormulas(blocks);
   const isNote = templateKind === NOTE_KIND;
+  const view = workViewFor(templateKind)?.({ id: item.id, text, aiOn: aiSettings().enabled });
   return (
     <>
       <ItemTab tab={isNote ? "/notes" : "/items"} />
@@ -182,9 +183,10 @@ async function Item({ params }: Pick<Props, "params">) {
         saved={saved}
         missingDetails={hasSaved ? missingDetails(sections, details) : null}
         formulas={formulas}
+        view={view}
+        // Only with cards or questions that could be read, or nothing here is the main button.
+        practice={Boolean(view) && (templateKind === "quiz" || templateKind === "flashcards")}
       >
-        {/* A module's way to use this work, such as flashcards to flip. */}
-        {workViewFor(templateKind)?.({ id: item.id, text, aiOn: aiSettings().enabled })}
         <FullScreenReader title={item.title}>
           <div data-tour="item-paper">
             <DocumentView blocks={blocks} formulas={formulas} />

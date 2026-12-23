@@ -53,7 +53,16 @@ export function TaskList({
   // Closed again if that task is gone, such as after Delete in its form.
   const open = picked === "new" || tasks.some(({ id }) => id === picked) ? picked : undefined;
   const t = useText();
-  const close = () => setOpen(undefined);
+  const addRef = useRef<HTMLButtonElement>(null);
+  // Back to where the form was opened from, once that shows again.
+  const close = () => {
+    const was = open;
+    setOpen(undefined);
+    requestAnimationFrame(() => {
+      const edit = root.current?.querySelector<HTMLElement>(`[data-edit="${was}"]`);
+      (edit ?? addRef.current)?.focus();
+    });
+  };
   const today = useToday();
   const [filter, setFilter] = useState<TaskFilter>("all");
 
@@ -128,6 +137,7 @@ export function TaskList({
   const addButton = (
     // While a form is open, its Save is the main button.
     <Button
+      ref={addRef}
       variant={open ? "outline" : "default"}
       onClick={() => {
         // A new task must show in the list, whatever its date.
