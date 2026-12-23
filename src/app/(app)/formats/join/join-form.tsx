@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useId, useState, useTransition } from "react";
+import { useId, useLayoutEffect, useState, useTransition } from "react";
 import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -28,6 +28,8 @@ export function JoinForm({
   const { pending, error, save } = useSave();
   const router = useRouter();
   const id = useId();
+  // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
+  useLayoutEffect(() => () => setAdded(undefined), []);
 
   function join() {
     let count = 0;

@@ -1,7 +1,7 @@
 "use client";
 
 import { SparkleIcon } from "@phosphor-icons/react/ssr";
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { FilePicker } from "@/components/file-picker";
 import { Say } from "@/components/say";
@@ -58,6 +58,11 @@ export function SampleForm({ initialShare }: { initialShare: AiShare | null }) {
     },
     [],
   );
+
+  // The prompt shows only once copying was blocked, so it is selected after that.
+  useEffect(() => {
+    if (copied === "blocked") prompt.current?.select();
+  }, [copied]);
 
   function show(text: string) {
     const read = readFormatAnswer(text, LIMITS);
@@ -175,10 +180,7 @@ export function SampleForm({ initialShare }: { initialShare: AiShare | null }) {
           variant="outline"
           className="max-sm:w-full"
           disabled={empty}
-          onClick={async () => {
-            await copy(samplePrompt(sample));
-            prompt.current?.select();
-          }}
+          onClick={() => copy(samplePrompt(sample))}
         >
           <Say k="fill.copy" />
         </Button>
