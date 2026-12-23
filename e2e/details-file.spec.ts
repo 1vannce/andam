@@ -90,6 +90,7 @@ test("a study load fills Settings after a check, and a subject takes an old plan
     await menu(page, "Subjects").click();
     await page.getByRole("link", { name: "Sample Biology", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Sample Biology" })).toBeVisible();
+    await page.locator("summary", { hasText: "Saved details" }).click();
     const here = page.getByLabel("Fill these from a file").filter({ visible: true });
     await expect(here).toBeEnabled();
     await here.setInputFiles(await pdf(PLAN));

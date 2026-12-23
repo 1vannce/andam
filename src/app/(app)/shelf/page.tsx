@@ -1,9 +1,10 @@
-import { CaretDownIcon, CheckCircleIcon, CircleIcon } from "@phosphor-icons/react/ssr";
+import { CheckCircleIcon, CircleIcon } from "@phosphor-icons/react/ssr";
 import { and, arrayOverlaps, count, desc, eq, inArray } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { BackLink } from "@/components/back-link";
+import { FoldCard } from "@/components/fold-card";
 import { PageTitle } from "@/components/page-title";
 import { Say } from "@/components/say";
 import { SectionBones, RowBones, Skeleton } from "@/components/skeleton";
@@ -15,7 +16,7 @@ import { workFormatsOf } from "@/lib/template-sections";
 import { cn } from "@/lib/utils";
 import { AddWorkFormats } from "./work-formats";
 
-export const metadata: Metadata = { title: "School to work" };
+export const metadata: Metadata = { title: "Exam review and portfolio" };
 
 // What a course leads to: a review plan for its exam from the user's own work, a portfolio of
 // their best, and formats for the job.
@@ -90,14 +91,34 @@ async function Shelf() {
             <p className="text-muted-foreground">
               <Say k="shelf.reviewText" />
             </p>
-            <p className="font-semibold">
-              <Say k="shelf.checkTopics" />
-            </p>
           </div>
-          {exams.map((exam) => {
-            const plan = planOf(exam, tagged);
-            return <ExamPlan key={plan.id} plan={plan} open={exams.length === 1 || plan.covered > 0} />;
-          })}
+          {/* How it works, until the first topic has work. */}
+          {tagged.length === 0 && (
+            <div className="space-y-4 rounded-xl bg-muted p-4">
+              <ol className="list-decimal space-y-2 pl-6 marker:font-semibold">
+                {(["shelf.step1", "shelf.step2", "shelf.step3"] as const).map((k) => (
+                  <li key={k} className="pl-1">
+                    <Say k={k} />
+                  </li>
+                ))}
+              </ol>
+              <Link
+                href="/items"
+                className={cn(buttonVariants({ variant: best > 0 ? "gray" : "default" }), WRAPPING)}
+              >
+                <Say k="shelf.pickBest" />
+              </Link>
+            </div>
+          )}
+          <div className="space-y-3">
+            {exams.map((exam) => {
+              const plan = planOf(exam, tagged);
+              return <ExamPlan key={plan.id} plan={plan} />;
+            })}
+          </div>
+          <p className="text-sm text-muted-foreground">
+            <Say k="shelf.checkTopics" />
+          </p>
         </section>
       )}
 
@@ -110,12 +131,18 @@ async function Shelf() {
             <Say k="shelf.portfolioText" args={[best]} />
           </p>
         </div>
-        <Link
-          href={best > 0 ? "/shelf/portfolio" : "/items"}
-          className={cn(buttonVariants(), WRAPPING)}
-        >
-          <Say k={best > 0 ? "shelf.makePortfolio" : "shelf.pickBest"} />
-        </Link>
+        {best > 0 ? (
+          <Link href="/shelf/portfolio" className={cn(buttonVariants(), WRAPPING)}>
+            <Say k="shelf.makePortfolio" />
+          </Link>
+        ) : (
+          // The steps above already lead there.
+          (exams.length === 0 || tagged.length > 0) && (
+            <Link href="/items" className={cn(buttonVariants({ variant: "gray" }), WRAPPING)}>
+              <Say k="shelf.pickBest" />
+            </Link>
+          )
+        )}
       </section>
 
       <section className="space-y-4">
@@ -161,37 +188,50 @@ async function Shelf() {
   );
 }
 
-function ExamPlan({ plan, open }: { plan: Plan; open: boolean }) {
+// Closed until the user has work in it, with how far they are on the card.
+function ExamPlan({ plan }: { plan: Plan }) {
   return (
-    <details open={open} className="group rounded-xl border border-border bg-card">
-      <summary className="flex cursor-pointer items-center justify-between gap-3 rounded-xl p-4 outline-none focus-visible:ring-3 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-        <span className="min-w-0 space-y-1">
-          <span className="block font-semibold break-words">{plan.exam}</span>
-          <span className="block text-sm text-muted-foreground">
-            <Say k="shelf.covered" args={[plan.covered, plan.total]} />
+    <FoldCard
+      level="h3"
+      open={plan.covered > 0}
+      title={plan.exam}
+      value={
+        <>
+          <Say k="shelf.covered" args={[plan.covered, plan.total]} />
+          {/* The line above says the same in words. */}
+          <span aria-hidden className="mt-2 block h-2 w-48 max-w-full overflow-hidden rounded-full bg-accent">
+            <span
+              className="block h-full bg-accent-foreground"
+              style={{ width: `${(plan.covered / plan.total) * 100}%` }}
+            />
           </span>
-        </span>
-        <CaretDownIcon aria-hidden className="size-5 shrink-0 group-open:rotate-180" />
-      </summary>
-      <div className="space-y-6 px-4 pb-4">
+        </>
+      }
+    >
+      <div className="space-y-6">
         {plan.topics.map((topic) => (
           <div key={topic.id} className="space-y-2">
-            <h3 className="font-semibold">{topic.name}</h3>
-            <ul className="space-y-3">
+            <h4 className="font-semibold">{topic.name}</h4>
+            <ul className="space-y-2">
               {topic.leaves.map((leaf) => (
                 <li key={leaf.id} className="flex gap-3">
                   {leaf.works.length > 0 ? (
-                    <CheckCircleIcon aria-hidden weight="fill" className="size-5 shrink-0 text-primary" />
+                    <CheckCircleIcon aria-hidden weight="fill" className="size-6 shrink-0 text-primary" />
                   ) : (
-                    <CircleIcon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+                    <CircleIcon aria-hidden className="size-6 shrink-0 text-muted-foreground" />
                   )}
                   <div className="min-w-0">
-                    <p className="break-words">{leaf.name}</p>
-                    {leaf.works.length === 0 ? (
-                      <p className="text-sm text-muted-foreground">
-                        <Say k="shelf.nothing" />
-                      </p>
-                    ) : (
+                    <p className="break-words">
+                      {leaf.name}
+                      {/* The empty circle says it to everyone else. */}
+                      {leaf.works.length === 0 && (
+                        <span className="sr-only">
+                          {": "}
+                          <Say k="shelf.nothing" />
+                        </span>
+                      )}
+                    </p>
+                    {leaf.works.length > 0 && (
                       <ul>
                         {leaf.works.map((work) => (
                           <li key={work.id}>
@@ -212,6 +252,6 @@ function ExamPlan({ plan, open }: { plan: Plan; open: boolean }) {
           </div>
         ))}
       </div>
-    </details>
+    </FoldCard>
   );
 }

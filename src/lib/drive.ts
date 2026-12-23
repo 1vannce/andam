@@ -36,6 +36,7 @@ type Builder = {
   setDeveloperKey(key: string): Builder;
   setOAuthToken(token: string): Builder;
   setMaxItems(count: number): Builder;
+  setSize(width: number, height: number): Builder;
   setCallback(callback: (answer: PickerAnswer) => void): Builder;
   build(): { setVisible(visible: boolean): void };
 };
@@ -136,6 +137,9 @@ export async function pickDriveFiles(): Promise<DriveFile[]> {
     .addView(view)
     .enableFeature(picker.Feature.MULTISELECT_ENABLED)
     .setMaxItems(MAX_PICKED)
+    // As big as the screen allows, less the window's border. Google stops at 1051 by 650,
+    // and its own size is smaller.
+    .setSize(window.innerWidth - 2, window.innerHeight - 2)
     // Without the project's number, `drive.file` does not reach the picked files.
     .setAppId(PROJECT_NUMBER)
     .setDeveloperKey(API_KEY)

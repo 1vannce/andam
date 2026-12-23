@@ -1,6 +1,6 @@
 import { PACKS } from "./template-sections";
 
-// The School to work page: the exams of a course, and which topics have work of the user's own.
+// The Exam review page: the exams of a course, and which topics have work of the user's own.
 
 export type Exam = NonNullable<(typeof PACKS)[number]["review"]>[number];
 export const examsOf = (course: string | null | undefined): Exam[] =>

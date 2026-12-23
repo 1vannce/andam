@@ -145,12 +145,16 @@ export function TaskList({
       {/* The page tour points at these on the Tasks page only. */}
       <div data-tour={beside ? "tasks-add" : undefined} className="relative">
         <div className={cn(adding && (beside ? "max-lg:hidden" : "hidden"))}>
-          {tasks.length === 0 ? (
-            <EmptyState
-              // A subject's page sees only its own tasks, so it cannot say there are none.
-              title={<Say k={spaceId ? "tasks.emptySubject" : "tasks.empty"} />}
-              example={<Say k={spaceId ? "tasks.emptySubjectText" : "tasks.emptyText"} />}
-            >
+          {tasks.length === 0 && spaceId ? (
+            // One part of a subject's page, so it gets a line and not the whole card.
+            <div className="space-y-4">
+              <p className="text-muted-foreground">
+                <Say k="tasks.emptySubject" />
+              </p>
+              {addButton}
+            </div>
+          ) : tasks.length === 0 ? (
+            <EmptyState title={<Say k="tasks.empty" />} example={<Say k="tasks.emptyText" />}>
               {addButton}
             </EmptyState>
           ) : (
