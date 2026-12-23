@@ -1,12 +1,13 @@
 "use client";
 
 import { SparkleIcon } from "@phosphor-icons/react/ssr";
-import { useId, useLayoutEffect, useState, useTransition } from "react";
+import { useId, useLayoutEffect, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 import type { AiShare } from "@/db/ai-turns";
-import { read, store, useStored } from "@/lib/device-store";
+import { draftsCleared, read, store, useStored } from "@/lib/device-store";
+import { useSlowCall } from "@/lib/use-slow-call";
 import { writeWithAi } from "./actions";
 
 const CONNECTION =
@@ -25,6 +26,7 @@ export function AiHelp({
   answerKey,
   beforeKey,
   onAnswer,
+  onWriting,
 }: {
   templateId: string;
   spaceId: string | null;
@@ -36,12 +38,13 @@ export function AiHelp({
   ready: () => boolean;
   // Called when an answer came, after it is in the answer box.
   onAnswer: () => void;
+  onWriting: (writing: boolean) => void;
   // Where the answer box keeps its text, and where the text it had before the AI's
   // answer is kept, on this device, so it can be put back.
   answerKey: string;
   beforeKey: string;
 }) {
-  const [pending, startTransition] = useTransition();
+  const { pending, call } = useSlowCall();
   const [share, setShare] = useState(initialShare);
   // Next.js keeps this page after leaving it, so a newer count from the server wins, such
   // as when someone's turn was given back or a new day began.
@@ -68,23 +71,29 @@ export function AiHelp({
     if (!ready()) return;
     setError(undefined);
     setDone(undefined);
-    startTransition(async () => {
+    onWriting(true);
+    call(async (left) => {
+      const signedOut = draftsCleared();
       try {
         const result = await writeWithAi({ templateId, spaceId, details });
         if (result.share) setShare(result.share);
+        // Signing out removed this device's drafts, so the answer is not put back.
+        if (signedOut()) return;
+        // The answer is still wanted after leaving the page. Its messages are not.
         if (result.answer) {
           // Read now, so text typed while the AI was writing is kept too.
           const before = read(answerKey);
           store(beforeKey, before?.trim() ? before : null);
           store(answerKey, result.answer);
           onAnswer();
-          setDone(result.cut ? "cut" : "done");
-        } else {
+          if (!left()) setDone(result.cut ? "cut" : "done");
+        } else if (!left()) {
           setError(result.error);
         }
       } catch {
-        setError(CONNECTION);
+        if (!left()) setError(CONNECTION);
       }
+      onWriting(false);
     });
   }
 

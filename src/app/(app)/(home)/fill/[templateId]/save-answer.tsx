@@ -7,7 +7,7 @@ import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { store, useStored } from "@/lib/device-store";
+import { read, store, useStored } from "@/lib/device-store";
 import { today } from "@/lib/day";
 import { useSave } from "@/lib/use-save";
 import { useText } from "@/lib/use-text";
@@ -22,6 +22,7 @@ export function SaveAnswer({
   templateId,
   results,
   spaceId,
+  writing,
   onSaved,
 }: {
   titleKey: string;
@@ -31,6 +32,9 @@ export function SaveAnswer({
   // Parts the AI copied from the user's own results. Saving needs a check first.
   results: string[];
   spaceId: string | null;
+  // AI help is writing in the answer box, so it is not ready to save.
+  writing: boolean;
+  // The saved answer has left the box.
   onSaved: () => void;
 }) {
   const title = useStored(titleKey) ?? "";
@@ -54,9 +58,12 @@ export function SaveAnswer({
     });
     if (result.id) {
       router.push(`/items/${result.id}`);
-      store(titleKey, null);
-      store(answerKey, null);
-      onSaved();
+      // Text that came in since, typed or from another tab, stays in the boxes.
+      if (read(titleKey) === title) store(titleKey, null);
+      if (read(answerKey) === answer) {
+        store(answerKey, null);
+        onSaved();
+      }
     }
     return result;
   }
@@ -118,7 +125,7 @@ export function SaveAnswer({
         </label>
       )}
       <ErrorText>{error}</ErrorText>
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" disabled={pending || writing}>
         <Say k={pending ? "common.saving" : "common.save"} />
       </Button>
     </form>

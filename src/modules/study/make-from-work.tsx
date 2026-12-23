@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useLayoutEffect, useState, useTransition } from "react";
+import { useId, useLayoutEffect, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { today } from "@/lib/day";
 import { Say } from "@/components/say";
 import { Button } from "@/components/ui/button";
+import { useSlowCall } from "@/lib/use-slow-call";
 import { makeFromWork } from "./actions";
 import { MAX_SOURCE, type MakeKind } from "./make";
 
@@ -25,7 +26,9 @@ export function MakeFromWork({
   const [error, setError] = useState<string>();
   // A new work whose answer stopped before the end, to check before using it.
   const [cutId, setCutId] = useState<string>();
-  const [pending, startTransition] = useTransition();
+  // The new work is on its way, so a second tap must not make another.
+  const [opening, setOpening] = useState(false);
+  const { pending, call } = useSlowCall();
   const router = useRouter();
   const id = useId();
 
@@ -34,32 +37,39 @@ export function MakeFromWork({
     () => () => {
       setError(undefined);
       setCutId(undefined);
+      setOpening(false);
     },
     [],
   );
   if (!aiOn) return null;
   const tooLong = text.trim().length > MAX_SOURCE;
+  const busy = pending || opening;
 
   const make = (kind: MakeKind) => {
     setError(undefined);
     setCutId(undefined);
     setMaking(kind);
-    startTransition(async () => {
+    call(async (left) => {
       try {
         const result = await makeFromWork({ workId, kind, savedOn: today() });
+        // After leaving the page, opening the new work would pull the user away from
+        // where they are now. It is in Saved work.
+        if (left()) return;
         if (result.id && result.cut) {
           setCutId(result.id);
         } else if (result.id) {
+          setOpening(true);
           router.push(`/items/${result.id}`);
           return;
         }
         setError(result.error);
       } catch {
-        setError(
-          "That did not work. Check your connection and try again. If it keeps happening, reload the page.",
-        );
+        if (!left()) {
+          setError(
+            "That did not work. Check your connection and try again. If it keeps happening, reload the page.",
+          );
+        }
       }
-      setMaking(undefined);
     });
   };
 
@@ -73,11 +83,11 @@ export function MakeFromWork({
       </p>
       {!tooLong && (
         <div className="flex flex-wrap gap-3">
-          <Button variant="outline" disabled={pending} onClick={() => make("flashcards")}>
-            <Say k={pending && making === "flashcards" ? "make.making" : "make.flashcards"} />
+          <Button variant="outline" disabled={busy} onClick={() => make("flashcards")}>
+            <Say k={busy && making === "flashcards" ? "make.making" : "make.flashcards"} />
           </Button>
-          <Button variant="outline" disabled={pending} onClick={() => make("quiz")}>
-            <Say k={pending && making === "quiz" ? "make.making" : "make.quiz"} />
+          <Button variant="outline" disabled={busy} onClick={() => make("quiz")}>
+            <Say k={busy && making === "quiz" ? "make.making" : "make.quiz"} />
           </Button>
         </div>
       )}
