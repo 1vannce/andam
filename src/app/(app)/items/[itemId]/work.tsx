@@ -20,7 +20,7 @@ import type { SavedParts } from "@/lib/saved-details";
 import { useKeyboard } from "@/lib/use-keyboard";
 import { useSave } from "@/lib/use-save";
 import { cn } from "@/lib/utils";
-import type { WorkPhoto } from "@/lib/work";
+import type { WorkPhoto } from "@/lib/work-limits";
 import { deleteWork, editWork, type WorkFields } from "../actions";
 import { WorkPhotos } from "./work-photos";
 
