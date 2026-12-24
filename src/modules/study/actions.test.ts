@@ -133,7 +133,8 @@ test.each([
   await db.update(templates).set({ rules }).where(eq(templates.kind, "flashcards"));
   await makeFromWork({ adult: true, workIds: [workId], kind: "flashcards", savedOn: DAY });
   const prompt = answer.mock.calls[0][0];
-  expect(prompt).not.toContain("20 cards");
+  expect(prompt).not.toMatch(/Write \d+ cards/);
+  expect(prompt).toContain("only the 40 most important");
   expect(prompt).toContain(`- ${rules.at(-1)}`);
   // The limit is a rule, since the prompt says to follow the rules exactly.
   expect(prompt.indexOf("Write one card for each fact")).toBeGreaterThan(prompt.indexOf("## Rules"));
@@ -144,6 +145,7 @@ test("keeps a count of cards the user set", async () => {
   await db.update(templates).set({ rules }).where(eq(templates.kind, "flashcards"));
   await makeFromWork({ adult: true, workIds: [workId], kind: "flashcards", savedOn: DAY });
   expect(answer.mock.calls[0][0]).toContain("- Write 10 cards.");
+  expect(answer.mock.calls[0][0]).not.toContain("40 most important");
 });
 
 test.each([undefined, false])("refuses without the yes to being 18 or older: %s", async (adult) => {

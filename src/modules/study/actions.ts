@@ -43,11 +43,19 @@ const CARD_COUNTS = [
   "Write 20 cards, or the number the user asks for.",
   "Write 20 cards, or the number the user asks for. With a module, slides or notes, that is the most: write one card for each fact or term in them, and never the same thing twice.",
 ];
+// In place of that count, so the answer for a long text is not cut off.
+const MOST_CARDS =
+  "If my saved text has more than 40 facts and terms, write cards for only the 40 most important, from all parts of it.";
 const CARD_LIMITS = [
   "Write one card for each fact or term in my saved text, then stop, even if that makes only a few. A number of cards named in the format or the rules is the most to write, not a number to reach.",
   "Never ask about the same fact twice, not in other words and not the other way around.",
   "Every front and back comes from my saved text. Add no fact, term or example that is not in it.",
 ];
+
+function cardRules(rules: string[]): string[] {
+  const kept = rules.filter((rule) => !CARD_COUNTS.includes(rule));
+  return [...kept, ...CARD_LIMITS, ...(kept.length < rules.length ? [MOST_CARDS] : [])];
+}
 
 const inputSchema = z.object({
   adult: adultSchema,
@@ -146,10 +154,7 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
     template: {
       name: template.name,
       sections: readSections(template.kind, template.sections),
-      rules:
-        kind === "flashcards"
-          ? [...template.rules.filter((rule) => !CARD_COUNTS.includes(rule)), ...CARD_LIMITS]
-          : template.rules,
+      rules: kind === "flashcards" ? cardRules(template.rules) : template.rules,
     },
     spaceName: space?.name,
     details,
