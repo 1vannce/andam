@@ -127,6 +127,39 @@ test("a formula on its own lines stays with its item, and choices may follow it"
   expect(item.choices.map(({ text }) => text)).toEqual(["2", "3"]);
 });
 
+test("a formula written as code is read as one without the marks of the code", () => {
+  const [solve, speed] = readQuiz(
+    "## Test items\n1. Solve for x.\n\n```latex\n$$\nx^2 = 4\n$$\n```\n\na) `$2$`\nb) `$3$`\n2. Speed?\n## Answer key\n1. a\n2. `$v = d/t$`",
+  );
+  expect(solve.question).toBe("Solve for x.\n$$x^2 = 4$$");
+  expect(solve.choices.map(({ text }) => text)).toEqual(["$2$", "$3$"]);
+  expect(speed.answer).toBe("$v = d/t$");
+  expect(isRight(speed, "v = d/t")).toBe(true);
+});
+
+test("a quiz in one code block is read with its formulas, and other code stays as typed", () => {
+  const items = readQuiz(
+    "```markdown\n## Test items\n1. What does this print?\n\n```bash\necho $A\n```\n2. Speed?\n\n```latex\n$$v$$\n```\n3. Type `$HOME`\n## Answer key\n1. `$x$`2\n2. `$v = d/t$`\n3. it\n```",
+  );
+  expect(items.map(({ question }) => question)).toEqual([
+    "What does this print?",
+    "Speed?\n$$v$$",
+    "Type `$HOME`",
+  ]);
+  expect(items.map(({ answer }) => answer)).toEqual(["`$x$`2", "$v = d/t$", "it"]);
+});
+
+test.each([
+  ["a quoted block", "> ```\n> x\n> ```"],
+  ["an example of Markdown", "```md\n# Title\n```\n\n```latex\n$$v$$\n```"],
+  ["a very long block", "```\n" + "\n".repeat(130_000) + "```"],
+])("%s in an item does not hide the formulas after it", (_, block) => {
+  const items = readQuiz(
+    "## Test items\n1. Read.\n\n" + block + "\n2. Speed?\n## Answer key\n1. it\n2. `$v$`",
+  );
+  expect(items.map(({ answer }) => answer)).toEqual(["it", "$v$"]);
+});
+
 test("a $$ that never closes is plain text, and the items after it are still read", () => {
   const items = readQuiz(
     "## Test items\n1. Pens cost\n$$5 each.\n2. Cells are alive.\n## Answer key\n1. Five\n2. True",

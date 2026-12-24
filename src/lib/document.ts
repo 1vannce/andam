@@ -46,9 +46,32 @@ export type Block =
 export const DISPLAY_MATH = /^\$\$((?:\\[\s\S]|[^$\\])+?)\$\$/;
 export const INLINE_MATH = /^\$(?!\s)((?:\\.|[^$\\\n])+?)(?<!\s)\$(?!\d)/;
 
-type MathToken = Tokens.Generic & { tex: string; display: boolean };
+type Formula = { tex: string; display: boolean };
 
-const MATH_SPAN = /\$\$(?:\\.|[^$\\])+?\$\$|\$(?!\s)(?:\\.|[^$\\\n])+?(?<!\s)\$(?!\d)/g;
+// The prompt asks for each formula as code, since the ChatGPT app for Android loses parts of
+// one that is not. So code that is only a formula in its $ signs is read as that formula, and
+// all other code stays code.
+export function mathInLine(code: string): Formula | undefined {
+  const [, signs, tex] = /^\s*(\$\$?)((?:\\[\s\S]|[^$\\])+)\1\s*$/.exec(code) ?? [];
+  return tex?.trim() ? { tex: tex.trim(), display: signs === "$$" } : undefined;
+}
+
+// A code block may hold a few. `lang` is what was typed after its ```. With no "latex" there,
+// only $$ signs count. SQL and shell code use $ signs too, so with their name it stays code.
+const BLOCK_MATH = /(\$\$?)((?:\\[\s\S]|[^$\\])+)\1/g;
+export function mathInBlock(code: string, lang = ""): Formula[] {
+  if (!/^(?:latex|tex|math)?$/i.test(lang.trim())) return [];
+  if (code.replace(BLOCK_MATH, "").trim()) return [];
+  const found = [...code.matchAll(BLOCK_MATH)];
+  const isMath = found.every(([, signs, tex]) => tex.trim() && (lang.trim() || signs === "$$"));
+  return isMath ? found.map(([, , tex]) => ({ tex: tex.trim(), display: true })) : [];
+}
+
+type MathToken = Tokens.Generic & Formula;
+
+// The first kind is a formula as code, which may have spaces next to its $ signs.
+const MATH_SPAN =
+  /`\$(?:\\.|[^$\\`\n])+\$`|\$\$(?:\\.|[^$\\])+?\$\$|\$(?!\s)(?:\\.|[^$\\\n])+?(?<!\s)\$(?!\d)/g;
 
 // In a table row, a | inside a formula, as in $P(A|B)$, is not the end of a cell.
 // Markdown splits cells first, so it would cut the formula and drop the cells after
@@ -122,6 +145,10 @@ const markdown = new Marked({
   },
 });
 
+// Some AI chats put the whole answer in one code block.
+export const withoutWrapper = (text: string) =>
+  text.replace(/^```+(?:markdown|md)[ \t]*\n([\s\S]*)\n```+[ \t]*$/im, "$1");
+
 export function readDocument(text: string, templateKind?: string): Block[] {
   const blocks = readBlocks(markdown.lexer(withTablePipesInMath(text)));
   return templateKind === "lab-worksheet" ? withWorksheetHeader(blocks) : blocks;
@@ -144,6 +171,12 @@ function readBlock(token: Tokens.Generic): Block[] {
     case "blockquote":
       return [{ type: "quote", blocks: readBlocks(token.tokens!) }];
     case "code": {
+      // Code that is only indented has no ``` marks, so it was not written as the prompt asks.
+      const formulas =
+        token.codeBlockStyle === "indented" ? [] : mathInBlock(token.text, token.lang);
+      if (formulas.length > 0) {
+        return formulas.map((formula) => ({ type: "paragraph", runs: [mathRun(formula)] }));
+      }
       // The word after ``` names a language. Anything more is something the user typed.
       const isLanguage = /^[\w+#-]*$/.test(token.lang ?? "");
       return [
@@ -297,9 +330,11 @@ function collectRuns(tokens: Token[], outer: Style, runs: Run[]) {
       case "del":
         collectRuns(token.tokens!, { ...style, strike: true }, runs);
         break;
-      case "codespan":
-        runs.push({ ...style, code: true, text: token.text });
+      case "codespan": {
+        const formula = mathInLine(token.text);
+        runs.push(formula ? mathRun(formula) : { ...style, code: true, text: token.text });
         break;
+      }
       case "math":
         runs.push(mathRun(token as MathToken));
         break;
@@ -353,7 +388,7 @@ const ENTITIES: Record<string, string> = {
 const decode = (text: string) =>
   text.replace(/&(?:nbsp|amp|lt|gt|quot|#39);/g, (entity) => ENTITIES[entity]);
 
-const mathRun = ({ tex, display }: MathToken): Run => ({
+const mathRun = ({ tex, display }: Formula): Run => ({
   text: tex,
   math: display ? "display" : "inline",
 });

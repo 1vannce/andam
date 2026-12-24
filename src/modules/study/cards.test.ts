@@ -37,6 +37,11 @@ test("a | inside a formula does not split the card", () => {
   expect(readCards(text)).toEqual([{ front: "$P(A|B)$", back: "Chance of A given B" }]);
 });
 
+test("a | inside a formula written as code does not split the card", () => {
+  const text = "| F | B |\n|---|---|\n| `$ P(A|B) $` | `$v$` and `code` |";
+  expect(readCards(text)).toEqual([{ front: "`$ P(A|B) $`", back: "`$v$` and `code`" }]);
+});
+
 test("shows a repeated card once, also from a second table", () => {
   const text = [
     "| F | B |",

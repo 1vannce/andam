@@ -133,8 +133,9 @@ test("formulas are drawn on the page and in both files", async ({ home: page }) 
     "Activity 5: Speed",
     [
       "# Results",
-      "Speed is $v = \\frac{d}{t}$ and the reaction is $\\ce{2H2 + O2 -> 2H2O}$.",
-      "$$\na = 9.8\\ \\text{m/s}^2\n$$",
+      // As code, the way the prompt asks for it, and without.
+      "Speed is `$v = \\frac{d}{t}$` and the reaction is $\\ce{2H2 + O2 -> 2H2O}$.",
+      "```latex\n$$\na = 9.8\\ \\text{m/s}^2\n$$\n```",
       "Not allowed: $\\color{red}{x}$.",
     ].join("\n\n"),
   );

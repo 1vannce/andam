@@ -1,4 +1,4 @@
-import { plainText, readDocument, type Block, type Run } from "./document";
+import { plainText, readDocument, withoutWrapper, type Block, type Run } from "./document";
 import type { TemplateSection } from "./template-sections";
 
 // Compares an answer with its format, in plain code with no AI: headings that are not
@@ -58,9 +58,7 @@ export function checkAnswer(
   needed: NeededHeading[],
   hasPhotos: string[] = [],
 ): AnswerCheck {
-  // Some AI chats put the whole answer in one code block.
-  const open = text.replace(/^```+(?:markdown|md)[ \t]*\n([\s\S]*)\n```+[ \t]*$/im, "$1");
-  const marks = readDocument(open).flatMap((block) => marksOf(block));
+  const marks = readDocument(withoutWrapper(text)).flatMap((block) => marksOf(block));
   const names = needed.map(({ heading }) => readName(heading));
   // Plain items of a numbered list are the parts only when that finds more of them. A list of
   // one item, as "6. Documentation:", is a line of its own.
