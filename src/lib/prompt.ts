@@ -139,7 +139,7 @@ export function promptPieces({
     language && languageBlock(language),
     // The app draws the LaTeX with MathJax (src/lib/draw-formulas.ts), with only the
     // packages named here. MathJax has no \SI or \qty for units. Why
-    // as code: see withMathOutOfCode in src/lib/document.ts.
+    // as code: see mathInLine in src/lib/document.ts.
     [
       "## Writing",
       "Use Markdown for headings, lists and tables.",

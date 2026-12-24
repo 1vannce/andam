@@ -1,7 +1,7 @@
 // Reads a saved quiz made with the "Quiz with answer key" format: numbered items, the
 // choices of a multiple choice item on their own lines as a) to d), then an "Answer
 // key" heading with one numbered answer a line. Items with no answer are left out.
-import { withMathOutOfCode } from "@/lib/document";
+import { mathInBlock, mathInLine, withoutWrapper } from "@/lib/document";
 
 export type QuizItem = {
   // The item's own number in the saved text.
@@ -47,8 +47,42 @@ function formulaEnd(lines: string[], at: number): number {
   return -1;
 }
 
+// The prompt asks for each formula as code. The items are read line by line and answers are
+// compared as text, so here such code becomes the formula in its $ signs alone.
+function withMathOutOfCode(lines: string[]): string[] {
+  const read: string[] = [];
+  for (let at = 0; at < lines.length; at++) {
+    const [, fence, lang] = /^\s*(?:(?:[-*+>]|\d+[.)])\s+)*(`{3,}|~{3,})([^`]*)$/.exec(lines[at]) ?? [];
+    if (!fence) {
+      read.push(
+        lines[at].replace(/(?<![\\`])`([^`]+)`(?!`)/g, (typed, code, start) => {
+          const formula = mathInLine(code);
+          // "$x$2" would not be a formula.
+          if (!formula || /^\d/.test(lines[at].slice(start + typed.length))) return typed;
+          const signs = formula.display ? "$$" : "$";
+          return `${signs}${formula.tex}${signs}`;
+        }),
+      );
+      continue;
+    }
+    const closes = (line: string) => {
+      const marks = line.trim();
+      return marks.length >= fence.length && marks === fence[0].repeat(marks.length);
+    };
+    const end = lines.findIndex((line, i) => i > at && closes(line));
+    // Never closed, so the rest is as typed.
+    if (end < 0) return read.concat(lines.slice(at));
+    const isAlone = lines[at].trim().startsWith(fence);
+    const formulas = isAlone ? mathInBlock(lines.slice(at + 1, end).join("\n"), lang) : [];
+    if (formulas.length > 0) read.push(...formulas.flatMap(({ tex }) => `$$${tex}$$`.split("\n")));
+    else read.push(...lines.slice(at, end + 1));
+    at = end;
+  }
+  return read;
+}
+
 export function readQuiz(text: string): QuizItem[] {
-  const lines = withMathOutOfCode(text).split(/\r?\n/);
+  const lines = withMathOutOfCode(withoutWrapper(text.replace(/\r\n/g, "\n")).split("\n"));
   const keyAt = lines.findIndex((line) => headingText(line) === "answer key");
   if (keyAt < 0) return [];
   // Numbered lines in the directions are not items, so reading starts at the items.

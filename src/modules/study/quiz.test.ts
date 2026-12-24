@@ -137,6 +137,18 @@ test("a formula written as code is read as one without the marks of the code", (
   expect(isRight(speed, "v = d/t")).toBe(true);
 });
 
+test("a quiz in one code block is read with its formulas, and other code stays as typed", () => {
+  const items = readQuiz(
+    "```markdown\n## Test items\n1. What does this print?\n\n```bash\necho $A\n```\n2. Speed?\n\n```latex\n$$v$$\n```\n3. Type `$HOME`\n## Answer key\n1. `$x$`2\n2. `$v = d/t$`\n3. it\n```",
+  );
+  expect(items.map(({ question }) => question)).toEqual([
+    "What does this print?",
+    "Speed?\n$$v$$",
+    "Type `$HOME`",
+  ]);
+  expect(items.map(({ answer }) => answer)).toEqual(["`$x$`2", "$v = d/t$", "it"]);
+});
+
 test("a $$ that never closes is plain text, and the items after it are still read", () => {
   const items = readQuiz(
     "## Test items\n1. Pens cost\n$$5 each.\n2. Cells are alive.\n## Answer key\n1. Five\n2. True",

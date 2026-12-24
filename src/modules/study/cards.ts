@@ -4,7 +4,7 @@
 // the last two are the front and the back. Anything that is not a table is left out.
 // A | inside a formula, as in $P(A|B)$, is not a new cell. A card that says the same as one
 // before it, but for capitals, spaces or a last . or ?, is shown once. The saved text keeps it.
-import { withMathOutOfCode, withTablePipesInMath } from "@/lib/document";
+import { withTablePipesInMath } from "@/lib/document";
 
 export type Card = { front: string; back: string };
 
@@ -24,7 +24,7 @@ const plain = (side: string) =>
   side.toLowerCase().replace(/\s+/g, " ").replace(/ ?[.?]+$/, "");
 
 export function readCards(text: string): Card[] {
-  const lines = withTablePipesInMath(withMathOutOfCode(text)).split(/\r?\n/);
+  const lines = withTablePipesInMath(text).split(/\r?\n/);
   const cards: Card[] = [];
   const seen = new Set<string>();
   for (let i = 1; i < lines.length; i++) {

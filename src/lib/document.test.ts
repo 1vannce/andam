@@ -227,7 +227,7 @@ describe("a formula written as code", () => {
     expect(list).toMatchObject({
       items: [{ blocks: [{}, { runs: [{ text: "v", math: "display" }] }] }, { label: "2." }],
     });
-    const table = tableOf(readDocument("| A | B |\n|---|---|\n| `$|x|$` | y |"));
+    const table = tableOf(readDocument("| A | B |\n|---|---|\n| `$ |x| $` | y |"));
     expect(table.rows[0]).toEqual([[{ text: "|x|", math: "inline" }], [{ text: "y" }]]);
   });
 
@@ -238,10 +238,32 @@ describe("a formula written as code", () => {
     "`cost: $x$`",
     "```bash\necho $A $B\n```",
     "```latex\n\\section{One}\n$$x$$\n```",
+    "```bash\n$HOME/$\n```",
+    "```\n$HOME/$\n```",
+    "```sql\n$$\nBEGIN RETURN 1; END\n$$\n```",
+    "    $$x$$",
   ])("other code stays code: %j", (text) => {
     const [block] = readDocument(text);
     if (block.type === "paragraph") expect(block.runs).toMatchObject([{ code: true }]);
     else expect(block.type).toBe("code");
+  });
+
+  test.each([
+    ["```Solution for trial 1\n$$x=2$$\n```", "Solution for trial 1\n$$x=2$$"],
+    ["```latex Trial 1: mass\n$$m$$\n```", "latex Trial 1: mass\n$$m$$"],
+    ["```bash\necho `$a$`", "echo `$a$`"],
+    ["    echo `$a$`", "echo `$a$`"],
+    ["~~~\n```latex\n$$x$$\n```\n~~~", "```latex\n$$x$$\n```"],
+    ["- ```\n  ls\n  ```\n\n```\necho `$a$`\n```", "echo `$a$`"],
+  ])("no words in a code block are lost: %j", (text, expected) => {
+    expect(readDocument(text).at(-1)).toEqual({ type: "code", text: expected });
+  });
+
+  test("is found in a quote and after other code", () => {
+    const [quote] = readDocument("> ```latex\n> $$x$$\n> ```");
+    expect(quote).toMatchObject({ blocks: [{ runs: [{ text: "x", math: "display" }] }] });
+    const after = readDocument("- ```bash\n  ls\n  ```\n\n```latex\n$$y$$\n```").at(-1);
+    expect(after).toMatchObject({ runs: [{ text: "y", math: "display" }] });
   });
 
   test("the end of one code is not the start of the next", () => {
