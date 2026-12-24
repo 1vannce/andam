@@ -149,6 +149,17 @@ test("a quiz in one code block is read with its formulas, and other code stays a
   expect(items.map(({ answer }) => answer)).toEqual(["`$x$`2", "$v = d/t$", "it"]);
 });
 
+test.each([
+  ["a quoted block", "> ```\n> x\n> ```"],
+  ["an example of Markdown", "```md\n# Title\n```\n\n```latex\n$$v$$\n```"],
+  ["a very long block", "```\n" + "\n".repeat(130_000) + "```"],
+])("%s in an item does not hide the formulas after it", (_, block) => {
+  const items = readQuiz(
+    "## Test items\n1. Read.\n\n" + block + "\n2. Speed?\n## Answer key\n1. it\n2. `$v$`",
+  );
+  expect(items.map(({ answer }) => answer)).toEqual(["it", "$v$"]);
+});
+
 test("a $$ that never closes is plain text, and the items after it are still read", () => {
   const items = readQuiz(
     "## Test items\n1. Pens cost\n$$5 each.\n2. Cells are alive.\n## Answer key\n1. Five\n2. True",

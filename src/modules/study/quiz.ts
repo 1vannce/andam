@@ -52,7 +52,8 @@ function formulaEnd(lines: string[], at: number): number {
 function withMathOutOfCode(lines: string[]): string[] {
   const read: string[] = [];
   for (let at = 0; at < lines.length; at++) {
-    const [, fence, lang] = /^\s*(?:(?:[-*+>]|\d+[.)])\s+)*(`{3,}|~{3,})([^`]*)$/.exec(lines[at]) ?? [];
+    const [, fence, lang] =
+      /^\s*(?:(?:[-*+>]|\d+[.)])\s+)*(`{3,}|~{3,}(?!~))([^`]*)$/.exec(lines[at]) ?? [];
     if (!fence) {
       read.push(
         lines[at].replace(/(?<![\\`])`([^`]+)`(?!`)/g, (typed, code, start) => {
@@ -66,23 +67,31 @@ function withMathOutOfCode(lines: string[]): string[] {
       continue;
     }
     const closes = (line: string) => {
-      const marks = line.trim();
+      // A quoted block has ">" before its marks.
+      const marks = line.replace(/^[\s>]+/, "").trimEnd();
       return marks.length >= fence.length && marks === fence[0].repeat(marks.length);
     };
-    const end = lines.findIndex((line, i) => i > at && closes(line));
+    let end = at + 1;
+    while (end < lines.length && !closes(lines[end])) end++;
     // Never closed, so the rest is as typed.
-    if (end < 0) return read.concat(lines.slice(at));
+    if (end === lines.length) return read.concat(lines.slice(at));
     const isAlone = lines[at].trim().startsWith(fence);
     const formulas = isAlone ? mathInBlock(lines.slice(at + 1, end).join("\n"), lang) : [];
-    if (formulas.length > 0) read.push(...formulas.flatMap(({ tex }) => `$$${tex}$$`.split("\n")));
-    else read.push(...lines.slice(at, end + 1));
+    const kept =
+      formulas.length > 0
+        ? formulas.flatMap(({ tex }) => `$$${tex}$$`.split("\n"))
+        : lines.slice(at, end + 1);
+    for (const line of kept) read.push(line);
     at = end;
   }
   return read;
 }
 
 export function readQuiz(text: string): QuizItem[] {
-  const lines = withMathOutOfCode(withoutWrapper(text.replace(/\r\n/g, "\n")).split("\n"));
+  const typed = text.replace(/\r\n/g, "\n").trimStart();
+  // A block that starts later is part of the quiz, such as an example of Markdown.
+  const open = /^```+(?:markdown|md)[ \t]*\n/i.test(typed) ? withoutWrapper(typed) : typed;
+  const lines = withMathOutOfCode(open.split("\n"));
   const keyAt = lines.findIndex((line) => headingText(line) === "answer key");
   if (keyAt < 0) return [];
   // Numbered lines in the directions are not items, so reading starts at the items.
