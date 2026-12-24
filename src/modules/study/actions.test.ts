@@ -11,6 +11,7 @@ import { aiProvider, aiSettings, type AiAnswer } from "@/lib/ai";
 import { requireUser } from "@/lib/session";
 import { translateMessage } from "@/lib/text";
 import { NOTE_KIND, readWork } from "@/lib/work";
+import core from "../../../seed/packs/core.json";
 import { makeFromWork } from "./actions";
 import { MAX_SOURCE, sourceLength } from "./make";
 
@@ -104,7 +105,7 @@ test("makes flashcards from the saved text and saves them in the same subject", 
   expect(prompt).toContain("One idea a card.");
   // A short text gets few cards, not repeats or made-up ones up to the format's count.
   expect(prompt).toContain("is the most to write, not a number to reach");
-  expect(prompt).toContain("add no fact, term or example that is not in it");
+  expect(prompt).toContain("Add no fact, term or example that is not in it");
 
   const row = await made(result.id!);
   expect(row).toMatchObject({
@@ -121,6 +122,30 @@ test("makes flashcards from the saved text and saves them in the same subject", 
   expect(await db.query.aiRequests.findMany()).toMatchObject([
     { ownerId: ana.id, action: "flashcards" },
   ]);
+});
+
+const flashcards = core.formats.find(({ kind }) => kind === "flashcards")!;
+
+test.each([
+  ["as it is now", flashcards.rules],
+  ["from an older copy", ["Write 20 cards, or the number the user asks for.", "Keep each side short."]],
+])("leaves out the format's own count of cards, %s", async (_, rules) => {
+  await db.update(templates).set({ rules }).where(eq(templates.kind, "flashcards"));
+  await makeFromWork({ adult: true, workIds: [workId], kind: "flashcards", savedOn: DAY });
+  const prompt = answer.mock.calls[0][0];
+  expect(prompt).not.toMatch(/Write \d+ cards/);
+  expect(prompt).toContain("only the 40 most important");
+  expect(prompt).toContain(`- ${rules.at(-1)}`);
+  // The limit is a rule, since the prompt says to follow the rules exactly.
+  expect(prompt.indexOf("Write one card for each fact")).toBeGreaterThan(prompt.indexOf("## Rules"));
+});
+
+test("keeps a count of cards the user set", async () => {
+  const rules = ["Write 10 cards."];
+  await db.update(templates).set({ rules }).where(eq(templates.kind, "flashcards"));
+  await makeFromWork({ adult: true, workIds: [workId], kind: "flashcards", savedOn: DAY });
+  expect(answer.mock.calls[0][0]).toContain("- Write 10 cards.");
+  expect(answer.mock.calls[0][0]).not.toContain("40 most important");
 });
 
 test.each([undefined, false])("refuses without the yes to being 18 or older: %s", async (adult) => {

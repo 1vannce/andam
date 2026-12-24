@@ -36,8 +36,26 @@ const MESSAGES = {
   noFormat: "This format is not in your formats yet.",
 };
 
-const CARD_LIMITS =
-  "Any number of cards in the format or the rules is the most to write, not a number to reach. Write one card for each fact or term in the text, even if that makes only a few. Never ask about the same thing twice. Every front and back comes from the text: add no fact, term or example that is not in it.";
+// The count in the Flashcards format, as it is now and as older copies in an account have it. For
+// a short text the AI writes that many cards by asking the same facts again in other words. A
+// rule the user changed is not here, so it stays.
+const CARD_COUNTS = [
+  "Write 20 cards, or the number the user asks for.",
+  "Write 20 cards, or the number the user asks for. With a module, slides or notes, that is the most: write one card for each fact or term in them, and never the same thing twice.",
+];
+// In place of that count, so the answer for a long text is not cut off.
+const MOST_CARDS =
+  "If my saved text has more than 40 facts and terms, write cards for only the 40 most important, from all parts of it.";
+const CARD_LIMITS = [
+  "Write one card for each fact or term in my saved text, then stop, even if that makes only a few. A number of cards named in the format or the rules is the most to write, not a number to reach.",
+  "Never ask about the same fact twice, not in other words and not the other way around.",
+  "Every front and back comes from my saved text. Add no fact, term or example that is not in it.",
+];
+
+function cardRules(rules: string[]): string[] {
+  const kept = rules.filter((rule) => !CARD_COUNTS.includes(rule));
+  return [...kept, ...CARD_LIMITS, ...(kept.length < rules.length ? [MOST_CARDS] : [])];
+}
 
 const inputSchema = z.object({
   adult: adultSchema,
@@ -125,12 +143,10 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
   const lengths = sources.map(({ title, text }) => ({ title, length: text.length }));
   if (sourceLength(lengths) > MAX_SOURCE) return { error: MESSAGES.tooLong };
   const [only] = sources;
-  // The format's own count of cards would make a short text give repeats and made-up cards.
-  const limits = kind === "flashcards" ? ` ${CARD_LIMITS}` : "";
   const details =
     sources.length === 1
-      ? `Make it from my saved work "${only.title}" below. Use only what it says.${limits}\n\n${only.text}`
-      : `Make one from all ${sources.length} of my saved works below. Use only what they say.${limits}\n\n${sources
+      ? `Make it from my saved work "${only.title}" below. Use only what it says.\n\n${only.text}`
+      : `Make one from all ${sources.length} of my saved works below. Use only what they say.\n\n${sources
           .map(({ title, text }) => `--- ${title} ---\n${text}`)
           .join("\n\n")}`;
 
@@ -138,7 +154,7 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
     template: {
       name: template.name,
       sections: readSections(template.kind, template.sections),
-      rules: template.rules,
+      rules: kind === "flashcards" ? cardRules(template.rules) : template.rules,
     },
     spaceName: space?.name,
     details,
