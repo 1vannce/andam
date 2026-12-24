@@ -1,6 +1,8 @@
 // Reads a saved quiz made with the "Quiz with answer key" format: numbered items, the
 // choices of a multiple choice item on their own lines as a) to d), then an "Answer
 // key" heading with one numbered answer a line. Items with no answer are left out.
+import { withMathOutOfCode } from "@/lib/document";
+
 export type QuizItem = {
   // The item's own number in the saved text.
   number: number;
@@ -46,7 +48,7 @@ function formulaEnd(lines: string[], at: number): number {
 }
 
 export function readQuiz(text: string): QuizItem[] {
-  const lines = text.split(/\r?\n/);
+  const lines = withMathOutOfCode(text).split(/\r?\n/);
   const keyAt = lines.findIndex((line) => headingText(line) === "answer key");
   if (keyAt < 0) return [];
   // Numbered lines in the directions are not items, so reading starts at the items.

@@ -46,6 +46,36 @@ export type Block =
 export const DISPLAY_MATH = /^\$\$((?:\\[\s\S]|[^$\\])+?)\$\$/;
 export const INLINE_MATH = /^\$(?!\s)((?:\\.|[^$\\\n])+?)(?<!\s)\$(?!\d)/;
 
+// A code block, or code in a line. Each is read whole, so the ` that closes one is never
+// taken for the start of the next.
+const CODE =
+  /^([ \t]*)(`{3,})[^\n`]*\n([\s\S]*?)\n[ \t]*\2`*[ \t]*$|(?<![\\`])(`+)(?!`)([^\n]+?)(?<!`)\4(?!`)/gm;
+const MATH_IN_CODE = /\$\$((?:\\[\s\S]|[^$\\])+?)\$\$|\$((?:\\[\s\S]|[^$\\])+?)\$/g;
+
+// The prompt asks for each formula as code, since the ChatGPT app for Android loses parts of
+// one that is not. This takes the marks of the code off, so every reader finds the formula.
+// Code that holds anything else stays code.
+export function withMathOutOfCode(text: string): string {
+  if (!text.includes("`") || !text.includes("$")) return text;
+  return text
+    .replace(/\r\n/g, "\n")
+    .replace(CODE, (typed, indent, _fence, block, _marks, inLine) => {
+      const code: string = block ?? inLine;
+      const formulas = [...code.matchAll(MATH_IN_CODE)].map(([, display, inline]) => ({
+        tex: (display ?? inline).trim(),
+        sign: display !== undefined || block !== undefined ? "$$" : "$",
+      }));
+      const isMath =
+        formulas.length > 0 &&
+        formulas.every(({ tex }) => tex) &&
+        !code.replace(MATH_IN_CODE, "").trim();
+      if (!isMath) return typed;
+      return formulas
+        .map(({ tex, sign }) => `${indent ?? ""}${sign}${tex}${sign}`)
+        .join(block === undefined ? " " : "\n\n");
+    });
+}
+
 type MathToken = Tokens.Generic & { tex: string; display: boolean };
 
 const MATH_SPAN = /\$\$(?:\\.|[^$\\])+?\$\$|\$(?!\s)(?:\\.|[^$\\\n])+?(?<!\s)\$(?!\d)/g;
@@ -123,7 +153,7 @@ const markdown = new Marked({
 });
 
 export function readDocument(text: string, templateKind?: string): Block[] {
-  const blocks = readBlocks(markdown.lexer(withTablePipesInMath(text)));
+  const blocks = readBlocks(markdown.lexer(withTablePipesInMath(withMathOutOfCode(text))));
   return templateKind === "lab-worksheet" ? withWorksheetHeader(blocks) : blocks;
 }
 
@@ -271,7 +301,7 @@ function readTable(original: Tokens.Table): Block[] {
 // formulas, bold and blanks, and no lists or headings. The instance's own settings are
 // passed, since the bare lexer has no formulas.
 export const readLine = (text: string): Run[] =>
-  readRuns(markdown.Lexer.lexInline(text, markdown.defaults));
+  readRuns(markdown.Lexer.lexInline(withMathOutOfCode(text), markdown.defaults));
 
 type Style = Omit<Run, "text" | "blank">;
 

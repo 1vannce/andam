@@ -127,6 +127,16 @@ test("a formula on its own lines stays with its item, and choices may follow it"
   expect(item.choices.map(({ text }) => text)).toEqual(["2", "3"]);
 });
 
+test("a formula written as code is read as one without the marks of the code", () => {
+  const [solve, speed] = readQuiz(
+    "## Test items\n1. Solve for x.\n\n```latex\n$$\nx^2 = 4\n$$\n```\n\na) `$2$`\nb) `$3$`\n2. Speed?\n## Answer key\n1. a\n2. `$v = d/t$`",
+  );
+  expect(solve.question).toBe("Solve for x.\n$$x^2 = 4$$");
+  expect(solve.choices.map(({ text }) => text)).toEqual(["$2$", "$3$"]);
+  expect(speed.answer).toBe("$v = d/t$");
+  expect(isRight(speed, "v = d/t")).toBe(true);
+});
+
 test("a $$ that never closes is plain text, and the items after it are still read", () => {
   const items = readQuiz(
     "## Test items\n1. Pens cost\n$$5 each.\n2. Cells are alive.\n## Answer key\n1. Five\n2. True",

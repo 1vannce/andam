@@ -191,6 +191,70 @@ test("a code block keeps what was typed after its marks", () => {
   ]);
 });
 
+describe("a formula written as code", () => {
+  test("is a formula, as the ChatGPT app for Android copies it", () => {
+    const copied =
+      "Density uses `$ \\rho = \\frac{m}{V} $`.\n\nDensity:\n\n```latex\n$$\n\\rho = \\frac{\\text{mass}}{\\text{volume}}\n$$\n```";
+    expect(readDocument(copied)).toEqual([
+      {
+        type: "paragraph",
+        runs: [
+          { text: "Density uses " },
+          { text: "\\rho = \\frac{m}{V}", math: "inline" },
+          { text: "." },
+        ],
+      },
+      { type: "paragraph", runs: [{ text: "Density:" }] },
+      {
+        type: "paragraph",
+        runs: [{ text: "\\rho = \\frac{\\text{mass}}{\\text{volume}}", math: "display" }],
+      },
+    ]);
+  });
+
+  test.each([
+    ["two in one block", "```\n$$a$$\n$$b$$\n```", ["a", "b"]],
+    ["one $ in a block", "```latex\n$a = b$\n```", ["a = b"]],
+    ["Windows line ends", "```latex\r\n$$\r\na\r\n$$\r\n```\r\n", ["a"]],
+    ["right under a line", "Speed:\n```latex\n$$v$$\n```", ["v"]],
+  ])("%s", (_, text, expected) => {
+    const runs = readDocument(text).flatMap((block) => ("runs" in block ? block.runs : []));
+    expect(runs.filter(({ math }) => math).map((run) => run.text)).toEqual(expected);
+  });
+
+  test("stays in its list item and its table cell", () => {
+    const [list] = readDocument("1. Speed\n\n   ```latex\n   $$\n   v\n   $$\n   ```\n2. Next");
+    expect(list).toMatchObject({
+      items: [{ blocks: [{}, { runs: [{ text: "v", math: "display" }] }] }, { label: "2." }],
+    });
+    const table = tableOf(readDocument("| A | B |\n|---|---|\n| `$|x|$` | y |"));
+    expect(table.rows[0]).toEqual([[{ text: "|x|", math: "inline" }], [{ text: "y" }]]);
+  });
+
+  test.each([
+    "`echo $HOME`",
+    "`$price`",
+    "`$a + $b`",
+    "`cost: $x$`",
+    "```bash\necho $A $B\n```",
+    "```latex\n\\section{One}\n$$x$$\n```",
+  ])("other code stays code: %j", (text) => {
+    const [block] = readDocument(text);
+    if (block.type === "paragraph") expect(block.runs).toMatchObject([{ code: true }]);
+    else expect(block.type).toBe("code");
+  });
+
+  test("the end of one code is not the start of the next", () => {
+    expect(runsOf("`a` $x$ `b`")).toEqual([
+      { text: "a", code: true },
+      { text: " " },
+      { text: "x", math: "inline" },
+      { text: " " },
+      { text: "b", code: true },
+    ]);
+  });
+});
+
 describe("the top of a lab worksheet", () => {
   const cells = (text: string, kind = "lab-worksheet") => {
     const table = tableOf(readDocument(text, kind));
