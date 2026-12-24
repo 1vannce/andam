@@ -104,7 +104,7 @@ test("makes flashcards from the saved text and saves them in the same subject", 
   expect(prompt).toContain("One idea a card.");
   // A short text gets few cards, not repeats or made-up ones up to the format's count.
   expect(prompt).toContain("is the most to write, not a number to reach");
-  expect(prompt).toContain("add no fact, example or term of your own");
+  expect(prompt).toContain("add no fact, term or example that is not in it");
 
   const row = await made(result.id!);
   expect(row).toMatchObject({

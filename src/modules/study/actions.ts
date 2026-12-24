@@ -37,7 +37,7 @@ const MESSAGES = {
 };
 
 const CARD_LIMITS =
-  "Any number of cards in the rules is the most to write, not a number to reach. Write one card for each fact or term in the text, even if that makes only a few. Never ask about the same thing twice. Every front and back comes from the text: add no fact, example or term of your own.";
+  "Any number of cards in the format or the rules is the most to write, not a number to reach. Write one card for each fact or term in the text, even if that makes only a few. Never ask about the same thing twice. Every front and back comes from the text: add no fact, term or example that is not in it.";
 
 const inputSchema = z.object({
   adult: adultSchema,
