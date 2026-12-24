@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { mathInLine } from "./document";
 import { buildPrompt, promptPieces } from "./prompt";
 import { readSections, STARTING_FORMATS } from "./template-sections";
 
@@ -248,6 +249,17 @@ test("names the ticked files, and only when they can go", () => {
   // The built-in AI gets text only.
   const own = buildPrompt({ template, details: DETAILS, attached, filesAttached: false });
   expect(own).not.toContain("Module 1.pdf");
+});
+
+// An AI follows the examples, and the ChatGPT app for Android drops a formula that is not code.
+test("each formula the prompt shows is code that the app reads as a formula", () => {
+  const prompt = buildPrompt({ template: STARTING_FORMATS[0], details: DETAILS });
+  const writing = prompt.slice(prompt.indexOf("## Writing"), prompt.indexOf("## Files"));
+  const shown = [...writing.matchAll(/`([^`]+)`/g)].map(([, code]) => mathInLine(code)?.tex);
+  expect(shown).toContain("\\rho");
+  expect(shown).toContain("\\text{g/cm}^3");
+  expect(shown).not.toContain(undefined);
+  expect(writing.replace(/`[^`]+`/g, "")).not.toMatch(/\$[^$\s][^$]*\$/);
 });
 
 test("no pack tells the AI about a tool or a file type it cannot use", () => {
