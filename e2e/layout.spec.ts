@@ -131,6 +131,7 @@ test("no screen scrolls sideways at any width", async ({ home: page, context }) 
     "/formats/join",
     "/formats/sample",
     "/study",
+    "/study/sets/new",
     "/shelf",
     "/items/download?best=1",
     "/settings",

@@ -1,13 +1,13 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 import { queryAsUser, releaseAiTurn } from "@/db";
 import type { AiShare } from "@/db/ai-turns";
 import { describeError } from "@/db/describe-error";
-import { items, spaces, templates } from "@/db/schema";
+import { items, spaces, studySetItems, studySets, templates } from "@/db/schema";
 import { aiProvider, aiSettings } from "@/lib/ai";
 import { adultSchema, NOT_ADULT } from "@/lib/ai/adult";
 import { askWithTurn } from "@/lib/ai/turn";
@@ -16,8 +16,8 @@ import { buildPrompt } from "@/lib/prompt";
 import { daySchema, mergeDetails, readDetails } from "@/lib/saved-details";
 import { requireUser } from "@/lib/session";
 import { readSections } from "@/lib/template-sections";
-import { readWork } from "@/lib/work";
-import { MAKE_FROM, MAKE_KINDS, MAX_SOURCE } from "./make";
+import { MAX_IN_SET, readWork } from "@/lib/work";
+import { MAKE_FROM, MAKE_KINDS, MAX_SOURCE, sourceLength } from "./make";
 
 // `id` is the new saved work. `error` is a sentence to show, written as a "msg." line.
 // `share` is what the user has left today, when a try gave no answer.
@@ -31,19 +31,23 @@ const MESSAGES = {
   tooLong: "This work is too long for the free AI. Use one of 12,000 characters or fewer.",
   failed: "The free AI did not answer this time. Try again.",
   gone: "This is no longer here. Reload the page.",
+  setFull: "A study set holds 40 things at most. Make another one.",
+  notInSet: "It is saved, but not in the study set, which is full or gone.",
   noFormat: "This format is not in your formats yet.",
 };
 
 const inputSchema = z.object({
   adult: adultSchema,
-  workId: z.uuid(MESSAGES.gone),
+  // Several only from a study set.
+  workIds: z.array(z.uuid()).min(1).max(MAX_IN_SET),
+  setId: z.uuid().optional(),
   kind: z.enum(MAKE_KINDS),
   // The day on the user's device, as saveWork keeps it.
   savedOn: daySchema,
 });
 
-// Makes flashcards or a quiz from one of the user's saved works, with their own
-// format of that kind, and saves the answer as a new work in the same subject. Only
+// Makes flashcards or a quiz from the user's saved works, one or several of a study set, with their own
+// format of that kind, and saves the answer as a new work in the same subject, and in the set. Only
 // the saved text goes to the AI, never its photos or files.
 export async function makeFromWork(input: unknown): Promise<MakeResult> {
   const user = await requireUser();
@@ -56,25 +60,40 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
     const isAge = parsed.error.issues.some(({ path }) => path[0] === "adult");
     return { error: isAge ? NOT_ADULT : MESSAGES.gone };
   }
-  const { workId, kind, savedOn } = parsed.data;
+  const { workIds, setId, kind, savedOn } = parsed.data;
 
   let loaded;
   try {
     loaded = await queryAsUser(async (tx) => {
-      const item = await tx.query.items.findFirst({
-        columns: { title: true, spaceId: true, content: true },
-        where: and(eq(items.id, workId), eq(items.kind, "work")),
+      const rows = await tx.query.items.findMany({
+        columns: { id: true, title: true, spaceId: true, content: true },
+        where: and(inArray(items.id, workIds), eq(items.kind, "work")),
       });
+      const set = setId
+        ? await tx.query.studySets.findFirst({
+            columns: { title: true, spaceId: true },
+            where: eq(studySets.id, setId),
+          })
+        : undefined;
+      // In the order they were asked for.
+      const works = workIds.flatMap((id) => rows.find((row) => row.id === id) ?? []);
+      const [first] = works;
+      // The set's subject, or else the one that all of them share.
+      const spaceId =
+        set?.spaceId ??
+        (works.every((work) => work.spaceId === first?.spaceId) ? first?.spaceId : null);
       return {
-        item,
+        works,
+        set,
+        inSet: setId ? await tx.$count(studySetItems, eq(studySetItems.setId, setId)) : 0,
         template: await tx.query.templates.findFirst({
           columns: { name: true, kind: true, sections: true, rules: true },
           where: eq(templates.kind, kind),
         }),
-        space: item?.spaceId
+        space: spaceId
           ? await tx.query.spaces.findFirst({
-              columns: { name: true, details: true },
-              where: eq(spaces.id, item.spaceId),
+              columns: { id: true, name: true, details: true },
+              where: eq(spaces.id, spaceId),
             })
           : undefined,
         profile: await tx.query.profiles.findFirst({
@@ -87,15 +106,28 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
     console.error("Making from saved work could not read it.", describeError(error));
     return { error: MESSAGES.failed };
   }
-  const { item, template, space, profile } = loaded;
-  if (!item) return { error: MESSAGES.gone };
+  const { works, set, inSet, template, space, profile } = loaded;
+  if (works.length < workIds.length || (setId && !set)) return { error: MESSAGES.gone };
+  if (inSet >= MAX_IN_SET) return { error: MESSAGES.setFull };
   if (!template) return { error: MESSAGES.noFormat };
-  const work = readWork(item.content);
+  const read = works.map(({ title, content }) => ({ title, ...readWork(content) }));
   // Only notes, the user's own too, and a reviewer are made into flashcards or a quiz.
-  if (!work.templateKind || !MAKE_FROM.includes(work.templateKind)) return { error: MESSAGES.gone };
-  const source = work.text.trim();
-  if (!source) return { error: MESSAGES.gone };
-  if (source.length > MAX_SOURCE) return { error: MESSAGES.tooLong };
+  if (read.some(({ templateKind }) => !templateKind || !MAKE_FROM.includes(templateKind))) {
+    return { error: MESSAGES.gone };
+  }
+  const sources = read
+    .map(({ title, text }) => ({ title, text: text.trim() }))
+    .filter(({ text }) => text);
+  if (sources.length === 0) return { error: MESSAGES.gone };
+  const lengths = sources.map(({ title, text }) => ({ title, length: text.length }));
+  if (sourceLength(lengths) > MAX_SOURCE) return { error: MESSAGES.tooLong };
+  const [only] = sources;
+  const details =
+    sources.length === 1
+      ? `Make it from my saved work "${only.title}" below. Use only what it says.\n\n${only.text}`
+      : `Make one from all ${sources.length} of my saved works below. Use only what they say.\n\n${sources
+          .map(({ title, text }) => `--- ${title} ---\n${text}`)
+          .join("\n\n")}`;
 
   const prompt = buildPrompt({
     template: {
@@ -104,7 +136,7 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
       rules: template.rules,
     },
     spaceName: space?.name,
-    details: `Make it from my saved work "${item.title}" below. Use only what it says.\n\n${source}`,
+    details,
     language: {
       language: profile?.language ?? "en",
       languageMix: profile?.languageMix ?? null,
@@ -112,7 +144,7 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
     filesAttached: false,
   });
 
-  const result = await askWithTurn({ settings, provider, prompt });
+  const result = await askWithTurn({ action: kind, settings, provider, prompt });
   if (result.status !== "ok") {
     return {
       ...(result.share && { share: result.share }),
@@ -127,14 +159,15 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
   }
 
   const id = randomUUID();
+  let isAdded = true as boolean;
   try {
-    await queryAsUser((tx) =>
-      tx.insert(items).values({
+    await queryAsUser(async (tx) => {
+      await tx.insert(items).values({
         id,
         ownerId: user.id,
-        spaceId: item.spaceId,
+        spaceId: space?.id ?? null,
         kind: "work",
-        title: `${template.name}: ${item.title}`.slice(0, 200),
+        title: `${template.name}: ${set?.title ?? only.title}`.slice(0, 200),
         content: {
           text: result.text,
           templateKind: kind,
@@ -142,8 +175,24 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
           savedOn,
           details: mergeDetails(readDetails(profile?.details), readDetails(space?.details)),
         },
-      }),
-    );
+      });
+      if (setId) {
+        // The set can be full or gone since the AI was asked. Locked, as in `addToSet`.
+        const [open] = await tx
+          .update(studySets)
+          .set({ updatedAt: new Date() })
+          .where(eq(studySets.id, setId))
+          .returning({ id: studySets.id });
+        const inside = await tx.$count(studySetItems, eq(studySetItems.setId, setId));
+        isAdded = open !== undefined && inside < MAX_IN_SET;
+        if (isAdded) {
+          const next = sql<number>`(select coalesce(max(position), -1) + 1 from study_set_items where set_id = ${setId})`;
+          await tx
+            .insert(studySetItems)
+            .values({ ownerId: user.id, setId, itemId: id, position: next });
+        }
+      }
+    });
   } catch (error) {
     unstable_rethrow(error);
     console.error("Making from saved work could not save it.", describeError(error));
@@ -157,5 +206,5 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
     return { error: "Not saved. Please try again." };
   }
   showChange();
-  return { id, cut: result.cut };
+  return { id, cut: result.cut, ...(!isAdded && { error: MESSAGES.notInSet }) };
 }

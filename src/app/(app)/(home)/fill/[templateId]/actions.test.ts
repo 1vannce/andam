@@ -46,7 +46,9 @@ beforeEach(async () => {
     .returning();
   vi.mocked(requireUser).mockResolvedValue(ana);
   vi.mocked(queryAsUser).mockImplementation((query) => asUser(db, ana.id, query));
-  vi.mocked(takeAiTurn).mockImplementation((rules) => takeTurn(db, ana.id, rules));
+  vi.mocked(takeAiTurn).mockImplementation((action, rules) =>
+    takeTurn(db, ana.id, action, rules),
+  );
   vi.mocked(releaseAiTurn).mockImplementation((id) => releaseTurn(db, ana.id, id));
   vi.mocked(aiSettings).mockReturnValue(SETTINGS);
   vi.mocked(aiProvider).mockReturnValue({ name: "Fake", answer });
@@ -68,7 +70,7 @@ test("builds the prompt on the server and gives the answer, counting one turn", 
   // Nothing is attached, so the AI must not wait for files.
   expect(prompt).toContain("No photos or files come with this prompt.");
   expect(prompt).not.toContain("ask me before you start");
-  expect(await db.$count(aiRequests, eq(aiRequests.ownerId, ana.id))).toBe(1);
+  expect(await db.query.aiRequests.findMany()).toMatchObject([{ ownerId: ana.id, action: "draft" }]);
 });
 
 test("adds the subject's name, only for the user's own subject", async () => {

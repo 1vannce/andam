@@ -344,6 +344,8 @@ test("the export has every table and every user's rows", async () => {
     "profiles",
     "spaces",
     "starter_data",
+    "study_set_items",
+    "study_sets",
     "tasks",
     "templates",
     "upload_limits",

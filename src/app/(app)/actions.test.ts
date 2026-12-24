@@ -24,6 +24,7 @@ import * as deleteActions from "./settings/delete/actions";
 import * as shelfActions from "./shelf/actions";
 import * as spaceActions from "./spaces/actions";
 import * as studyLoadActions from "./spaces/study-load/actions";
+import * as setActions from "./study/sets/actions";
 import * as taskActions from "./tasks/actions";
 
 const { saveDetails, saveLanguage, saveLook, saveTouches } = settingsActions;
@@ -83,6 +84,7 @@ const ACTIONS = {
   "app/(app)/shelf/actions.ts": shelfActions,
   "app/(app)/spaces/actions.ts": spaceActions,
   "app/(app)/spaces/study-load/actions.ts": studyLoadActions,
+  "app/(app)/study/sets/actions.ts": setActions,
   "app/(app)/tasks/actions.ts": taskActions,
   "modules/study/actions.ts": studyActions,
 };

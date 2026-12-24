@@ -794,6 +794,46 @@ export const tl: Strings = {
   // S2
   "quiz.typed": "Ang na-type mo:",
   "quiz.key": "Ang sagot sa answer key:",
+  // Study sets, made for one exam (src/app/(app)/study/sets/).
+  "sets.title": "Mga study set",
+  "sets.about": "Pagsamahin ang mga note, file, flashcard at quiz para sa isang exam, tapos isa-isahin sila.",
+  "sets.new": "Bagong study set",
+  "sets.make": "Gawin ang study set",
+  "sets.name": "Pangalan",
+  "sets.nameExample": "Halimbawa: Midterm sa Biology",
+  "sets.exam": "Araw ng exam (kung mayroon)",
+  "sets.examOn": (date: string, today?: string) =>
+    `Exam: ${formatShortDay(date, today, DAYS)}`,
+  "sets.count": (count: number) =>
+    `${count} bagay`,
+  "sets.start": "Magsimulang mag-aral",
+  "sets.empty": "Wala pang laman ang set na ito. Idagdag ang mga note, file, flashcard o quiz mo sa ibaba.",
+  "sets.add": "Magdagdag ng note, file at practice",
+  "sets.canAdd": (count: number) =>
+    `${count} ang puwede mong idagdag`,
+  "sets.addTicked": (count: number) =>
+    `Idagdag sa set (${count})`,
+  "sets.nothingToAdd": "Nasa set na ang lahat ng mapag-aaralan mo. Magsulat ng note o magdagdag ng file sa subject para madagdagan.",
+  "sets.change": "Pangalan, subject at araw ng exam",
+  "sets.deleteNote": "Kapag binura ang set, hindi mabubura ang laman nito.",
+  "sets.toChat": "Ipadala lahat ito sa AI chat ko",
+  "sets.task": (title: string) =>
+    `Tulungan mo akong mag-aral para sa ${title}. Gamitin ang mga note ko at ang mga file na ia-attach ko.`,
+  "sets.step": (step: number, total: number) =>
+    `${step} sa ${total}`,
+  "sets.back": "Bumalik",
+  "sets.next": "Susunod",
+  "sets.whole": "Lahat nito, gaya ng naka-save",
+  "sets.done": "Tapos na",
+  "sets.openFile": "Buksan ang file",
+  "sets.makeTitle": "Gumawa pa ng practice",
+  "sets.makeNote": "Ang text lang ng mga naka-tsek na note ang binabasa nito, hindi ang mga file mo. Pupunta ito sa Groq, isang libreng AI service, kasama ang mga title nila, pangalan ng subject, format at wika mo. Ang magagawa nito ay mapupunta sa set na ito.",
+  "sets.makeFrom": "Gawin mula sa",
+  "sets.length": (count: number, max: number) =>
+    `${count.toLocaleString("en-US")} sa ${max.toLocaleString("en-US")} character`,
+  "sets.tooLong": "Masyadong mahaba kapag pinagsama. Alisan ng tsek ang iba, o gamitin ang sarili mong AI chat, na kayang tumanggap ng mas mahaba at makakakuha ng buong set.",
+  "sets.cardsInChat": "Flashcards sa AI chat ko",
+  "sets.quizInChat": "Quiz sa AI chat ko",
   "make.title": "Mag-aral mula rito",
   "make.note": "Ang tekstong ito lang ang binabasa, hindi ang mga file mo. Ang teksto, ang pamagat nito, ang pangalan ng subject, ang format at ang wika mo ay mapupunta sa Groq, isang libreng AI. Ise-save bilang bagong work.",
   "make.tooLong": "Masyadong mahaba ito para sa libreng AI. Gumawa ng flashcards o quiz mula sa tekstong 12,000 letra o mas maikli.",
@@ -915,6 +955,9 @@ export const tl: Strings = {
     "Hindi nagawa ang PDF. Tingnan ang iyong connection at subukan ulit.",
 
   // Messages from the server
+  "msg.setName": "I-type ang pangalan ng study set.",
+  "msg.notInSet": "Naka-save na, pero wala sa study set, dahil puno na o wala na ito.",
+  "msg.setFull": "40 bagay lang ang kasya sa isang study set. Gumawa ng isa pa.",
   "msg.pickCourse": "Pumili ng program.",
   "msg.courseName": "I-type ang pangalan ng program mo.",
   "msg.courseNameLength": "Gumamit ng pangalan ng program na 80 letra o mas maikli.",

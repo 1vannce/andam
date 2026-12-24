@@ -9,6 +9,8 @@ import {
   classPacks,
   spaces,
   starterData,
+  studySetItems,
+  studySets,
   tasks,
   templates,
 } from "./schema";
@@ -33,6 +35,7 @@ const rowsFor = (ownerId: string, title: string) => [
   },
   { table: tasks, values: { ownerId, title } },
   { table: items, values: { ownerId, title, kind: "work" } },
+  { table: studySets, values: { ownerId, title } },
 ];
 
 // Ben owns one row in every table before each test.
@@ -58,6 +61,7 @@ describe.each([
   ["templates", 2],
   ["tasks", 3],
   ["items", 4],
+  ["study_sets", 5],
 ])("%s", (_name, position) => {
   const row = (ownerId: string) => rowsFor(ownerId, "Ana's")[position];
   // Only the app may add a profile, as the database owner.
@@ -131,7 +135,7 @@ test("someone the app never let in can save nothing", async () => {
       values: { ownerId: cara.id, code: "ABCDEFGHJK", name: "x", formats: [{}] },
     },
   ];
-  expect(saves).toHaveLength(5);
+  expect(saves).toHaveLength(6);
   for (const { table, values } of saves) {
     const save = () => asUser(db, cara.id, (tx) => tx.insert(table).values(values as never));
     await expect(save()).rejects.toEqual(failsWith(RLS_OR_GRANT_DENIED));
@@ -166,6 +170,71 @@ test("a task or an item cannot point at another user's space", async () => {
   await expect(
     asUser(db, ana.id, (tx) => tx.insert(items).values({ ...values, kind: "work" })),
   ).rejects.toEqual(failsWith(FOREIGN_KEY_FAILED));
+  await expect(
+    asUser(db, ana.id, (tx) => tx.insert(studySets).values(values)),
+  ).rejects.toEqual(failsWith(FOREIGN_KEY_FAILED));
+});
+
+describe("what is in a study set", () => {
+  const setOf = async (user: { id: string }) =>
+    (await db.select().from(studySets).where(eq(studySets.ownerId, user.id)))[0].id;
+  const itemOf = async (user: { id: string }) =>
+    (await db.select().from(items).where(eq(items.ownerId, user.id)))[0].id;
+  const link = (as: { id: string }, ownerId: string, setId: string, itemId: string) =>
+    asUser(db, as.id, (tx) =>
+      tx.insert(studySetItems).values({ ownerId, setId, itemId, position: 0 }),
+    );
+
+  beforeEach(async () => {
+    await db.insert(studySets).values({ ownerId: ana.id, title: "Ana's" });
+    await db.insert(items).values({ ownerId: ana.id, title: "Ana's", kind: "work" });
+  });
+
+  test("a user links only their own things to their own sets", async () => {
+    await link(ana, ana.id, await setOf(ana), await itemOf(ana));
+    for (const [set, item] of [
+      [ana, ben],
+      [ben, ana],
+      [ben, ben],
+    ]) {
+      await expect(link(ana, ana.id, await setOf(set), await itemOf(item))).rejects.toEqual(
+        failsWith(FOREIGN_KEY_FAILED),
+      );
+    }
+    await expect(link(ana, ben.id, await setOf(ben), await itemOf(ben))).rejects.toEqual(
+      failsWith(RLS_OR_GRANT_DENIED),
+    );
+  });
+
+  test("a user cannot read, change or delete another user's links", async () => {
+    await link(ben, ben.id, await setOf(ben), await itemOf(ben));
+    const result = await asUser(db, ana.id, async (tx) => [
+      await tx.select().from(studySetItems),
+      await tx.update(studySetItems).set({ position: 5 }).returning(),
+      await tx.delete(studySetItems).returning(),
+    ]);
+    expect(result).toEqual([[], [], []]);
+    expect(await db.$count(studySetItems, eq(studySetItems.ownerId, ben.id))).toBe(1);
+  });
+
+  test("deleting the set or the thing takes away only the link", async () => {
+    await link(ana, ana.id, await setOf(ana), await itemOf(ana));
+    await asUser(db, ana.id, (tx) => tx.delete(studySets));
+    expect(await db.$count(studySetItems, eq(studySetItems.ownerId, ana.id))).toBe(0);
+    expect(await db.$count(items, eq(items.ownerId, ana.id))).toBe(1);
+
+    await db.insert(studySets).values({ ownerId: ana.id, title: "Again" });
+    await link(ana, ana.id, await setOf(ana), await itemOf(ana));
+    await asUser(db, ana.id, (tx) => tx.delete(items));
+    expect(await db.$count(studySetItems, eq(studySetItems.ownerId, ana.id))).toBe(0);
+    expect(await db.$count(studySets, eq(studySets.ownerId, ana.id))).toBe(1);
+  });
+
+  test("someone the app never let in can link nothing", async () => {
+    const [set, item] = [await setOf(ana), await itemOf(ana)];
+    await db.delete(profiles).where(eq(profiles.ownerId, ana.id));
+    await expect(link(ana, ana.id, set, item)).rejects.toEqual(failsWith(RLS_OR_GRANT_DENIED));
+  });
 });
 
 test("a space with items cannot be deleted, but deleting the account removes both", async () => {
@@ -297,7 +366,17 @@ test("only signed-in users have grants, and only the ones needed", async () => {
   `)) as unknown as { rows: unknown[] };
   expect(columns).toEqual([]);
   expect(rows).toEqual(
-    ["ai_requests", "class_packs", "items", "profiles", "spaces", "tasks", "templates"].map(
+    [
+      "ai_requests",
+      "class_packs",
+      "items",
+      "profiles",
+      "spaces",
+      "study_set_items",
+      "study_sets",
+      "tasks",
+      "templates",
+    ].map(
       (table_name) => ({
         grantee: "authenticated",
         table_name,

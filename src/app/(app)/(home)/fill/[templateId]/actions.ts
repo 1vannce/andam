@@ -103,7 +103,7 @@ export async function writeWithAi(input: unknown): Promise<AiHelpResult> {
     filesAttached: false,
   });
 
-  const result = await askWithTurn({ settings, provider, prompt });
+  const result = await askWithTurn({ action: "draft", settings, provider, prompt });
   if (result.status === "ok") return { answer: result.text, cut: result.cut, share: result.share };
   if (result.status === "shared-used-up") return { share: result.share };
   const error = {

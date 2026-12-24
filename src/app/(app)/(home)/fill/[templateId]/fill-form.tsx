@@ -2,7 +2,7 @@
 
 import { PaperPlaneTiltIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
 import { ErrorText } from "@/components/error-text";
 import { PageTitle } from "@/components/page-title";
 import { BLANK_BOX, Paper } from "@/components/paper";
@@ -10,7 +10,7 @@ import { Say, SayMessage } from "@/components/say";
 import { Button, buttonVariants, WRAPPING } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
-import { draftKey, markUsed, noteOpened, store, useStored } from "@/lib/device-store";
+import { draftKey, hasStarted, markUsed, noteOpened, read, store, useStored } from "@/lib/device-store";
 import type { AiShare } from "@/db/ai-turns";
 import { whyNoDraft } from "@/lib/ai/draft";
 import type { NeededHeading } from "@/lib/check-answer";
@@ -48,6 +48,8 @@ type Props = {
   files: Record<string, SendFile[]>;
   // The user's own notes, newest first.
   notes: NoteChoice[];
+  // A study set the user came from, whose notes and files start ticked.
+  set?: { id: string; title: string; spaceId: string | null; notes: NoteChoice[]; files: SendFile[] };
   // The built-in AI and what the user has left today, or null when it is off.
   ai: AiShare | null;
 };
@@ -70,6 +72,7 @@ export function FillForm({
   missingDetails,
   files,
   notes,
+  set,
   ai,
 }: Props) {
   const detailsKey = draftKey(userId, template.id, "details");
@@ -87,7 +90,7 @@ export function FillForm({
   const asked = useStored(askedKey);
   const answer = useStored(answerKey);
 
-  const [fileIds, setFileIds] = useState<string[]>([]);
+  const [fileIds, setFileIds] = useState(() => set?.files.map(({ id }) => id) ?? []);
   // What changing the subject unticked, by name.
   const [unticked, setUnticked] = useState<string[]>([]);
   const [error, setError] = useState<string>();
@@ -119,22 +122,75 @@ export function FillForm({
     goingTo.current = false;
   }, [sending.on]);
 
+  // A tap on a study set's link that waits for the notes to load.
+  const [isForSet, setIsForSet] = useState(false);
   // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
   useLayoutEffect(
     () => () => {
       setError(undefined);
       setCleared(undefined);
       setUnticked([]);
+      setIsForSet(false);
     },
     [],
   );
 
-  // Notes of the chosen subject, then those with none.
-  const picked = usePickedNotes([
-    ...notes.filter(({ spaceId }) => space && spaceId === space.id),
-    ...notes.filter(({ spaceId }) => spaceId === null),
-  ]);
-  const spaceFiles = (space && files[space.id]) ?? [];
+  // The set's own, then notes of the chosen subject, then those with none.
+  const ofSet = (id: string) =>
+    Boolean(set && [...set.notes, ...set.files].some((one) => one.id === id));
+  const others = notes.filter(({ id }) => !ofSet(id));
+  const picked = usePickedNotes(
+    [
+      ...(set?.notes ?? []),
+      ...others.filter(({ spaceId }) => space && spaceId === space.id),
+      ...others.filter(({ spaceId }) => spaceId === null),
+    ],
+    set?.notes.map(({ id }) => id),
+  );
+  const spaceFiles = [
+    ...(set?.files ?? []),
+    ...((space && files[space.id]) ?? []).filter(({ id }) => !ofSet(id)),
+  ];
+
+  // After a tap on a study set's link (src/components/send-set-link.tsx), "What you will send"
+  // opens by itself, once. The page needs a task, so one is typed, unless one is not finished.
+  // It is not the user's own, so signing out loses nothing.
+  const openForSet = useEffectEvent(() => {
+    if (!set) return;
+    const tapped = draftKey(userId, set.id, "send");
+    if (!read(tapped)) return;
+    store(tapped, null);
+    // All of the set, also what was taken out on an earlier visit.
+    setFileIds((ids) => [...new Set([...ids, ...set.files.map(({ id }) => id)])]);
+    picked.add(set.notes.map(({ id }) => id));
+    // A task that was sent for already goes too, also when its answer is not saved yet. That
+    // answer keeps its subject.
+    const isDone = details === read(draftKey(userId, template.id, "used"));
+    if (!details.trim() || isDone) {
+      const task = t("sets.task", set.title);
+      store(detailsKey, task);
+      markUsed(userId, template.id, task);
+      if (!hasStarted(userId, template.id)) store(spaceKey, spaces.some(({ id }) => id === set.spaceId) ? set.spaceId : null);
+    }
+    if (!sending.on) setIsForSet(true);
+  });
+  const openSending = useEffectEvent(() => {
+    setIsForSet(false);
+    // The form says which note did not load.
+    if (!picked.failed && !sending.on) sending.toggle();
+  });
+  // Once the browser has this page's address. It runs again each time the page is shown.
+  useEffect(() => {
+    const timer = setTimeout(openForSet);
+    return () => clearTimeout(timer);
+  }, []);
+  // Once the notes have loaded.
+  const canOpen = isForSet && !picked.loading;
+  useEffect(() => {
+    if (!canOpen) return;
+    const timer = setTimeout(openSending);
+    return () => clearTimeout(timer);
+  }, [canOpen]);
   const chosenFiles = spaceFiles.filter(({ id }) => fileIds.includes(id));
   const fileNames = chosenFiles.map(({ title }) => title);
   const pieces = promptPieces({
@@ -169,11 +225,12 @@ export function FillForm({
   // Notes with no subject stay.
   function changeSpace(next: string) {
     const gone = picked.notes.filter(
-      ({ id, spaceId }) => picked.ids.includes(id) && spaceId !== null && spaceId !== next,
+      ({ id, spaceId }) => picked.ids.includes(id) && !ofSet(id) && spaceId !== null && spaceId !== next,
     );
     change(spaceKey, next);
-    setUnticked([...fileNames, ...gone.map(({ title }) => title)]);
-    setFileIds([]);
+    const files = chosenFiles.filter(({ id }) => !ofSet(id));
+    setUnticked([...files, ...gone].map(({ title }) => title));
+    setFileIds(fileIds.filter(ofSet));
     picked.drop(gone.map(({ id }) => id));
   }
 

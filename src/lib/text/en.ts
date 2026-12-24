@@ -788,6 +788,46 @@ export const en = {
   // S2
   "quiz.typed": "You typed:",
   "quiz.key": "The answer key:",
+  // Study sets, made for one exam (src/app/(app)/study/sets/).
+  "sets.title": "Study sets",
+  "sets.about": "Put notes, files, flashcards and quizzes together for one exam, then go through them in order.",
+  "sets.new": "New study set",
+  "sets.make": "Make the study set",
+  "sets.name": "Name",
+  "sets.nameExample": "Example: Biology midterm",
+  "sets.exam": "Day of the exam (optional)",
+  "sets.examOn": (date: string, today?: string) =>
+    `Exam: ${formatShortDay(date, today)}`,
+  "sets.count": (count: number) =>
+    count === 1 ? "1 thing" : `${count} things`,
+  "sets.start": "Start studying",
+  "sets.empty": "Nothing in this set yet. Add your notes, files, flashcards or quizzes below.",
+  "sets.add": "Add notes, files and practice",
+  "sets.canAdd": (count: number) =>
+    `${count} you can add`,
+  "sets.addTicked": (count: number) =>
+    `Add to the set (${count})`,
+  "sets.nothingToAdd": "Everything you can study from is in this set. Write a note or add a file to a subject to get more.",
+  "sets.change": "Name, subject and exam day",
+  "sets.deleteNote": "Deleting the set does not delete what is in it.",
+  "sets.toChat": "Send all of this to my AI chat",
+  "sets.task": (title: string) =>
+    `Help me study for ${title}. Use my notes and the files I attach.`,
+  "sets.step": (step: number, total: number) =>
+    `${step} of ${total}`,
+  "sets.back": "Back",
+  "sets.next": "Next",
+  "sets.whole": "All of it, as saved",
+  "sets.done": "Done",
+  "sets.openFile": "Open the file",
+  "sets.makeTitle": "Make more to practice with",
+  "sets.makeNote": "Reads only the text of the ticked notes, not your files. It goes to Groq, a free AI service, with their titles, the subject's name, the format and your language. What it makes goes in this set.",
+  "sets.makeFrom": "Make it from",
+  "sets.length": (count: number, max: number) =>
+    `${count.toLocaleString("en-US")} of ${max.toLocaleString("en-US")} characters`,
+  "sets.tooLong": "Too long together. Untick some, or use your own AI chat, which can take more and gets the whole set.",
+  "sets.cardsInChat": "Flashcards in my AI chat",
+  "sets.quizInChat": "Quiz in my AI chat",
   "make.title": "Study from this",
   "make.note": "Reads only this text, not your files. The text, its title, the subject's name, the format and your language go to Groq, a free AI service. Saved as new work.",
   "make.tooLong": "This is too long for the free AI. Make flashcards or a quiz from a text of 12,000 characters or fewer.",
@@ -910,6 +950,9 @@ export const en = {
 
   // Messages from the server, in English there. translateMessage finds them by their text,
   // so each must match the message word for word.
+  "msg.setName": "Type a name for the study set.",
+  "msg.notInSet": "It is saved, but not in the study set, which is full or gone.",
+  "msg.setFull": "A study set holds 40 things at most. Make another one.",
   "msg.pickCourse": "Pick a program.",
   "msg.courseName": "Type the name of your program.",
   "msg.courseNameLength": "Use a program name of 80 characters or fewer.",

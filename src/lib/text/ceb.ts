@@ -793,6 +793,46 @@ export const ceb: Strings = {
   // S2
   "quiz.typed": "Imong gi-type:",
   "quiz.key": "Ang tubag sa answer key:",
+  // Study sets, made for one exam (src/app/(app)/study/sets/).
+  "sets.title": "Mga study set",
+  "sets.about": "Tigoma ang mga note, file, flashcard ug quiz para sa usa ka exam, unya agii sila sunod-sunod.",
+  "sets.new": "Bag-ong study set",
+  "sets.make": "Himoa ang study set",
+  "sets.name": "Ngalan",
+  "sets.nameExample": "Pananglitan: Midterm sa Biology",
+  "sets.exam": "Adlaw sa exam (kung naa)",
+  "sets.examOn": (date: string, today?: string) =>
+    `Exam: ${formatShortDay(date, today, DAYS)}`,
+  "sets.count": (count: number) =>
+    `${count} ka butang`,
+  "sets.start": "Sugdi og tuon",
+  "sets.empty": "Wala pay sulod kini nga set. Idugang ang imong mga note, file, flashcard o quiz sa ubos.",
+  "sets.add": "Dugangi og note, file ug practice",
+  "sets.canAdd": (count: number) =>
+    `${count} ang puwede nimo idugang`,
+  "sets.addTicked": (count: number) =>
+    `Idugang sa set (${count})`,
+  "sets.nothingToAdd": "Naa na sa set ang tanan nimong matun-an. Pagsulat og note o pagdugang og file sa subject para madugangan.",
+  "sets.change": "Ngalan, subject ug adlaw sa exam",
+  "sets.deleteNote": "Kung papason ang set, dili mapapas ang sulod niini.",
+  "sets.toChat": "Ipadala kining tanan sa akong AI chat",
+  "sets.task": (title: string) =>
+    `Tabangi ko pagtuon para sa ${title}. Gamita ang akong mga note ug ang mga file nga akong i-attach.`,
+  "sets.step": (step: number, total: number) =>
+    `${step} sa ${total}`,
+  "sets.back": "Balik",
+  "sets.next": "Sunod",
+  "sets.whole": "Tanan niini, sama sa na-save",
+  "sets.done": "Human na",
+  "sets.openFile": "Ablihi ang file",
+  "sets.makeTitle": "Paghimo pa og practice",
+  "sets.makeNote": "Ang text ra sa mga gitsekan nga note ang basahon niini, dili ang imong mga file. Moadto kini sa Groq, usa ka libre nga AI service, uban sa ilang mga title, ngalan sa subject, format ug imong pinulongan. Ang mahimo niini mosulod sa kini nga set.",
+  "sets.makeFrom": "Himoa gikan sa",
+  "sets.length": (count: number, max: number) =>
+    `${count.toLocaleString("en-US")} sa ${max.toLocaleString("en-US")} ka character`,
+  "sets.tooLong": "Taas ra kaayo kung tiponon. Kuhai og tsek ang uban, o gamita ang imong kaugalingong AI chat, nga makadawat og mas taas ug makakuha sa tibuok set.",
+  "sets.cardsInChat": "Flashcards sa akong AI chat",
+  "sets.quizInChat": "Quiz sa akong AI chat",
   "make.title": "Tun-i gikan niini",
   "make.note": "Kini nga sulat ra ang basahon, dili ang imong mga file. Ang sulat, ang titulo niini, ang ngalan sa subject, ang format ug ang imong pinulongan moadto sa Groq, usa ka libre nga AI. Ma-save kini isip bag-ong work.",
   "make.tooLong": "Taas kaayo kini para sa libre nga AI. Paghimo og flashcards o quiz gikan sa sulat nga 12,000 ka letra o mubo pa.",
@@ -913,6 +953,9 @@ export const ceb: Strings = {
     "Wala nahimo ang PDF. Tan-awa ang imong connection ug sulayi pag-usab.",
 
   // Messages from the server
+  "msg.setName": "I-type ang ngalan sa study set.",
+  "msg.notInSet": "Na-save na, pero wala sa study set, kay puno na o wala na kini.",
+  "msg.setFull": "40 ra ka butang ang masulod sa usa ka study set. Paghimo og lain.",
   "msg.pickCourse": "Pili og program.",
   "msg.courseName": "I-type ang ngalan sa imong program.",
   "msg.courseNameLength": "Gamit og ngalan sa program nga 80 ka letra o mubo pa.",

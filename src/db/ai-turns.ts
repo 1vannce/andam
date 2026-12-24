@@ -1,6 +1,6 @@
-import { and, eq, exists, gte, or, sql } from "drizzle-orm";
+import { and, count, eq, exists, gte, or, sql } from "drizzle-orm";
 import type { Db, Tx } from "./as-user";
-import { aiPastRequests, aiRequests, profiles } from "./schema";
+import { AI_ACTIONS, aiPastRequests, aiRequests, profiles, type AiAction } from "./schema";
 
 // The daily AI limit, shared by everyone who uses the app. Users see only their own rows,
 // so counting everyone's runs as the database owner. App code reaches this through
@@ -87,7 +87,12 @@ export type TakenTurn =
 // Takes one of today's turns before the AI is asked. One lock for the whole app makes tries
 // at the same moment wait for each other, so they cannot all read the same count and pass
 // the total together. Keep this short: no AI call and no second connection in here.
-export function takeTurn(db: Db, ownerId: string, rules: AiRules): Promise<TakenTurn> {
+export function takeTurn(
+  db: Db,
+  ownerId: string,
+  action: AiAction,
+  rules: AiRules,
+): Promise<TakenTurn> {
   return db.transaction(async (tx) => {
     // If one try gets stuck, the others stop waiting instead of using up every connection.
     await tx.execute(sql`select set_config('lock_timeout', '5s', true)`);
@@ -98,7 +103,7 @@ export function takeTurn(db: Db, ownerId: string, rules: AiRules): Promise<Taken
     if (share.left === 0) return { status: "used-up", share };
     const [{ id }] = await tx
       .insert(aiRequests)
-      .values({ ownerId })
+      .values({ ownerId, action })
       .returning({ id: aiRequests.id });
     const after = { ...use, own: use.own + 1, everyone: use.everyone + 1 };
     return { status: "ok", id, share: shareOut(after, rules) };
@@ -120,4 +125,32 @@ export async function releaseTurn(db: Db, ownerId: string, turnId: string): Prom
         gte(aiRequests.createdAt, fresh),
       ),
     );
+}
+
+// How many answers the built-in AI gave for each action, in the last 7 days and since the
+// start, most used first. Counts only, never whose. `action` is null for answers from before
+// it was kept.
+export async function countAiUse(db: Db) {
+  const weekAgo = new Date(Date.now() - 7 * DAY);
+  const read = (table: typeof aiRequests | typeof aiPastRequests) =>
+    db
+      .select({
+        action: table.action,
+        week: sql`count(*) filter (where ${gte(table.createdAt, weekAgo)})`.mapWith(Number),
+        all: count(),
+      })
+      .from(table)
+      .groupBy(table.action);
+  const rows = [...(await read(aiRequests)), ...(await read(aiPastRequests))];
+  return [...AI_ACTIONS, null]
+    .map((action) => {
+      const same = rows.filter((row) => row.action === action);
+      return {
+        action,
+        week: same.reduce((sum, row) => sum + row.week, 0),
+        all: same.reduce((sum, row) => sum + row.all, 0),
+      };
+    })
+    .filter(({ action, all }) => action !== null || all > 0)
+    .sort((a, b) => b.all - a.all);
 }

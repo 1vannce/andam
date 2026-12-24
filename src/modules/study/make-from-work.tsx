@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useLayoutEffect, useState } from "react";
+import { useId, useLayoutEffect, useState, type ReactNode } from "react";
 import { AiAgeCheck, useAgeCheck } from "@/components/ai-age-check";
 import { ErrorText } from "@/components/error-text";
 import { today as dayToday } from "@/lib/day";
@@ -15,19 +15,26 @@ import { makeFromWork } from "./actions";
 import { MAX_SOURCE, type MakeKind } from "./make";
 
 // Buttons on notes, the user's own too, or a reviewer that make flashcards or a quiz from its text,
-// saved as a new work that opens next. Only the text goes to the AI.
+// saved as a new work that opens next, or goes in the study set. Only the text goes to the AI.
 export function MakeFromWork({
-  workId,
-  text,
+  workIds,
+  length,
+  setId,
   userId,
   today,
+  children,
 }: {
-  workId: string;
-  text: string;
+  // One work, or several of a study set, with how long their text is together.
+  workIds: string[];
+  length: number;
+  // The study set that gets what is made. The user stays on its page then.
+  setId?: string;
   // Not known yet while the count is on its way, so the buttons wait.
   userId?: string;
   // What the user has left today, or null when the count failed.
   today?: AiShare | null;
+  // Shown above the buttons, such as which works to use.
+  children?: ReactNode;
 }) {
   const [making, setMaking] = useState<MakeKind>();
   const [error, setError] = useState<string>();
@@ -64,9 +71,9 @@ export function MakeFromWork({
     },
     [],
   );
-  const tooLong = text.trim().length > MAX_SOURCE;
+  const tooLong = length > MAX_SOURCE;
   const busy = pending || opening;
-  const isOff = !userId || busy || isUsedUp || age.isMissing;
+  const isOff = !userId || workIds.length === 0 || busy || isUsedUp || age.isMissing;
   const why = [`${id}-note`, `${id}-left`, userId && age.describedBy].filter(Boolean).join(" ");
 
   const make = (kind: MakeKind) => {
@@ -78,15 +85,26 @@ export function MakeFromWork({
     setMaking(kind);
     call(async (left) => {
       try {
-        const result = await makeFromWork({ adult: true, workId, kind, savedOn: dayToday() });
+        const result = await makeFromWork({
+          adult: true,
+          workIds,
+          setId,
+          kind,
+          savedOn: dayToday(),
+        });
         // After leaving the page, opening the new work would pull the user away from
         // where they are now. A link to it waits here for when they come back.
         if (left()) {
-          if (result.id) (result.cut ? setCutId : setReadyId)(result.id);
+          if (result.id) {
+            (result.cut ? setCutId : setReadyId)(result.id);
+            setError(result.error);
+          }
           return;
         }
         if (result.id && result.cut) {
           setCutId(result.id);
+        } else if (result.id && setId) {
+          setReadyId(result.id);
         } else if (result.id) {
           setOpening(true);
           router.push(`/items/${result.id}`);
@@ -107,11 +125,12 @@ export function MakeFromWork({
   return (
     <section aria-labelledby={`${id}-title`} className="space-y-3">
       <h2 id={`${id}-title`} className="text-xl font-semibold">
-        <Say k="make.title" />
+        <Say k={setId ? "sets.makeTitle" : "make.title"} />
       </h2>
       <p id={`${id}-note`} className="text-muted-foreground">
-        <Say k={tooLong ? "make.tooLong" : "make.note"} />
+        <Say k={tooLong ? "make.tooLong" : setId ? "sets.makeNote" : "make.note"} />
       </p>
+      {children}
       {!tooLong && (
         <>
           {userId && <AiAgeCheck age={age} />}

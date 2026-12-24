@@ -10,6 +10,7 @@ import {
   jsonb,
   pgPolicy,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -223,6 +224,8 @@ export const items = pgTable(
     ),
     // It goes into an address, so only what Google's IDs are made of.
     check("items_drive_id_allowed", sql`${t.driveId} ~ '^[A-Za-z0-9_-]{1,200}$'`),
+    // Lets a study set point at an item and its owner together.
+    unique("items_id_owner_id_key").on(t.id, t.ownerId),
     // The same Drive file is in a Space once.
     unique("items_space_id_drive_id_key").on(t.spaceId, t.driveId),
     check(
@@ -241,6 +244,67 @@ export const items = pgTable(
   ],
 );
 
+// What the user studies together, such as for one exam: notes, files, flashcards and quizzes
+// from any subject. A set only points at them.
+export const studySets = pgTable(
+  "study_sets",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: ownerId(),
+    spaceId: uuid("space_id"),
+    title: text("title").notNull(),
+    examDate: date("exam_date"),
+    ...timestamps,
+  },
+  (t) => [
+    index("study_sets_owner_id_idx").on(t.ownerId),
+    index("study_sets_space_id_idx").on(t.spaceId),
+    // Lets its items point at a set and its owner together.
+    unique("study_sets_id_owner_id_key").on(t.id, t.ownerId),
+    foreignKey({
+      name: "study_sets_space_owner_fk",
+      columns: [t.spaceId, t.ownerId],
+      foreignColumns: [spaces.id, spaces.ownerId],
+    }).onDelete("cascade"),
+    ...ownerPolicies("study_sets", t.ownerId),
+  ],
+);
+
+// One thing in a set. Deleting the set or the thing takes away only this link. The owner is
+// part of both keys, as in `tasks`, so a set can never hold another person's item.
+export const studySetItems = pgTable(
+  "study_set_items",
+  {
+    ownerId: ownerId(),
+    setId: uuid("set_id").notNull(),
+    itemId: uuid("item_id").notNull(),
+    position: integer("position").notNull(),
+    ...timestamps,
+  },
+  (t) => [
+    primaryKey({ name: "study_set_items_pk", columns: [t.setId, t.itemId] }),
+    index("study_set_items_owner_id_idx").on(t.ownerId),
+    index("study_set_items_item_id_idx").on(t.itemId),
+    foreignKey({
+      name: "study_set_items_set_owner_fk",
+      columns: [t.setId, t.ownerId],
+      foreignColumns: [studySets.id, studySets.ownerId],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "study_set_items_item_owner_fk",
+      columns: [t.itemId, t.ownerId],
+      foreignColumns: [items.id, items.ownerId],
+    }).onDelete("cascade"),
+    ...ownerPolicies("study_set_items", t.ownerId),
+  ],
+);
+
+// What an answer of the built-in AI was for. Counted with `npm run ai-use`.
+export const AI_ACTIONS = ["draft", "format", "flashcards", "quiz"] as const;
+export type AiAction = (typeof AI_ACTIONS)[number];
+// Empty for answers from before it was kept.
+const aiAction = () => text("action", { enum: AI_ACTIONS });
+
 // One row for each answer the built-in AI gave, to keep to the daily limit in
 // ./ai-turns.ts. Users may only read their own rows. The app adds and gives back a turn as
 // the database owner, so nobody can add turns past it, or take back a used one.
@@ -249,12 +313,14 @@ export const aiRequests = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     ownerId: ownerId(),
+    action: aiAction(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
   },
   (t) => [
     index("ai_requests_owner_id_created_at_idx").on(t.ownerId, t.createdAt),
+    oneOf("ai_requests_action_allowed", t.action, AI_ACTIONS),
     pgPolicy("ai_requests_select_own", {
       for: "select",
       to: authenticatedRole,
@@ -263,13 +329,18 @@ export const aiRequests = pgTable(
   ],
 );
 
-// The times of answers given to accounts that are deleted now, with nothing about whose they
+// The times of answers given to accounts that are deleted now, and what each was for, with nothing about whose they
 // were, so deleting an account does not give the app's daily total back. No policies and no
 // grants.
-export const aiPastRequests = pgTable("ai_past_requests", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
-}).enableRLS();
+export const aiPastRequests = pgTable(
+  "ai_past_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    action: aiAction(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [oneOf("ai_past_requests_action_allowed", t.action, AI_ACTIONS)],
+).enableRLS();
 
 // Data waiting for someone who has not signed in yet, found by email.
 // No policies and no grants: only the server's own connection can reach it.

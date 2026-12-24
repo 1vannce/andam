@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { title: "Privacy" };
 
 // Change this with every change to the text below.
-const LAST_CHANGED = "December 23, 2026";
+const LAST_CHANGED = "December 24, 2026";
 
 // Public, so it reads no session and no user's rows. In plain English, like the sign-in
 // page. Every line says what the code does today: a change to what Andam keeps, sends or
@@ -48,6 +48,10 @@ export default function PrivacyPage() {
           </li>
           <li>The files and photos you upload to a subject.</li>
           <li>
+            The study sets you make: the name, the subject, the day of the exam and which of your
+            notes, files, flashcards and quizzes are in each.
+          </li>
+          <li>
             For a file you add from Google Drive: a link to it, its name and its type. The file
             itself stays in your Drive.
           </li>
@@ -56,7 +60,11 @@ export default function PrivacyPage() {
             and how many people joined.
           </li>
           <li>When you asked for formats for a course that is not on the list.</li>
-          <li>When you used the built-in AI, to keep to the daily limits.</li>
+          <li>
+            When you used the built-in AI, to keep to the daily limits, and what each time was
+            for: a draft, a format, flashcards or a quiz. The maker of Andam counts these, with no
+            names, to see what people use.
+          </li>
           <li>The invite code you joined with, if you used one.</li>
           <li>
             If you signed in with no invite code while Andam was open to new people: when you got in
@@ -89,7 +97,7 @@ export default function PrivacyPage() {
             The task you type into a format, an answer you have not saved yet, a new note you
             have not saved yet, a new format you have not saved yet, the teacher&apos;s instructions
             and the AI&apos;s answer you are making a format from, changes to saved work or a note
-            that you have not saved yet, the last three formats you opened, and your tick that says
+            that you have not saved yet, the last three formats you opened, where you stopped in a study set, and your tick that says
             you are 18 or older. Signing out removes them from the device.
           </li>
           <li>
@@ -142,7 +150,8 @@ export default function PrivacyPage() {
           <li>
             When you tap &quot;Make flashcards&quot; or &quot;Make a quiz&quot; on saved work or on
             a note you wrote, Groq gets its title and text, the Flashcards or Quiz format, the
-            subject&apos;s name and the language.
+            subject&apos;s name and the language. In a study set, it gets the titles and text of
+            all the notes you ticked there.
           </li>
           <li>
             When you make a format from your teacher&apos;s instructions with &quot;Find the
@@ -184,8 +193,8 @@ export default function PrivacyPage() {
         <p>
           To delete your whole account, open Settings, then &quot;Delete my account&quot;. Your
           files, your work, your profile and your sign-in record are deleted right away. Two things
-          may stay. One is the times of your last AI answers, with nothing that says they were
-          yours, to keep the daily total right. The other is Supabase&apos;s own log of sign-ins,
+          may stay. One is the times of your last AI answers and what kind each was, with nothing
+          that says they were yours, to keep the daily total right. The other is Supabase&apos;s own log of sign-ins,
           which can hold your email address and IP address. If you cannot sign in, ask the maker of
           Andam. See Contact below.
         </p>
