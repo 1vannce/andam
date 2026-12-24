@@ -816,8 +816,10 @@ export const ceb: Strings = {
   "sets.change": "Ngalan, subject ug adlaw sa exam",
   "sets.deleteNote": "Kung papason ang set, dili mapapas ang sulod niini.",
   "sets.toChat": "Ipadala kining tanan sa akong AI chat",
-  "sets.task": (title: string) =>
-    `Tabangi ko pagtuon para sa ${title}. Gamita ang akong mga note ug ang mga file nga akong i-attach.`,
+  "sets.task": (title: string, notes: boolean, files: boolean) => {
+    const use = [notes && "ang akong mga note", files && "ang mga file nga akong i-attach"].filter(Boolean).join(" ug ");
+    return `Tabangi ko pagtuon para sa ${title}.${use && ` Gamita ${use}.`}`;
+  },
   "sets.step": (step: number, total: number) =>
     `${step} sa ${total}`,
   "sets.back": "Balik",
@@ -917,6 +919,9 @@ export const ceb: Strings = {
     `${count} ka file ang imong gi-tick. Ang libre nga AI mahimong naay limit sa upload, busa mas sayon tingali ang usa ka PDF.`,
   "check.notInPdf": (names: string) => `Dili masulod sa usa ka PDF: ${names}.`,
   "check.alsoCopies": "Kopyahon pud ang teksto inig share, kung pananglit dili kini iapil sa app.",
+  "check.gemini": "Ang Gemini, basin \"Add to Chat\" ang ngalan sa listahan sa mga app.",
+  "check.geminiFiles":
+    "Usahay dili iapil sa Gemini ang teksto kung naay file. Kung wala kini didto, i-paste dayon.",
   "check.pasteAnswer": "I-paste dinhi ang tubag",
   "send.copy": "Kopyaha ang teksto ra",
   "send.copyAgain": "Kopyaha pag-usab ang teksto",

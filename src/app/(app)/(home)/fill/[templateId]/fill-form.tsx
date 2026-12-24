@@ -167,7 +167,7 @@ export function FillForm({
     // answer keeps its subject.
     const isDone = details === read(draftKey(userId, template.id, "used"));
     if (!details.trim() || isDone) {
-      const task = t("sets.task", set.title);
+      const task = t("sets.task", set.title, set.notes.length > 0, set.files.length > 0);
       store(detailsKey, task);
       markUsed(userId, template.id, task);
       if (!hasStarted(userId, template.id)) store(spaceKey, spaces.some(({ id }) => id === set.spaceId) ? set.spaceId : null);

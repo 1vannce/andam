@@ -474,7 +474,18 @@ export function SendScreen({
         </div>
         {(shareable || (inPdf > 0 && notInPdf.length > 0)) && (
           <p className="text-sm wrap-anywhere text-muted-foreground">
-            {shareable && <Say k="check.alsoCopies" />}
+            {shareable && (
+              <>
+                <Say k="check.alsoCopies" />{" "}
+                {/* Seen on Android in December 2026, in the share sheet and in Gemini. */}
+                {going.length > 0 && (
+                  <>
+                    <Say k="check.geminiFiles" />{" "}
+                  </>
+                )}
+                <Say k="check.gemini" />
+              </>
+            )}
             {inPdf > 0 && notInPdf.length > 0 && (
               <>
                 {" "}

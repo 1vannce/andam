@@ -253,6 +253,8 @@ test("the text on the screen is the text that is copied and shared", async ({
     await expect(screen(page)).toContainText("No files go with it");
     // A letter needs no sheet or results.
     await expect(page.getByText("Attach your professor's sheet")).toHaveCount(0);
+    await expect(screen(page)).toContainText('Gemini may show as "Add to Chat"');
+    await expect(page.getByText("Gemini can leave out the text")).toHaveCount(0);
     const text = await same();
     expect(text).toContain("## My task\nA letter to the principal\n\nabout the $5 fee\n");
     expect((await shared(page)).files).toBeUndefined();
@@ -304,6 +306,7 @@ test("the text on the screen is the text that is copied and shared", async ({
     ]);
     await expect(block("Attach these yourself").getByRole("listitem")).toHaveText("Sheet.docx");
     await expect(page.getByText("You ticked 4 files.")).toBeVisible();
+    await expect(page.getByText("Gemini can leave out the text")).toBeVisible();
     await expect(page.getByText("One PDF cannot hold: Sheet.docx.")).toBeVisible();
 
     const text = await same();

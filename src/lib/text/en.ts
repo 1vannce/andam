@@ -811,8 +811,10 @@ export const en = {
   "sets.change": "Name, subject and exam day",
   "sets.deleteNote": "Deleting the set does not delete what is in it.",
   "sets.toChat": "Send all of this to my AI chat",
-  "sets.task": (title: string) =>
-    `Help me study for ${title}. Use my notes and the files I attach.`,
+  "sets.task": (title: string, notes: boolean, files: boolean) => {
+    const use = [notes && "my notes", files && "the files I attach"].filter(Boolean).join(" and ");
+    return `Help me study for ${title}.${use && ` Use ${use}.`}`;
+  },
   "sets.step": (step: number, total: number) =>
     `${step} of ${total}`,
   "sets.back": "Back",
@@ -914,6 +916,9 @@ export const en = {
     `You ticked ${count} files. Free AI plans can limit uploads, so one PDF may be easier.`,
   "check.notInPdf": (names: string) => `One PDF cannot hold: ${names}.`,
   "check.alsoCopies": "Sharing copies the text too, in case the app leaves it out.",
+  "check.gemini": "Gemini may show as \"Add to Chat\" in the list of apps.",
+  "check.geminiFiles":
+    "Gemini can leave out the text when files go with it. If it does, paste it there right away.",
   "check.pasteAnswer": "Paste the answer here",
   "send.copy": "Copy text only",
   "send.copyAgain": "Copy text again",
