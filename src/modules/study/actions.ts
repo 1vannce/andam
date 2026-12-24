@@ -36,6 +36,9 @@ const MESSAGES = {
   noFormat: "This format is not in your formats yet.",
 };
 
+const CARD_LIMITS =
+  "Any number of cards in the rules is the most to write, not a number to reach. Write one card for each fact or term in the text, even if that makes only a few. Never ask about the same thing twice. Every front and back comes from the text: add no fact, example or term of your own.";
+
 const inputSchema = z.object({
   adult: adultSchema,
   // Several only from a study set.
@@ -122,10 +125,12 @@ export async function makeFromWork(input: unknown): Promise<MakeResult> {
   const lengths = sources.map(({ title, text }) => ({ title, length: text.length }));
   if (sourceLength(lengths) > MAX_SOURCE) return { error: MESSAGES.tooLong };
   const [only] = sources;
+  // The format's own count of cards would make a short text give repeats and made-up cards.
+  const limits = kind === "flashcards" ? ` ${CARD_LIMITS}` : "";
   const details =
     sources.length === 1
-      ? `Make it from my saved work "${only.title}" below. Use only what it says.\n\n${only.text}`
-      : `Make one from all ${sources.length} of my saved works below. Use only what they say.\n\n${sources
+      ? `Make it from my saved work "${only.title}" below. Use only what it says.${limits}\n\n${only.text}`
+      : `Make one from all ${sources.length} of my saved works below. Use only what they say.${limits}\n\n${sources
           .map(({ title, text }) => `--- ${title} ---\n${text}`)
           .join("\n\n")}`;
 
