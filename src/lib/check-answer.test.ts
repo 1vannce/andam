@@ -12,6 +12,7 @@ test("headings are found however the AI wrote them", () => {
   ]) {
     expect(checkAnswer(`${ideas}\n\nText.\n\n${examples}\n\nText.\n\n${check}\n\nText.`, needed)).toEqual({
       missing: [],
+      empty: [],
       order: [],
       blanks: [],
     });
@@ -36,7 +37,7 @@ test("each blank is listed, also in a table", () => {
 });
 
 test("the text decides nothing: an empty answer and one with no parts are fine", () => {
-  expect(checkAnswer("", [])).toEqual({ noNeeded: true, missing: [], order: [], blanks: [] });
+  expect(checkAnswer("", [])).toEqual({ noNeeded: true, missing: [], empty: [], order: [], blanks: [] });
 });
 
 const headings = (sections: TemplateSection[]) => neededHeadings(sections, isStartingPart("own"));
@@ -112,7 +113,7 @@ test("code has no blanks, and a blank that never closes takes no more text", () 
 });
 
 test("bold labels on lines under each other are found", () => {
-  expect(checkAnswer("🔑 **Key ideas:** x\n**Examples:** y\n**Quick check:** z", needed)).toEqual({ missing: [], order: [], blanks: [] });
+  expect(checkAnswer("🔑 **Key ideas:** x\n**Examples:** y\n**Quick check:** z", needed)).toEqual({ missing: [], empty: [], order: [], blanks: [] });
 });
 
 test("bold bullets and a numbered line are parts, and a sentence that starts in bold is not", () => {
@@ -136,7 +137,7 @@ test("a plain numbered list after a bold line is the parts", () => {
 });
 
 test("two parts with the same heading need two", () => {
-  expect(checkAnswer("## Results\n\nx", [{ heading: "Results" }, { heading: "Results:" }])).toEqual({ missing: ["Results:"], order: [], blanks: [] });
+  expect(checkAnswer("## Results\n\nx", [{ heading: "Results" }, { heading: "Results:" }])).toEqual({ missing: ["Results:"], empty: [], order: [], blanks: [] });
   expect(missing("## Results\n\nx\n\n## Results\n\ny", "Results", "Results")).toEqual([]);
 });
 
@@ -147,7 +148,7 @@ test("each photo fills one blank", () => {
 
 test("an answer in one code block is read", () => {
   const text = "Here it is:\n\n```markdown\n## Key ideas\n\nx\n\n## Examples\n\n[BLANK: y]\n```";
-  expect(checkAnswer(text, [{ heading: "Key ideas" }, { heading: "Examples" }])).toEqual({ missing: [], order: [], blanks: ["y"] });
+  expect(checkAnswer(text, [{ heading: "Key ideas" }, { heading: "Examples" }])).toEqual({ missing: [], empty: [], order: [], blanks: ["y"] });
 });
 
 test("what a user writes about a part decides whether it is needed", () => {
@@ -179,9 +180,9 @@ test("one heading counts for one part", () => {
   expect(missing("**Activity**\n\nx", ...parts)).toEqual(["B. Activity"]);
   expect(missing("## 1. Activity\n\nx\n\n## 2. Activity\n\ny", ...parts)).toEqual([]);
   const one = checkAnswer("## Reading: Part two\n\nx", [{ heading: "Reading" }, { heading: "Reading: Part two" }]);
-  expect(one).toEqual({ missing: ["Reading"], order: [], blanks: [] });
+  expect(one).toEqual({ missing: ["Reading"], empty: [], order: [], blanks: [] });
   const part = checkAnswer("## Part I: Reading\n\nx", [{ heading: "Part I" }, { heading: "Part I: Reading" }]);
-  expect(part).toEqual({ missing: ["Part I"], order: [], blanks: [] });
+  expect(part).toEqual({ missing: ["Part I"], empty: [], order: [], blanks: [] });
 });
 
 test("a blank with a formula or bold text in it counts", () => {
@@ -248,4 +249,128 @@ test("a part the user wrote is found by its title", () => {
   expect(headings([{ title: "Lab data", instructions: "Use the heading “Results”." }])).toEqual([
     { heading: "Results" },
   ]);
+});
+
+const empty = (text: string, ...names: string[]) =>
+  checkAnswer(text, names.map((heading) => ({ heading }))).empty;
+
+test("a heading with nothing under it is named", () => {
+  expect(empty("## Key ideas\n\n## Examples\n\na\n\n## Quick check", "Key ideas", "Examples", "Quick check")).toEqual(["Key ideas", "Quick check"]);
+  expect(empty("## 1. Key Ideas:\n\n---\n\n## Examples ✅\n\n# End\n\nx", "Key ideas", "Examples")).toEqual(["Key ideas", "Examples"]);
+  expect(empty("**Key ideas**\n\n**Examples:**\n\na", "Key ideas", "Examples")).toEqual(["Key ideas"]);
+  // It is there, so it is not missing too.
+  expect(missing("## Key ideas\n\n## Examples\n\na", "Key ideas", "Examples")).toEqual([]);
+});
+
+test.each([
+  ["a table", "| a |\n|---|\n| b |"],
+  ["code", "```\nx\n```"],
+  ["a quote", "> x"],
+  ["a list", "- x"],
+  ["tick boxes", "- [ ] x"],
+  ["a blank", "[BLANK: my data]"],
+  ["a formula", "$$x = 1$$"],
+  ["a smaller heading", "### Step 1"],
+  ["a heading of the same size that is no part", "## Step 1\n\nx"],
+])("a heading with only %s under it is not empty", (_, under) => {
+  expect(empty(`## Procedure\n\n${under}\n\n## Results\n\nx`, "Procedure", "Results")).toEqual([]);
+});
+
+test("a heading that says more than its name, or has its photo, is not empty", () => {
+  expect(empty("## Problem: late orders\n\n## Checked by: ______\n\n## End\n\nx", "Problem", "Checked by", "End")).toEqual([]);
+  expect(empty("**Topic:** Cells\n\n**Checked by:** ______", "Topic", "Checked by")).toEqual([]);
+  expect(checkAnswer("## Photos\n\n## Notes\n\nx", [{ heading: "Photos" }, { heading: "Notes" }], ["Photos"]).empty).toEqual([]);
+});
+
+test("a part that comes earlier in the format can be in the one above it", () => {
+  const text = "**Test**\n\n**Directions:** Choose.\n\n1. x\n\n**Answer key**\n\na";
+  expect(empty(text, "Directions", "Test", "Answer key")).toEqual([]);
+});
+
+test("a list of the parts at the top is not a set of empty parts", () => {
+  const parts = "## Key ideas\n\na\n\n## Examples\n\nb";
+  expect(empty(`Key ideas\nExamples\n\n${parts}`, "Key ideas", "Examples")).toEqual([]);
+  expect(empty(`1. Key ideas\n2. Examples\n\n${parts}`, "Key ideas", "Examples")).toEqual([]);
+});
+
+test.each([
+  ["Answers", "Answer key"],
+  ["Key to Correction", "Answer key"],
+  ["Conclusions", "Conclusion"],
+  ["Results summary", "Summary of results"],
+  ["5. Worked examples (3)", "Examples"],
+  ["Learning Objectives", "Objectives"],
+  ["The problem", "Statement of the problem"],
+  ["Works cited", "References"],
+])("%s is another name for %s", (line, name) => {
+  for (const write of [(text: string) => `## ${text}`, (text: string) => `**${text}**`]) {
+    const text = `${write("Directions")}\n\nx\n\n${write(line)}`;
+    expect(checkAnswer(`${text}\n\ny`, [{ heading: "Directions" }, { heading: name }])).toEqual({
+      missing: [],
+      empty: [],
+      order: [],
+      blanks: [],
+    });
+    // With nothing under it, it is named as it is in the answer.
+    expect(empty(text, "Directions", name)).toEqual([line]);
+  }
+});
+
+test.each([
+  ["## Key terms", "Key ideas"],
+  ["## Answering tips", "Answer key"],
+  ["## Summary of results", "Results"],
+  ["## Non-examples", "Examples"],
+  ["## Safety procedures", "Procedure"],
+  ["## Purpose", "Purpose and references"],
+  ["## The", "Theory"],
+  ["Answers are below.", "Answer key"],
+  ["Answers", "Answer key"],
+  // Not written as "Directions" is, so it is in that part.
+  ["**Answer**", "Answer key"],
+  ["### Answers", "Answer key"],
+  ["## Answer", "Answer key"],
+  ["## Equity", "Statement of changes in equity"],
+  ["## Total", "Check of totals"],
+  ["## Answer\n\nB\n\n## Answer\n\nC", "Answer key"],
+])("%s is not another name for %s", (line, name) => {
+  expect(missing(`## Directions\n\nx\n\n${line}\n\ny`, "Directions", name)).toEqual([name]);
+});
+
+test("a heading that fits two parts, or stands elsewhere than the part, is no other name", () => {
+  const parts = ["Goals", "Learning goals"];
+  expect(missing("## Notes\n\nx\n\n## Objectives\n\ny", "Notes", ...parts)).toEqual(parts);
+  // The part it fits is already there.
+  expect(missing("## Summary\n\nx\n\n## Final summary\n\ny", "Summary", "Executive summary")).toEqual(["Executive summary"]);
+  // The title of the answer.
+  for (const title of ["Here it is:\n\n## Analysis", "**Analysis**"]) {
+    expect(missing(`${title}\n\n## Facts\n\ny`, "Facts", "Analysis of the case")).toEqual(["Analysis of the case"]);
+  }
+});
+
+test("labels in bold inside the parts do not decide how the parts are written", () => {
+  const text = "## Directions\n\nx\n\n## Test items\n\n**Directions:** a\n\n**Directions:** b\n\nc";
+  const parts = ["Directions", "Test items", "Answer key"];
+  expect(missing(`${text}\n\n## Answers\n\nd`, ...parts)).toEqual([]);
+  expect(missing(`${text}\n\n**Answers**\n\nd`, ...parts)).toEqual(["Answer key"]);
+});
+
+test("many headings take no time", () => {
+  const lines = Array.from({ length: 30_000 }, (_, i) => `# a${i}`).join("\n");
+  const start = performance.now();
+  checkAnswer(`${lines}\n# Key ideas\n${"# Answers\n".repeat(15_000)}`, needed);
+  expect(performance.now() - start).toBeLessThan(2000);
+});
+
+test("in every starting format, a part that is left out is named, and no other heading hides it", () => {
+  for (const { kind, sections } of STARTING_FORMATS) {
+    const parts = neededHeadings(sections, isStartingPart(kind));
+    for (const left of [undefined, ...parts.filter(({ optional }) => !optional)]) {
+      const text = parts.filter((part) => part !== left).map(({ heading }) => `## ${heading}\n\nx`);
+      expect(checkAnswer(text.join("\n\n"), parts), `${kind}: ${left?.heading}`).toMatchObject({
+        missing: left ? [left.heading] : [],
+        empty: [],
+      });
+    }
+  }
 });
