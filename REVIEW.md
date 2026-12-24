@@ -1,6 +1,7 @@
 # Review instructions
 
-Review rules only. Project context and the reasons are in [`AGENTS.md`](./AGENTS.md).
+Review rules only. Project context and the reasons are in [`AGENTS.md`](./AGENTS.md), and in
+[`docs/architecture.md`](./docs/architecture.md) for each part: read the sections the diff touches.
 Reviews read this file from `main`, so a change to it applies after it merges.
 
 ## What Important means here
