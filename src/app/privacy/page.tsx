@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { title: "Privacy" };
 
 // Change this with every change to the text below.
-const LAST_CHANGED = "December 23, 2026";
+const LAST_CHANGED = "December 24, 2026";
 
 // Public, so it reads no session and no user's rows. In plain English, like the sign-in
 // page. Every line says what the code does today: a change to what Andam keeps, sends or
@@ -150,7 +150,8 @@ export default function PrivacyPage() {
           <li>
             When you tap &quot;Make flashcards&quot; or &quot;Make a quiz&quot; on saved work or on
             a note you wrote, Groq gets its title and text, the Flashcards or Quiz format, the
-            subject&apos;s name and the language.
+            subject&apos;s name and the language. In a study set, it gets the titles and text of
+            all the notes you ticked there.
           </li>
           <li>
             When you make a format from your teacher&apos;s instructions with &quot;Find the
