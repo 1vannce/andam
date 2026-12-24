@@ -817,8 +817,10 @@ export const tl: Strings = {
   "sets.change": "Pangalan, subject at araw ng exam",
   "sets.deleteNote": "Kapag binura ang set, hindi mabubura ang laman nito.",
   "sets.toChat": "Ipadala lahat ito sa AI chat ko",
-  "sets.task": (title: string) =>
-    `Tulungan mo akong mag-aral para sa ${title}. Gamitin ang mga note ko at ang mga file na ia-attach ko.`,
+  "sets.task": (title: string, notes: boolean, files: boolean) => {
+    const use = [notes && "ang mga note ko", files && "ang mga file na ia-attach ko"].filter(Boolean).join(" at ");
+    return `Tulungan mo akong mag-aral para sa ${title}.${use && ` Gamitin ${use}.`}`;
+  },
   "sets.step": (step: number, total: number) =>
     `${step} sa ${total}`,
   "sets.back": "Bumalik",
@@ -919,6 +921,9 @@ export const tl: Strings = {
   "check.notInPdf": (names: string) => `Hindi maisasama sa isang PDF: ${names}.`,
   "check.alsoCopies":
     "Kokopyahin din ang teksto kapag nag-share, sakaling hindi ito isama ng app.",
+  "check.gemini": "Ang Gemini, baka \"Add to Chat\" ang pangalan sa listahan ng mga app.",
+  "check.geminiFiles":
+    "Minsan hindi isinasama ng Gemini ang teksto kapag may file. Kung wala ito roon, i-paste agad.",
   "check.pasteAnswer": "I-paste dito ang sagot",
   "send.copy": "Kopyahin ang teksto lang",
   "send.copyAgain": "Kopyahin ulit ang teksto",

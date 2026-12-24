@@ -221,7 +221,13 @@ test("a study set holds notes and practice, and is gone through one at a time", 
   await expect(page.getByRole("heading", { name: "What you will send" })).toBeVisible();
   await page.getByText("Cells reviewer").filter({ visible: true }).last().click();
   await expect(page.getByText(/The cell wall protects a plant cell/).filter({ visible: true }).first()).toBeVisible();
-  await expect(page.getByText(/Help me study for Biology midterm/).filter({ visible: true }).first()).toBeVisible();
+  // The set has no files, so the task speaks of none.
+  await expect(
+    page
+      .getByText("Help me study for Biology midterm. Use my notes.", { exact: true })
+      .filter({ visible: true })
+      .first(),
+  ).toBeVisible();
 
   // A note that does not load leaves the form open, with the reason.
   await page.goto("/study");

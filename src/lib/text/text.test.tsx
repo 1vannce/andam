@@ -49,6 +49,16 @@ describe("app text", () => {
     );
   });
 
+  test("a study set's task names only what is in the set", () => {
+    const task = (notes: boolean, files: boolean) => say("en", "sets.task", "Biology", notes, files);
+    expect(task(true, true)).toBe(
+      "Help me study for Biology. Use my notes and the files I attach.",
+    );
+    expect(task(true, false)).toBe("Help me study for Biology. Use my notes.");
+    expect(task(false, true)).toBe("Help me study for Biology. Use the files I attach.");
+    expect(task(false, false)).toBe("Help me study for Biology.");
+  });
+
   test("writes due dates in each language", () => {
     expect(say("en", "tasks.due", "2026-12-31", "2026-12-17")).toBe(
       "Due Thu, Dec 31",
