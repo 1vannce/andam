@@ -36,3 +36,27 @@ test("a | inside a formula does not split the card", () => {
   const text = "| F | B |\n|---|---|\n| $P(A|B)$ | Chance of A given B |";
   expect(readCards(text)).toEqual([{ front: "$P(A|B)$", back: "Chance of A given B" }]);
 });
+
+test("shows a repeated card once, also from a second table", () => {
+  const text = [
+    "| F | B |",
+    "|---|---|",
+    "| What is a cell? | The smallest unit of life. |",
+    "| what is a  cell | the smallest unit of life |",
+    "| What is a cell? | It has a membrane. |",
+    "| What holds the DNA? | The smallest unit of life. |",
+    "| 5! | A factorial. |",
+    "| 5 | A factorial. |",
+    "",
+    "| F | B |",
+    "|---|---|",
+    "| What is a cell? | The smallest unit of life. |",
+  ].join("\n");
+  expect(readCards(text)).toEqual([
+    { front: "What is a cell?", back: "The smallest unit of life." },
+    { front: "What is a cell?", back: "It has a membrane." },
+    { front: "What holds the DNA?", back: "The smallest unit of life." },
+    { front: "5!", back: "A factorial." },
+    { front: "5", back: "A factorial." },
+  ]);
+});

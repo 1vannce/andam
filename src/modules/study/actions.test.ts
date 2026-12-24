@@ -102,6 +102,9 @@ test("makes flashcards from the saved text and saves them in the same subject", 
   expect(prompt).toContain("The cell membrane controls what goes in and out.");
   expect(prompt).toContain("For: Biology");
   expect(prompt).toContain("One idea a card.");
+  // A short text gets few cards, not repeats or made-up ones up to the format's count.
+  expect(prompt).toContain("is the most to write, not a number to reach");
+  expect(prompt).toContain("add no fact, term or example that is not in it");
 
   const row = await made(result.id!);
   expect(row).toMatchObject({
@@ -131,6 +134,7 @@ test.each([undefined, false])("refuses without the yes to being 18 or older: %s"
 test("makes a quiz with the user's quiz format", async () => {
   const result = await makeFromWork({ adult: true, workIds: [workId], kind: "quiz", savedOn: DAY });
   expect(answer.mock.calls[0][0]).toContain("Make this for me: Quiz with answer key.");
+  expect(answer.mock.calls[0][0]).not.toContain("number to reach");
   expect((await made(result.id!)).title).toBe("Quiz with answer key: Cell notes");
 });
 

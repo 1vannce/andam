@@ -234,7 +234,7 @@ Cards to study from, made from a module, slides or notes the user attaches or pa
 
 - **Topic:** start with the topic of the cards, as the title.
 - **Cards:** use the heading "Cards". Write one table with two columns, Front and Back. Front is a term or a short question, and Back is its answer in one or two plain sentences.
-- Write 20 cards, or the number the user asks for.
+- Write 20 cards, or the number the user asks for. With a module, slides or notes, that is the most: write one card for each fact or term in them, and never the same thing twice.
 - Work only from what the user attaches, pastes or names as the topic. Add nothing they do not cover.
 - Keep each side short enough to read in a few seconds, with no line breaks or | signs inside a cell.
 - Inside the cards, write formulas, units and chemical formulas as plain text, such as H2O or 9.8 m/s², with no $ signs.
