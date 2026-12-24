@@ -138,12 +138,14 @@ export function promptPieces({
     `## Blanks\n${bullets(blankRules)}`,
     language && languageBlock(language),
     // The app draws the LaTeX with MathJax (src/lib/draw-formulas.ts), with only the
-    // packages named here. MathJax has no \SI or \qty for units. Why
-    // as code: see mathInLine in src/lib/document.ts.
+    // packages named here. MathJax has no \SI or \qty for units.
+    // Why as code: see mathInLine in src/lib/document.ts.
     [
       "## Writing",
       "Use Markdown for headings, lists and tables.",
       "Write every formula, value with a unit and chemical formula in LaTeX, as code, so that it copies whole: in backticks with $ signs inside a sentence, as in `$v = \\frac{d}{t}$`, or in a code block of its own with $$ signs for a longer one. Never use \\( \\) or \\[ \\].",
+      "Do the same for one math symbol or unit of measure on its own, also in brackets, a list or a table, as in `$\\rho$`, `$m$` and `$\\text{g/cm}^3$`. Without the backticks, it is lost when I copy your answer.",
+      "Where a rule above asks for plain text, as inside cards, follow that rule there: no backticks and no $ signs, for symbols too.",
       "Write units as text, as in `$9.8\\ \\text{m/s}^2$`, never with \\SI or \\qty. Write chemistry with \\ce, as in `$\\ce{2H2 + O2 -> 2H2O}$`.",
       "You may use the amsmath, physics and cancel packages, as in \\begin{aligned}, \\dv{x}{t}, \\vb{F} and \\cancel{\\text{km}}. Use nothing else, such as \\color or \\href.",
       "Write a dollar sign for money as \\$.",
