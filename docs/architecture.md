@@ -40,7 +40,6 @@ How each part of Andam works, and the rules for changing it. The rules for every
 ## Filling and sending
 
 - What you will send: "Check and send" on the fill page opens `send-screen.tsx` in `src/app/(app)/(home)/fill/[templateId]/`, beside the form, which stays mounted behind it, so a Change button or Back loses nothing. Nothing is copied or shared before a tap there. The text on it, copied and shared is one value, from `promptPieces` in `src/lib/prompt.ts`, which also marks what the user wrote, and `buildPrompt` joins the same pieces. Never build a second version of the text. `can-share.ts` there tells, before the tap, which files the browser can share, and how many at once. No PDF is saved once the screen is closed, since it could miss files with nothing to say so. After a share it only asks if all arrived, since Andam cannot see the other app.
-- Saved detail names: `useDetailName` (`src/lib/use-detail-name.ts`) shows "A.Y.", "Sem" and "Course" on forms as "School year", "Semester" and "Subject code". The stored labels never change, since saved data and the printed papers use them.
 
 ## Saved work and notes
 
@@ -65,6 +64,7 @@ How each part of Andam works, and the rules for changing it. The rules for every
 - Class packs: `class_packs` holds copies of formats a user shares by a code (`src/app/(app)/formats/share/`). Only a format's name, parts and rules go in, never saved details, files, work or who shared it. A classmate reads one only through `readClassPack` in `src/db/index.ts`, which runs as the database owner, needs the whole code and gives no owner. The row could be written past the app, so check it with `ownFormatSchema` before showing or adding it. A code never lets anyone into Andam. Joined formats have the kind `OWN_KIND`.
 - A format from a teacher's instructions: `src/app/(app)/formats/sample/`. `src/lib/sample-format.ts` has the prompt and reads the answer back. The file is read on the device. Only the text the user leaves in the box goes to the AI, and the user checks the format before it is saved. Until then the text, the answer and the changed parts stay in `src/lib/device-store.ts`, and new parts replace changed ones only after a yes.
 - Unlisted courses: `npm run courses` counts the course names people typed and who asked for formats, never who they are.
+- Saved detail names: `useDetailName` (`src/lib/use-detail-name.ts`) shows "A.Y.", "Sem" and "Course" on forms as "School year", "Semester" and "Subject code". The stored labels never change, since saved data and the printed papers use them.
 
 ## Screens
 

@@ -69,16 +69,16 @@ Read its section in `docs/architecture.md` first. The rule here always holds; th
 
 | Section | Read it for | Always |
 |---|---|---|
-| Access and accounts | `src/lib/access.ts`, `src/proxy.ts`, invites, sign-in, deleting an account | Only `checkAccess` decides who gets in. Protected pages and actions also call `requireUser`. Anything new kept about a person is deleted with the account |
+| Access and accounts | `src/lib/access.ts`, `src/proxy.ts`, invites, sign-in, deleting an account, the contact address | Only `checkAccess` decides who gets in. Protected pages and actions also call `requireUser`. Anything new kept about a person is deleted with the account |
 | Files and storage | Uploads, the bucket, storage limits, Google Drive | Anyone can call Storage past the app, so its rules must hold alone. Never grant insert on `profiles`. Never save Google's token or send it to the server |
 | Reading files on the device | Study loads, photos, scans, saved details | Files are read in the browser. Only what the user checked reaches the server |
 | Built-in AI | `src/lib/ai/`, AI buttons, limits, the 18+ tick | Only `src/lib/ai/` talks to an AI service, on the server, with text and never files. Every try goes through `askWithTurn`. Never grant `authenticated` insert on `ai_requests` |
 | Filling and sending | The fill page, "Check and send", `src/lib/prompt.ts` | The text shown, copied and shared is one value, from `promptPieces`. Nothing leaves before a tap |
 | Saved work and notes | `src/lib/document.ts`, Word and PDF, notes, formulas, "Check what's missing" | Never add, fill in or drop the user's words |
 | Study | Study, study sets, exam review, portfolio | A new kind to study from goes in `list-study.ts` |
-| Formats and modules | `seed/packs/`, `src/modules/`, own and shared formats | The core never imports a module. A format's `kind` and a review topic's ID never change |
-| Screens | Menu, search, first run, lists, loading, phone keyboard, full screen | The page has one scrollbar. Loading shows a `Skeleton`, never a "Loading..." line |
-| Look | Colors, sizes, corners, subject colors, the sheet character | Use only the tokens in `src/app/globals.css`. Aim for one main button per screen |
+| Formats and modules | `seed/packs/`, `src/modules/`, own and shared formats, saved detail names | The core never imports a module. A format's `kind` and a review topic's ID never change, nor do the stored labels of saved details |
+| Screens | A new page or screen, menu, search, first run, lists, saving on a screen, loading, phone keyboard, full screen | The page has one scrollbar. Loading shows a `Skeleton`, never a "Loading..." line |
+| Look | A new page or screen, colors, sizes, corners, subject colors, the sheet character | Use only the tokens in `src/app/globals.css`. Aim for one main button per screen |
 
 ## Boundaries
 
