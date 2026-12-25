@@ -27,7 +27,7 @@ export const listSets = (tx: Tx) =>
     );
 
 // One set with what is in it, in the order it is studied: to read, then flashcards, then
-// quizzes, each in the order they were added. `rest` can still be added.
+// quizzes, each in the order the user put them in. `rest` can still be added.
 export async function readSet(tx: Tx, setId: string) {
   const set = await tx.query.studySets.findFirst({
     columns: { id: true, title: true, examDate: true, spaceId: true },

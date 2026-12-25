@@ -1,7 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { items, studySetItems, studySets } from "@/db/schema";
@@ -80,6 +80,42 @@ export async function addToSet(input: { setId: string; itemIds: string[] }): Pro
     },
   );
   return full ? { error: FULL } : result;
+}
+
+// Puts some of the things in a set in this order, in the places they have between them. The
+// rest stay where they are, and one that is no longer in the set is passed over.
+export async function orderSet(input: { setId: string; itemIds: string[] }) {
+  return changeAsUser(
+    z.object({ setId, itemIds: z.array(z.uuid()).min(1).max(MAX_IN_SET) }),
+    input,
+    async (tx, { setId, itemIds }) => {
+      // Locks the set, as in `addToSet`, so nothing is added while the places change.
+      const [set] = await tx
+        .update(studySets)
+        .set({ updatedAt: new Date() })
+        .where(eq(studySets.id, setId))
+        .returning(changed);
+      if (!set) return [];
+      const there = await tx
+        .select({ itemId: studySetItems.itemId, position: studySetItems.position })
+        .from(studySetItems)
+        .where(eq(studySetItems.setId, setId))
+        .orderBy(asc(studySetItems.position), asc(studySetItems.createdAt));
+      const wanted = [...new Set(itemIds)].filter((id) => there.some(({ itemId }) => itemId === id));
+      const next = wanted.values();
+      const order = there.map(({ itemId }) =>
+        wanted.includes(itemId) ? next.next().value! : itemId,
+      );
+      for (const [position, itemId] of order.entries()) {
+        if (there.some((row) => row.itemId === itemId && row.position === position)) continue;
+        await tx
+          .update(studySetItems)
+          .set({ position })
+          .where(and(eq(studySetItems.setId, setId), eq(studySetItems.itemId, itemId)));
+      }
+      return [set];
+    },
+  );
 }
 
 export async function takeFromSet(input: { setId: string; itemId: string }) {
