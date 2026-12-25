@@ -801,8 +801,10 @@ export const ceb: Strings = {
   "sets.name": "Ngalan",
   "sets.nameExample": "Pananglitan: Midterm sa Biology",
   "sets.exam": "Adlaw sa exam (kung naa)",
-  "sets.examOn": (date: string, today?: string) =>
-    `Exam: ${formatShortDay(date, today, DAYS)}`,
+  // `left` is how many days there are until the exam, and under 0 once it is over.
+  "sets.examOn": (date: string, today?: string, left?: number) =>
+    `Exam: ${formatShortDay(date, today, DAYS)}` +
+    (left === undefined ? "" : ` · ${left < 0 ? "human na" : left === 0 ? "karong adlawa" : left === 1 ? "ugma" : `${left} ka adlaw na lang`}`),
   "sets.count": (count: number) =>
     `${count} ka butang`,
   "sets.start": "Sugdi og tuon",

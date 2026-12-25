@@ -802,8 +802,10 @@ export const tl: Strings = {
   "sets.name": "Pangalan",
   "sets.nameExample": "Halimbawa: Midterm sa Biology",
   "sets.exam": "Araw ng exam (kung mayroon)",
-  "sets.examOn": (date: string, today?: string) =>
-    `Exam: ${formatShortDay(date, today, DAYS)}`,
+  // `left` is how many days there are until the exam, and under 0 once it is over.
+  "sets.examOn": (date: string, today?: string, left?: number) =>
+    `Exam: ${formatShortDay(date, today, DAYS)}` +
+    (left === undefined ? "" : ` · ${left < 0 ? "tapos na" : left === 0 ? "ngayong araw" : left === 1 ? "bukas" : `${left} araw na lang`}`),
   "sets.count": (count: number) =>
     `${count} bagay`,
   "sets.start": "Magsimulang mag-aral",
