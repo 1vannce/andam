@@ -137,6 +137,9 @@ export const en = {
   "tasks.task": "Task",
   "tasks.dueOptional": "Due date (optional)",
   "tasks.status": "Status",
+  // What was found in the words of a new task, such as "Lab report Friday Biology".
+  "tasks.useFound": (title: string, date: string | null, subject?: string, today?: string) =>
+    `Use: ${[title, date && `due ${formatShortDay(date, today)}`, subject].filter(Boolean).join(", ")}`,
   "tasks.add": "Add task",
   "tasks.empty": "Wala kay buluhaton karon",
   "tasks.emptyText": "Enjoy the break.",
