@@ -29,6 +29,7 @@ export function SetItems({ setId, rows: saved }: { setId: string; rows: SetRow[]
   // The button just used moves with its row, so the focus is put back: on the first of these
   // that is there and can be used.
   const next = useRef<string[]>(undefined);
+  const moves = useRef(0);
   useLayoutEffect(() => {
     if (!next.current) return;
     const buttons = next.current.map((query) =>
@@ -46,9 +47,13 @@ export function SetItems({ setId, rows: saved }: { setId: string; rows: SetRow[]
     [],
   );
 
-  // One added since the last move comes after the others, as it does in the set.
-  const place = (id: string) => (moved?.includes(id) ? moved.indexOf(id) : saved.length);
-  const rows = moved ? saved.toSorted((a, b) => place(a.id) - place(b.id)) : saved;
+  // Once a thing is added or taken out, the order that came with it is the right one.
+  if (moved && (moved.length !== saved.length || saved.some(({ id }) => !moved.includes(id)))) {
+    setMoved(undefined);
+  }
+  const rows = moved
+    ? moved.flatMap((id) => saved.find((row) => row.id === id) ?? [])
+    : saved;
 
   function move(from: number, way: "up" | "down") {
     const to = way === "up" ? from - 1 : from + 1;
@@ -58,9 +63,14 @@ export function SetItems({ setId, rows: saved }: { setId: string; rows: SetRow[]
     // At an end of the list, that button is off.
     next.current = [`${row} [data-way=${way}]`, `${row} [data-way]`];
     setMoved(ids);
-    setSaid({ title: rows[from].title, place: to + 1 });
+    const { title, group } = rows[from];
+    const place = rows.slice(0, to + 1).filter((other) => other.group === group).length;
+    setSaid({ title, place });
+    const turn = ++moves.current;
     order.save(() => orderSet({ setId, itemIds: ids }), {
       onFailed: () => {
+        // A newer move holds the whole order, and is still to be saved.
+        if (turn !== moves.current) return;
         setMoved(undefined);
         setSaid(undefined);
       },
@@ -79,9 +89,9 @@ export function SetItems({ setId, rows: saved }: { setId: string; rows: SetRow[]
             </>
           );
           const className =
-            "min-w-0 flex-1 rounded-lg px-4 py-2 wrap-anywhere outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring";
+            "min-w-0 flex-1 rounded-lg px-3 py-2 wrap-anywhere sm:px-4 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring";
           return (
-            <li key={id} data-item={id} className="flex items-center gap-1 rounded-xl border border-border bg-card p-1">
+            <li key={id} data-item={id} className="flex items-center rounded-xl border border-border bg-card p-1 sm:gap-1">
               {isFile ? (
                 // Not a `Link`, for the same reason as in ../../files/file-rows.tsx.
                 <a href={`/files/${id}`} target="_blank" rel="noopener" className={className}>

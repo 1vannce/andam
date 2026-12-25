@@ -114,8 +114,11 @@ test("the things in a set can be put in another order", async () => {
   await addToSet({ setId: set.id, itemIds: [a, quiz, b, c] });
   const order = async () => (await read(set.id))!.toRead.map(({ id }) => id);
 
-  expect(await orderSet({ setId: set.id, itemIds: [c, a, b] })).toEqual({});
-  expect(await order()).toEqual([c, a, b]);
+  // One step at a time, as the arrows do it, and then all at once.
+  for (const itemIds of [[a, c, b], [c, a, b], [b, c, a], [a, b, c], [c, a, b]]) {
+    expect(await orderSet({ setId: set.id, itemIds })).toEqual({});
+    expect(await order()).toEqual(itemIds);
+  }
   expect((await read(set.id))!.toPractice.map(({ id }) => id)).toEqual([quiz]);
 
   // One taken out in another tab, and one sent twice, change nothing else.

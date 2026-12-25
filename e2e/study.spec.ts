@@ -224,6 +224,40 @@ test("the things in a study set move up and down, and stay there", async ({ home
   await shows(["Third", "First", "Second"]);
 });
 
+test("things in a study set move only among their own kind", async ({ home: page }) => {
+  await save(page, /^Quiz/, "First quiz", "1. Is water wet?\n\n## Answer key\n\n1. Yes");
+  await save(page, /^Quiz/, "Second quiz", "1. Is ice cold?\n\n## Answer key\n\n1. Yes");
+  await save(page, /^Flashcards/, "Some cards", "Q: What is a cell?\nA: The unit of life");
+  await page.goto("/study/sets/new");
+  await page.getByLabel("Name").fill("Mixed midterm");
+  await page.getByRole("button", { name: "Make the study set" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Mixed midterm" })).toBeVisible();
+  for (const title of ["First quiz", "Second quiz"]) {
+    await page.getByRole("checkbox", { name: new RegExp(`^${title}`) }).check();
+  }
+  await page.getByRole("button", { name: "Add to the set (2)" }).click();
+  const rows = page.locator("main section").getByRole("link", { name: /quiz|cards/ });
+  const shows = (names: string[]) =>
+    expect(rows).toHaveText(names.map((name) => new RegExp(`^${name}`)), { useInnerText: true });
+  await shows(["First quiz", "Second quiz"]);
+  const saved = page.waitForResponse((response) => response.request().method() === "POST");
+  await page.getByRole("button", { name: "Move Second quiz up", exact: true }).click();
+  await shows(["Second quiz", "First quiz"]);
+  await saved;
+
+  // Added after a move, with no reload: flashcards still come before quizzes.
+  const add = page.locator("summary", { hasText: "Add notes, files and practice" });
+  const cards = page.getByRole("checkbox", { name: /^Some cards/ });
+  if (!(await cards.isVisible())) await add.click();
+  await cards.check();
+  await page.getByRole("button", { name: "Add to the set (1)" }).click();
+  await shows(["Some cards", "Second quiz", "First quiz"]);
+  await expect(page.getByRole("button", { name: /^Move Some cards/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Move Second quiz up", exact: true })).toBeDisabled();
+  await page.reload();
+  await shows(["Some cards", "Second quiz", "First quiz"]);
+});
+
 test("a study set holds notes and practice, and is gone through one at a time", async ({
   home: page,
 }) => {

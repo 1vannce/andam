@@ -102,7 +102,10 @@ export async function orderSet(input: { setId: string; itemIds: string[] }) {
         .where(eq(studySetItems.setId, setId))
         .orderBy(asc(studySetItems.position), asc(studySetItems.createdAt));
       const wanted = [...new Set(itemIds)].filter((id) => there.some(({ itemId }) => itemId === id));
-      const order = there.map(({ itemId }) => (wanted.includes(itemId) ? wanted.shift()! : itemId));
+      const next = wanted.values();
+      const order = there.map(({ itemId }) =>
+        wanted.includes(itemId) ? next.next().value! : itemId,
+      );
       for (const [position, itemId] of order.entries()) {
         if (there.some((row) => row.itemId === itemId && row.position === position)) continue;
         await tx
