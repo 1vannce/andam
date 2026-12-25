@@ -3,7 +3,7 @@
 import { Say } from "@/components/say";
 import { useNow } from "@/lib/use-now";
 
-// The day of the exam and how long until then, as "Exam: Fri, Jan 8 · 14 days left".
+// The day of the exam and how long until then, as "Exam: Fri, Jan 8 · 3 days left".
 export function ExamDay({ date }: { date: string }) {
   const now = useNow();
   return <Say k="sets.examOn" args={[date, now?.date, now && daysFrom(now.date, date)]} />;
