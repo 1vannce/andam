@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test, vi } from "vitest";
+import { TaskForm } from "./task-form";
 import { TaskList } from "./task-list";
 
 vi.mock("./actions", () => ({}));
@@ -40,4 +41,24 @@ test("a task has a dot in the color of its subject, and gray for one with no col
   expect(list("teal")).toContain("bg-subject-teal");
   expect(list(null)).not.toContain("bg-subject-");
   expect(list(null)).toContain("bg-muted-foreground");
+});
+
+test("only a new task is offered the day and subject in its title", () => {
+  const draw = (suggestFrom?: string) =>
+    renderToStaticMarkup(
+      <TaskForm
+        task={{ title: "Lab report Friday Biology", dueDate: null, spaceId: null }}
+        spaces={[
+          { id: "biology", name: "Biology", archived: false },
+          { id: "old", name: "Report", archived: true },
+        ]}
+        saveLabel="tasks.add"
+        action={vi.fn()}
+        onClose={vi.fn()}
+        suggestFrom={suggestFrom}
+      />,
+    );
+  expect(draw("2026-12-25")).toContain(">Use: Lab report, due Fri, Jan 1, 2027, Biology<");
+  expect(draw("2026-12-25")).toContain(">Gamita: Lab report, deadline Biy, Ene 1, 2027, Biology<");
+  expect(draw()).not.toContain("Use: ");
 });

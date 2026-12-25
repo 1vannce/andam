@@ -164,6 +164,7 @@ export function TaskList({
               saveLabel="tasks.add"
               action={addTask}
               onClose={close}
+              suggestFrom={today}
             />
           </div>
         )}

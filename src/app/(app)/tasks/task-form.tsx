@@ -1,18 +1,20 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { ErrorText } from "@/components/error-text";
 import { Say } from "@/components/say";
 import { SpaceSelect, type SpaceChoice } from "@/components/space-select";
-import { Button } from "@/components/ui/button";
+import { Button, WRAPPING } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import type { ChangeResult } from "@/lib/change-as-user";
 import { TASK_STATUSES } from "@/lib/choices";
+import { taskFromText } from "@/lib/task-from-text";
 import type { TaskStatus } from "@/lib/tasks";
 import type { PlainKey } from "@/lib/text";
 import { useSave } from "@/lib/use-save";
 import { useText } from "@/lib/use-text";
+import { cn } from "@/lib/utils";
 import type { TaskFields } from "./actions";
 
 // Edits `task`, or adds one that starts as `task`. `children` holds extra buttons.
@@ -22,6 +24,7 @@ export function TaskForm({
   saveLabel,
   action,
   onClose,
+  suggestFrom,
   children,
 }: {
   // A new task has no status to pick: it starts as "To do".
@@ -30,6 +33,8 @@ export function TaskForm({
   saveLabel: PlainKey;
   action: (fields: TaskFields) => Promise<ChangeResult>;
   onClose: () => void;
+  // For a new task, today: a day or a subject typed in the title can then be used with a tap.
+  suggestFrom?: string;
   children?: ReactNode;
 }) {
   const [title, setTitle] = useState(task.title);
@@ -40,6 +45,15 @@ export function TaskForm({
   const { pending, error, save } = useSave();
   const t = useText();
   const id = useId();
+  const titleRef = useRef<HTMLInputElement>(null);
+  // Only for what is not picked yet, so nothing is replaced.
+  const found =
+    suggestFrom &&
+    taskFromText(
+      title,
+      dueDate ? undefined : suggestFrom,
+      spaceId ? [] : spaces.filter(({ archived }) => !archived),
+    );
 
   return (
     <form
@@ -60,6 +74,7 @@ export function TaskForm({
           <Say k="tasks.task" />
         </label>
         <Input
+          ref={titleRef}
           id={`${id}-title`}
           value={title}
           onChange={(event) => setTitle(event.target.value)}
@@ -69,6 +84,29 @@ export function TaskForm({
           autoComplete="off"
           className="bg-card"
         />
+        {found && (
+          <Button
+            variant="outline"
+            className={cn(WRAPPING, "text-left")}
+            onClick={() => {
+              setTitle(found.title);
+              if (found.dueDate) setDueDate(found.dueDate);
+              if (found.spaceId) setSpaceId(found.spaceId);
+              // This button goes away, so the focus goes back to the title.
+              titleRef.current?.focus();
+            }}
+          >
+            <Say
+              k="tasks.useFound"
+              args={[
+                found.title,
+                found.dueDate,
+                spaces.find(({ id }) => id === found.spaceId)?.name,
+                suggestFrom,
+              ]}
+            />
+          </Button>
+        )}
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="min-w-0 space-y-2">
