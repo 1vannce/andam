@@ -212,6 +212,51 @@ test("a late AI answer changes no parts that are open, and never wins over a pas
   await expect(name).toHaveValue("Field report");
 });
 
+test("the parts of an answer that stopped before its end say so", async ({ home: page }) => {
+  // No AI key in the tests, so the page and the reply are changed on their way.
+  const share = { left: 5, limit: 20, sharedUsedUp: false };
+  let reply = ANSWER;
+  await page.route(/\/formats\/sample/, async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text())
+      .replace('"initialShare":null', `"initialShare":${JSON.stringify(share)}`)
+      .replace(
+        /\{"error":"The built-in AI is off[^}]*\}/,
+        JSON.stringify({ answer: reply, cut: true, share }),
+      );
+    await route.fulfill({ response, body });
+  });
+  // Opened from its link, since the first load of a page writes its data another way.
+  await page.goto("/formats/new");
+  await page.getByRole("link", { name: /^Use my teacher's instructions/ }).click();
+  await page.getByRole("textbox", { name: "What your teacher gave you" }).fill("A guide");
+  await page.getByRole("checkbox", { name: /18 or older/ }).check();
+  await page.getByRole("button", { name: "Find the parts" }).click();
+
+  const warning = page.getByText("The answer stopped before the end");
+  await expect(page.getByRole("textbox", { name: "Name of this format" })).toHaveValue("Field report");
+  await expect(warning).toBeVisible();
+
+  // It stays when a second answer is cut too, and she keeps the parts she changed.
+  await page.getByRole("textbox", { name: "Name of this format" }).fill("My report");
+  await page.getByRole("button", { name: "Back to the instructions" }).click();
+  reply = ANSWER.replace("Field report", "Second report");
+  await page.getByRole("button", { name: "Find the parts" }).click();
+  await page.getByRole("button", { name: "No, keep my changes" }).click();
+  await expect(page.getByRole("textbox", { name: "Name of this format" })).toHaveValue("My report");
+  await expect(warning).toBeVisible();
+
+  // The parts of a whole answer open without it.
+  await page.getByRole("button", { name: "Back to the instructions" }).click();
+  await page
+    .getByRole("textbox", { name: "The AI's answer" })
+    .fill(ANSWER.replace("Field report", "Trip report"));
+  await page.getByRole("button", { name: "Show me the parts" }).click();
+  await page.getByRole("button", { name: "Yes, use the new parts" }).click();
+  await expect(page.getByRole("textbox", { name: "Name of this format" })).toHaveValue("Trip report");
+  await expect(warning).toHaveCount(0);
+});
+
 test("starting over stops a file that is still being read", async ({ home: page }) => {
   await page.goto("/formats/sample");
   const given = page.getByRole("textbox", { name: "What your teacher gave you" });

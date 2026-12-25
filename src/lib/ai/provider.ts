@@ -10,7 +10,11 @@ export type AiAnswer =
   | { status: "too-long" }
   | { status: "failed" };
 
+// How much a reasoning model thinks before it answers. Thinking uses up the same tokens as
+// the answer. A service or a model without it ignores this.
+export type AiThinking = "low" | "medium";
+
 export type AiProvider = {
   name: string;
-  answer: (prompt: string) => Promise<AiAnswer>;
+  answer: (prompt: string, thinking?: AiThinking) => Promise<AiAnswer>;
 };

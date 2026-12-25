@@ -9,7 +9,7 @@ import { samplePrompt } from "@/lib/sample-format";
 import { requireUser } from "@/lib/session";
 import { MAX_SAMPLE } from "../limits";
 
-export type SampleResult = { answer?: string; share?: AiShare; error?: string };
+export type SampleResult = { answer?: string; cut?: boolean; share?: AiShare; error?: string };
 
 const inputSchema = z.object({
   adult: adultSchema,
@@ -38,8 +38,10 @@ export async function formatFromSample(input: { adult: boolean; sample: string }
     settings,
     provider,
     prompt: samplePrompt(parsed.data.sample),
+    // With little thinking, live answers passed over directions, such as which parts are hers.
+    thinking: "medium",
   });
-  if (result.status === "ok") return { answer: result.text, share: result.share };
+  if (result.status === "ok") return { answer: result.text, cut: result.cut, share: result.share };
   if (result.status === "shared-used-up") return { share: result.share };
   const error = {
     "used-up": "You have none left today. Use your own AI chat instead, or try again tomorrow.",

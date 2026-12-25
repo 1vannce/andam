@@ -5,7 +5,7 @@ import { releaseTurn, takeTurn } from "@/db/ai-turns";
 import { type Db } from "@/db/as-user";
 import { aiRequests, profiles } from "@/db/schema";
 import { addUser, createTestDb } from "@/db/test-db";
-import { aiProvider, aiSettings, type AiAnswer } from "@/lib/ai";
+import { aiProvider, aiSettings, type AiProvider } from "@/lib/ai";
 import { requireUser } from "@/lib/session";
 import { MAX_SAMPLE } from "../limits";
 import { formatFromSample } from "./actions";
@@ -19,7 +19,7 @@ let db: Db;
 let close: () => Promise<void>;
 let ana: { id: string; email: string };
 const SETTINGS = { enabled: true, limit: 2, total: 10, timeZone: "Asia/Manila" };
-const answer = vi.fn<(prompt: string) => Promise<AiAnswer>>();
+const answer = vi.fn<AiProvider["answer"]>();
 
 beforeAll(async () => {
   ({ db, close } = await createTestDb());
@@ -46,11 +46,21 @@ const ask = (sample = "Objectives\nProcedure") => formatFromSample({ adult: true
 const turns = () => db.$count(aiRequests, eq(aiRequests.ownerId, ana.id));
 
 test("sends only the sample's text and gives the answer, counting one turn", async () => {
-  expect(await ask("  Objectives  ")).toEqual({ answer: "NAME: Sample report", share: share(1) });
+  expect(await ask("  Objectives  ")).toEqual({
+    answer: "NAME: Sample report",
+    cut: false,
+    share: share(1),
+  });
   expect(answer.mock.calls[0][0]).toContain("--- START OF TEXT ---\nObjectives\n--- END OF TEXT ---");
+  expect(answer.mock.calls[0][1]).toBe("medium");
   expect(await db.query.aiRequests.findMany()).toMatchObject([{ ownerId: ana.id, action: "format" }]);
   // Nothing of the user's is read or saved.
   expect(queryAsUser).not.toHaveBeenCalled();
+});
+
+test("says when the answer stopped before the end", async () => {
+  answer.mockResolvedValue({ status: "ok", text: "NAME: Half", cut: true });
+  expect(await ask()).toEqual({ answer: "NAME: Half", cut: true, share: share(1) });
 });
 
 test("stops at the daily limit before it asks the AI", async () => {

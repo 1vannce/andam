@@ -560,6 +560,7 @@ export const ceb: Strings = {
   "sample.read": "Ipakita ang mga bahin",
   "sample.notRead": "Walay mga bahin niining tubaga. Sulayi pag-usab, o sugdi sa blangko nga format.",
   "sample.check": "Itandi ang matag bahin sa gihatag sa imong teacher. Mahimong naay nalaktawan o nasayop ang AI.",
+  "sample.cut": "Naputol ang tubag sa wala pa matapos, busa basin kulang ang kataposang mga bahin o rules.",
   "sample.back": "Balik sa instructions",
   "sample.partsKept": "Naa pa dinhi ang mga bahin.",
   "sample.partsChanged": "Naa pa dinhi ang mga bahin, apil ang imong mga giusab.",
