@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { THEMES } from "../src/lib/choices";
 import { copyPrompt, expect, formatCard, openFormat, signIn, test, openRows } from "./fixtures";
 import { WELCOME } from "./settings";
 
@@ -57,9 +58,19 @@ async function fillIn(page: Page): Promise<string> {
     await page.getByLabel("Title").fill(title);
     await page.getByLabel("The answer").fill(`# ${title}\n\nChloroplastsandmitochondriaworktogether.`);
     await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+    // Two tests save all this at the same time, so a slow computer gets longer.
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible({ timeout: 15_000 });
   }
-  return new URL(page.url()).pathname;
+  const work = new URL(page.url()).pathname;
+
+  await page.goto("/tasks");
+  await page.getByRole("button", { name: "Add task" }).click();
+  await page.getByRole("textbox", { name: "Task", exact: true }).fill(`Finish ${LONG_TITLE}`);
+  await page.getByLabel("Due date (optional)").fill("2020-01-15");
+  await page.getByLabel("Subject (optional)").selectOption("Sample Biology");
+  await page.locator("form").getByRole("button", { name: "Add task" }).click();
+  await expect(page.getByText(`Finish ${LONG_TITLE}`)).toBeVisible();
+  return work;
 }
 
 // Whether the page, or a box inside it such as the list beside a picked item, scrolls
@@ -102,9 +113,9 @@ const innerScrolls = (page: Page) =>
 
 const WIDTHS = [360, 375, 768, 1024, 1440];
 
-test("no screen scrolls sideways at any width", async ({ home: page, context }) => {
-  test.setTimeout(180_000);
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+// Opens each screen, with long words and real use on it, and measures it.
+async function eachScreen(page: Page, measure: (name: string) => Promise<void>) {
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   const work = await fillIn(page);
   await page.goto("/formats");
   const template = await formatCard(page, /^Lab worksheet/).getAttribute("href");
@@ -155,11 +166,32 @@ test("no screen scrolls sideways at any width", async ({ home: page, context }) 
         for (const summary of summaries) summary.parentElement!.setAttribute("open", "");
       });
     }
-    for (const width of WIDTHS) {
-      await page.setViewportSize({ width, height: 800 });
-      expect.soft(await sideways(page), `${path} at ${width} px`).toEqual([]);
+    await measure(path);
+    if (path === "/items/new") {
+      await page.getByRole("button", { name: "Full screen" }).click();
+      await expect(page.getByRole("button", { name: "Exit full screen" })).toBeVisible();
+      await measure("a note in full screen");
     }
   }
+
+  // The screen before sending has no address of its own, and a bar that stays at the top.
+  await openFormat(page, /^Simple notes/);
+  await page.getByLabel("What do you need made?").fill("Cells and energy");
+  await page.getByRole("button", { name: "Check and send" }).click();
+  await expect(page.getByRole("heading", { name: "What you will send" })).toBeVisible();
+  await measure("what you will send");
+
+  // A study set with two notes, so its rows have the buttons that move them.
+  await page.goto("/study/sets/new");
+  await page.getByLabel("Name").fill(`${LONG_TITLE}set`);
+  await page.getByRole("button", { name: "Make the study set" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: `${LONG_TITLE}set` })).toBeVisible();
+  for (const title of [/^Cells/, new RegExp(`^${LONG_TITLE}(?!cards)`)]) {
+    await page.getByRole("checkbox", { name: title }).check();
+  }
+  await page.getByRole("button", { name: "Add to the set (2)" }).click();
+  await expect(page.getByRole("button", { name: "Move Cells", exact: false }).first()).toBeVisible();
+  await measure("a study set");
 
   // The study load's rows to check, read from a pasted list, since a file needs Storage.
   await page.goto("/spaces/study-load");
@@ -174,10 +206,70 @@ test("no screen scrolls sideways at any width", async ({ home: page, context }) 
   await expect(page.getByRole("textbox", { name: "Subject name" })).toHaveValue(
     "Signal Routing",
   );
-  for (const width of WIDTHS) {
-    await page.setViewportSize({ width, height: 800 });
-    expect.soft(await sideways(page), `study load rows at ${width} px`).toEqual([]);
-  }
+  await measure("study load rows");
+}
+
+test("no screen scrolls sideways at any width", async ({ home: page }) => {
+  test.setTimeout(180_000);
+  await eachScreen(page, async (name) => {
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: 800 });
+      expect.soft(await sideways(page), `${name} at ${width} px`).toEqual([]);
+    }
+  });
+});
+
+// Words that end past the side of the screen, or past the button, link, bar or box that holds
+// them. A description cut short on purpose, with dots, may be longer than what shows.
+const cutWords = (page: Page) =>
+  page.evaluate(() => {
+    const found = new Set<string>();
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const text = walker.currentNode;
+      const parent = text.parentElement!;
+      if (!text.textContent!.trim() || !parent.checkVisibility({ visibilityProperty: true })) continue;
+      // For screen readers only, or meant to scroll inside its own box.
+      if (parent.closest(".sr-only, option, table, mjx-container, [data-chip-row]")) continue;
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const { left, right, top, bottom } = range.getBoundingClientRect();
+      // A short word on two lines means its box is squeezed. An address may break anywhere.
+      for (const word of text.textContent!.matchAll(/(?<![\p{L}@.])\p{L}{2,10}(?![\p{L}@]|\.\p{L})/gu)) {
+        range.setStart(text, word.index);
+        range.setEnd(text, word.index + word[0].length);
+        const lines = new Set([...range.getClientRects()].map((line) => Math.round(line.top)));
+        if (lines.size > 1) found.add(`"${word[0]}" is split in ${parent.tagName}.${parent.className} in ${parent.parentElement!.className}`.slice(0, 200));
+      }
+      const short = parent.closest("[class*=line-clamp], .truncate");
+      const says = `"${text.textContent!.trim().slice(0, 40)}" past`;
+      if (left < -1 || right > innerWidth + 1) found.add(`${says} the screen`);
+      for (let box: HTMLElement | null = parent; box && box !== document.body; box = box.parentElement) {
+        const { overflowX, display, position } = getComputedStyle(box);
+        const bar = position === "sticky" || position === "fixed";
+        const holds = display !== "inline" && (bar || box.matches("button, a, summary"));
+        if (!holds && overflowX !== "hidden" && overflowX !== "clip") continue;
+        const edge = box.getBoundingClientRect();
+        const wide = left < edge.left - 1 || right > edge.right + 1;
+        const tall = holds && !short && (top < edge.top - 1 || bottom > edge.bottom + 1);
+        if (!wide && !tall) continue;
+        found.add(`${says} ${box.tagName.toLowerCase()}.${box.className}`.slice(0, 160));
+      }
+    }
+    return [...found];
+  });
+
+// A browser that shows everything twice as big has room for half as much, so a screen of
+// 360 px is laid out as one of 180 px.
+test("at 200% zoom no words are cut off and no screen scrolls sideways", async ({ home: page }) => {
+  test.setTimeout(180_000);
+  await eachScreen(page, async (name) => {
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width: Math.floor(width / 2), height: 400 });
+      expect.soft(await sideways(page), `${name} at ${width} px`).toEqual([]);
+      expect.soft(await cutWords(page), `words of ${name} at ${width} px`).toEqual([]);
+    }
+  });
 });
 
 test("the chips on Formats are one row that scrolls on a phone, and wrap from 768 px", async ({
@@ -296,6 +388,38 @@ test("in high contrast, the main button and subject cards have an edge", async (
     "border-top-color",
     "rgb(0, 0, 0)",
   );
+});
+
+test("with more contrast, side text and lines are stronger in every look", async ({ home: page }) => {
+  // The ink of each look, drawn as pixels, so any way to write a color can be compared.
+  const colors = () =>
+    page.evaluate(() => {
+      const pen = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+      const style = getComputedStyle(document.documentElement);
+      const light = (name: string) => {
+        const probe = document.body.appendChild(document.createElement("i"));
+        probe.style.color = `var(${name})`;
+        pen.fillStyle = getComputedStyle(probe).color;
+        probe.remove();
+        pen.fillRect(0, 0, 1, 1);
+        const [r, g, b] = pen.getImageData(0, 0, 1, 1).data;
+        return r + g + b;
+      };
+      const page = light("--background");
+      return {
+        scheme: style.colorScheme,
+        gaps: ["--muted-foreground", "--input", "--border"].map((name) => Math.abs(light(name) - page)),
+      };
+    });
+  for (const look of THEMES.flatMap((theme) => [`${theme}.light`, `${theme}.dark`])) {
+    await page.emulateMedia({ contrast: "no-preference" });
+    await page.evaluate((value) => window.setLook(value), look);
+    const before = await colors();
+    expect(before.scheme, look).toBe(look.split(".")[1]);
+    await page.emulateMedia({ contrast: "more" });
+    const after = await colors();
+    for (const [i, gap] of after.gaps.entries()) expect(gap, look).toBeGreaterThan(before.gaps[i]);
+  }
 });
 
 test("reduced motion stops every effect", async ({ page, nextStudent }) => {

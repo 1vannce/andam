@@ -50,7 +50,7 @@ export function BarMenu({
         >
           <Popover.Popup
             aria-label={name}
-            className="min-w-56 rounded-xl border border-border bg-card p-2 text-card-foreground shadow-lg outline-none"
+            className="min-w-[min(14rem,calc(100vw-2rem))] rounded-xl border border-border bg-card p-2 text-card-foreground shadow-lg outline-none"
           >
             <ul>
               {links.map(({ href, label, icon: Icon, mark }) => (

@@ -248,6 +248,44 @@ describe.each(looks)("%s, %s", (_theme, mode, selector) => {
   });
 });
 
+// "Increase contrast" in the settings of a phone or a computer.
+describe("with more contrast", () => {
+  const rules = css.slice(css.indexOf("@media (prefers-contrast: more)"));
+  const share = (name: string) =>
+    Number(rules.match(new RegExp(`--${name}: color-mix\\(in oklab, var\\(--foreground\\) (\\d+)%, var\\(--background\\)\\)`))![1]) / 100;
+  const inkIn = (rule: string, name: string) => {
+    const [, l, c, h] = rules.match(new RegExp(`${rule} \\{[^}]*--${name}: oklch\\(([\\d.]+) ([\\d.]+) ([\\d.]+)\\)`))!;
+    return toLinearRgb(+l, +c, +h);
+  };
+
+  test.each(looks)("side text and lines are stronger in %s, %s", (_theme, _mode, selector) => {
+    const raw = oklchOf(selector);
+    const color = colorsOf(selector);
+    const mixed = (name: string) => mixLab(raw.foreground, raw.background, share(name));
+    for (const surface of ["background", "card", "muted"]) {
+      expect(contrast(mixed("muted-foreground"), color[surface]), surface).toBeGreaterThanOrEqual(7);
+    }
+    for (const surface of ["background", "card"]) {
+      expect(contrast(mixed("input"), color[surface]), surface).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(mixed("border"), color[surface]), surface).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  test("so are they on paper", () => {
+    const { card, muted } = colorsOf(".paper");
+    for (const surface of [card, muted]) {
+      expect(contrast(inkIn("\\.paper", "muted-foreground"), surface)).toBeGreaterThanOrEqual(7);
+    }
+    expect(contrast(inkIn("\\.paper", "input"), card)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(inkIn("\\.paper", "border"), card)).toBeGreaterThanOrEqual(3);
+    for (const theme of THEMES) {
+      for (const [name, value] of papersOf(theme)) {
+        expect(contrast(inkIn("\\.colored-paper", "muted-foreground"), value), name).toBeGreaterThanOrEqual(7);
+      }
+    }
+  });
+});
+
 // The papers of a theme: each is mixed with some of the theme's tint, and with none of it in
 // black and white, which has no color of its own.
 const themes: readonly string[] = THEMES;

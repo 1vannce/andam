@@ -90,6 +90,7 @@ test("pictures", async ({ home: page, context }) => {
   test.setTimeout(120_000 + total * 5_000);
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   if (process.env.LOOK_MOTION === "reduce") await page.emulateMedia({ reducedMotion: "reduce" });
+  if (process.env.LOOK_CONTRAST === "more") await page.emulateMedia({ contrast: "more" });
   const subject = await addSample(page);
   await markAccountLook(page);
   rmSync("look", { recursive: true, force: true }); // no old picture can pass for a new one

@@ -111,9 +111,9 @@ export function DownloadSeveral({ name: firstName, best, works, startWith, more,
             <li
               key={workId}
               data-work={workId}
-              className="flex min-h-14 items-center gap-1 rounded-xl border border-border bg-card py-1 pr-1 pl-4"
+              className="flex min-h-14 items-center gap-1 rounded-xl border border-border bg-card py-1 pr-1 pl-4 max-[20rem]:flex-wrap max-[20rem]:gap-0 max-[20rem]:px-0"
             >
-              <span aria-hidden className="w-6 shrink-0 font-semibold tabular-nums">
+              <span aria-hidden className="w-6 shrink-0 font-semibold tabular-nums max-[20rem]:w-9 max-[20rem]:pl-3">
                 {i + 1}
               </span>
               <Titles title={title} subject={subject} />
@@ -209,7 +209,7 @@ export function DownloadSeveral({ name: firstName, best, works, startWith, more,
 }
 
 const Titles = ({ title, subject }: { title: string; subject: string | null }) => (
-  <span className="min-w-0 flex-1 wrap-anywhere">
+  <span className="min-w-0 flex-1 wrap-anywhere max-[20rem]:basis-24">
     <span className="block font-semibold">{title}</span>
     {subject && <span className="block text-sm text-muted-foreground">{subject}</span>}
   </span>

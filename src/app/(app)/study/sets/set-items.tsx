@@ -89,9 +89,9 @@ export function SetItems({ setId, rows: saved }: { setId: string; rows: SetRow[]
             </>
           );
           const className =
-            "min-w-0 flex-1 rounded-lg px-3 py-2 wrap-anywhere sm:px-4 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring";
+            "min-w-0 flex-1 rounded-lg px-3 py-2 wrap-anywhere max-[20rem]:basis-full sm:px-4 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring";
           return (
-            <li key={id} data-item={id} className="flex items-center rounded-xl border border-border bg-card p-1 sm:gap-1">
+            <li key={id} data-item={id} className="flex items-center rounded-xl border border-border bg-card p-1 max-[20rem]:flex-wrap max-[20rem]:p-0 sm:gap-1">
               {isFile ? (
                 // Not a `Link`, for the same reason as in ../../files/file-rows.tsx.
                 <a href={`/files/${id}`} target="_blank" rel="noopener" className={className}>

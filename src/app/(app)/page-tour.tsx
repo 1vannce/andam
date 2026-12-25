@@ -99,7 +99,7 @@ function Invite({
     <section
       role="dialog"
       aria-labelledby={id}
-      className="tour-rise fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] z-20 space-y-2 rounded-xl border-2 border-foreground bg-card p-4 text-card-foreground shadow-lg md:inset-x-auto md:right-8 md:bottom-8 md:w-96"
+      className="tour-rise fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] max-[20rem]:bottom-4 z-20 space-y-2 rounded-xl border-2 border-foreground bg-card p-4 text-card-foreground shadow-lg md:inset-x-auto md:right-8 md:bottom-8 md:w-96"
     >
       <Sheets className="size-8 text-foreground [--sheets-check:var(--card)]" />
       <h2 id={id} className="text-xl font-semibold">

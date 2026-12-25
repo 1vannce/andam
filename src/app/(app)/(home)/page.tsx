@@ -55,7 +55,7 @@ export default function HomePage() {
             </p>
             <Start className="mt-3 flex-wrap max-md:hidden" />
           </div>
-          <SheetBuddy pose="wave" className="size-28 md:size-42" />
+          <SheetBuddy pose="wave" className="size-28 max-[20rem]:hidden md:size-42" />
         </section>
         {/* Under the card on a phone, where a thumb reaches it. */}
         <Start className="flex-col md:hidden" />

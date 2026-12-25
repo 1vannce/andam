@@ -298,7 +298,7 @@ export function SendScreen({
           <CaretLeftIcon aria-hidden />
           <Say k="check.back" />
         </Button>
-        <h1 id={`${id}-title`} className="min-w-0 flex-1 text-xl font-bold text-balance">
+        <h1 id={`${id}-title`} className="min-w-0 flex-1 text-xl font-bold text-balance max-[20rem]:basis-full">
           <Say k="check.title" />
         </h1>
       </div>
