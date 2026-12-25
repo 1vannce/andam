@@ -69,5 +69,7 @@ test("the prompt holds the text, and asks for the work and not the handout", () 
   expect(prompt).toContain("--- START OF TEXT ---\nI. Title\n--- END OF TEXT ---");
   expect(prompt).toContain("Leave out names of people, scores,");
   expect(prompt).toContain("not the headings of the instructions");
+  expect(prompt).toContain("If they list the sections the output must have, those are the parts");
+  expect(prompt).toContain("If a rubric is all there is, the parts are what it grades in the work.");
   expect(prompt).toContain("Never make up a rule.");
 });
