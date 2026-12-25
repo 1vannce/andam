@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 import { readWork } from "@/lib/work";
 import { READ_KINDS } from "@/lib/work-limits";
 import { MakeForSet } from "@/modules/study/make-for-set";
-import type { StudyItem } from "../../list-study";
+import { isToPractice, type StudyItem } from "../../list-study";
 import { ExamDay } from "../exam-day";
 import { KindName } from "../kind-name";
 import { readSet } from "../read-sets";
@@ -104,6 +104,7 @@ async function Load({ params }: Pick<Props, "params">) {
       title: item.title,
       isFile: item.isFile,
       kind: <KindName {...item} />,
+      group: isToPractice(item.kind) ? item.kind : "read",
     }));
   const count = toRead.length + toPractice.length;
   return (

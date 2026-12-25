@@ -177,6 +177,53 @@ test("Study groups notes, files and quizzes by subject, shows a few, and filters
   await expect(chips.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
 });
 
+test("the things in a study set move up and down, and stay there", async ({ home: page }) => {
+  for (const title of ["First reviewer", "Second reviewer", "Third reviewer"]) {
+    await save(page, /^Reviewer/, title, "## Terms\n\nA cell is small.");
+  }
+  await page.goto("/study/sets/new");
+  await page.getByLabel("Name").fill("Order midterm");
+  await page.getByRole("button", { name: "Make the study set" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Order midterm" })).toBeVisible();
+  for (const title of ["First", "Second", "Third"]) {
+    await page.getByRole("checkbox", { name: new RegExp(`^${title} reviewer`) }).check();
+  }
+  await page.getByRole("button", { name: "Add to the set (3)" }).click();
+
+  const rows = page.locator("main section").getByRole("link", { name: /reviewer/ });
+  const shows = async (names: string[]) => {
+    await expect(rows).toHaveText(names.map((name) => new RegExp(`^${name} reviewer`)), {
+      useInnerText: true,
+    });
+  };
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await shows(["First", "Second", "Third"]);
+  await expect(button("Move First reviewer up")).toBeDisabled();
+  await expect(button("Move Third reviewer down")).toBeDisabled();
+
+  // Two quick taps are both saved, and the focus stays with the row.
+  const saves: Promise<unknown>[] = [1, 2].map((nth) => {
+    let seen = 0;
+    return page.waitForResponse((response) => response.request().method() === "POST" && ++seen === nth);
+  });
+  await button("Move Third reviewer up").click();
+  await expect(button("Move Third reviewer up")).toBeFocused();
+  await button("Move Third reviewer up").click();
+  await shows(["Third", "First", "Second"]);
+  await expect(button("Move Third reviewer down")).toBeFocused();
+  await Promise.all(saves);
+  await page.reload();
+  await shows(["Third", "First", "Second"]);
+
+  // A move that cannot be saved goes back, and says so.
+  await page.route(/\/study\/sets\//, (route) =>
+    route.request().method() === "POST" ? route.abort() : route.continue(),
+  );
+  await button("Move Third reviewer down").click();
+  await expect(page.getByText(/^That did not work/).filter({ visible: true })).toBeVisible();
+  await shows(["Third", "First", "Second"]);
+});
+
 test("a study set holds notes and practice, and is gone through one at a time", async ({
   home: page,
 }) => {

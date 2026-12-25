@@ -7,7 +7,7 @@ import { items, profiles, studySetItems, studySets } from "@/db/schema";
 import { addUser, createTestDb } from "@/db/test-db";
 import { requireUser } from "@/lib/session";
 import { MAX_IN_SET } from "@/lib/work-limits";
-import { addSet, addToSet, deleteSet, editSet, takeFromSet } from "./actions";
+import { addSet, addToSet, deleteSet, editSet, orderSet, takeFromSet } from "./actions";
 import { listSets, readSet } from "./read-sets";
 
 vi.mock("@/db");
@@ -108,6 +108,27 @@ test("a set is read first, then flashcards, then quizzes, and one thing is in it
   expect((await read(set.id))!.toPractice.map(({ id }) => id)).toEqual([quiz]);
 });
 
+test("the things in a set can be put in another order", async () => {
+  const set = await makeSet();
+  const [a, b, c, quiz, late] = await addWork(["reviewer", "reviewer", "reviewer", "quiz", "reviewer"]);
+  await addToSet({ setId: set.id, itemIds: [a, quiz, b, c] });
+  const order = async () => (await read(set.id))!.toRead.map(({ id }) => id);
+
+  expect(await orderSet({ setId: set.id, itemIds: [c, a, b] })).toEqual({});
+  expect(await order()).toEqual([c, a, b]);
+  expect((await read(set.id))!.toPractice.map(({ id }) => id)).toEqual([quiz]);
+
+  // One taken out in another tab, and one sent twice, change nothing else.
+  await takeFromSet({ setId: set.id, itemId: a });
+  expect(await orderSet({ setId: set.id, itemIds: [b, a, c, b] })).toEqual({});
+  expect(await order()).toEqual([b, c]);
+  expect(await db.$count(studySetItems, eq(studySetItems.setId, set.id))).toBe(3);
+
+  // What is added next still goes last.
+  await addToSet({ setId: set.id, itemIds: [late] });
+  expect(await order()).toEqual([b, c, late]);
+});
+
 test("a set holds no more than its limit", async () => {
   const set = await makeSet();
   const works = await addWork(Array.from({ length: MAX_IN_SET + 1 }, () => "reviewer"));
@@ -129,6 +150,7 @@ test("another user's set and things stay out of reach", async () => {
   const gone = { error: expect.stringContaining("no longer here") };
   expect(await addToSet({ setId: set.id, itemIds: [theirs] })).toEqual(gone);
   expect(await editSet({ ...NEW, setId: set.id, title: "Mine" })).toEqual(gone);
+  expect(await orderSet({ setId: set.id, itemIds: [theirs] })).toEqual(gone);
   expect(await deleteSet({ setId: set.id })).toEqual(gone);
   expect(await db.$count(studySets, eq(studySets.id, set.id))).toBe(1);
 });
