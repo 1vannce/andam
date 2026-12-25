@@ -306,9 +306,7 @@ export function SampleForm({
           <p id={`${id}-ask-shared`} role="status" className="empty:hidden">
             {share.sharedUsedUp && <Say k="fill.aiSharedUsedUp" />}
           </p>
-          <div id={`${id}-ask-error`}>
-            <ErrorText>{error}</ErrorText>
-          </div>
+          <ErrorText id={`${id}-ask-error`}>{error}</ErrorText>
         </section>
       )}
 

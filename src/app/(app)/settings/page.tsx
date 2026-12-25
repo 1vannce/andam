@@ -53,10 +53,7 @@ export default function SettingsMenu() {
         >
           <Person />
         </Suspense>
-        {/* Takes back the gap above the button's empty error line, so it sits in the middle. */}
-        <div className="-mb-3">
-          <SignOutButton />
-        </div>
+        <SignOutButton />
       </section>
       <Suspense
         fallback={

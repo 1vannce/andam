@@ -47,7 +47,7 @@ export function TourReplay({ userId }: { userId: string }) {
           {TOUR_PAGES.map((page) => (
             <li
               key={page}
-              className="flex items-center justify-between gap-3 border-b border-border py-2 last:border-0"
+              className="flex items-center justify-between gap-3 border-b border-border py-2 last:border-0 last:pb-0"
             >
               <span className="min-w-0">
                 <span className="block font-semibold">

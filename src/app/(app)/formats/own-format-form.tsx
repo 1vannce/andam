@@ -286,9 +286,7 @@ export function OwnFormatForm({
                 autoComplete="off"
                 className="bg-card sm:max-w-md"
               />
-              <div id={`${fieldId}-name-error`}>
-                <ErrorText>{problem?.box === "name" && <Say k={problem.message} />}</ErrorText>
-              </div>
+              <ErrorText id={`${fieldId}-name-error`}>{problem?.box === "name" && <Say k={problem.message} />}</ErrorText>
             </div>
 
             <section className="space-y-4" aria-labelledby={`${fieldId}-parts`}>
@@ -345,7 +343,7 @@ export function OwnFormatForm({
                           onChange={(next) => changePart(part.key, next)}
                         />
                       )}
-                      <div className="-ml-3 flex flex-wrap items-center">
+                      <div className="-mb-3 -ml-3 flex flex-wrap items-center">
                         <Button
                           variant="ghost"
                           className="size-12 p-0"
@@ -458,9 +456,7 @@ export function OwnFormatForm({
                 rows={6}
                 className="bg-card"
               />
-              <div id={`${fieldId}-rules-error`}>
-                <ErrorText>{problem?.box === "rules" && <Say k={problem.message} />}</ErrorText>
-              </div>
+              <ErrorText id={`${fieldId}-rules-error`}>{problem?.box === "rules" && <Say k={problem.message} />}</ErrorText>
             </div>
           </>
         )}

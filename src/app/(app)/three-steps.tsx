@@ -21,7 +21,7 @@ export function ThreeSteps({ userId }: { userId: string }) {
       aria-label={t("steps.label")}
       className="flex items-start gap-2 rounded-xl border border-border bg-card py-2 pr-1 pl-4 text-card-foreground"
     >
-      <ol className="flex min-w-0 flex-1 flex-col gap-2 py-2 md:flex-row md:flex-wrap md:gap-x-6">
+      <ol className="flex min-w-0 flex-1 flex-col self-center gap-2 py-2 md:flex-row md:flex-wrap md:gap-x-6">
         {STEPS.map((step, i) => (
           <li key={step} className="flex gap-2 text-sm font-semibold">
             <span aria-hidden className="text-muted-foreground">
