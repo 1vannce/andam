@@ -7,16 +7,18 @@ import { ErrorText } from "@/components/error-text";
 import { FilePicker } from "@/components/file-picker";
 import { PageTitle } from "@/components/page-title";
 import { Say } from "@/components/say";
-import { Button } from "@/components/ui/button";
+import { Button, WRAPPING } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { AiShare } from "@/db/ai-turns";
 import { draftKey, draftsCleared, read, store, useStored } from "@/lib/device-store";
+import { soundsLikeOwnWork } from "@/lib/own-work";
 import { itemsToLines } from "@/lib/page-lines";
 import { readFormatAnswer, samplePrompt, type ReadFormat } from "@/lib/sample-format";
 import { useCopy } from "@/lib/use-copy";
 import { useFileReader } from "@/lib/use-file-reader";
 import { useFreshCount } from "@/lib/ai/use-fresh-count";
 import { useSlowCall } from "@/lib/use-slow-call";
+import { useText } from "@/lib/use-text";
 import {
   MAX_FORMAT_NAME,
   MAX_PART_INSTRUCTIONS,
@@ -25,6 +27,7 @@ import {
   MAX_RULE,
   MAX_RULES,
 } from "../limits";
+import { readDraft, toDraft } from "../new/format-draft";
 import { newFormatKey } from "../new/use-format-draft";
 import { OwnFormatForm } from "../own-format-form";
 import { formatFromSample } from "./actions";
@@ -188,6 +191,7 @@ export function SampleForm({
                 <Say k="sample.cut" />
               </p>
             )}
+            <OwnWork key={parts} format={format} changedKey={changedKey} />
             <Button
               variant="outline"
               onClick={() => {
@@ -431,5 +435,69 @@ export function SampleForm({
         </section>
       )}
     </div>
+  );
+}
+
+// The parts the AI gave to itself that sound like the user's own work, each with a button
+// that makes it hers. Nothing changes without a tap.
+function OwnWork({ format, changedKey }: { format: ReadFormat; changedKey: string }) {
+  const t = useText();
+  const kept = useStored(changedKey);
+  const draft = useMemo(() => readDraft(kept) ?? toDraft(format), [kept, format]);
+  // Only the AI's own parts, so the note does not come and go while she types a new one.
+  const found = new Set(format.sections.filter(soundsLikeOwnWork).map(({ title }) => title));
+  const left = draft.parts.filter(({ title, blank }) => blank === "ai" && found.has(title));
+  // A new object for each tap, so focus moves for the same part again too.
+  const [changed, setChanged] = useState<{ key: number; title: string }>();
+  // She can change it back below, or remove it.
+  const isStillHers = draft.parts.some(
+    ({ key, blank }) => key === changed?.key && blank === "result",
+  );
+  // The button that was tapped goes away, so focus goes to what it did.
+  const done = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (changed) done.current?.focus();
+  }, [changed]);
+  // Next.js keeps this page in memory after leaving it. Old messages must not wait there.
+  useLayoutEffect(() => () => setChanged(undefined), []);
+
+  return (
+    <>
+      {changed && isStillHers && (
+        <p ref={done} tabIndex={-1} className="wrap-anywhere outline-none">
+          <Say k="sample.mineDone" args={[changed.title]} />
+        </p>
+      )}
+      {left.length > 0 && (
+        <>
+          <p>
+            <Say k="sample.mine" />
+          </p>
+          <ul className="space-y-3">
+            {left.map(({ key, title }) => (
+              <li key={key} className="space-y-1">
+                <p className="font-semibold wrap-anywhere">{title}</p>
+                <Button
+                  variant="outline"
+                  className={WRAPPING}
+                  aria-label={`${t("own.byResult")}: ${title}`}
+                  onClick={() => {
+                    const parts = draft.parts.map((part) =>
+                      part.key === key && part.blank !== "saved"
+                        ? { ...part, blank: "result" as const }
+                        : part,
+                    );
+                    store(changedKey, JSON.stringify({ ...draft, parts }));
+                    setChanged({ key, title });
+                  }}
+                >
+                  <Say k="own.byResult" />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </>
   );
 }

@@ -91,6 +91,51 @@ test("a teacher's instructions become a format with an AI chat, and the user che
   await expect(page.getByRole("button", { name: "Open the parts" })).toHaveCount(0);
 });
 
+test("a part that sounds like the user's own work becomes hers with one tap, and stays so when saved", async ({
+  home: page,
+}) => {
+  const part = (title: string) =>
+    page.getByRole("listitem").filter({ has: page.locator(`input[value="${title}"]`) });
+  const mine = (title: string) =>
+    page.getByRole("button", { name: `My own results, copied exactly: ${title}` });
+  await page.goto("/formats/sample");
+  await page
+    .getByRole("textbox", { name: "The AI's answer" })
+    .fill(
+      ["Objectives", "Materials", "Procedure", "Conclusion"]
+        .map((title) => `PART: ${title}\nFILLED BY: AI\nWRITE: One short list.`)
+        .join("\n")
+        .replace(/^/, "NAME: Lab report\n"),
+    );
+  await page.getByRole("button", { name: "Show me the parts" }).click();
+
+  await expect(page.getByRole("button", { name: /^My own results, copied exactly: / })).toHaveCount(2);
+  // The note changes nothing by itself.
+  await expect(page.getByRole("radio", { name: "The AI writes it", checked: true })).toHaveCount(4);
+
+  await mine("Materials").click();
+  await expect(page.locator("p", { hasText: /^Changed\. "Materials"/ })).toBeFocused();
+  await expect(mine("Materials")).toHaveCount(0);
+  await expect(mine("Procedure")).toBeVisible();
+  const own = page.getByRole("radio", { name: "My own results, copied exactly", checked: true });
+  await expect(own).toHaveCount(1);
+  await expect(part("Materials").getByRole("radio", { name: "My own results, copied exactly" })).toBeChecked();
+
+  // Changed back, the line about it goes away, and a second tap works the same.
+  await part("Materials").getByText("The AI writes it").click();
+  await expect(page.locator("p", { hasText: /^Changed\./ })).toHaveCount(0);
+  await mine("Materials").click();
+  await expect(page.locator("p", { hasText: /^Changed\. "Materials"/ })).toBeFocused();
+
+  await page.getByRole("button", { name: "See how it will look" }).click();
+  await page.getByRole("button", { name: "Save and use it" }).click();
+  await expect(page).toHaveURL(/\/fill\//);
+  await page.getByRole("link", { name: "Edit this format" }).click();
+  await expect(own).toHaveCount(1);
+  await expect(part("Materials").getByRole("radio", { name: "My own results, copied exactly" })).toBeChecked();
+  await expect(part("Procedure").getByRole("radio", { name: "The AI writes it" })).toBeChecked();
+});
+
 test("the instructions, the answer and the changed parts stay until she starts over or signs out", async ({
   home: page,
 }) => {

@@ -561,6 +561,8 @@ export const ceb: Strings = {
   "sample.notRead": "Walay mga bahin niining tubaga. Sulayi pag-usab, o sugdi sa blangko nga format.",
   "sample.check": "Itandi ang matag bahin sa gihatag sa imong teacher. Mahimong naay nalaktawan o nasayop ang AI.",
   "sample.cut": "Naputol ang tubag sa wala pa matapos, busa basin kulang ang kataposang mga bahin o rules.",
+  "sample.mine": "Naa ba niini nga imong gibuhat, gisukod o gisulti kanimo? I-tap kini, aron kopyahon sa AI ang imong kaugalingong resulta ug wala kini himoon-himoon.",
+  "sample.mineDone": (title: string) => `Nausab na. Ang "${title}" kopyahon na gikan sa imong kaugalingong resulta.`,
   "sample.back": "Balik sa instructions",
   "sample.partsKept": "Naa pa dinhi ang mga bahin.",
   "sample.partsChanged": "Naa pa dinhi ang mga bahin, apil ang imong mga giusab.",

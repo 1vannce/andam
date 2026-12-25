@@ -562,6 +562,8 @@ export const tl: Strings = {
   "sample.notRead": "Walang mga bahagi sa sagot na ito. Subukan ulit, o magsimula sa blangkong format.",
   "sample.check": "Ihambing ang bawat bahagi sa ibinigay ng teacher mo. Maaaring may nakaligtaan o nagkamali ang AI.",
   "sample.cut": "Naputol ang sagot bago matapos, kaya maaaring kulang ang mga huling bahagi o rules.",
+  "sample.mine": "May ginawa o sinukat ka ba rito, o may sinabi sa iyo? I-tap ito, para kopyahin ng AI ang sarili mong resulta at wala itong imbentuhin.",
+  "sample.mineDone": (title: string) => `Nabago na. Ang "${title}" ay kokopyahin na mula sa sarili mong resulta.`,
   "sample.back": "Bumalik sa instructions",
   "sample.partsKept": "Nandito pa ang mga bahagi.",
   "sample.partsChanged": "Nandito pa ang mga bahagi, kasama ang mga binago mo.",
