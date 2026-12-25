@@ -153,7 +153,8 @@ export function NoteEditor({
         onBlur={() => setTyping(false)}
       >
         {/* Keeps its height while the buttons are down at the keyboard. */}
-        <div className={cn("sticky z-10 h-13", fullScreen.on ? "top-16" : "top-0")}>
+        {/* Zoomed in, the bar of full screen can have two rows, so this one does not stay. */}
+        <div className={cn("sticky z-10 h-13 max-[20rem]:static", fullScreen.on ? "top-16" : "top-0")}>
           <div
             role="group"
             aria-label={t("note.tools")}

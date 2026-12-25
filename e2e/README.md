@@ -19,6 +19,7 @@ Two runs at the same time, such as in two worktrees, need their own ports: `E2E_
 npm run look                                             # main pages, 4 widths, pink light, English
 LOOK_PAGES=home,tasks LOOK_WIDTHS=375 npm run look
 LOOK_THEMES=all LOOK_MODES=light,dark LOOK_LANGUAGES=all LOOK_MOTION=reduce npm run look
+LOOK_CONTRAST=more LOOK_WIDTHS=200,375 npm run look      # more contrast, and a phone zoomed in
 ```
 
 `subject` is the page of a subject with a class, saved work and a task. `LOOK_OPEN=1` opens every closed part of a page first.

@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 type Subject = { id: string; name: string; color: SubjectColor | null; schedule: Meeting[] };
 
 // The seven days, and the title above them, in line with "Your subjects" on a laptop.
-const WEEK = "grid grid-cols-7 gap-1";
+const WEEK = "grid grid-cols-7 max-[20rem]:grid-cols-4 gap-1";
 const TITLE_ROW = "lg:flex lg:min-h-12 lg:items-center";
 
 // The week, with today picked at first, and the classes of the picked day.
@@ -76,10 +76,10 @@ export function TodayView({ subjects }: { subjects: Subject[] }) {
                 <li
                   key={`${item.spaceId}-${i}`}
                   data-over={over || undefined}
-                  className={cn(paper(color), "flex items-center gap-3 p-3")}
+                  className={cn(paper(color), "flex items-center gap-3 p-3 max-[20rem]:flex-wrap")}
                 >
                   <SubjectChip name={item.name} color={color} />
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 max-[20rem]:basis-24">
                     {/* The link covers the whole card, so the tap target is the card. */}
                     <Link
                       href={`/spaces/${item.spaceId}`}

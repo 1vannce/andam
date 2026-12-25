@@ -708,8 +708,102 @@
   }
 }
 
-/* No bottom bar on a phone while its keyboard is open (src/lib/use-keyboard.ts). */
-@media (width < 48rem) {
+/*
+ * No phone is this narrow, so the page is zoomed in: a phone at 200% has half its width.
+ * Long words break, and a button takes the lines it needs. The menu and the week strip have
+ * their own classes for it (`max-[20rem]:`).
+ */
+@media (width < 20rem) {
+  main,
+  main .break-words {
+    overflow-wrap: anywhere;
+  }
+  main fieldset {
+    min-width: 0;
+  }
+  main label {
+    gap: 0.5rem;
+  }
+  main :is(.p-4, .px-4, .desk) {
+    padding-inline: 0.5rem;
+  }
+  main [class*="-mx-4"] {
+    margin-inline: -0.5rem;
+  }
+  /* A button is never narrower than its longest word, unless that is a name someone typed. */
+  .ink-stamp:not(.p-0, .px-0, .wrap-anywhere) {
+    overflow-wrap: normal;
+  }
+  /* Not the ones with only an icon, which have a size of their own. */
+  .ink-stamp:not(.p-0, .px-0) {
+    flex-shrink: 1;
+    height: auto;
+    min-height: 3rem;
+    max-width: 100%;
+    padding: 0.5rem 0.75rem;
+    white-space: normal;
+  }
+  /* Two steps smaller, which is still bigger than on a phone that is not zoomed in. */
+  main h1 {
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+  main :is(h2:not(.text-sm), .text-2xl) {
+    font-size: 1.25rem;
+  }
+  /* What was side by side goes below, such as the words of a card under its icon. A tick
+     box and a number stay beside theirs. */
+  main .flex:not(label, li, .flex-col, [aria-hidden]) {
+    flex-wrap: wrap;
+  }
+  main .flex:not(label, li, .flex-col, [aria-hidden]) > .flex-1:not([class*="basis-"]) {
+    flex-basis: 6rem;
+  }
+  main :is(.grid-cols-2, .grid-cols-3) {
+    display: flex;
+    flex-direction: column;
+  }
+  /* The arrow at the end of a card, so its words have the room. */
+  main a > svg[aria-hidden]:last-child:not(:first-child) {
+    display: none;
+  }
+}
+
+/*
+ * "Increase contrast" on a phone or a computer: side text of 7, lines of 3 and fields of 4.5
+ * against what is behind them. Mixed from each look's own ink, so a new theme needs nothing.
+ * `!important` wins over the themes above, and only on the element that has the theme, so
+ * paper keeps its own ink.
+ */
+@media (prefers-contrast: more) {
+  :root,
+  [data-theme] {
+    --muted-foreground: color-mix(in oklab, var(--foreground) 85%, var(--background)) !important;
+    --input: color-mix(in oklab, var(--foreground) 70%, var(--background)) !important;
+    --border: color-mix(in oklab, var(--foreground) 55%, var(--background)) !important;
+  }
+  .colored-paper {
+    --muted-foreground: oklch(0.27 0 0);
+    --border: oklch(0.36 0 0);
+  }
+  .paper {
+    --muted-foreground: oklch(0.35 0 0);
+    --border: oklch(0.6 0 0);
+    --input: oklch(0.5 0 0);
+  }
+}
+@layer components {
+  @media (prefers-contrast: more) {
+    /* An edge where the paper ends. In this layer, so a focus ring still replaces it. */
+    .colored-paper {
+      box-shadow: inset 0 0 0 1px var(--muted-foreground);
+    }
+  }
+}
+
+/* No bottom bar on a phone while its keyboard is open (src/lib/use-keyboard.ts). Zoomed
+   in, the menu is above the page, and hiding it would move the page. */
+@media (20rem <= width < 48rem) {
   [data-keyboard] header nav {
     display: none;
   }

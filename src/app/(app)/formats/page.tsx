@@ -286,7 +286,7 @@ function FormatCard({
       <span aria-hidden className={paperIcon(color)}>
         <Icon weight="duotone" className="size-7" />
       </span>
-      <span className="min-w-0 space-y-1">
+      <span className="min-w-0 space-y-1 wrap-anywhere">
         <span className="block font-semibold break-words">{template.name}</span>
         <span className="line-clamp-3 text-sm text-muted-foreground">
           {/* One of the user's own has no guide, so it shows its parts. */}

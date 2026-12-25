@@ -78,7 +78,8 @@ function TabFace({ icon: Icon, label, current }: Pick<NavLink, "icon" | "label">
   );
 }
 
-// Within thumb reach at the bottom of a phone, in the side menu from 768 px.
+// Within thumb reach at the bottom of a phone, in the side menu from 768 px. On a phone zoomed
+// in to twice the size, it is under the logo instead, in rows, so it covers nothing.
 // `itemTab` is the list that the open saved work is in. No link is marked until it is known.
 export function NavLinks({ pathname, itemTab }: { pathname?: string; itemTab?: string }) {
   const t = useText();
@@ -94,14 +95,14 @@ export function NavLinks({ pathname, itemTab }: { pathname?: string; itemTab?: s
   return (
     <nav
       aria-label={t("nav.main")}
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:static md:w-full md:border-0 md:bg-transparent md:pb-0"
+      className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] max-[20rem]:static max-[20rem]:w-full max-[20rem]:border-0 max-[20rem]:bg-transparent max-[20rem]:pb-0 md:static md:w-full md:border-0 md:bg-transparent md:pb-0"
     >
-      <ul className="mx-auto flex max-w-md md:flex-col md:gap-1">
+      <ul className="mx-auto flex max-w-md max-[20rem]:flex-wrap md:flex-col md:gap-1">
         {LINKS.map((link) => (
           <li
             key={link.href}
             className={cn(
-              "min-w-0 flex-1",
+              "min-w-0 flex-1 max-[20rem]:flex-auto",
               !TABS.includes(link) && "max-md:hidden",
               link === MORE[0] && "md:mt-4 md:border-t md:border-border md:pt-4",
             )}
@@ -115,7 +116,7 @@ export function NavLinks({ pathname, itemTab }: { pathname?: string; itemTab?: s
             </Link>
           </li>
         ))}
-        <li className="min-w-0 flex-1 md:hidden">
+        <li className="min-w-0 flex-1 max-[20rem]:flex-auto md:hidden">
           <BarMenu
             pathname={pathname}
             name={t("nav.more")}
@@ -149,7 +150,7 @@ export function QuickAdd({ pathname }: { pathname?: string }) {
       ]}
       className={cn(
         buttonVariants(),
-        "fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] z-10 size-13 rounded-full p-0 shadow-lg md:hidden",
+        "fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] max-[20rem]:bottom-4 z-10 size-13 rounded-full p-0 shadow-lg md:hidden",
       )}
     >
       <PlusIcon aria-hidden weight="bold" className="size-6" />

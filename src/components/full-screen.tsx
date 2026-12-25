@@ -9,7 +9,7 @@ import { Say } from "./say";
 
 // How a part looks in full screen, and the bar at its top with the way out.
 export const FULL_SCREEN = "mx-auto w-full max-w-3xl flex-1 px-4 pb-8";
-export const FULL_SCREEN_BAR = "sticky top-0 z-10 -mx-4 h-16 bg-background px-4";
+export const FULL_SCREEN_BAR = "sticky top-0 z-10 -mx-4 h-16 bg-background px-4 max-[20rem]:h-auto max-[20rem]:flex-wrap max-[20rem]:py-2";
 
 export function FullScreenButton({
   on,

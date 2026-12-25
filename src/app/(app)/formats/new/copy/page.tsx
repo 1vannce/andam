@@ -104,7 +104,7 @@ async function Examples() {
                 href={`/formats/new/copy?from=${id}`}
                 className="flex h-full min-h-13 items-center justify-between gap-3 rounded-lg py-3 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring active:bg-muted"
               >
-                <span className="min-w-0 space-y-1">
+                <span className="min-w-0 space-y-1 wrap-anywhere">
                   <span className="block font-semibold wrap-anywhere">{name}</span>
                   <span className="line-clamp-2 text-sm text-muted-foreground">
                     {sections.map(({ title }) => title).join(", ")}

@@ -19,7 +19,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       </a>
       {/* A top bar on a phone, a side menu from 768 px. */}
       {/* While someone new picks a program, only the logo (./course/setup-look.tsx). */}
-      <header className="[[data-setup]_&>:not(:first-child)]:hidden flex w-full items-center justify-between px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] md:sticky md:top-0 md:h-dvh md:w-24 md:shrink-0 md:flex-col md:justify-start md:gap-6 md:overflow-y-auto md:border-r md:border-border md:bg-card md:px-2 md:py-4 xl:w-56 xl:items-stretch xl:px-4">
+      <header className="[[data-setup]_&>:not(:first-child)]:hidden flex w-full items-center justify-between px-4 max-[20rem]:flex-wrap pt-[calc(env(safe-area-inset-top)+0.75rem)] md:sticky md:top-0 md:h-dvh md:w-24 md:shrink-0 md:flex-col md:justify-start md:gap-6 md:overflow-y-auto md:border-r md:border-border md:bg-card md:px-2 md:py-4 xl:w-56 xl:items-stretch xl:px-4">
         <Link
           href="/"
           className="flex min-h-12 items-center gap-2 rounded-lg text-xl font-bold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring md:flex-col md:gap-1 md:px-2 md:text-base xl:flex-row xl:gap-2 xl:px-3 xl:text-xl"
