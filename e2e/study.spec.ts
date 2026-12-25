@@ -222,6 +222,49 @@ test("the things in a study set move up and down, and stay there", async ({ home
   await button("Move Third reviewer down").click();
   await expect(page.getByText(/^That did not work/).filter({ visible: true })).toBeVisible();
   await shows(["Third", "First", "Second"]);
+
+  // Two moves up to the top leave the focus on the other arrow, which is off where the row
+  // goes back to. It stays with the row. The first save waits, so both taps happen first.
+  let fail = () => {};
+  const held = new Promise<void>((resolve) => (fail = resolve));
+  await page.route(/\/study\/sets\//, async (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    await held;
+    await route.abort();
+  });
+  await button("Move Second reviewer up").click();
+  await button("Move Second reviewer up").click();
+  await expect(button("Move Second reviewer down")).toBeFocused();
+  fail();
+  await shows(["Third", "First", "Second"]);
+  await expect(button("Move Second reviewer up")).toBeFocused();
+  await page.unrouteAll({ behavior: "wait" });
+
+  // A page left open does not overwrite an order set later somewhere else.
+  const phone = await page.context().newPage();
+  await phone.goto(page.url());
+  // It ends up last, so the arrow that will have the focus here is off there.
+  await phone.waitForLoadState("networkidle");
+  const there = phone.getByRole("button", { name: "Move First reviewer down", exact: true });
+  const kept = phone.waitForResponse((response) => response.request().method() === "POST");
+  await there.click();
+  await kept;
+  await phone.close();
+  await button("Move First reviewer up").click();
+  await expect(
+    page.getByText("The order was changed somewhere else.", { exact: false }).filter({ visible: true }),
+  ).toBeVisible();
+  await shows(["Third", "Second", "First"]);
+  await expect(button("Move First reviewer up")).toBeFocused();
+  await page.reload();
+  await shows(["Third", "Second", "First"]);
+
+  // The next move starts from what shows now, and is saved.
+  const again = page.waitForResponse((response) => response.request().method() === "POST");
+  await button("Move First reviewer up").click();
+  await again;
+  await page.reload();
+  await shows(["Third", "First", "Second"]);
 });
 
 test("things in a study set move only among their own kind", async ({ home: page }) => {

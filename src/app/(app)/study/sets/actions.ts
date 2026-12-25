@@ -22,6 +22,7 @@ const fields = z.object({
 });
 const setId = z.uuid();
 const FULL = "A study set holds 40 things at most. Make another one.";
+const MOVED = "The order was changed somewhere else. Here is the saved order.";
 const changed = { id: studySets.id };
 
 export async function addSet(input: SetFields): Promise<ChangeResult> {
@@ -84,11 +85,15 @@ export async function addToSet(input: { setId: string; itemIds: string[] }): Pro
 
 // Puts some of the things in a set in this order, in the places they have between them. The
 // rest stay where they are, and one that is no longer in the set is passed over.
-export async function orderSet(input: { setId: string; itemIds: string[] }) {
-  return changeAsUser(
-    z.object({ setId, itemIds: z.array(z.uuid()).min(1).max(MAX_IN_SET) }),
+// `from` is the order the page started from, one list for each group that is shown apart. If
+// the saved order of one is different, it was changed somewhere else, and nothing is saved.
+export async function orderSet(input: { setId: string; itemIds: string[]; from: string[][] }) {
+  let moved = false;
+  const ids = z.array(z.uuid()).min(1).max(MAX_IN_SET);
+  const result = await changeAsUser(
+    z.object({ setId, itemIds: ids, from: z.array(ids).min(1).max(MAX_IN_SET) }),
     input,
-    async (tx, { setId, itemIds }) => {
+    async (tx, { setId, itemIds, from }) => {
       // Locks the set, as in `addToSet`, so nothing is added while the places change.
       const [set] = await tx
         .update(studySets)
@@ -101,6 +106,13 @@ export async function orderSet(input: { setId: string; itemIds: string[] }) {
         .from(studySetItems)
         .where(eq(studySetItems.setId, setId))
         .orderBy(asc(studySetItems.position), asc(studySetItems.createdAt));
+      // One added or taken out since then does not make it another order.
+      moved = from.some((group) => {
+        const kept = group.filter((id) => there.some(({ itemId }) => itemId === id));
+        const now = there.flatMap(({ itemId }) => (kept.includes(itemId) ? [itemId] : []));
+        return now.join() !== kept.join();
+      });
+      if (moved) return [set];
       const wanted = [...new Set(itemIds)].filter((id) => there.some(({ itemId }) => itemId === id));
       const next = wanted.values();
       const order = there.map(({ itemId }) =>
@@ -116,6 +128,7 @@ export async function orderSet(input: { setId: string; itemIds: string[] }) {
       return [set];
     },
   );
+  return moved ? { error: MOVED } : result;
 }
 
 export async function takeFromSet(input: { setId: string; itemId: string }) {

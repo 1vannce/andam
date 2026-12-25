@@ -116,20 +116,51 @@ test("the things in a set can be put in another order", async () => {
 
   // One step at a time, as the arrows do it, and then all at once.
   for (const itemIds of [[a, c, b], [c, a, b], [b, c, a], [a, b, c], [c, a, b]]) {
-    expect(await orderSet({ setId: set.id, itemIds })).toEqual({});
+    expect(await orderSet({ setId: set.id, itemIds, from: [await order()] })).toEqual({});
     expect(await order()).toEqual(itemIds);
   }
   expect((await read(set.id))!.toPractice.map(({ id }) => id)).toEqual([quiz]);
 
   // One taken out in another tab, and one sent twice, change nothing else.
   await takeFromSet({ setId: set.id, itemId: a });
-  expect(await orderSet({ setId: set.id, itemIds: [b, a, c, b] })).toEqual({});
+  expect(await orderSet({ setId: set.id, itemIds: [b, a, c, b], from: [[c, a, b]] })).toEqual({});
   expect(await order()).toEqual([b, c]);
   expect(await db.$count(studySetItems, eq(studySetItems.setId, set.id))).toBe(3);
 
   // What is added next still goes last.
   await addToSet({ setId: set.id, itemIds: [late] });
   expect(await order()).toEqual([b, c, late]);
+});
+
+test("an order from a page that is behind does not overwrite the saved one", async () => {
+  const set = await makeSet();
+  const [a, b, c, late] = await addWork(["reviewer", "reviewer", "reviewer", "reviewer"]);
+  await addToSet({ setId: set.id, itemIds: [a, b, c] });
+  const order = async () => (await read(set.id))!.toRead.map(({ id }) => id);
+
+  // The phone moves first, then a page still showing the first order.
+  expect(await orderSet({ setId: set.id, itemIds: [a, c, b], from: [[a, b, c]] })).toEqual({});
+  expect(await orderSet({ setId: set.id, itemIds: [b, a, c], from: [[a, b, c]] })).toEqual({
+    error: "The order was changed somewhere else. Here is the saved order.",
+  });
+  expect(await order()).toEqual([a, c, b]);
+
+  // A thing added or taken out somewhere else is not another order.
+  await addToSet({ setId: set.id, itemIds: [late] });
+  await takeFromSet({ setId: set.id, itemId: c });
+  expect(await orderSet({ setId: set.id, itemIds: [b, a, c], from: [[a, c, b]] })).toEqual({});
+  expect(await order()).toEqual([b, a, late]);
+});
+
+test("each kind in a set is checked against its own order", async () => {
+  const set = await makeSet();
+  const [one, cards, two] = await addWork(["quiz", "flashcards", "quiz"]);
+  await addToSet({ setId: set.id, itemIds: [one, cards, two] });
+
+  // The list shows the cards first, though they were added between the quizzes.
+  const from = [[cards], [one, two]];
+  expect(await orderSet({ setId: set.id, itemIds: [cards, two, one], from })).toEqual({});
+  expect((await read(set.id))!.toPractice.map(({ id }) => id)).toEqual([cards, two, one]);
 });
 
 test("a set holds no more than its limit", async () => {
@@ -153,7 +184,7 @@ test("another user's set and things stay out of reach", async () => {
   const gone = { error: expect.stringContaining("no longer here") };
   expect(await addToSet({ setId: set.id, itemIds: [theirs] })).toEqual(gone);
   expect(await editSet({ ...NEW, setId: set.id, title: "Mine" })).toEqual(gone);
-  expect(await orderSet({ setId: set.id, itemIds: [theirs] })).toEqual(gone);
+  expect(await orderSet({ setId: set.id, itemIds: [theirs], from: [[theirs]] })).toEqual(gone);
   expect(await deleteSet({ setId: set.id })).toEqual(gone);
   expect(await db.$count(studySets, eq(studySets.id, set.id))).toBe(1);
 });

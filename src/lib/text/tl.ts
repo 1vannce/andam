@@ -968,6 +968,7 @@ export const tl: Strings = {
 
   // Messages from the server
   "msg.setName": "I-type ang pangalan ng study set.",
+  "msg.setOrder": "Binago ang pagkakasunod-sunod sa ibang lugar. Ito ang naka-save na pagkakasunod-sunod.",
   "msg.notInSet": "Naka-save na, pero wala sa study set, dahil puno na o wala na ito.",
   "msg.setFull": "40 bagay lang ang kasya sa isang study set. Gumawa ng isa pa.",
   "msg.pickCourse": "Pumili ng program.",
