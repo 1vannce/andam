@@ -67,9 +67,12 @@ test("a part for both data and photos is the user's data", () => {
 test("the prompt holds the text, and asks for the work and not the handout", () => {
   const prompt = samplePrompt("  I. Title  ");
   expect(prompt).toContain("--- START OF TEXT ---\nI. Title\n--- END OF TEXT ---");
-  expect(prompt).toContain("Leave out names of people, scores,");
+  expect(prompt).toContain("Leave out names of people, students' scores,");
   expect(prompt).toContain("not the headings of the instructions");
   expect(prompt).toContain("If they list the sections the output must have, those are the parts");
-  expect(prompt).toContain("If a rubric is all there is, the parts are what it grades in the work.");
+  expect(prompt).toContain("If a rubric is all there is, a criterion about content is a part");
+  expect(prompt).toContain("every number, percentage, size, count, order of steps, and every must, only or not is a rule");
+  expect(prompt).toContain("I will not have this text when I use the format");
+  expect(prompt).toContain("reflections and opinions, what people told me, and my answers on a worksheet");
   expect(prompt).toContain("Never make up a rule.");
 });
