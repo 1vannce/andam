@@ -47,7 +47,7 @@ const turns = () => db.$count(aiRequests, eq(aiRequests.ownerId, ana.id));
 
 test("sends only the sample's text and gives the answer, counting one turn", async () => {
   expect(await ask("  Objectives  ")).toEqual({ answer: "NAME: Sample report", share: share(1) });
-  expect(answer.mock.calls[0][0]).toContain("--- SAMPLE ---\nObjectives\n--- END OF SAMPLE ---");
+  expect(answer.mock.calls[0][0]).toContain("--- START OF TEXT ---\nObjectives\n--- END OF TEXT ---");
   expect(await db.query.aiRequests.findMany()).toMatchObject([{ ownerId: ana.id, action: "format" }]);
   // Nothing of the user's is read or saved.
   expect(queryAsUser).not.toHaveBeenCalled();

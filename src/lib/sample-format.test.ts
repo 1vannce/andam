@@ -59,8 +59,15 @@ test("an answer with no parts is not a format", () => {
   expect(read("I cannot read this sample.")).toBeNull();
 });
 
-test("the prompt holds the sample and asks for the format only", () => {
+test("a part for both data and photos is the user's data", () => {
+  const format = read("PART: Evidence\nFILLED BY: MY PHOTOS / MY DATA\nWRITE: A table.")!;
+  expect(format.sections).toEqual([{ title: "Evidence", instructions: "A table.", blank: "result" }]);
+});
+
+test("the prompt holds the text, and asks for the work and not the handout", () => {
   const prompt = samplePrompt("  I. Title  ");
-  expect(prompt).toContain("--- SAMPLE ---\nI. Title\n--- END OF SAMPLE ---");
-  expect(prompt).toContain("Leave out the sample's own topic, answers, names, numbers and scores.");
+  expect(prompt).toContain("--- START OF TEXT ---\nI. Title\n--- END OF TEXT ---");
+  expect(prompt).toContain("Leave out names of people, scores,");
+  expect(prompt).toContain("not the headings of the instructions");
+  expect(prompt).toContain("Never make up a rule.");
 });
