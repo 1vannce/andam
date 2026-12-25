@@ -673,7 +673,7 @@
       "sections": [
         {
           "title": "Memo heading",
-          "instructions": "Four lines: To, From, Date and Subject. The subject names the client, the area and the period."
+          "instructions": "Five lines: To, From, Date, Subject and Reviewed by. The subject names the client, the area and the period. Leave Reviewed by empty."
         },
         {
           "title": "Purpose",

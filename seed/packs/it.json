@@ -417,7 +417,7 @@
         },
         {
           "title": "Status and license",
-          "instructions": "Use the heading \"Status and license\". Say what is done, what is not, and the license if the user gives one."
+          "instructions": "Use the heading \"Status and license\". Say what is done and what is not. Give the license and where to ask for help, if the user gives them."
         }
       ],
       "rules": [
