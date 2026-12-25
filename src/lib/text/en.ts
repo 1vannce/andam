@@ -796,8 +796,10 @@ export const en = {
   "sets.name": "Name",
   "sets.nameExample": "Example: Biology midterm",
   "sets.exam": "Day of the exam (optional)",
-  "sets.examOn": (date: string, today?: string) =>
-    `Exam: ${formatShortDay(date, today)}`,
+  // `left` is how many days there are until the exam, and under 0 once it is over.
+  "sets.examOn": (date: string, today?: string, left?: number) =>
+    `Exam: ${formatShortDay(date, today)}` +
+    (left === undefined ? "" : ` · ${left < 0 ? "ended" : left === 0 ? "today" : left === 1 ? "tomorrow" : `${left} days left`}`),
   "sets.count": (count: number) =>
     count === 1 ? "1 thing" : `${count} things`,
   "sets.start": "Start studying",
