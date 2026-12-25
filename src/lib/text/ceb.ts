@@ -966,6 +966,7 @@ export const ceb: Strings = {
 
   // Messages from the server
   "msg.setName": "I-type ang ngalan sa study set.",
+  "msg.setOrder": "Giusab ang han-ay sa laing dapit. Ania ang na-save nga han-ay.",
   "msg.notInSet": "Na-save na, pero wala sa study set, kay puno na o wala na kini.",
   "msg.setFull": "40 ra ka butang ang masulod sa usa ka study set. Paghimo og lain.",
   "msg.pickCourse": "Pili og program.",

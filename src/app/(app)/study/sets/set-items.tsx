@@ -16,6 +16,12 @@ type SetRow = Row & {
   group: string | null;
 };
 
+// The things of each group, in order.
+const byGroup = (rows: SetRow[]) =>
+  [...new Set(rows.map(({ group }) => group))].map((group) =>
+    rows.filter((row) => row.group === group).map(({ id }) => id),
+  );
+
 // What is in one part of a set, in the order it is studied. Taking a thing out never deletes it.
 export function SetItems({ setId, rows: saved }: { setId: string; rows: SetRow[] }) {
   const { pending, error, save } = useSave();
@@ -29,15 +35,30 @@ export function SetItems({ setId, rows: saved }: { setId: string; rows: SetRow[]
   // The button just used moves with its row, so the focus is put back: on the first of these
   // that is there and can be used.
   const next = useRef<string[]>(undefined);
+  const focusFirst = (queries: string[]) =>
+    queries
+      .map((query) => list.current?.querySelector<HTMLElement>(`${query}:enabled`))
+      .find(Boolean)
+      ?.focus({ preventScroll: true });
   const moves = useRef(0);
+  // The order that is saved, as far as this page knows, by group.
+  const from = useRef<string[][]>([]);
   useLayoutEffect(() => {
     if (!next.current) return;
-    const buttons = next.current.map((query) =>
-      list.current?.querySelector<HTMLElement>(`${query}:enabled`),
-    );
+    focusFirst(next.current);
     next.current = undefined;
-    buttons.find(Boolean)?.focus({ preventScroll: true });
   });
+  // The order saved somewhere else can show only after a refused row went back, and put
+  // the row where the arrow in use is off.
+  const late = useRef<string[]>(undefined);
+  const savedOrder = saved.map(({ id }) => id).join();
+  useLayoutEffect(() => {
+    const active = document.activeElement;
+    if (late.current && (active === document.body || active?.matches(":disabled"))) {
+      focusFirst(late.current);
+    }
+    late.current = undefined;
+  }, [savedOrder]);
   // Next.js keeps this page in memory after leaving it. Coming back shows the saved order.
   useLayoutEffect(
     () => () => {
@@ -55,22 +76,37 @@ export function SetItems({ setId, rows: saved }: { setId: string; rows: SetRow[]
     ? moved.flatMap((id) => saved.find((row) => row.id === id) ?? [])
     : saved;
 
-  function move(from: number, way: "up" | "down") {
-    const to = way === "up" ? from - 1 : from + 1;
-    const ids = rows.map(({ id }) => id);
-    [ids[from], ids[to]] = [ids[to], ids[from]];
-    const row = `[data-item="${rows[from].id}"]`;
+  function move(at: number, way: "up" | "down") {
+    const to = way === "up" ? at - 1 : at + 1;
+    const after = [...rows];
+    [after[at], after[to]] = [after[to], after[at]];
+    const ids = after.map(({ id }) => id);
+    const row = `[data-item="${rows[at].id}"]`;
     // At an end of the list, that button is off.
     next.current = [`${row} [data-way=${way}]`, `${row} [data-way]`];
+    late.current = undefined;
     setMoved(ids);
-    const { title, group } = rows[from];
+    const { title, group } = rows[at];
     const place = rows.slice(0, to + 1).filter((other) => other.group === group).length;
     setSaid({ title, place });
     const turn = ++moves.current;
-    order.save(() => orderSet({ setId, itemIds: ids }), {
+    // While a save is still on its way, the order that shows is not saved yet.
+    if (!order.pending) from.current = byGroup(rows);
+    // Read when its turn comes: the move before it has been saved, or has not.
+    order.save(() => orderSet({ setId, itemIds: ids, from: from.current }), {
+      onSaved: () => {
+        from.current = byGroup(after);
+      },
       onFailed: () => {
         // A newer move holds the whole order, and is still to be saved.
         if (turn !== moves.current) return;
+        // The row goes back, maybe to where the arrow in use is off. The focus stays with it.
+        const held = document.activeElement as HTMLElement | null;
+        if (held?.dataset.way && list.current?.contains(held)) {
+          const kept = `[data-item="${held.closest<HTMLElement>("[data-item]")!.dataset.item}"]`;
+          next.current = [`${kept} [data-way=${held.dataset.way}]`, `${kept} [data-way]`];
+          late.current = next.current;
+        }
         setMoved(undefined);
         setSaid(undefined);
       },

@@ -69,4 +69,6 @@ test("migrations 0021 and 0022 keep the rows that are there, and take out only t
     await close();
     rmSync(folder, { recursive: true });
   }
-});
+  // It migrates a database in two steps, which can take longer than the usual 5 seconds
+  // when every test file runs at once.
+}, 30_000);

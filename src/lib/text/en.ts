@@ -963,6 +963,7 @@ export const en = {
   // Messages from the server, in English there. translateMessage finds them by their text,
   // so each must match the message word for word.
   "msg.setName": "Type a name for the study set.",
+  "msg.setOrder": "The order was changed somewhere else. Here is the saved order.",
   "msg.notInSet": "It is saved, but not in the study set, which is full or gone.",
   "msg.setFull": "A study set holds 40 things at most. Make another one.",
   "msg.pickCourse": "Pick a program.",
