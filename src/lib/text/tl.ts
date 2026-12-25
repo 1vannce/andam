@@ -561,6 +561,7 @@ export const tl: Strings = {
   "sample.read": "Ipakita ang mga bahagi",
   "sample.notRead": "Walang mga bahagi sa sagot na ito. Subukan ulit, o magsimula sa blangkong format.",
   "sample.check": "Ihambing ang bawat bahagi sa ibinigay ng teacher mo. Maaaring may nakaligtaan o nagkamali ang AI.",
+  "sample.cut": "Naputol ang sagot bago matapos, kaya maaaring kulang ang mga huling bahagi o rules.",
   "sample.back": "Bumalik sa instructions",
   "sample.partsKept": "Nandito pa ang mga bahagi.",
   "sample.partsChanged": "Nandito pa ang mga bahagi, kasama ang mga binago mo.",
