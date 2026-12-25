@@ -557,6 +557,8 @@ export const en = {
   "sample.notRead": "There are no parts in this answer. Try again, or start with an empty format.",
   "sample.check": "Check each part against what your teacher gave you. The AI can miss one or get it wrong.",
   "sample.cut": "The answer stopped before the end, so the last parts or rules may be missing.",
+  "sample.mine": "Did you do, measure or get told any of these? Tap it, so the AI copies your own results and makes nothing up.",
+  "sample.mineDone": (title: string) => `Changed. "${title}" is now copied from your own results.`,
   "sample.back": "Back to the instructions",
   "sample.partsKept": "Your parts are still here.",
   "sample.partsChanged": "Your parts are still here, with your changes.",
