@@ -80,7 +80,7 @@ export function FormatGroups({ userId, groups }: { userId: string; groups: Group
 function ChipRow({ label, groups, children }: { label: string; groups: Group[]; children: ReactNode }) {
   const row = useRef<HTMLDivElement>(null);
   // A row that ends between two chips looks like all of them, so the space in the chips changes
-  // a little until one is cut off. Their size is not known before: it differs by language.
+  // a little to end the row inside one. Their size is not known before: it differs by language.
   useLayoutEffect(() => {
     const box = row.current!;
     const chips = [...box.children];
@@ -93,31 +93,38 @@ function ChipRow({ label, groups, children }: { label: string; groups: Group[]; 
     };
     const watch = new ResizeObserver(fit);
     for (const part of [box, ...chips]) watch.observe(part);
-    return () => {
-      watch.disconnect();
-      box.scrollLeft = 0; // coming back shows "All" again, which is the first one
-    };
+    return () => watch.disconnect();
   }, [groups]);
+  // Coming back shows every group again, and "All" is the first chip.
+  useLayoutEffect(() => {
+    const box = row.current!;
+    return () => {
+      box.scrollLeft = 0;
+    };
+  }, []);
   return (
-    <div
-      ref={row}
-      role="group"
-      aria-label={label}
-      data-chip-row
-      // A browser leaves a chip that is partly in view where it is. Not on a tap, which could
-      // move the chip from under the finger.
-      onFocus={({ target }) => {
-        if (target.matches(":focus-visible")) target.scrollIntoView({ block: "nearest", inline: "nearest" });
-      }}
-      className="flex gap-2 max-md:-mx-4 max-md:-my-1 max-md:scroll-px-4 max-md:overflow-x-auto max-md:px-4 max-md:py-1 max-md:[scrollbar-width:none] md:flex-wrap"
-    >
-      {children}
+    // The outer box takes the gap to what is above and below.
+    <div>
+      <div
+        ref={row}
+        role="group"
+        aria-label={label}
+        data-chip-row
+        // A browser leaves a chip that is partly in view where it is. Not on a tap, which could
+        // move the chip from under the finger.
+        onFocus={({ target }) => {
+          if (target.matches(":focus-visible")) target.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }}
+        className="flex gap-2 max-md:-mx-4 max-md:-my-1 max-md:scroll-px-4 max-md:overflow-x-auto max-md:px-4 max-md:py-1 max-md:[scrollbar-width:none] md:flex-wrap"
+      >
+        {children}
+      </div>
     </div>
   );
 }
 
 // The space at each side of a chip's words, in px. The first is the usual one.
-const CHIP_SPACES = [16, 12, 20];
+const CHIP_SPACES = [16, 12, 24];
 
 // Whether a row this wide ends well inside a chip, or has room for all of them.
 export function endsInChip(words: number[], space: number, width: number): boolean {

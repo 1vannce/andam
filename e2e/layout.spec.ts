@@ -208,6 +208,14 @@ test("the chips on Formats are one row that scrolls on a phone, and wrap from 76
   }
   await page.evaluate(() => window.setLanguage("en"));
 
+  // The message for a search that finds nothing keeps its distance from the row.
+  await page.getByRole("searchbox").fill("zzzz");
+  const message = page.getByRole("status").filter({ hasText: "zzzz" });
+  await expect(message).toBeVisible();
+  const below = (await row.boundingBox())!;
+  expect((await message.boundingBox())!.y - below.y - below.height).toBeGreaterThanOrEqual(8);
+  await page.getByRole("searchbox").fill("");
+
   // By keyboard, each chip comes into view with room for its focus ring.
   await page.setViewportSize({ width: 375, height: 800 });
   const ringFits = () =>
