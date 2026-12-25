@@ -70,8 +70,9 @@ export function SampleForm({
   const [replacing, setReplacing] = useState<string>();
   const [startingOver, setStartingOver] = useState(false);
   const [notRead, setNotRead] = useState(false);
-  // The last answer that stopped before its end. Its parts say so for as long as they are open.
-  const [cutAnswer, setCutAnswer] = useState<string>();
+  // The answers that stopped before their end. All of them, since the parts of an older one
+  // can stay when a newer one comes.
+  const [cutAnswers, setCutAnswers] = useState<string[]>([]);
   const [share, setShare] = useState(initialShare);
   // Next.js keeps this page after leaving it, so a newer count from the server wins, such
   // as when someone's turn was given back or a new day began.
@@ -155,7 +156,8 @@ export function SampleForm({
         // an answer that is not a format can be seen too. One she pasted meanwhile wins.
         const isPasted = (read(answerKey) ?? "") !== answer;
         if (result.answer && !isPasted) store(answerKey, result.answer);
-        if (result.cut) setCutAnswer(result.answer);
+        const { answer: text, cut } = result;
+        if (text && cut) setCutAnswers((all) => [...all, text]);
         if (left()) return;
         setError(result.error);
         if (result.answer && !isPasted) show(result.answer);
@@ -181,7 +183,7 @@ export function SampleForm({
             <p role="status" className="font-semibold">
               <Say k="sample.check" />
             </p>
-            {cutAnswer !== undefined && parts === cutAnswer && (
+            {parts && cutAnswers.includes(parts) && (
               <p role="status">
                 <Say k="sample.cut" />
               </p>
