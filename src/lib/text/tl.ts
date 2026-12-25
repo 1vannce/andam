@@ -877,6 +877,7 @@ export const tl: Strings = {
   "checkAnswer.title": "Tingnan kung ano ang kulang",
   "checkAnswer.count": (count: number) => `${count} bagay na dapat tingnan`,
   "checkAnswer.missing": (headings: string) => `Walang nakitang heading para sa: ${headings}.`,
+  "checkAnswer.empty": (headings: string) => `Walang nakita sa ilalim ng: ${headings}.`,
   "checkAnswer.order": (headings: string) => `Iba ang ayos ng mga bahagi kaysa sa format. Ang sa iyo: ${headings}.`,
   "checkAnswer.blanks": (count: number, what: string) =>
     `${count} pang blank ang pupunan${what ? `, gaya ng: ${what}` : ""}.`,

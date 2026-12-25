@@ -876,6 +876,7 @@ export const ceb: Strings = {
   "checkAnswer.title": "Tan-awa kung unsa ang kulang",
   "checkAnswer.count": (count: number) => `${count} ka butang nga angay tan-awon`,
   "checkAnswer.missing": (headings: string) => `Walay nakit-an nga heading para sa: ${headings}.`,
+  "checkAnswer.empty": (headings: string) => `Walay nakit-an sa ilalom sa: ${headings}.`,
   "checkAnswer.order": (headings: string) => `Lahi ang han-ay sa mga bahin kaysa sa format. Ang imoha: ${headings}.`,
   "checkAnswer.blanks": (count: number, what: string) =>
     `${count} pa ka blank ang pun-on${what ? `, sama sa: ${what}` : ""}.`,

@@ -2,8 +2,8 @@ import { plainText, readDocument, withoutWrapper, type Block, type Run } from ".
 import type { TemplateSection } from "./template-sections";
 
 // Compares an answer with its format, in plain code with no AI: headings that are not
-// there, parts in another order, and [BLANK: ...] marks still to fill. It only reads. It
-// goes by headings, so it can miss things, and the page must say so.
+// there or have nothing under them, parts in another order, and [BLANK: ...] marks still to
+// fill. It only reads. It goes by headings, so it can miss things, and the page must say so.
 
 // The heading an answer needs for one part. `optional`: the format does not always ask for
 // it, so only its place is checked.
@@ -11,6 +11,8 @@ export type NeededHeading = { heading: string; optional?: true };
 
 export type AnswerCheck = {
   missing: string[];
+  // Headings that are there, with nothing under them.
+  empty: string[];
   // In the order they are in the answer, when that is not the order of the format.
   order: string[];
   // What each blank asks for. "" when it does not say.
@@ -71,6 +73,8 @@ export function checkAnswer(
 
   const found = needed.map(({ heading, optional }, i) => ({ heading, optional, at: places[i] }));
   const present = found.filter(({ at }) => at.length > 0);
+  // The order goes only by the names of the format.
+  const renamed = findRenamed(marks, names, places);
   // The part a blank is in: the last one before it, unless another heading of the same or a
   // higher level came after.
   const partAt = (place: number) => {
@@ -88,11 +92,33 @@ export function checkAnswer(
     if (photo >= 0) photosLeft.splice(photo, 1);
     return photo >= 0;
   };
+  const linesOfPart = names.map((name, i) => {
+    const other = renamed.get(name);
+    return other === undefined ? places[i] : [other];
+  });
   return {
     ...(needed.every(({ optional }) => optional) && { noNeeded: true as const }),
     missing: found
-      .filter(({ heading, at, optional }) => at.length === 0 && !optional && !hasPhotos.includes(heading))
+      .filter(
+        ({ heading, at, optional }, i) =>
+          at.length === 0 && !optional && !hasPhotos.includes(heading) && !renamed.has(names[i]),
+      )
       .map(({ heading }) => heading),
+    empty: found.flatMap(({ heading, at }, i) => {
+      if (hasPhotos.includes(heading)) return [];
+      // "## Test items" and then "## Directions", which comes before it in the format, can
+      // both be about the same items.
+      const later = new Set(linesOfPart.slice(i + 1).flat());
+      const other = renamed.get(names[i]);
+      if (other !== undefined) return isEmpty(marks, other, later) ? [marks[other].line!] : [];
+      const left = at.filter(
+        (place) => saysOnly(marks[place], names[i]) && isEmpty(marks, place, later),
+      );
+      // A plain line with the name can also be in a list of the parts at the top.
+      const isLeftEmpty =
+        left.some((place) => marks[place].level) || (left.length > 0 && left.length === at.length);
+      return isLeftEmpty ? [heading] : [];
+    }),
     order: isInOrder(present.map(({ at }) => at))
       ? []
       : [...present].sort((a, b) => a.at[0] - b.at[0]).map(({ heading }) => heading),
@@ -140,6 +166,95 @@ function findPlaces(lines: (Reading[] | undefined)[], names: Name[]): number[][]
   return places;
 }
 
+// A heading is empty when the next thing is a later part, a higher heading or the end. After
+// another heading of its level it can be the name of a group: "## Procedure", "## Step 1".
+// A line that is no heading is empty only right before a later part, or at the end.
+function isEmpty(marks: Mark[], at: number, later: Set<number>) {
+  const { level, inList } = marks[at];
+  const next = marks[at + 1];
+  if (inList) return false;
+  if (!next) return true;
+  if (level && next.level) return next.level < level || (next.level === level && later.has(at + 1));
+  return !level && later.has(at + 1);
+}
+
+// Whether a line has the name of the part and nothing else: not "Problem: late orders", and not
+// "Checked by: ______", which has a line to write on.
+const saysOnly = ({ line = "" }: Mark, name: Name) => {
+  if (line.length > MAX_NAME) return false;
+  const [, text] = /^(.*?)(?:\s*\([^()]*\))?[\s:.–—\p{Extended_Pictographic}\uFE0F-]{0,4}$/u.exec(line) ?? [];
+  return (
+    text !== undefined &&
+    /[\p{L}\p{N})]$/u.test(text) &&
+    matches({ names: readNames(text), open: false }, name)
+  );
+};
+
+// Words that say nothing on their own, in the languages of the app.
+const SMALL_WORDS = new Set("a an the of my your our and mga ang sa ng nga ug at".split(" "));
+// "Worked examples" are examples. "Non-examples" and "Safety procedures" may be another part.
+const PLAIN_START = /^(?:learning|worked|sample|final|brief|short) /;
+// Common names for the same part. A list, since a word they share is not enough: "Equity" in a
+// balance sheet is not the "Statement of changes in equity", nor is "Answer" an answer key.
+const SAME_PART = [
+  ["answer key", "answers", "key answers", "key to correction"],
+  ["references", "reference list", "list of references", "bibliography", "works cited", "sources"],
+  ["objectives", "goals", "learning goals"],
+  ["statement of the problem", "problem statement", "the problem", "problem"],
+  ["explained simply", "simple explanation"],
+  ["quick check", "check yourself", "check your understanding"],
+];
+
+// "Answers" and "Answer" are one word here.
+const wordsOf = (name: string) =>
+  (name.match(/[\p{L}\p{N}']+/gu) ?? [])
+    .filter((word) => !SMALL_WORDS.has(word))
+    .map((word) => word.replace(/ies$/, "y").replace(/(?<![sui])s$/, ""));
+
+// Whether a heading is another name for a part: the same words ("Conclusions"), a word before
+// them that changes little ("Worked examples"), or a name in the list above.
+function isOtherName(heading: string, part: string) {
+  if (SAME_PART.some((same) => same.includes(heading) && same.includes(part))) return true;
+  const [has, wants] = [wordsOf(heading), wordsOf(part)];
+  if (wants.length === 0) return false;
+  return (
+    [...has].sort().join(" ") === [...wants].sort().join(" ") ||
+    (PLAIN_START.test(has.join(" ")) && has.slice(1).join(" ") === wants.join(" "))
+  );
+}
+
+// The one line that is another name for each part with no line of its own. It is written as the
+// parts that are there are, as a heading of their size or in bold, and it stands where the
+// format has the part. So "**Answer**" inside the test items is no answer key, and the title of
+// the answer is no part. A line that fits two parts, or is there twice, says nothing.
+function findRenamed(marks: Mark[], names: Name[], places: number[][]) {
+  const renamed = new Map<Name, number>();
+  const taken = new Set(places.flat());
+  // 0 is a line in bold. Each part counts once for a size, and a heading before bold.
+  const sizes = places.map((at) => new Set(at.map((place) => marks[place].level ?? 0)));
+  const count = (size: number) => sizes.filter((of) => of.has(size)).length;
+  const usual = [1, 2, 3, 4, 5, 6, 0].sort((a, b) => count(b) - count(a))[0];
+  if (taken.size === 0) return renamed;
+  const lines = marks.map(({ line = "", isBold, level = 0 }, at) =>
+    level === usual && (level || isBold) && !taken.has(at)
+      ? readName(line.slice(0, MAX_NAME).replace(/\s*\([^()]*\)[\s:.]*$/, "")).rest
+      : "",
+  );
+  const times = new Map<string, number>();
+  for (const line of lines) times.set(line, (times.get(line) ?? 0) + 1);
+  lines.forEach((line, at) => {
+    if (!line || times.get(line)! > 1) return;
+    const fits = names.flatMap(({ rest }, i) => (isOtherName(line, rest) ? [i] : []));
+    const [part] = fits;
+    if (fits.length !== 1 || places[part].length > 0 || renamed.has(names[part])) return;
+    const isInPlace =
+      places.slice(0, part).flat().every((other) => other < at) &&
+      places.slice(part + 1).flat().every((other) => other > at);
+    if (isInPlace) renamed.set(names[part], at);
+  });
+  return renamed;
+}
+
 // An answer with several problems names a part more than once, and may leave out a step in one
 // of them, or say the formula once for all. So the order says nothing there.
 const isInOrder = (places: number[][]) =>
@@ -151,9 +266,17 @@ const isInOrder = (places: number[][]) =>
 type Reading = { names: Name[]; open: boolean };
 
 // What the check looks at, in the order of the answer: a line that can name a part, with the
-// ways to read it, or a blank, with what it asks for. `inList`: a plain item of a
-// list. `level`: of a heading.
-type Mark = { level?: number; reads?: Reading[]; inList?: boolean; blank?: string };
+// ways to read it, a blank, with what it asks for, or `{}` for anything else that is there.
+// `inList`: a plain item of a list. `level`: of a heading. `line`: its text as it is.
+// `isBold`: all of a line.
+type Mark = {
+  level?: number;
+  reads?: Reading[];
+  inList?: boolean;
+  line?: string;
+  isBold?: boolean;
+  blank?: string;
+};
 
 // A heading, a line of its own, a start in bold, and the start of an item in a numbered list
 // can name a part. A code block has no names and no blanks.
@@ -162,12 +285,17 @@ function marksOf(block: Block): Mark[] {
   switch (block.type) {
     case "heading":
       return [
-        { level: block.level, reads: [read(plainText(block.runs), true)] },
+        {
+          level: block.level,
+          line: plainText(block.runs).trim(),
+          reads: [read(plainText(block.runs), true)],
+        },
         ...blanksOf(block.runs),
       ];
     case "paragraph":
       return [
-        ...linesOf(block.runs).map((runs) => {
+        ...linesOf(block.runs).flatMap((runs): Mark[] => {
+          if (!plainText(runs).trim()) return [];
           // An emoji can stand before the bold.
           const from = Math.max(runs.findIndex(({ text }) => /[\p{L}\p{N}]/u.test(text)), 0);
           const rest = runs.slice(from);
@@ -177,14 +305,16 @@ function marksOf(block: Block): Mark[] {
           const isLabel =
             /[:.–—-]\s*$/.test(plainText(bold)) ||
             !/^\s*[\p{L}\p{N}]/u.test(plainText(rest.slice(bold.length)));
-          return {
+          return [{
+            line: plainText(runs).trim(),
+            isBold: end < 0,
             reads: [
               ...(bold.length > 0 && isLabel ? [read(plainText(bold), true)] : []),
               read(plainText(runs), false),
               // "Examples: a leaf."
               read(/^[^:]*(?=:\s)/.exec(plainText(runs))?.[0] ?? "", false),
             ],
-          };
+          }];
         }),
         ...blanksOf(block.runs),
       ];
@@ -193,30 +323,37 @@ function marksOf(block: Block): Mark[] {
         const isNumbered = ticked === undefined && /[\p{L}\p{N}]/u.test(label);
         const { number } = readName(`${label} x`);
         return blocks.flatMap((inner, i) =>
-          marksOf(inner).flatMap(({ reads, blank }, at): Mark[] => {
-            if (blank !== undefined) return [{ blank }];
-            if (ticked !== undefined || i > 0 || !reads) return [];
+          marksOf(inner).flatMap((mark, at): Mark[] => {
+            const { reads } = mark;
+            if (ticked !== undefined || i > 0 || !reads) return [withoutName(mark)];
             // Text right under a list, with no empty line between, is read as part of its last item.
-            if (at > 0) return [{ reads }];
+            if (at > 0) return [mark];
             // "- Key ideas" is an item. "- **Key ideas:** ..." is a label.
             const isLabel = reads.some(({ open }) => open);
-            if (!isNumbered) return isLabel ? [{ reads: reads.filter(({ open }) => open) }] : [];
+            if (!isNumbered) {
+              return [isLabel ? { ...mark, reads: reads.filter(({ open }) => open) } : withoutName(mark)];
+            }
             const numbered = reads.map(({ names, open }) => ({
               names: names.map((name) => ({ ...name, number: name.number ?? number })),
               open,
             }));
-            return [{ reads: numbered, inList: !isLabel && block.items.length > 1 }];
+            return [{ ...mark, reads: numbered, inList: !isLabel && block.items.length > 1 }];
           }),
         );
       });
     case "quote":
-      return block.blocks.flatMap(marksOf).filter(({ blank }) => blank !== undefined);
+      return block.blocks.flatMap(marksOf).map(withoutName);
     case "table":
-      return [...(block.header ?? []), ...block.rows.flat()].flatMap(blanksOf);
-    default:
+      return [{}, ...[...(block.header ?? []), ...block.rows.flat()].flatMap(blanksOf)];
+    case "rule":
       return [];
+    default:
+      return [{}];
   }
 }
+
+// Something is there, but it cannot name a part.
+const withoutName = ({ blank }: Mark): Mark => ({ blank });
 
 // The runs of a paragraph, line by line.
 function linesOf(runs: Run[]): Run[][] {

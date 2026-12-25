@@ -871,6 +871,7 @@ export const en = {
   "checkAnswer.title": "Check what's missing",
   "checkAnswer.count": (count: number) => `${count} ${count === 1 ? "thing" : "things"} to look at`,
   "checkAnswer.missing": (headings: string) => `No heading found for: ${headings}.`,
+  "checkAnswer.empty": (headings: string) => `Nothing found under: ${headings}.`,
   "checkAnswer.order": (headings: string) => `The parts are in another order than the format. Yours: ${headings}.`,
   "checkAnswer.blanks": (count: number, what: string) =>
     `${count} ${count === 1 ? "blank" : "blanks"} still to fill${what ? `, such as: ${what}` : ""}.`,
