@@ -63,9 +63,7 @@ export function PartFields({
           autoComplete="off"
           className="bg-background"
         />
-        <div id={`${id}-title-error`}>
-          <ErrorText>{problem?.box === "title" && <Say k={problem.message} />}</ErrorText>
-        </div>
+        <ErrorText id={`${id}-title-error`}>{problem?.box === "title" && <Say k={problem.message} />}</ErrorText>
       </div>
       <fieldset className="min-w-0 space-y-2">
         <legend className="text-sm font-semibold">
@@ -116,9 +114,7 @@ export function PartFields({
           rows={3}
           className="bg-background"
         />
-        <div id={`${id}-what-error`}>
-          <ErrorText>{problem?.box === "what" && <Say k={problem.message} />}</ErrorText>
-        </div>
+        <ErrorText id={`${id}-what-error`}>{problem?.box === "what" && <Say k={problem.message} />}</ErrorText>
       </div>
     </>
   );

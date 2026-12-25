@@ -422,6 +422,17 @@
   }
 }
 
+/* `space-y-*` puts its gap under each child, so the last one that shows would keep a gap for an
+   empty message that is hidden after it, and the box would have more room below than above. */
+@layer utilities {
+  :where(
+    [class*="space-y-"]
+      > :has(~ .empty\:hidden:empty):not(:has(~ :not(.empty\:hidden:empty)))
+  ) {
+    margin-block-end: 0;
+  }
+}
+
 /*
  * Ink stamp buttons (src/components/ui/button.tsx). The ink grows from the tap point
  * over 0.35 s, the text turns to `--ink-text` with it, then both fade back. A solid

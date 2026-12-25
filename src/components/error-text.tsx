@@ -3,9 +3,9 @@ import { SayMessage } from "@/components/say";
 
 // Always on the page, so a screen reader announces the text when it appears.
 // A message from the server is in English. It shows in the device's language.
-export function ErrorText({ children }: { children: ReactNode }) {
+export function ErrorText({ id, children }: { id?: string; children: ReactNode }) {
   return (
-    <p role="alert" className="text-destructive empty:hidden">
+    <p id={id} role="alert" className="text-destructive empty:hidden">
       {typeof children === "string" ? <SayMessage message={children} /> : children}
     </p>
   );
