@@ -54,6 +54,31 @@ test("Home's card has today's date, and on a phone a gear at the top opens Setti
   await expect(gear(page)).toHaveAttribute("aria-current", "page");
 });
 
+test("a tap on the gear before the rest of the menu has started breaks nothing", async ({
+  home: page,
+}) => {
+  test.skip(isWide(page), "only for a phone's gear");
+  // React starts the gear before the bottom bar. This taps it as soon as it is ready, which
+  // is too early for the bar about half of the time, so it goes through this a few times.
+  await page.addInitScript(() => {
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = () => {
+      const gear = document.querySelector<HTMLElement>("header > a[href='/settings']");
+      const ready = gear && Object.keys(gear).some((key) => key.startsWith("__reactProps"));
+      if (ready) gear.click();
+      else port2.postMessage(null);
+    };
+    port2.postMessage(null);
+  });
+  for (let i = 0; i < 10; i++) {
+    await page.goto("/", { waitUntil: "commit" });
+    await title(page, "Settings");
+    // The bar has caught up with the new page. `pageErrors` fails the test on a mismatch.
+    await expect(gear(page)).toHaveAttribute("aria-current", "page");
+    await expect(plus(page)).toHaveCount(0);
+  }
+});
+
 test("a note written from Study stays with Study", async ({ home: page }) => {
   await menu(page, "Study").click();
   await title(page, "Study");

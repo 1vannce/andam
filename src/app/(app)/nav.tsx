@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import {
   CardsIcon,
   CheckSquareIcon,
@@ -18,6 +17,7 @@ import { Say } from "@/components/say";
 import { buttonVariants } from "@/components/ui/button";
 import { ADD_TASK_HASH } from "@/lib/tasks";
 import type { PlainKey } from "@/lib/text";
+import { usePath } from "@/lib/use-path";
 import { useText } from "@/lib/use-text";
 import { cn } from "@/lib/utils";
 import { BarMenu } from "./bar-menu";
@@ -179,10 +179,10 @@ export function SettingsLink({ pathname }: { pathname?: string }) {
   );
 }
 
-export const SettingsGear = () => <SettingsLink pathname={usePathname()} />;
+export const SettingsGear = () => <SettingsLink pathname={usePath()} />;
 
 export function Nav() {
-  const pathname = usePathname();
+  const pathname = usePath();
   const itemTab = useItemTab();
   return (
     <>

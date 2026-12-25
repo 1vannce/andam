@@ -140,6 +140,9 @@ export const tl: Strings = {
   "tasks.task": "Gawain",
   "tasks.dueOptional": "Deadline (kung gusto)",
   "tasks.status": "Status",
+  // What was found in the words of a new task, such as "Lab report Friday Biology".
+  "tasks.useFound": (title: string, date: string | null, subject?: string, today?: string) =>
+    `Gamitin: ${[title, date && `deadline ${formatShortDay(date, today, DAYS)}`, subject].filter(Boolean).join(", ")}`,
   "tasks.add": "Magdagdag ng gawain",
   "tasks.empty": "Wala kang gawain ngayon",
   "tasks.emptyText": "Enjoy ang pahinga.",

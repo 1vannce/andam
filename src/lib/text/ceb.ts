@@ -140,6 +140,9 @@ export const ceb: Strings = {
   "tasks.task": "Buluhaton",
   "tasks.dueOptional": "Deadline (kung gusto)",
   "tasks.status": "Status",
+  // What was found in the words of a new task, such as "Lab report Friday Biology".
+  "tasks.useFound": (title: string, date: string | null, subject?: string, today?: string) =>
+    `Gamita: ${[title, date && `deadline ${formatShortDay(date, today, DAYS)}`, subject].filter(Boolean).join(", ")}`,
   "tasks.add": "Dugangi og buluhaton",
   "tasks.empty": "Wala kay buluhaton karon",
   "tasks.emptyText": "Enjoy sa pahulay.",
