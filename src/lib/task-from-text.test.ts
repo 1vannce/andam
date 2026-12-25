@@ -63,6 +63,7 @@ test("a date with a month, also past the end of the year", () => {
   expect(day("due Jan 5")?.dueDate).toBe("2027-01-05");
   expect(day("Enero 5")?.dueDate).toBe("2027-01-05");
   expect(day("Dec 28, 2027")).toEqual({ title: "Lab report", dueDate: "2027-12-28", spaceId: null });
+  expect(day("Dec 28,2027")).toEqual({ title: "Lab report", dueDate: "2027-12-28", spaceId: null });
   expect(day("tomorrow", "2026-12-31")?.dueDate).toBe("2027-01-01");
   expect(day("Friday", "2026-12-31")?.dueDate).toBe("2027-01-01");
   expect(day("May 5")?.dueDate).toBe("2027-05-05");
@@ -78,6 +79,9 @@ test("nothing when a day can mean something else", () => {
     "noong Lunes", "niadtong Lunes", "sunod na Lunes", "until Friday", "hanggang Biyernes",
     "Monday 4 Jan", "Monday 01/04", "Dec 28 to 30", "Dec 28, 30", "Dec 28 or 29", "Dec 30, 1896",
     "Good Friday", "with Mr. Domingo",
+    // A small word between the warning and the day.
+    "before this Friday", "bago ang Biyernes", "hangtod karong Biyernes", "not due tomorrow", "until the Friday",
+    "dili ugma", "hindi bukas", "Dec 5 ka pahina",
     "Monday-Friday", "today's lesson", "Fridays", "Dec 281", "28",
   ]) {
     expect(day(text), text).toBeUndefined();
@@ -103,6 +107,15 @@ test("a subject only by whole words, and only when one fits", () => {
     spaceId: null,
   });
   expect(taskFromText("Quiz Biology", FRIDAY, [biology, { id: "2", name: "biology" }])).toBeUndefined();
+  // "IT" is also a word, so only in capitals.
+  const it = [{ id: "it", name: "IT" }];
+  expect(taskFromText("Finish it tomorrow", FRIDAY, it)).toEqual({
+    title: "Finish it",
+    dueDate: "2026-12-26",
+    spaceId: null,
+  });
+  expect(taskFromText("Print it", FRIDAY, it)).toBeUndefined();
+  expect(taskFromText("Quiz IT tomorrow", FRIDAY, it)?.spaceId).toBe("it");
   expect(taskFromText("Quiz C++ Monday", FRIDAY, [{ id: "c", name: "C++" }])?.spaceId).toBe("c");
 });
 
@@ -148,6 +161,10 @@ test("the words that are left still make a title", () => {
   expect(title("Quiz Friday, Biology.")).toBe("Quiz.");
   expect(title("Print 2 copies, Friday, blue ink")).toBe("Print 2 copies, blue ink");
   expect(title("Program in C# Friday")).toBe("Program in C#");
+  expect(title("Lab report, by Friday!")).toBe("Lab report!");
+  expect(title("Review notes, due Friday?")).toBe("Review notes?");
+  // A name before "by" is not the name of a day.
+  expect(title("Talk to Prof by Friday")).toBe("Talk to Prof");
   // Numbers that are not another day.
   expect(read("Quiz Friday, 10 items")?.dueDate).toBe("2027-01-01");
   expect(read("Week 5 essay Dec 28 at 5pm")).toMatchObject({ title: "Week 5 essay at 5pm", dueDate: "2026-12-28" });

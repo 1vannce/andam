@@ -37,12 +37,14 @@ const OTHER_WEEK = [
   "next", "last", "every", "each", "sunod", "matag", "kada", "semana", "niadtong",
   "susunod", "nakaraang", "tuwing", "noong",
 ];
-// With one of these before it, a day is not the one the task is due, or is a name.
+// With one of these before it, a day is not the one the task is due.
 const NOT_THAT_DAY = [
   "before", "after", "since", "from", "until", "than", "not",
   "una sa", "human sa", "gikan sa", "hangtod", "hantod", "bago", "pagkatapos ng", "mula", "hanggang",
-  "good", "black", "ash", "mr", "ms", "mrs", "dr", "prof",
+  "dili", "wala", "hindi",
 ];
+// With one of these right before it, a day is a name.
+const NAMES = ["good", "black", "ash", "mr", "ms", "mrs", "dr", "prof"];
 // These go away with the day or the subject they lead to.
 const TO_A_DAY = ["due", "deadline", "on", "by", "this", "for", "sa", "ng", "og", "para", "kay", "karong", "ngayong"];
 const TO_A_SUBJECT = ["in", "for", "sa", "ng", "og", "para"];
@@ -63,16 +65,18 @@ const oneOf = (words: string[]) =>
 // Whole words only. A hyphen or an apostrophe is part of a word, as in "today's".
 const START = "(?<![\\p{L}\\p{N}'’-])";
 const END = "(?![\\p{L}\\p{N}'’-])";
-const whole = (inside: string) => new RegExp(START + inside + END, "giu");
+const whole = (inside: string, flags = "giu") => new RegExp(START + inside + END, flags);
 
 const DAY = whole(oneOf([...TODAY, ...TOMORROW, ...DAY_NAMES.flat()]));
-// "Dec 28", "December 28th" or "Dec 28, 2026".
-const DATE = whole(`(${oneOf(MONTHS.flat())})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?`);
+// "Dec 28", "December 28th", "Dec 28, 2026" or "Dec 28,2026".
+const DATE = whole(`(${oneOf(MONTHS.flat())})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:(?:,\\s*|\\s+)(\\d{4}))?`);
 const has = (words: string[]) => new RegExp(whole(oneOf(words)).source, "iu");
 const HAS_UNSURE = has(UNSURE);
 const HAS_OTHER_WEEK = has(OTHER_WEEK);
 // "Dec 28-30", "Dec 28 to 30" and "Dec 28, 30", but not "Dec 28, 5pm".
 const MORE_DAYS = /^(?:\s*[-–—/,&]\s*|\s+(?:to|or|and|until|ug|o|hanggang|hangtod)\s+)\d{1,2}(?![\d:]|\s*[ap]\.?m)/iu;
+// "Dec 5 ka pahina" counts pages.
+const COUNTS = /^\s+ka\s/iu;
 // Another date in the rest of the text: "4 Jan", "Jan 4" or "01/04".
 const OTHER_DATE = new RegExp(
   `\\d(?:st|nd|rd|th)?\\s+${oneOf(MONTHS.flat())}${END}|${START}${oneOf(MONTHS.flat())}\\.?\\s+\\d|\\d/\\d`,
@@ -80,11 +84,17 @@ const OTHER_DATE = new RegExp(
 );
 const endsIn = (words: string[], more = "") =>
   new RegExp(`(?:${START}${oneOf(words)}${more}[\\s:]*)+$`, "iu");
-const ENDS_IN_NOT = endsIn(NOT_THAT_DAY, "\\.?");
+const ENDS_IN_NOT = endsIn(NOT_THAT_DAY);
+const ENDS_IN_NAME = endsIn(NAMES, "\\.?");
 const ENDS_IN_NEED = endsIn(NEEDS_NEXT);
 const STARTS_IN_NEED = new RegExp(`^\\s*(?:&|${oneOf(NEEDS_LAST)}${END})`, "iu");
 const BEFORE_DAY = endsIn(TO_A_DAY);
+// Can stand between a word of `NOT_THAT_DAY` and the day, as in "bago ang Biyernes".
+const BETWEEN = endsIn([...TO_A_DAY, "the", "ang"]);
 const BEFORE_SUBJECT = endsIn(TO_A_SUBJECT);
+
+// A name such as "IT" is also a word, so it counts only in capitals.
+const nameFlags = (name: string) => (/^\p{Lu}{1,2}$/u.test(name) ? "gu" : "giu");
 
 const hasWords = (text: string) => /[\p{L}\p{N}]/u.test(text);
 
@@ -112,7 +122,7 @@ export function taskFromText(
 
   const fits = subjects.flatMap(({ id, name }) => {
     const words = name.normalize("NFC").trim();
-    const found = words ? [...title.matchAll(whole(oneOf([words])))] : [];
+    const found = words ? [...title.matchAll(whole(oneOf([words]), nameFlags(words)))] : [];
     return found.length > 0 ? [{ id, found }] : [];
   });
   const subject = fits.length === 1 ? fits[0] : undefined;
@@ -144,8 +154,10 @@ function findDay(text: string, today: string): (Found & { date: string }) | "uns
   const [{ match, date }] = all;
   const before = text.slice(0, match.index);
   const after = text.slice(match.index + match[0].length);
-  if (all.length > 1 || !date || HAS_OTHER_WEEK.test(text) || ENDS_IN_NOT.test(before)) return "unsure";
-  if (OTHER_DATE.test(`${before} ; ${after}`) || (dates.length > 0 && MORE_DAYS.test(after))) return "unsure";
+  if (all.length > 1 || !date || HAS_OTHER_WEEK.test(text) || ENDS_IN_NAME.test(before)) return "unsure";
+  if (ENDS_IN_NOT.test(before) || ENDS_IN_NOT.test(before.replace(BETWEEN, ""))) return "unsure";
+  if (OTHER_DATE.test(`${before} ; ${after}`)) return "unsure";
+  if (dates.length > 0 && (MORE_DAYS.test(after) || COUNTS.test(after))) return "unsure";
   return { index: match.index, length: match[0].length, date };
 }
 
@@ -186,5 +198,5 @@ const tidy = (text: string) =>
     .replace(/\(\s*\)/g, "")
     .replace(/\s+/g, " ")
     .replace(/ (?=[,.;:!?)])/g, "")
-    .replace(/,(?=[,.;:])/g, "")
+    .replace(/[,;:](?=[,.;:!?])/g, "")
     .replace(/^[\s,.;:–—-]+|(?:[\s,;:–—-]| #)+$/g, "");
