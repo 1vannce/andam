@@ -113,6 +113,11 @@ test("a part that sounds like the user's own work becomes hers with one tap, and
   // The note changes nothing by itself.
   await expect(page.getByRole("radio", { name: "The AI writes it", checked: true })).toHaveCount(4);
 
+  // A part whose heading she changes keeps its button, with the new heading.
+  await page.locator('input[value="Procedure"]').fill("Steps we took");
+  await expect(mine("Steps we took")).toBeVisible();
+  await page.locator('input[value="Steps we took"]').fill("Procedure");
+
   await mine("Materials").click();
   await expect(page.locator("p", { hasText: /^Changed\. "Materials"/ })).toBeFocused();
   await expect(mine("Materials")).toHaveCount(0);

@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { soundsLikeOwnWork } from "./own-work";
+import { addReady, toDraft } from "@/app/(app)/formats/new/format-draft";
+import { ownWorkLeft, soundsLikeOwnWork } from "./own-work";
 import { readFormatAnswer } from "./sample-format";
 
 const LIMITS = { name: 80, title: 80, instructions: 500, parts: 20, rule: 200, rules: 20 };
@@ -75,4 +76,21 @@ test.each([
   ["Body", "Three paragraphs, each with one main idea."],
 ])("%s is left to the AI", (title, write) => {
   expect(noted([[title, write]])).toEqual([]);
+});
+
+test("a part keeps its note while its heading changes, and a new part does not take it over", () => {
+  const sections = [
+    { title: "I. Objectives", instructions: "Two." },
+    { title: "II. Materials", instructions: "A list." },
+  ];
+  const { parts } = toDraft({ name: "", sections, rules: [] });
+  const keys = (now: typeof parts) => ownWorkLeft(sections, now).map(({ key }) => key);
+  expect(keys(parts)).toEqual([1]);
+  expect(keys([parts[0], { ...parts[1], title: "" }])).toEqual([1]);
+  expect(keys([{ ...parts[1], title: "Materials" }, parts[0]])).toEqual([1]);
+
+  // The new part gets the key of the last one, which was removed.
+  const added = addReady([parts[0]], { title: "Steps", instructions: "A numbered list." });
+  expect(added.key).toBe(1);
+  expect(keys(added.parts)).toEqual([]);
 });

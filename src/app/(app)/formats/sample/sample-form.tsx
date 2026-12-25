@@ -11,7 +11,7 @@ import { Button, WRAPPING } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { AiShare } from "@/db/ai-turns";
 import { draftKey, draftsCleared, read, store, useStored } from "@/lib/device-store";
-import { soundsLikeOwnWork } from "@/lib/own-work";
+import { ownWorkLeft } from "@/lib/own-work";
 import { itemsToLines } from "@/lib/page-lines";
 import { readFormatAnswer, samplePrompt, type ReadFormat } from "@/lib/sample-format";
 import { useCopy } from "@/lib/use-copy";
@@ -444,9 +444,11 @@ function OwnWork({ format, changedKey }: { format: ReadFormat; changedKey: strin
   const t = useText();
   const kept = useStored(changedKey);
   const draft = useMemo(() => readDraft(kept) ?? toDraft(format), [kept, format]);
-  // Only the AI's own parts, so the note does not come and go while she types a new one.
-  const found = new Set(format.sections.filter(soundsLikeOwnWork).map(({ title }) => title));
-  const left = draft.parts.filter(({ title, blank }) => blank === "ai" && found.has(title));
+  const left = ownWorkLeft(format.sections, draft.parts).map(({ key, title }) => ({
+    key,
+    // She can empty the heading while she changes it.
+    title: title.trim() || format.sections[key].title,
+  }));
   // A new object for each tap, so focus moves for the same part again too.
   const [changed, setChanged] = useState<{ key: number; title: string }>();
   // She can change it back below, or remove it.

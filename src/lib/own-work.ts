@@ -31,3 +31,20 @@ export function soundsLikeOwnWork({ title, instructions }: { title: string; inst
   if (names.some((name) => OWN_HEADING.test(name) && !THINKING.test(name))) return true;
   return !THINKING.test(title) && HAPPENED.some((words) => words.test(instructions));
 }
+
+// The parts of a draft that the AI still writes and that sounded like the student's own work
+// when the AI found them. A part keeps its place in `sections` as its key, so its heading can
+// change. A new part can get the key of a removed one, but shares none of its text.
+export function ownWorkLeft<
+  P extends { key: number; title: string; instructions: string; blank: string },
+>(sections: { title: string; instructions: string }[], parts: P[]): P[] {
+  return parts.filter(({ key, title, instructions, blank }) => {
+    const found = sections[key];
+    return (
+      blank === "ai" &&
+      found !== undefined &&
+      soundsLikeOwnWork(found) &&
+      (title === found.title || instructions === found.instructions)
+    );
+  });
+}
