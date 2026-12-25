@@ -9,9 +9,9 @@ const DAY_NAMES = [
   ["sunday", "domingo", "dominggo"],
   ["monday", "lunes"],
   ["tuesday", "martes"],
-  ["wednesday", "miyerkules", "miyerkoles", "mierkoles"],
-  ["thursday", "huwebes"],
-  ["friday", "biyernes"],
+  ["wednesday", "miyerkules", "miyerkoles", "mierkoles", "merkules"],
+  ["thursday", "huwebes", "webes"],
+  ["friday", "biyernes", "byernes"],
   ["saturday", "sabado"],
 ];
 const TODAY = ["today", "karong adlawa", "ngayong araw"];
@@ -32,14 +32,26 @@ const MONTHS = [
 ];
 // A week or a Sunday, and now or today.
 const UNSURE = ["linggo", "karon", "ngayon"];
-// With one of these before it, a day is another one, or not the day the task is due.
+// With one of these anywhere, a day can be in another week, or over.
+const OTHER_WEEK = [
+  "next", "last", "every", "each", "sunod", "matag", "kada", "semana", "niadtong",
+  "susunod", "nakaraang", "tuwing", "noong",
+];
+// With one of these before it, a day is not the one the task is due, or is a name.
 const NOT_THAT_DAY = [
-  "next", "last", "every", "before", "after", "since", "from",
-  "sunod", "sunod nga", "matag", "kada", "una sa", "human sa", "gikan sa",
-  "susunod na", "nakaraang", "tuwing", "bago", "pagkatapos ng", "mula",
+  "before", "after", "since", "from", "until", "than", "not",
+  "una sa", "human sa", "gikan sa", "hangtod", "hantod", "bago", "pagkatapos ng", "mula", "hanggang",
+  "good", "black", "ash", "mr", "ms", "mrs", "dr", "prof",
 ];
 // These go away with the day or the subject they lead to.
-const LEADS = ["due", "deadline", "on", "by", "this", "in", "for", "sa", "ng", "og", "para", "karong", "ngayong"];
+const TO_A_DAY = ["due", "deadline", "on", "by", "this", "for", "sa", "ng", "og", "para", "kay", "karong", "ngayong"];
+const TO_A_SUBJECT = ["in", "for", "sa", "ng", "og", "para"];
+// The title needs a subject that comes after one of these, or before one of the others.
+const NEEDS_NEXT = [
+  "to", "about", "of", "with", "from", "on", "by", "and", "or", "the", "ang", "ug",
+  "bahin sa", "mahitungod sa", "tungkol sa",
+];
+const NEEDS_LAST = ["and", "or", "vs", "ug", "at", "is"];
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // Longest first, so "sept" is not read as "sep".
@@ -55,10 +67,26 @@ const whole = (inside: string) => new RegExp(START + inside + END, "giu");
 
 const DAY = whole(oneOf([...TODAY, ...TOMORROW, ...DAY_NAMES.flat()]));
 // "Dec 28", "December 28th" or "Dec 28, 2026".
-const DATE = whole(`(${oneOf(MONTHS.flat())})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(20\\d\\d))?`);
-const HAS_UNSURE = new RegExp(whole(oneOf(UNSURE)).source, "iu");
-const ENDS_IN_NOT = new RegExp(`${START}${oneOf(NOT_THAT_DAY)}\\s+$`, "iu");
-const ENDS_IN_LEADS = new RegExp(`(?:${START}${oneOf(LEADS)}[\\s:]*)+$`, "iu");
+const DATE = whole(`(${oneOf(MONTHS.flat())})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?`);
+const has = (words: string[]) => new RegExp(whole(oneOf(words)).source, "iu");
+const HAS_UNSURE = has(UNSURE);
+const HAS_OTHER_WEEK = has(OTHER_WEEK);
+// "Dec 28-30", "Dec 28 to 30" and "Dec 28, 30", but not "Dec 28, 5pm".
+const MORE_DAYS = /^(?:\s*[-–—/,&]\s*|\s+(?:to|or|and|until|ug|o|hanggang|hangtod)\s+)\d{1,2}(?![\d:]|\s*[ap]\.?m)/iu;
+// Another date in the rest of the text: "4 Jan", "Jan 4" or "01/04".
+const OTHER_DATE = new RegExp(
+  `\\d(?:st|nd|rd|th)?\\s+${oneOf(MONTHS.flat())}${END}|${START}${oneOf(MONTHS.flat())}\\.?\\s+\\d|\\d/\\d`,
+  "iu",
+);
+const endsIn = (words: string[], more = "") =>
+  new RegExp(`(?:${START}${oneOf(words)}${more}[\\s:]*)+$`, "iu");
+const ENDS_IN_NOT = endsIn(NOT_THAT_DAY, "\\.?");
+const ENDS_IN_NEED = endsIn(NEEDS_NEXT);
+const STARTS_IN_NEED = new RegExp(`^\\s*(?:&|${oneOf(NEEDS_LAST)}${END})`, "iu");
+const BEFORE_DAY = endsIn(TO_A_DAY);
+const BEFORE_SUBJECT = endsIn(TO_A_SUBJECT);
+
+const hasWords = (text: string) => /[\p{L}\p{N}]/u.test(text);
 
 type Found = { index: number; length: number };
 type Subject = { id: string; name: string };
@@ -78,7 +106,7 @@ export function taskFromText(
     if (day === "unsure") return undefined;
     if (day) {
       dueDate = day.date;
-      title = without(title, day);
+      title = without(title, day, BEFORE_DAY);
     }
   }
 
@@ -88,17 +116,18 @@ export function taskFromText(
     return found.length > 0 ? [{ id, found }] : [];
   });
   const subject = fits.length === 1 ? fits[0] : undefined;
-  // In the middle, as in "Read Biology notes", the name is part of what the title says.
-  const atEdge = subject?.found
+  // In "Read Biology notes" or "Read about Biology", the title needs the name too.
+  const extra = subject?.found
     .map((match) => ({ index: match.index, length: match[0].length }))
-    .findLast(
-      ({ index, length }) =>
-        !/[\p{L}\p{N}]/u.test(title.slice(0, index)) ||
-        !/[\p{L}\p{N}]/u.test(title.slice(index + length)),
-    );
-  if (atEdge) title = without(title, atEdge);
+    .findLast(({ index, length }) => {
+      const before = title.slice(0, index);
+      const after = title.slice(index + length);
+      if (!hasWords(before)) return !STARTS_IN_NEED.test(after);
+      return !hasWords(after) && !ENDS_IN_NEED.test(before) && !/&\s*$/.test(before);
+    });
+  if (extra) title = without(title, extra, BEFORE_SUBJECT);
 
-  if ((!dueDate && !subject) || !/[\p{L}\p{N}]/u.test(title)) return undefined;
+  if ((!dueDate && !subject) || !hasWords(title)) return undefined;
   return { title: tidy(title), dueDate, spaceId: subject?.id ?? null };
 }
 
@@ -113,10 +142,10 @@ function findDay(text: string, today: string): (Found & { date: string }) | "uns
   const all = [...days, ...dates];
   if (all.length === 0) return undefined;
   const [{ match, date }] = all;
-  if (all.length > 1 || !date || ENDS_IN_NOT.test(text.slice(0, match.index))) return "unsure";
-  // "Dec 28-30", "Dec 28/29" and "Friday/Saturday" are more than one day.
+  const before = text.slice(0, match.index);
   const after = text.slice(match.index + match[0].length);
-  if (/^\s*[-–—/]\s*\d|^\//.test(after)) return "unsure";
+  if (all.length > 1 || !date || HAS_OTHER_WEEK.test(text) || ENDS_IN_NOT.test(before)) return "unsure";
+  if (OTHER_DATE.test(`${before} ; ${after}`) || (dates.length > 0 && MORE_DAYS.test(after))) return "unsure";
   return { index: match.index, length: match[0].length, date };
 }
 
@@ -144,13 +173,18 @@ function fromDate([, name, day, year]: RegExpExecArray, today: string): string |
 }
 
 // The text with one part taken out, and the small words that led to it.
-function without(text: string, { index, length }: Found): string {
-  const before = text.slice(0, index).replace(ENDS_IN_LEADS, "");
-  return tidy(`${before} ${text.slice(index + length)}`);
+function without(text: string, { index, length }: Found, leads: RegExp): string {
+  const before = text.slice(0, index).replace(leads, "");
+  const after = text.slice(index + length);
+  // "Ugma na ang report" is about the report.
+  return tidy(hasWords(before) ? `${before} ${after}` : after.replace(/^\s+(?:(?:na|nga|ang)\s+)+/iu, ""));
 }
 
+// Closes the gap a part left: spaces, an empty pair of brackets, and marks with nothing to part.
 const tidy = (text: string) =>
   text
+    .replace(/\(\s*\)/g, "")
     .replace(/\s+/g, " ")
-    .replace(/ (?=[,.;:!?])/g, "")
-    .replace(/^[\s,.;:–—-]+|[\s,;:–—-]+$/g, "");
+    .replace(/ (?=[,.;:!?)])/g, "")
+    .replace(/,(?=[,.;:])/g, "")
+    .replace(/^[\s,.;:–—-]+|(?:[\s,;:–—-]| #)+$/g, "");

@@ -74,6 +74,10 @@ test("nothing when a day can mean something else", () => {
     "next Friday", "every Monday", "before Friday", "sunod nga Lunes", "tuwing Martes", "bago Biyernes",
     "Monday or Tuesday", "Friday Dec 28", "Dec 28-30", "Dec 28 - 30", "Friday/Saturday",
     "Feb 30", "Feb 29", "Dec 20, 2026",
+    "Friday next week", "Biyernes sa susunod na semana", "Biyernes sunod", "every other Friday",
+    "noong Lunes", "niadtong Lunes", "sunod na Lunes", "until Friday", "hanggang Biyernes",
+    "Monday 4 Jan", "Monday 01/04", "Dec 28 to 30", "Dec 28, 30", "Dec 28 or 29", "Dec 30, 1896",
+    "Good Friday", "with Mr. Domingo",
     "Monday-Friday", "today's lesson", "Fridays", "Dec 281", "28",
   ]) {
     expect(day(text), text).toBeUndefined();
@@ -127,4 +131,34 @@ test("what is not asked for stays in the title", () => {
     dueDate: "2027-01-01",
     spaceId: null,
   });
+});
+
+test("the words that are left still make a title", () => {
+  const title = (text: string) => read(text)?.title;
+  // Words that only look like they lead to the day or the subject.
+  expect(title("Turn in Friday")).toBe("Turn in");
+  expect(title("Log in tomorrow")).toBe("Log in");
+  expect(title("Read about Biology Monday")).toBe("Read about Biology");
+  expect(title("Report on Biology")).toBe("Report on Biology");
+  expect(title("Basahin tungkol sa Biology")).toBe("Basahin tungkol sa Biology");
+  expect(title("Biology and Math quiz bukas")).toBe("Biology and Math quiz");
+  expect(title("Ugma na ang report")).toBe("report");
+  // Marks that were around them.
+  expect(title("Print notes (due Friday)")).toBe("Print notes");
+  expect(title("Quiz Friday, Biology.")).toBe("Quiz.");
+  expect(title("Print 2 copies, Friday, blue ink")).toBe("Print 2 copies, blue ink");
+  expect(title("Program in C# Friday")).toBe("Program in C#");
+  // Numbers that are not another day.
+  expect(read("Quiz Friday, 10 items")?.dueDate).toBe("2027-01-01");
+  expect(read("Week 5 essay Dec 28 at 5pm")).toMatchObject({ title: "Week 5 essay at 5pm", dueDate: "2026-12-28" });
+  expect(read("Quiz Dec 28, 5pm")?.dueDate).toBe("2026-12-28");
+});
+
+test("a long title does not slow the typing", () => {
+  const start = performance.now();
+  for (const part of ["due on ", "sa ng ", "( ) ", ", ", "ang na ", "Dec 2 "]) {
+    read(part.repeat(200).slice(0, 200));
+    read(`x ${part.repeat(200).slice(0, 180)} Friday Biology`);
+  }
+  expect(performance.now() - start).toBeLessThan(500);
 });
