@@ -423,11 +423,13 @@
 }
 
 /* `space-y-*` puts its gap under each child, so the last one that shows would keep a gap for an
-   empty message that is hidden after it, and the box would have more room below than above. */
+   child after it that shows nothing, and the box would have more room below than above. */
 @layer utilities {
   :where(
     [class*="space-y-"]
-      > :has(~ .empty\:hidden:empty):not(:has(~ :not(.empty\:hidden:empty)))
+      > :has(~ :is(.empty\:hidden:empty, .sr-only, [hidden])):not(
+        :has(~ :not(.empty\:hidden:empty, .sr-only, [hidden]))
+      )
   ) {
     margin-block-end: 0;
   }
