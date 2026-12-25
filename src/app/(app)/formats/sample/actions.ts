@@ -38,6 +38,8 @@ export async function formatFromSample(input: { adult: boolean; sample: string }
     settings,
     provider,
     prompt: samplePrompt(parsed.data.sample),
+    // With little thinking, live answers passed over directions, such as which parts are hers.
+    thinking: "medium",
   });
   if (result.status === "ok") return { answer: result.text, share: result.share };
   if (result.status === "shared-used-up") return { share: result.share };

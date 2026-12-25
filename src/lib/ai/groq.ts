@@ -14,7 +14,7 @@ export function groqProvider(
 ): AiProvider {
   return {
     name: "Groq",
-    async answer(prompt) {
+    async answer(prompt, thinking = "low") {
       let response: Response;
       try {
         response = await send(URL, {
@@ -29,7 +29,7 @@ export function groqProvider(
             max_completion_tokens: MAX_ANSWER_TOKENS,
             // Less thinking leaves more of the minute's tokens for the answer. Only
             // reasoning models take it; others refuse the request.
-            ...(model.startsWith("openai/gpt-oss") && { reasoning_effort: "low" }),
+            ...(model.startsWith("openai/gpt-oss") && { reasoning_effort: thinking }),
           }),
           signal: AbortSignal.timeout(TIMEOUT_MS),
         });
