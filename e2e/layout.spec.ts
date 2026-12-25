@@ -73,6 +73,8 @@ const sideways = (page: Page) =>
       const { overflowX } = getComputedStyle(box);
       if (overflowX !== "auto" && overflowX !== "scroll") continue;
       if (box.scrollWidth <= box.clientWidth + 1 || box.offsetParent === null) continue;
+      // The chips on Formats scroll on a phone. Their own test is below.
+      if (innerWidth < 768 && box.matches("[data-chip-row]")) continue;
       // Name the last part that sticks out, so a failure says what to fix. Tables and
       // formulas may scroll inside their own box, as they are meant to.
       const edge = box.getBoundingClientRect().left + box.clientWidth;
@@ -176,6 +178,74 @@ test("no screen scrolls sideways at any width", async ({ home: page, context }) 
     await page.setViewportSize({ width, height: 800 });
     expect.soft(await sideways(page), `study load rows at ${width} px`).toEqual([]);
   }
+});
+
+test("the chips on Formats are one row that scrolls on a phone, and wrap from 768 px", async ({
+  home: page,
+}) => {
+  await page.goto("/formats");
+  const row = page.locator("[data-chip-row]");
+  const chips = row.getByRole("button");
+  await expect(chips.nth(2)).toBeVisible();
+  const measure = () =>
+    row.evaluate((box) => {
+      const all = [...box.querySelectorAll("button")].map((chip) => chip.getBoundingClientRect());
+      return {
+        rows: new Set(all.map(({ top }) => Math.round(top))).size,
+        // A chip that starts on the screen and ends past it.
+        cut: all.some(({ left, right }) => left < innerWidth - 16 && right > innerWidth + 16),
+        page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+  for (const language of ["en", "ceb", "tl"] as const) {
+    await page.evaluate((value) => window.setLanguage(value), language);
+    for (const width of [320, 360, 375, 393, 412, 430]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect
+        .poll(measure, `${language} at ${width} px`)
+        .toEqual({ rows: 1, cut: true, page: 0 });
+    }
+  }
+  await page.evaluate(() => window.setLanguage("en"));
+
+  // The message for a search that finds nothing keeps its distance from the row.
+  await page.getByRole("searchbox").fill("zzzz");
+  const message = page.getByRole("status").filter({ hasText: "zzzz" });
+  await expect(message).toBeVisible();
+  const below = (await row.boundingBox())!;
+  expect((await message.boundingBox())!.y - below.y - below.height).toBeGreaterThanOrEqual(8);
+  await page.getByRole("searchbox").fill("");
+
+  // By keyboard, each chip comes into view with room for its focus ring.
+  await page.setViewportSize({ width: 375, height: 800 });
+  const ringFits = () =>
+    page.evaluate(() => {
+      const chip = document.activeElement!.getBoundingClientRect();
+      const box = document.activeElement!.parentElement!.getBoundingClientRect();
+      const ring = 3;
+      return (
+        chip.left >= box.left + ring &&
+        chip.right <= box.right - ring &&
+        chip.top >= box.top + ring &&
+        chip.bottom <= box.bottom - ring
+      );
+    });
+  const count = await chips.count();
+  await chips.first().focus();
+  for (let i = 1; i < count; i++) {
+    await page.keyboard.press("Tab");
+    await expect(chips.nth(i)).toBeFocused();
+    await expect.poll(ringFits, `chip ${i + 1} by Tab`).toBe(true);
+  }
+  for (let i = count - 2; i >= 0; i--) {
+    await page.keyboard.press("Shift+Tab");
+    await expect(chips.nth(i)).toBeFocused();
+    await expect.poll(ringFits, `chip ${i + 1} by Shift+Tab`).toBe(true);
+  }
+
+  await page.setViewportSize({ width: 768, height: 800 });
+  expect((await measure()).rows).toBeGreaterThan(1);
+  await expect(row).toHaveCSS("overflow-x", "visible");
 });
 
 test("every list has one scrollbar on a laptop", async ({ home: page }) => {
