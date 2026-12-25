@@ -272,10 +272,28 @@ test("a study set holds notes and practice, and is gone through one at a time", 
   await page.goto("/study");
   await page.getByRole("link", { name: "New study set" }).click();
   await page.getByLabel("Name").fill("Biology midterm");
-  await page.getByLabel("Day of the exam (optional)").fill("2030-03-08");
+  // Six weeks from the browser's today, so the day never passes. The page names the year
+  // only when it is not this one.
+  const exam = await page.evaluate(() => {
+    const now = new Date();
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 42);
+    const two = (part: number) => String(part).padStart(2, "0");
+    return {
+      value: `${day.getFullYear()}-${two(day.getMonth() + 1)}-${two(day.getDate())}`,
+      shown: day.toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: day.getFullYear() === now.getFullYear() ? undefined : "numeric",
+      }),
+    };
+  });
+  await page.getByLabel("Day of the exam (optional)").fill(exam.value);
   await page.getByRole("button", { name: "Make the study set" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Biology midterm" })).toBeVisible();
-  await expect(page.getByText(/^Exam: Fri, Mar 8, 2030 · \d+ days left$/).filter({ visible: true })).toBeVisible();
+  await expect(
+    page.getByText(`Exam: ${exam.shown} · 42 days left`, { exact: true }).filter({ visible: true }),
+  ).toBeVisible();
 
   // An empty set shows what can go in it.
   await page.getByRole("checkbox", { name: /^Cells quiz/ }).check();
