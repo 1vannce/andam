@@ -21,6 +21,25 @@ const addFromHome = async (page: Page) => {
 };
 const taskField = (page: Page) => page.getByRole("textbox", { name: "Task", exact: true });
 
+test("the Add task shortcut opens the form when Tasks is already open", async ({ home: page }) => {
+  await openFromMenu(page, "Tasks");
+  await title(page, "Tasks");
+  // A phone can reuse the open window, so only the end of the address changes.
+  const shortcut = () => page.evaluate(() => { window.location.hash = "add"; });
+  for (const time of ["first", "second"]) {
+    await shortcut();
+    await expect(taskField(page), `${time} time`).toBeFocused();
+    await expect(page).toHaveURL(/\/tasks$/);
+    if (time === "first") await page.getByRole("button", { name: "Cancel" }).click();
+  }
+  // With the form open, what was typed stays.
+  await taskField(page).fill("Lab report");
+  await shortcut();
+  await expect(page).toHaveURL(/\/tasks$/);
+  await expect(taskField(page)).toHaveValue("Lab report");
+  await expect(taskField(page)).toBeFocused();
+});
+
 test("a laptop's side menu has every page, with no More and no round +", async ({
   home: page,
 }) => {

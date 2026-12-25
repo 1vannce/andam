@@ -68,7 +68,8 @@ export function TaskList({
   // "Add a task" under the round + (../nav.tsx). From another page it leads to
   // /tasks#add. The mark is then taken off the address, so going back or a reload does
   // not open the form again. Next.js keeps this page after leaving it, and runs this
-  // again on coming back.
+  // again on coming back. The "Add task" shortcut of the installed app (../../manifest.ts)
+  // can also add the mark while this page is open.
   const router = useRouter();
   const root = useRef<HTMLDivElement>(null);
   // A form that was already open, also of another task, keeps what was typed. It may be
@@ -77,22 +78,32 @@ export function TaskList({
     if (!open) setOpen("new");
   });
   useEffect(() => {
-    if (!beside || window.location.hash !== ADD_TASK_HASH) return;
-    // Next.js does not scroll up for an address with a mark.
-    window.scrollTo(0, 0);
-    let frame = requestAnimationFrame(() => {
-      setFilter("all");
-      openForm();
+    if (!beside) return;
+    let frame = 0;
+    const openFromMark = () => {
+      if (window.location.hash !== ADD_TASK_HASH) return;
+      // Next.js does not scroll up for an address with a mark.
+      window.scrollTo(0, 0);
+      cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const field = root.current?.querySelector<HTMLInputElement>("form input");
-        // The form of a done task can be in the closed list of done ones.
-        const done = field?.closest("details");
-        if (done) done.open = true;
-        field?.focus();
+        setFilter("all");
+        openForm();
+        frame = requestAnimationFrame(() => {
+          const field = root.current?.querySelector<HTMLInputElement>("form input");
+          // The form of a done task can be in the closed list of done ones.
+          const done = field?.closest("details");
+          if (done) done.open = true;
+          field?.focus();
+        });
       });
-    });
-    router.replace("/tasks", { scroll: false });
-    return () => cancelAnimationFrame(frame);
+      router.replace("/tasks", { scroll: false });
+    };
+    openFromMark();
+    window.addEventListener("hashchange", openFromMark);
+    return () => {
+      window.removeEventListener("hashchange", openFromMark);
+      cancelAnimationFrame(frame);
+    };
   }, [beside, router]);
 
   const sorted = sortTasks(tasks);
