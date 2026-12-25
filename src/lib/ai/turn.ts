@@ -4,7 +4,7 @@ import { releaseAiTurn, takeAiTurn } from "@/db";
 import type { AiShare, TakenTurn } from "@/db/ai-turns";
 import type { AiAction } from "@/db/schema";
 import { describeError } from "@/db/describe-error";
-import type { AiProvider, AiThinking } from "./provider";
+import type { AiProvider } from "./provider";
 import { todaysRules } from "./usage";
 
 // What came of one try. `share` is what the user has left today, when it is known.
@@ -25,15 +25,12 @@ export async function askWithTurn({
   settings,
   provider,
   prompt,
-  thinking,
 }: {
   // What the answer is for, kept with the turn to see which use of the AI people want.
   action: AiAction;
   settings: { limit: number; total: number; timeZone: string };
   provider: AiProvider;
   prompt: string;
-  // Left out, the AI thinks little.
-  thinking?: AiThinking;
 }): Promise<TurnResult> {
   let turn: TakenTurn;
   try {
@@ -46,7 +43,7 @@ export async function askWithTurn({
   if (turn.status !== "ok") return turn;
   const { share } = turn;
 
-  const result = await provider.answer(prompt, thinking);
+  const result = await provider.answer(prompt);
   if (result.status === "ok") {
     return { status: "ok", text: result.text, cut: result.cut, share, turnId: turn.id };
   }

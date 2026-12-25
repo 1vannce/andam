@@ -29,14 +29,6 @@ test("asks for little thinking only from a reasoning model", async () => {
   expect(JSON.parse(send.mock.calls[1][1].body)).not.toHaveProperty("reasoning_effort");
 });
 
-test("asks for more thinking when told to, and still only from a reasoning model", async () => {
-  const send = vi.fn().mockImplementation(async () => reply(200, answerOf("ok")));
-  await groqProvider("k", "openai/gpt-oss-120b", send).answer("p", "medium");
-  await groqProvider("k", "llama-3.3-70b-versatile", send).answer("p", "medium");
-  expect(JSON.parse(send.mock.calls[0][1].body).reasoning_effort).toBe("medium");
-  expect(JSON.parse(send.mock.calls[1][1].body)).not.toHaveProperty("reasoning_effort");
-});
-
 test("says when the answer stopped before the end", async () => {
   const send = vi.fn().mockResolvedValue(reply(200, answerOf("Half", "length")));
   expect(await groqProvider("k", "m", send).answer("p")).toEqual({
