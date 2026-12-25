@@ -676,7 +676,7 @@ The front page of a project, for people who open its code. For work after school
 - **How to run it:** use the heading "How to run it". Give numbered steps from getting the code to opening the app, with each command in a code block.
 - **How to use it:** use the heading "How to use it". Show the main task from start to end in a few steps.
 - **My part in it:** what the user did on the project, copied from the user's own notes.
-- **Status and license:** use the heading "Status and license". Say what is done, what is not, and the license if the user gives one.
+- **Status and license:** use the heading "Status and license". Say what is done and what is not. Give the license and where to ask for help, if the user gives them.
 - Use only features, commands and tools the user gives. Write [BLANK: what is missing] for the rest.
 - Never put a password, a key or a private address in the file. Give the names of the settings only.
 
@@ -725,7 +725,7 @@ Why the bank balance and the book balance differ, down to the same adjusted bala
 
 What was checked in one area, what was found and what it means. For work after school.
 
-- **Memo heading:** four lines: To, From, Date and Subject. The subject names the client, the area and the period.
+- **Memo heading:** five lines: To, From, Date, Subject and Reviewed by. The subject names the client, the area and the period. Leave Reviewed by empty.
 - **Purpose:** use the heading "Purpose". Say in one or two sentences what this memo answers.
 - **Background:** use the heading "Background". Give the account, its balance and why it matters, from what the user gives.
 - **Work done:** the procedures the user or the team really did, with the samples and the documents seen, copied from the user's own notes.
@@ -754,7 +754,7 @@ A short report a manager can act on. For work after school.
 
 An offer to a client or a manager, with its price and its next step. For work after school.
 
-- **Title and client:** the title of the proposal, who it is for, who it is from and the date.
+- **Title and client:** the title of the proposal, who it is for, who it is from and how to reach them, and the date.
 - **The need:** use the heading "The need". Say the client's problem in the client's own terms, in one paragraph.
 - **What we offer:** use the heading "What we offer". Describe the work and what the client gets, and say what is not part of it.
 - **Schedule:** use the heading "Schedule". Write a table with the columns Step, What happens and When.
@@ -785,7 +785,7 @@ A short email to a client that gets an answer. For work after school.
 - **Greeting:** a greeting with the client's name as the user gives it.
 - **Message:** two or three short paragraphs: the reason for the email first, then what the client needs to know.
 - **What we need from you:** one clear request with its date, or a line that says no answer is needed.
-- **Closing:** a short polite closing, then the name, position and company of the user as given.
+- **Closing:** a short polite closing, then the name, position, company and contact details of the user as given.
 - Use 150 words or fewer, unless the user asks for more.
 - Never promise a price, a date or a refund the user did not give.
 - For bad news, say it in the first paragraph with what happens next.
@@ -809,14 +809,15 @@ A design computation that another engineer can check. For work after school.
 
 What happened on the site in one day. For work after school.
 
-- **Report details:** the project, place, date, weather, hours of work and who made the report, copied from the user.
-- **People and equipment:** how many workers of each trade were there and the equipment used, in a table, copied exactly.
+- **Report details:** the project, place, date, weather, hours of work, any visitors and who made the report, copied from the user.
+- **People and equipment:** how many workers of each trade were there, and each piece of equipment with whether it ran, stood idle or broke down, in a table, copied exactly.
 - **Work done:** use the heading "Work done". List the work of the day by area, with the amounts the user gives.
 - **Materials:** the materials that arrived and were used, with amounts, copied exactly.
 - **Problems and safety:** use the heading "Problems and safety". Give each delay, accident or safety concern the user names, and what was done about it. Write None reported if there are none.
 - **Plan for tomorrow:** use the heading "Plan for tomorrow". List the work planned and what it needs.
 - **Site photos:** the user's own photos of the day, with captions.
 - Never make up a count, an amount, the weather or a visitor.
+- On a day with no work, still make the report and say why.
 - Report an accident as the user tells it, without blame and without the name of the person hurt.
 
 ## 52. Letter to parents
@@ -829,7 +830,7 @@ A letter from a teacher to parents or guardians. For work after school.
 - **What to do:** one clear request and the date it is needed.
 - **Closing:** a thank you, how to reach the teacher as the user gives it, then lines for the name and signature.
 - **Reply slip:** a line to cut on, then a short slip with lines for the name of the learner, the answer, the name of the parent and the signature.
-- Use polite, simple words that any parent can read.
+- Use polite, simple words and short sentences that any parent can read.
 - For a concern about one learner, say what was seen, never a label, and offer to meet.
 - Never put grades or health details of a learner in a letter to the whole class.
 
@@ -837,7 +838,7 @@ A letter from a teacher to parents or guardians. For work after school.
 
 Scores of a class, what they show and who needs help. For work after school.
 
-- **Class details:** lines for the subject, the grade and section, the quarter and the date.
+- **Class details:** lines for the subject, the grade and section, the term or quarter and the date.
 - **Scores:** the user's own table of scores, copied exactly, with learners as numbers or initials.
 - **How it is computed:** use the heading "How it is computed". Give the weight of each component as the user gives it, and work out one example.
 - **Summary of scores:** use the heading "Summary of scores". Write a table with the highest, lowest and average score of each component, from the scores.

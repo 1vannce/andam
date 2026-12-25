@@ -384,7 +384,7 @@
       "sections": [
         {
           "title": "Title and client",
-          "instructions": "The title of the proposal, who it is for, who it is from and the date."
+          "instructions": "The title of the proposal, who it is for, who it is from and how to reach them, and the date."
         },
         {
           "title": "The need",
@@ -484,7 +484,7 @@
         },
         {
           "title": "Closing",
-          "instructions": "A short polite closing, then the name, position and company of the user as given."
+          "instructions": "A short polite closing, then the name, position, company and contact details of the user as given."
         }
       ],
       "rules": [

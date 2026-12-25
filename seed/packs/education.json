@@ -692,7 +692,7 @@
         }
       ],
       "rules": [
-        "Use polite, simple words that any parent can read.",
+        "Use polite, simple words and short sentences that any parent can read.",
         "For a concern about one learner, say what was seen, never a label, and offer to meet.",
         "Never put grades or health details of a learner in a letter to the whole class."
       ]
@@ -710,7 +710,7 @@
       "sections": [
         {
           "title": "Class details",
-          "instructions": "Lines for the subject, the grade and section, the quarter and the date."
+          "instructions": "Lines for the subject, the grade and section, the term or quarter and the date."
         },
         {
           "title": "Scores",

@@ -114,6 +114,10 @@
             {
               "id": "ce-math-quantity",
               "name": "Quantity surveying"
+            },
+            {
+              "id": "ce-math-trades",
+              "name": "Construction trades and specialties"
             }
           ]
         },
@@ -1016,12 +1020,12 @@
       "sections": [
         {
           "title": "Report details",
-          "instructions": "The project, place, date, weather, hours of work and who made the report, copied from the user.",
+          "instructions": "The project, place, date, weather, hours of work, any visitors and who made the report, copied from the user.",
           "blank": "result"
         },
         {
           "title": "People and equipment",
-          "instructions": "How many workers of each trade were there and the equipment used, in a table, copied exactly.",
+          "instructions": "How many workers of each trade were there, and each piece of equipment with whether it ran, stood idle or broke down, in a table, copied exactly.",
           "blank": "result"
         },
         {
@@ -1049,6 +1053,7 @@
       ],
       "rules": [
         "Never make up a count, an amount, the weather or a visitor.",
+        "On a day with no work, still make the report and say why.",
         "Report an accident as the user tells it, without blame and without the name of the person hurt."
       ]
     }
