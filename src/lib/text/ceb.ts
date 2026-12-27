@@ -128,6 +128,9 @@ export const ceb: Strings = {
   "spaces.archiveNamed": (name: string) => `I-archive ang ${name}`,
   "spaces.restore": "Ibalik",
   "spaces.restoreNamed": (name: string) => `Ibalik ang ${name}`,
+  "spaces.archivedTitle": "Naka-archive kini nga subject",
+  "spaces.archivedText":
+    "Naa ra gihapon ang tanang sulod niini. Ibalik kini aron makita pag-usab kauban ang uban nimong mga subject.",
   "spaces.newNameFor": (name: string) => `Bag-ong ngalan sa ${name}`,
   "spaces.all": "Tanang subjects",
   "spaces.noWork": "Wala pa. Pagsulat og note, o gamit og format ug i-save ang tubag.",
