@@ -128,6 +128,9 @@ export const tl: Strings = {
   "spaces.archiveNamed": (name: string) => `I-archive ang ${name}`,
   "spaces.restore": "Ibalik",
   "spaces.restoreNamed": (name: string) => `Ibalik ang ${name}`,
+  "spaces.archivedTitle": "Naka-archive ang subject na ito",
+  "spaces.archivedText":
+    "Nandito pa rin ang lahat ng laman nito. Ibalik ito para makita ulit kasama ng iba mong mga subject.",
   "spaces.newNameFor": (name: string) => `Bagong pangalan ng ${name}`,
   "spaces.all": "Lahat ng subjects",
   "spaces.noWork": "Wala pa. Magsulat ng note, o gumamit ng format at i-save ang sagot.",

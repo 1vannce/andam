@@ -42,6 +42,7 @@ test("a Space can be added, renamed, archived and restored", async ({ home: page
   await expect(page.getByRole("heading", { level: 1, name: "Research" })).toBeVisible();
   await page.getByRole("button", { name: "Archive Research" }).click();
   await expect(page.getByRole("button", { name: "Restore Research" })).toBeVisible();
+  await expect(page.getByText("This subject is archived")).toBeVisible();
 
   // A fresh load, since pages visited before stay in the page, hidden.
   await page.goto("/spaces");
@@ -50,6 +51,7 @@ test("a Space can be added, renamed, archived and restored", async ({ home: page
   await page.getByRole("link", { name: "Research" }).click();
   await page.getByRole("button", { name: "Restore Research" }).click();
   await expect(page.locator("summary", { hasText: "Rename or archive" })).toBeVisible();
+  await expect(page.getByText("This subject is archived")).toBeHidden();
 
   await page.goto("/spaces");
   await expect(page.getByRole("link", { name: "Research" })).toBeVisible();

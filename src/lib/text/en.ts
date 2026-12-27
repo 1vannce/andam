@@ -125,6 +125,9 @@ export const en = {
   "spaces.archiveNamed": (name: string) => `Archive ${name}`,
   "spaces.restore": "Restore",
   "spaces.restoreNamed": (name: string) => `Restore ${name}`,
+  "spaces.archivedTitle": "This subject is archived",
+  "spaces.archivedText":
+    "Everything in it is kept. Restore it to see it with your other subjects again.",
   "spaces.newNameFor": (name: string) => `New name for ${name}`,
   "spaces.all": "All subjects",
   "spaces.noWork": "Nothing yet. Write a note, or use a format and save the answer.",

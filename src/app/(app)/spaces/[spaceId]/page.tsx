@@ -1,5 +1,5 @@
 import { and, asc, desc, eq } from "drizzle-orm";
-import { NotePencilIcon, PencilSimpleIcon, StackIcon } from "@phosphor-icons/react/ssr";
+import { ArchiveIcon, NotePencilIcon, PencilSimpleIcon, StackIcon } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -131,15 +131,23 @@ async function Space({ params }: Pick<Props, "params">) {
                 ))}
               </ul>
             )}
-            {space.archivedAt && (
-              <p className="text-muted-foreground">
-                <Say k="common.archived" />
-              </p>
-            )}
           </div>
         </div>
         {space.archivedAt ? (
-          <SpaceActions id={spaceId} name={space.name} archived />
+          <div className="flex max-w-3xl flex-wrap items-center justify-between gap-4 rounded-xl bg-muted p-4">
+            <div className="flex min-w-0 flex-1 basis-60 items-start gap-3">
+              <ArchiveIcon aria-hidden className="size-6 shrink-0" />
+              <div className="min-w-0 space-y-1">
+                <p className="font-semibold">
+                  <Say k="spaces.archivedTitle" />
+                </p>
+                <p className="text-muted-foreground">
+                  <Say k="spaces.archivedText" />
+                </p>
+              </div>
+            </div>
+            <SpaceActions id={spaceId} name={space.name} archived />
+          </div>
         ) : (
           <Link href={`/formats?space=${spaceId}`} className={cn(buttonVariants(), WRAPPING)}>
             <PencilSimpleIcon aria-hidden data-icon="inline-start" />
